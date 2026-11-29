@@ -13,7 +13,27 @@
 |---|---|
 | **Process model** | *Incremental development* — the course's second model (Lecture 2, p.7): "Specification, development and validation are **interleaved**." Specification is done once; design → implementation → validation then repeat as increments. |
 | **Organisation** | *Functional project organisation* — a project manager coordinates a separate **design group** and **development group**, rather than one self-organising team. |
-| **Customer** | Sits outside both groups. Writes user stories, evaluates every increment, and either accepts it or sends it back to design. |
+| **Customer** | Sits outside both groups. The human student is the Customer; the agent `customer` is their analyst. |
+
+### The build lives in `app/`, and `legacy/` is a reused asset
+
+The first implementation was written before the customer stated their requirements. It has been
+**replaced, not extended**: the working system is now `app/` (backend `app/server`, client
+`app/web`), written from CR-1…CR-6.
+
+The old implementation is kept in `legacy/` and is **not** dead weight. It is reuse:
+
+- the domain rules it proved out (single-vote atomicity, encrypted ballots, the admin/CRUD shape)
+  were carried forward as design and code;
+- its 31 tests and 8 diagrams remain evidence in the report;
+- in Sommerville's terms this is **component-level reuse** — reusing collections of objects and
+  the decisions behind them — which is a different thing from system-level integration and
+  configuration (Lecture 7, reuse levels, p.42).
+
+The report's evolution section must say this plainly: an increment was **replaced** by a rewrite
+driven by the customer's own requirements, and the earlier increment was mined for reusable
+parts rather than discarded.
+
 
 **Why not the other two models** (keep this consistent throughout the report):
 

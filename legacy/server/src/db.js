@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
   voter_id        TEXT    NOT NULL UNIQUE,
   name            TEXT    NOT NULL,
+  phone           TEXT    NOT NULL DEFAULT '',
   password_hash   TEXT    NOT NULL,
   role            TEXT    NOT NULL CHECK (role IN ('voter','officer','admin','auditor')),
   failed_attempts INTEGER NOT NULL DEFAULT 0
@@ -120,6 +121,15 @@ export function migrate() {
   const added = [];
   if (ensureColumn('elections', 'opens_at', 'opens_at TEXT')) added.push('elections.opens_at');
   if (ensureColumn('elections', 'closes_at', 'closes_at TEXT')) added.push('elections.closes_at');
+
+  // CR-6 (Round 2): identity is verified against a registered phone number.
+  if (ensureColumn('users', 'phone', "phone TEXT NOT NULL DEFAULT ''")) {
+    added.push('users.phone');
+    // Give every pre-existing account a placeholder so the column is never empty.
+    const rows = db.prepare("SELECT id FROM users WHERE phone = ''").all();
+    const upd = db.prepare('UPDATE users SET phone = ? WHERE id = ?');
+    for (const r of rows) upd.run(`+8520000${String(r.id).padStart(4, '0')}`, r.id);
+  }
   if (added.length) {
     // Give any pre-existing election a window so it is not left uneditable.
     const now = Date.now();
@@ -165,19 +175,20 @@ export function seedIfEmpty() {
   const now = new Date().toISOString();
 
   const insUser = db.prepare(
-    'INSERT INTO users (voter_id, name, password_hash, role) VALUES (?, ?, ?, ?)'
+    'INSERT INTO users (voter_id, name, phone, password_hash, role) VALUES (?, ?, ?, ?, ?)'
   );
+  // Phone numbers are fictional but plausible for Hong Kong (+852) mobile numbers.
   const people = [
-    ['V1001', 'Alice Chan', 'voter'],
-    ['V1002', 'Ben Wong', 'voter'],
-    ['V1003', 'Cathy Lam', 'voter'],
-    ['O2001', 'Officer Lee', 'officer'],
-    ['A3001', 'Admin Ho', 'admin'],
-    ['U4001', 'Auditor Ip', 'auditor'],
+    ['V1001', 'Alice Chan', '+85291230001', 'voter'],
+    ['V1002', 'Ben Wong', '+85291230002', 'voter'],
+    ['V1003', 'Cathy Lam', '+85291230003', 'voter'],
+    ['O2001', 'Officer Lee', '+85291230004', 'officer'],
+    ['A3001', 'Admin Ho', '+85291230005', 'admin'],
+    ['U4001', 'Auditor Ip', '+85291230006', 'auditor'],
   ];
   const userId = {};
-  for (const [voterId, name, role] of people) {
-    const r = insUser.run(voterId, name, hashPassword('password123'), role);
+  for (const [voterId, name, phone, role] of people) {
+    const r = insUser.run(voterId, name, phone, hashPassword('password123'), role);
     userId[voterId] = Number(r.lastInsertRowid);
   }
 

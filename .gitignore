@@ -22,3 +22,6 @@ npm-debug.log*
 # generated report build artefacts
 final_project/build/_pv/
 final_project/build/*.html
+
+# rebuilt app runtime data
+app/server/data/

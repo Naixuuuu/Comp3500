@@ -19,8 +19,11 @@ export function getResults(user, electionId) {
   const election = db.prepare('SELECT * FROM elections WHERE id = ?').get(Number(electionId));
   if (!election) throw notFound('election_not_found', 'No such election');
 
-  const privileged = user.role === 'auditor' || user.role === 'admin';
-  if (election.status !== 'closed' && !privileged) {
+  // D4: a result is publishable only as a complete count for a closed session. This used to
+  // let auditors and administrators bypass the check, which meant a running count was readable
+  // during voting — the one thing D4 exists to prevent. Turnout is still visible to an
+  // administrator on the administration screen, which reports counts, not per-candidate votes.
+  if (election.status !== 'closed') {
     throw forbidden('results_not_published', 'Results are available only after the session closes');
   }
 

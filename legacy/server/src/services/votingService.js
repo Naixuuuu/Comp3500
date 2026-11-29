@@ -28,6 +28,23 @@ function rollFor(electionId, userId) {
 }
 
 /**
+ * Record a refused ballot attempt.
+ *
+ * NF6 asks for every rejected ballot to be logged with a reason code. The refusals are thrown
+ * from inside the transaction, which then rolls back, so the entry has to be written after the
+ * rollback — otherwise it would be rolled back with everything else. The write is deliberately
+ * defensive: an audit failure must never replace the error the voter actually caused.
+ */
+function recordRejection(actor, electionId, err) {
+  const code = (err && err.code) || 'unknown_error';
+  try {
+    audit.record(actor, 'vote.rejected', `election ${electionId}, reason ${code}`);
+  } catch {
+    /* never mask the original refusal */
+  }
+}
+
+/**
  * UC4 — show the ballot, gated by UC3.
  *
  * `canVote` folds together the three things that must be true: the session is open, the
@@ -93,7 +110,16 @@ export function castBallot(user, electionId, candidateId) {
   }
   const db = getDb();
 
-  return inTransaction(() => {
+  try {
+    return inTransaction(() => castBallotInTransaction(db, user, eid, cid));
+  } catch (err) {
+    recordRejection(user ? user.voter_id : 'unknown', eid, err);
+    throw err;
+  }
+}
+
+function castBallotInTransaction(db, user, eid, cid) {
+  {
     const election = db.prepare('SELECT * FROM elections WHERE id = ?').get(eid);
     if (!election) throw notFound('election_not_found', 'No such election');
     if (election.status !== 'open') {
@@ -140,7 +166,7 @@ export function castBallot(user, electionId, candidateId) {
     audit.record(voter.voter_id, 'vote.accepted', `election ${eid}, receipt ${receipt}`);
 
     return { receiptCode: receipt, castAt: ts, electionTitle: election.title };
-  });
+  }
 }
 
 /**
@@ -169,7 +195,16 @@ export function markVotedOnPaper(officer, voterId, electionId) {
   const eid = Number(electionId);
   const db = getDb();
 
-  return inTransaction(() => {
+  try {
+    return inTransaction(() => markVotedInTransaction(db, officer, voterId, eid));
+  } catch (err) {
+    recordRejection(officer ? officer.voter_id : 'unknown', eid, err);
+    throw err;
+  }
+}
+
+function markVotedInTransaction(db, officer, voterId, eid) {
+  {
     const election = db.prepare('SELECT * FROM elections WHERE id = ?').get(eid);
     if (!election) throw notFound('election_not_found', 'No such election');
     if (election.status !== 'open') {
@@ -193,5 +228,5 @@ export function markVotedOnPaper(officer, voterId, electionId) {
 
     audit.record(officer.voter_id, 'vote.paper_path', `election ${eid}, voter ${voterId}`);
     return { ok: true, voterId, electionId: eid };
-  });
+  }
 }
