@@ -1,4 +1,4 @@
-# dependencies
+﻿# dependencies
 node_modules/
 
 # build output
@@ -18,3 +18,7 @@ desktop.ini
 # logs
 *.log
 npm-debug.log*
+
+# generated report build artefacts
+final_project/build/_pv/
+final_project/build/*.html
