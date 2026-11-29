@@ -25,3 +25,7 @@ final_project/build/*.html
 
 # rebuilt app runtime data
 app/server/data/
+
+# rebuilt client build output
+app/web/dist/
+app/web/node_modules/

@@ -1,15 +1,14 @@
 import { getDb, inTransaction } from '../db.js';
-import { decrypt } from '../crypto.js';
-import { phaseOf, canAcceptVotes, validateWindow } from '../domain/window.js';
+import { decrypt, hashPassword } from '../crypto.js';
+import { phaseOf, canAcceptVotes, timeRemaining, validateWindow } from '../domain/window.js';
 import * as audit from './audit.js';
 import { badRequest, conflict, notFound, forbidden } from '../errors.js';
 
 /** Shape returned to the client for a form. `remainingMs` drives the countdown (CR-5). */
 function shape(form, now) {
-  const phase = phaseOf(form, now);
-  const until = phase === 'not_started'
-    ? Date.parse(form.opens_at) - now
-    : phase === 'open' ? Date.parse(form.closes_at) - now : 0;
+  // The countdown the client renders and the decision the server makes must come from the same
+  // rule, or the two disagree at the instant the timer shows zero. `timeRemaining` is that rule.
+  const { phase, ms } = timeRemaining(form, now);
   return {
     id: form.id,
     title: form.title,
@@ -18,7 +17,7 @@ function shape(form, now) {
     opensAt: form.opens_at,
     closesAt: form.closes_at,
     phase,
-    remainingMs: Math.max(0, until),
+    remainingMs: Math.max(0, ms),
   };
 }
 
@@ -118,6 +117,18 @@ export function updateForm(admin, formId, changes, now = Date.now()) {
     if (!w.ok) throw badRequest(w.code, w.message);
     const note = changes.note === undefined ? form.note : String(changes.note).trim();
 
+    // A live form must stay live. Without this, an administrator could move the end of the
+    // window into the past and retroactively stop voting — or move the start into the future
+    // and do the same — which would silently strand ballots the voters believed they had cast.
+    // Ending a session is a status transition, not a window edit.
+    if (form.status === 'open') {
+      const nowMs = now;
+      if (Date.parse(w.opensAt) > nowMs || Date.parse(w.closesAt) <= nowMs) {
+        throw conflict('window_would_stop_voting',
+          'This change would stop voting on a live form. Use "close the session" instead');
+      }
+    }
+
     db.prepare('UPDATE forms SET title = ?, note = ?, opens_at = ?, closes_at = ? WHERE id = ?')
       .run(title, note, w.opensAt, w.closesAt, id);
 
@@ -149,6 +160,67 @@ export function deleteForm(admin, formId) {
     audit.record(admin.username, 'form.deleted', `${id}: ${form.title}`);
     return { ok: true, deletedId: id };
   });
+}
+
+/**
+ * Provision an account — CR-6, and the reason "the administrator provisions accounts" is a
+ * capability rather than an assumption.
+ *
+ * There is deliberately no self-registration: entitlement is an administrative act, and a person
+ * cannot enrol themselves onto a roll. The phone number is required because it is the second
+ * factor at sign-in, and it is unique because one number must not hold two accounts.
+ */
+export function createUser(admin, { username, name, phone, role = 'voter' }) {
+  const cleanUsername = String(username || '').trim().toLowerCase();
+  const cleanName = String(name || '').trim();
+  const cleanPhone = String(phone || '').trim();
+
+  if (!/^[a-z0-9._-]{3,32}$/.test(cleanUsername)) {
+    throw badRequest('invalid_username', 'Username must be 3-32 characters: letters, digits, . _ -');
+  }
+  if (cleanName.length < 2) throw badRequest('invalid_name', 'A real name is required');
+  if (!/^\+[1-9]\d{6,14}$/.test(cleanPhone)) {
+    throw badRequest('invalid_phone', 'Phone must be in international form, e.g. +85291230001');
+  }
+  if (!['voter', 'admin'].includes(role)) throw badRequest('invalid_role', 'Unknown role');
+
+  const db = getDb();
+  return inTransaction(() => {
+    if (db.prepare('SELECT id FROM users WHERE username = ?').get(cleanUsername)) {
+      throw conflict('username_taken', 'That username already exists');
+    }
+    if (db.prepare('SELECT id FROM users WHERE phone = ?').get(cleanPhone)) {
+      throw conflict('phone_taken', 'That phone number already belongs to an account');
+    }
+
+    const temp = `welcome-${Math.random().toString(36).slice(2, 10)}`;
+    const id = Number(db.prepare(
+      'INSERT INTO users (username, name, phone, password_hash, role) VALUES (?, ?, ?, ?, ?)'
+    ).run(cleanUsername, cleanName, cleanPhone, hashPassword(temp), role).lastInsertRowid);
+
+    // A new voter is entitled on every form that has not closed yet, so they can vote in what is
+    // running without a second administrative step.
+    const openForms = db.prepare("SELECT id FROM forms WHERE status != 'closed'").all();
+    const ins = db.prepare('INSERT INTO roll (form_id, user_id, voted_at) VALUES (?, ?, NULL)');
+    for (const f of openForms) ins.run(f.id, id);
+
+    audit.record(admin.username, 'user.created', `${cleanUsername} (${role}), ${openForms.length} roll(s)`);
+    return {
+      id,
+      username: cleanUsername,
+      name: cleanName,
+      role,
+      tempPassword: temp,
+      enrolledOn: openForms.length,
+    };
+  });
+}
+
+export function listUsers() {
+  return getDb()
+    .prepare('SELECT id, username, name, phone, role FROM users ORDER BY id')
+    .all()
+    .map((u) => ({ ...u }));
 }
 
 export function addOption(admin, formId, { label, detail }, now = Date.now()) {

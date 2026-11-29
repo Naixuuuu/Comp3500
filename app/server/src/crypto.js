@@ -21,6 +21,17 @@ export const newToken = () => crypto.randomBytes(32).toString('hex');
 
 export const newOtp = () => String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
 
+/**
+ * One-time codes are stored as a keyed digest, never in clear.
+ *
+ * A six-digit code has only a million possibilities, so a plain SHA-256 would be reversible by
+ * enumeration in milliseconds; keying it with the application key is what makes a stolen
+ * database useless for finishing someone else's live challenge.
+ */
+export function hashOtp(code) {
+  return crypto.createHmac('sha256', APP_KEY).update(`otp:${String(code)}`).digest('hex');
+}
+
 /** Human-transcribable receipt: no I, O, 0 or 1. */
 export function newReceipt() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

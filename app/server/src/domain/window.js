@@ -37,7 +37,10 @@ export function canAcceptVotes(form, now = Date.now()) {
   if (form.status !== 'open') {
     return { ok: false, code: 'form_not_open', message: 'This form is not open for voting' };
   }
-  const phase = phaseOf(form, now);
+  // Deliberately routed through `timeRemaining` rather than re-deriving the phase: the number the
+  // client renders and the decision the server makes must come from the same call, or the two can
+  // disagree at the instant the displayed countdown reaches zero.
+  const { phase } = timeRemaining(form, now);
   if (phase === PHASE.NOT_STARTED) {
     return { ok: false, code: 'voting_not_started', message: 'Voting has not started yet' };
   }

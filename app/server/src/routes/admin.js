@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
 import {
   createForm, updateForm, deleteForm, addOption, updateOption, deleteOption,
-  setStatus, adminDetail, liveCounts,
+  setStatus, adminDetail, liveCounts, createUser, listUsers,
 } from '../services/formService.js';
 import { auditTrail } from '../services/reportService.js';
 
@@ -52,6 +52,16 @@ r.post('/forms/:id/close', (req, res, next) => {
 /** Live per-option counts. Administrator only — the customer's rule for real-time tallying. */
 r.get('/forms/:id/live', (req, res, next) => {
   try { res.json(liveCounts(req.params.id)); } catch (e) { next(e); }
+});
+
+/** Account provisioning. No self-registration exists, deliberately: entitlement is an
+ *  administrative act, so this endpoint is the only way an account comes into being. */
+r.get('/users', (req, res, next) => {
+  try { res.json({ users: listUsers() }); } catch (e) { next(e); }
+});
+
+r.post('/users', (req, res, next) => {
+  try { res.status(201).json(createUser(req.user, req.body || {})); } catch (e) { next(e); }
 });
 
 r.get('/audit', (req, res, next) => {

@@ -19,7 +19,9 @@ CREATE TABLE IF NOT EXISTS users (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
   username        TEXT    NOT NULL UNIQUE,
   name            TEXT    NOT NULL,
-  phone           TEXT    NOT NULL,
+  -- One account per phone number. CR-6 is enforced per account per form, so an account that
+  -- could share a number with another account would quietly weaken it.
+  phone           TEXT    NOT NULL UNIQUE,
   password_hash   TEXT    NOT NULL,
   role            TEXT    NOT NULL CHECK (role IN ('voter','admin')),
   failed_attempts INTEGER NOT NULL DEFAULT 0

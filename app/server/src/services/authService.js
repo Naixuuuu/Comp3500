@@ -1,7 +1,7 @@
 import { getDb, inTransaction } from '../db.js';
 import { SESSION_TTL_MS, OTP_TTL_MS, OTP_MAX_ATTEMPTS, SMS_MODE } from '../config.js';
 import {
-  verifyPassword, newToken, newOtp, safeEqual, maskPhone,
+  verifyPassword, newToken, newOtp, hashOtp, safeEqual, maskPhone,
 } from '../crypto.js';
 import { sendOtp } from '../sms/index.js';
 import * as audit from './audit.js';
@@ -43,7 +43,7 @@ export async function requestOtp(username, password) {
   const code = newOtp();
   const minutes = Math.round(OTP_TTL_MS / 60000);
   db.prepare('INSERT INTO otp (id, user_id, code, expires_at, consumed) VALUES (?, ?, ?, ?, 0)')
-    .run(challengeId, user.id, code, new Date(Date.now() + OTP_TTL_MS).toISOString());
+    .run(challengeId, user.id, hashOtp(code), new Date(Date.now() + OTP_TTL_MS).toISOString());
 
   const sms = await sendOtp(user.phone, code, minutes);
   audit.record(user.username, 'auth.otp_sent',
@@ -76,7 +76,8 @@ export function verifyOtp(challengeId, code) {
 
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(ch.user_id);
 
-  if (!safeEqual(code, ch.code)) {
+  // The stored value is a keyed digest; compare digests, never the clear code.
+  if (!safeEqual(hashOtp(code), ch.code)) {
     db.prepare('UPDATE users SET failed_attempts = failed_attempts + 1 WHERE id = ?').run(user.id);
     db.prepare('UPDATE otp SET consumed = 1 WHERE id = ?').run(ch.id);
     audit.recordQuietly(user.username, 'auth.bad_otp', '');
