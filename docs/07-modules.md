@@ -86,15 +86,31 @@ Layer names are the architecture's: **D** = domain, **A** = application, **I** =
 | Account store | `src/infrastructure/store/account-store.js` | I | `store-errors.js` |
 | Sign-in store | `src/infrastructure/store/sign-in-store.js` | I | `node:crypto`, `credential-verifier.js` |
 | Audit store | `src/infrastructure/store/audit-store.js` | I | — |
-| HTTP server | `src/web/server.js` | W | `node:http`, `web/wire.js` |
-| Routes | `src/web/routes.js` | W | `web/wire.js`, `web/serialize.js` |
+| Pending-code provider | `src/infrastructure/pending-code-simulated.js` | I | `application/ports.js` (port shape) |
+| HTTP server | `src/web/server.js` | W | `node:http`, `node:fs/promises`, `node:path`, `web/wire.js` |
+| Routes | `src/web/routes.js` | W | `web/wire.js`, `web/serialize.js`, `web/sign-in-state.js` |
 | Wire formats | `src/web/wire.js` | W | — |
 | Response shaping | `src/web/serialize.js` | W | `web/wire.js` |
-| Configuration | `src/composition/config.js` | C | — |
+| Sign-in-state shapes | `src/web/sign-in-state.js` | W | — |
+| Configuration | `src/composition/config.js` | C | `node:url` |
 | Composition root | `src/composition/create-system.js` | C | every layer |
 | Release composition | `src/composition/release.js` | C | every layer |
 | Release command | `src/main.js` | C | `composition/release.js` |
 | Provisioning command | `src/provision-administrator.js` | C | `infrastructure/*`, `composition/config.js` |
+| Client shell and router | `src/web/assets/app.js` | B | `api.js`, `countdown.js`, `dom.js`, `messages.js`, `pages-*.js`, `ui.js` |
+| Client API wrapper | `src/web/assets/api.js` | B | — (the HTTP interface only) |
+| Client message register | `src/web/assets/messages.js` | B | — |
+| Client formatting | `src/web/assets/format.js` | B | — |
+| Client countdown | `src/web/assets/countdown.js` | B | `format.js` |
+| Client DOM helpers | `src/web/assets/dom.js` | B | — |
+| Client shared UI | `src/web/assets/ui.js` | B | `dom.js`, `format.js`, `messages.js` |
+| Client public screens | `src/web/assets/pages-public.js` | B | `api.js` via the context, `countdown.js`, `dom.js`, `format.js`, `messages.js`, `ui.js` |
+| Client administrator screens | `src/web/assets/pages-admin.js` | B | `api.js` via the context, `dom.js`, `format.js`, `messages.js`, `ui.js` |
+| Client shell and stylesheet | `src/web/index.html`, `src/web/assets/styles.css` | B | — |
+
+`B` is the browser client. The client lives in `src/web/` (the deliverable the lead named), not under
+`src/server/`; it is presentation code with its own module boundary: it may use the browser platform
+and call the HTTP interface, and it imports **no** server module.
 
 ---
 
@@ -109,11 +125,13 @@ literally, and the review can check it with one search:
 | `application/*` | `domain/*`, `application/*` (its ports and its own helpers) | `infrastructure/`, `web/`, `composition/`, any `node:` module |
 | `infrastructure/*` | the domain, the application's port definitions, its own files, `node:` built-ins | `web/`, `composition/`, and any application operation module |
 | `web/*` | its own files; it receives the application operations as values | `domain/`, `infrastructure/`, `composition/`, any store, clock, delivery or refusal decision |
+| `src/web/*` (browser client) | its own modules; the browser platform; the JSON interface over `fetch` | any server module (`src/server/**`), any `node:` module, any direct store or session access; it never decides a refusal or a phase |
 | `composition/*`, `main.js`, `provision-administrator.js` | everything | nothing — this is the one place allowed to see every layer |
 
 The command used to check that no forbidden edge exists is a search for import statements, run
 from the repository root:
-`Get-ChildItem src/server/src -Recurse -Filter *.js | Select-String -Pattern '^import'`.
+`Get-ChildItem src/server/src -Recurse -Filter *.js | Select-String -Pattern '^import'` and
+`Get-ChildItem src/web -Recurse -Filter *.js | Select-String -Pattern '^import'`.
 The module review of
 `docs/04-architecture.md` §2.3 additionally checks:
 
@@ -128,9 +146,11 @@ Two structural decisions of the implementation are worth stating here because th
 design documents:
 
 1. **Zero runtime dependencies.** The brief allows at most one (`express`); `node:http` is
-   sufficient for 15 routes and removes an install step, a lockfile and a supply-chain surface. The
-   cost is that the router and the body/cookie handling are ~200 lines of `web/` code instead of a
-   framework import; that cost is visible in one module (`web/server.js`).
+   sufficient for 16 API routes and the static client, and removes an install step, a lockfile and a
+   supply-chain surface. The cost is that the router, the body/cookie handling and the static
+   serving are ~350 lines of `web/` code instead of a framework import; that cost is visible in one
+   module (`web/server.js`). The client follows the same rule: native ES modules, the DOM and `fetch`,
+   no build step and no framework.
 2. **One connection per operation, WAL journaling.** `node:sqlite` is synchronous, and one
    connection can hold one transaction. The pausable-transaction arrangement (C-11) needs two
    transactions open at the same time, so the store opens a connection per operation and closes it
@@ -277,8 +297,7 @@ precedence permutation without a store, a clock or a request.
 **Implementation.** Each function takes the facts the caller gathered and returns the first
 refusal code, `null`, or a decision object (the cast returns the accepted option reference; the live
 count returns availability). The checks run in the specification's order:
-- cast: `not_signed_in → form_not_found → form_not_open → form_closed → invalid_option →
-  multiple_options → already_voted`; the option-ownership check precedes the multiple-options
+- cast: `not_signed_in → form_not_found — form_not_open — form_closed — invalid_option —  multiple_options — already_voted`; the option-ownership check precedes the multiple-options
   check, and "more than one option" counts distinct option references.
 - changes: `not_administrator → form_not_found → form_closed → options_frozen` (the options-frozen
   condition applies only to the options change; the closing-time change is allowed while open).
@@ -328,8 +347,7 @@ bundle; and the vocabulary in which a repository reports a store rejection.
 is an *exception* (`StoreContentionError`), which the retry rule handles and which must never be
 turned into a refusal. Putting both shapes in one module means every adapter and every operation
 agrees on them, and the store never chooses a code. `rolledBack(outcome)` exists for exactly one
-case — the cast transaction must be able to undo the who-voted insert when the ballot insert fails —
-and is documented here rather than invented inside the balloting module.
+case — the cast transaction must be able to undo the who-voted insert when the ballot insert fails — and is documented here rather than invented inside the balloting module.
 
 **Implementation.** Exports the frozen `STORE_CONFLICT` record (`duplicate`, `reference`,
 `has_ballots`), the `StoreContentionError` class, and the rollback request helpers. Everything else
@@ -407,7 +425,8 @@ attempt into the specified outcome).
 ### 5.4 `application/app-identity.js` — administrator sign-in, voter sign-in, re-issue
 
 **Purpose.** The identity operations of FR-8 and FR-23 … FR-28: administrator sign-in, voter sign-in
-start and completion, the recorded-failure list, and the administrator's code re-issue.
+start and completion, the recorded-failure list, the administrator's code re-issue, and the
+sign-in-state read of ADR-13 (with ADR-14's simulated pending code).
 
 **Design rationale.** Sign-in state, the audit events the requirements name and the delivery call
 have to be written together or not at all, and the delivery adapter must not be chosen here (ADR-4:
@@ -428,18 +447,33 @@ UC-13). The re-issue replaces the code and records the re-issue; a completed or 
 reported as a transport-level input error, because the specification defines no refusal for it. The
 response to the administrator never contains the code (data model §3.7).
 
-**Interface.** `createIdentityOperations({unitOfWork, randomSource, delivery})` returns:
-`signInAdministrator({secret})`, `startVoterSignIn({phoneNumber})`,
+**Interface.** `createIdentityOperations({unitOfWork, randomSource, delivery, pendingCodeProvider})`
+returns: `signInAdministrator({secret})`, `startVoterSignIn({sessionRef, phoneNumber})`,
 `completeVoterSignIn({sessionRef, code})`, `listFailedSignIns({sessionRef})`,
-`reissueSignInCode({sessionRef, signInRef})`. Each returns `{ok: true, data, sessionRef?}` or
-`{ok: false, refusal}` (plus the `inputError` case above).
+`reissueSignInCode({sessionRef, signInRef})` and `readSignInState({sessionRef})`. Each returns
+`{ok: true, data, sessionRef?}` or `{ok: false, refusal}` (plus the `inputError` case above).
+
+**The sign-in-state read (ADR-13, ADR-14).** It takes no subject argument — only the cookie reference
+resolved by presentation — and returns the caller's own administrator/voter state, the masked phone
+number of the account concerned, the delivery outcome of its own sign-in code and the delivery mode.
+It reads `sign_in` and the caller's own `account` row only; it never reads a ballot, a who-voted
+record or a count, and returns no sign-in reference or account reference (invariant I-16). The
+pending simulated code is added only when the composition bound the simulated pending-code provider;
+the provider is the simulated delivery adapter's transient memory (`pending-code-simulated.js`), so
+the release composition has no provider and the read's release shape has no `pending_code` member
+(invariant I-17). Completing a sign-in clears the pending code, and starting a replacement sign-in
+clears the replaced one's code — the two places the transient memory could otherwise outlive its
+browser.
 
 **Depends on / must never do.** Depends on the domain's masked phone, policies and refusal
-vocabulary, the ports and the session helper. Must never name a provider, decide whether a code is
-displayed (that is the adapter's property), store a plaintext code, apply a sign-in or code expiry
-(ADR-7), or write an audit event for anything other than the three named kinds.
+vocabulary, the ports, the session helper and (optionally) the pending-code provider port. Must never
+name a provider, decide whether a code is displayed (that is the adapter's property), store a
+plaintext code, apply a sign-in or code expiry (ADR-7), expose the sign-in reference or another
+subject's state (ADR-13), or write an audit event for anything other than the three named kinds.
 
-**Tests.** Planned: TST-8, TST-23, TST-24, TST-25, TST-26, TST-27, TST-28, TST-33.
+**Tests.** Planned: TST-8, TST-23, TST-24, TST-25, TST-26, TST-27, TST-28, TST-33; the new read is
+covered by `tests/route/sign-in-state.test.js` (the verifier's suite) for the endpoint, its scoping,
+the simulated/release shapes and the pending-code lifetime.
 
 ### 5.5 `application/app-accounts.js` — account creation
 
@@ -611,8 +645,7 @@ clock stores one integer instant and offers `now` (what operations sample), `set
 `read` (for the test to assert what the server will observe). Invalid instants are refused by the
 adapter on creation and on set.
 
-**Interface.** `createSystemClock()`; `createControllableClock(initialInstant?)` →
-`{kind, now(), set(instant), advance(ms), read()}`.
+**Interface.** `createSystemClock()`; `createControllableClock(initialInstant?)` → `{kind, now(), set(instant), advance(ms), read()}`.
 
 **Depends on / must never do.** Depends on `domain/values.js` for the instant check. Must never be
 used by the domain, never consult a store or network time, and never be reachable through the
@@ -654,18 +687,25 @@ the identity module. This adapter has no transport at all, so "no text message i
 structural. It exposes `displayCode`; the release adapter has no such value, which is what keeps the
 release path unable to display a code (FR-26).
 
-**Implementation.** `deliver({code})` resolves `{outcome: 'delivered', route: 'simulated',
-displayCode: code}`. The identity operation puts the code in the voter's response only and the audit
-event records it with route `simulated` (data model §3.8); the administrator-facing re-issue response
-deliberately drops it.
+**Implementation.** `deliver({signInRef, code})` records the code in an in-memory map keyed by the
+sign-in reference and resolves `{outcome: 'delivered', route: 'simulated', displayCode: code}`. The
+identity operation puts the code in the voter's response only and the audit event records it with
+route `simulated` (data model §3.8); the administrator-facing re-issue response deliberately drops
+it. The map is ADR-14's pending-code memory: `pendingCode(signInRef)` and
+`clearPendingCode(signInRef)` expose it to the pending-code provider, and it is never written to the
+store (the sign-in record holds only a digest; the audit trail is the recorded copy). It is replaced
+on a re-issue and cleared by the application on completion or replacement. The release adapter has
+no such map and no such methods, which is what makes the release composition unable to expose a code.
 
-**Interface.** `createSimulatedDelivery()` → `{kind, deliver(request)}`.
+**Interface.** `createSimulatedDelivery()` → `{kind, route: 'simulated', deliver(request),
+pendingCode(signInRef), clearPendingCode(signInRef)}`.
 
 **Depends on / must never do.** Depends on the delivery port's shape only. Must never send anything,
-never be bound in the release composition when the release route is required, and never be reachable
-through a request.
+never be bound in the release composition when the release route is required, never persist the
+pending code, and never be reachable through a request.
 
-**Tests.** Planned: TST-23, TST-28.
+**Tests.** Planned: TST-23, TST-27, TST-28; the pending-code retention is covered by the verifier's
+`tests/route/sign-in-state.test.js`.
 
 ### 6.5 `infrastructure/delivery-release.js` — the release delivery adapter and the recording transport
 
@@ -679,7 +719,7 @@ displays a code. C-6 adds the recording transport — the contract test must ass
 request against the provider's documentation, so the request must be constructible and capturable
 offline; mocking the provider transport without checking the request would prove the mock, not the
 request. The message wording is configuration (a `{code}` template), because wording belongs to
-`docs/06-ux-design.md`, which does not exist in this increment.
+`docs/06-ux-design.md`; the delivered template is the deployment's, not a literal in source.
 
 **Implementation.** `deliver` builds a `POST` to
 `{endpoint}/2010-04-01/Accounts/{accountSid}/Messages.json` with Basic authentication and a
@@ -687,7 +727,9 @@ request. The message wording is configuration (a `{code}` template), because wor
 other status or a transport throw is a delivery failure (reported, recorded and recoverable by a
 re-issue, FR-27). A failure carries a reason category (`transport_error` or `provider_rejected`) as
 the port contract of ADR-4 declares; the application does not store it, because the data model keeps
-only `delivered`/`failed` on the sign-in record. The adapter never returns the code.
+only `delivered`/`failed` on the sign-in record. The adapter never returns the code, and it exposes
+`route: 'release'` but **no pending-code memory**: the release composition therefore binds no
+pending-code provider and the sign-in-state read has no `pending_code` member (ADR-14).
 `createRecordingTransport` records requests and returns a configured status, opening no connection;
 `createHttpTransport` is the real fetch-based transport for the release composition.
 
@@ -715,10 +757,12 @@ D1 would have required. It is not part of the release composition and no request
 from 1; an attempt in `failAttempts` (or any attempt when no delegate is bound) returns a failure
 with the configured route and the reason category `configured_failure`; every other attempt is
 delegated (normally to the simulated adapter) and its outcome is recorded. `attempts` is the recorded
-evidence the test reads.
+evidence the test reads. When the delegate is the simulated adapter, the adapter exposes the same
+pending-code view (`pendingCode`/`clearPendingCode`) by delegation, so a test composition that
+simulates delivery failures still supports ADR-14's read.
 
-**Interface.** `createFailingDelivery({failAttempts?, delegate?, route?})` → `{kind, attempts,
-deliver(request)}`.
+**Interface.** `createFailingDelivery({failAttempts?, delegate?, route?})` → `{kind, route, attempts,
+deliver(request), pendingCode?, clearPendingCode?}`.
 
 **Depends on / must never do.** Depends on the delivery port's shape only. Must never be bound in
 the release composition and never be reachable through a route (ES-6).
@@ -878,8 +922,7 @@ to `already_voted` (ADR-2 step 6).
 **Implementation.** `insert` maps a foreign-key rejection to `{conflict: 'reference'}`;
 `countByOption` is a `LEFT JOIN` from the form's options to the ballots, so an option with no ballots
 is returned with a zero count and the order is the presentation order. The who-voted repository
-offers the duplicate pre-check (`exists`) and the guard insert (`insert`, unique rejection →
-`duplicate`). No update or delete statement exists, and the schema's triggers would refuse one.
+offers the duplicate pre-check (`exists`) and the guard insert (`insert`, unique rejection — `duplicate`). No update or delete statement exists, and the schema's triggers would refuse one.
 
 **Interface.** `createBallotStore(connection) → {insert, countByOption}`;
 `createBallotRightStore(connection) → {exists, insert}`.
@@ -961,38 +1004,74 @@ event, and never copy personal data.
 
 ---
 
+### 6.16 `infrastructure/pending-code-simulated.js` — the pending-code provider port view
+
+**Purpose.** Expose the simulated delivery adapter's transient pending-code memory as a port the
+application can ask for the caller's own current code (ADR-14).
+
+**Design rationale.** ADR-14 requires the pending simulated code to be supplied by the delivery
+adapter that delivered it, not stored as a second copy, and requires the release composition to have
+"no binding" that can return a plaintext code. A small provider module is that binding: it exists
+only when the bound delivery adapter is the simulated one (directly, or as a failing test adapter's
+delegate) and the route is `simulated`; the release adapter has no such memory, the factory returns
+`undefined`, and the composition then binds nothing and selects the release sign-in-state shape. The
+absence is therefore structural, not a conditional in the application or the serializer.
+
+**Implementation.** `createSimulatedPendingCodeProvider(delivery)` returns `undefined` unless
+`delivery.route === 'simulated'` and the adapter has `pendingCode`/`clearPendingCode`; otherwise it
+returns a frozen object with `kind: 'simulated-pending-code'`, `route`, `pendingCode(signInRef)` and
+`clearPendingCode(signInRef)` delegating to the adapter.
+
+**Interface.** `createSimulatedPendingCodeProvider(delivery) — provider|undefined`.
+
+**Depends on / must never do.** Depends on the delivery port's shape only. Must never persist a code,
+never return a code for a sign-in other than the one whose reference it was asked about, and never be
+bound by the release delivery route.
+
+**Tests.** Planned: the verifier's `tests/route/sign-in-state.test.js` (simulated shape, scoping and
+the release-absence check).
+
+---
+
 ## 7. Presentation layer (`web`)
 
 The presentation layer parses a request, resolves the session reference, calls one application
 operation and renders the result or the refusal. It contains no business rule, no store access, no
 clock, no delivery call and no refusal decision (ADR-5).
 
-### 7.1 `web/server.js` — the HTTP server
+### 7.1 `web/server.js` — the HTTP server and the static client
 
-**Purpose.** The Node HTTP server: route dispatch, request-body reading, cookie parsing and setting,
-and the two response envelopes.
+**Purpose.** The Node HTTP server: route dispatch for the JSON API, static serving of the browser
+client with a deep-link fallback, request-body reading, cookie parsing and setting, and the two
+response envelopes.
 
 **Design rationale.** The brief permits one runtime dependency (`express`); the routing surface is
-15 routes, so `node:http` is used and the deliverable has no install step. Keeping the transport
-concerns here means the application never sees a request or a cookie. Two envelopes are the whole
-contract: `{refusal: "<code>"}` for a refusal with the documented status, and
-`{transport_error: "<kind>", message}` for a transport problem (C-4, C-5). Requests are handled
+16 API operations plus static files, so `node:http` is used and the deliverable has no install step.
+Keeping the transport concerns here means the application never sees a request or a cookie. Two
+envelopes are the whole contract: `{refusal: "<code>"}` for a refusal with the documented status, and
+`{transport_error: "<kind>", message}` for a transport problem (C-4, C-5). Serving the client from
+the same process is what keeps "one command runs the whole system" true, and serving the shell for an
+extensionless path is what makes a deep link (`/forms/{ref}`) work on reload. Requests are handled
 concurrently, which the concurrency arrangement (C-11) requires.
 
-**Implementation.** `createWebServer({routes, host, port})` returns `{port, start, stop}`. The
-listener finds the route by method and path (a path match with the wrong method returns 405 with the
-allowed methods), reads a JSON body for body methods, parses the session cookie, calls the handler,
-and writes JSON with `Cache-Control: no-store`; a refusal sets the session cookie only when the
-operation established one (the delivery-failure path). A `TransportError` is written with its own
-status and kind; any other error is a 500 `system_fault` and is logged server-side. `stop` closes
-the listener and drops idle keep-alive sockets.
+**Implementation.** `createWebServer({routes, host, port, clientDirectory, clientBoot})` returns
+`{port, start, stop}`. Requests under `/api/` (or exactly `/api`) go through the route table exactly
+as before (unknown route — `unknown_route` 404, wrong method — `method_not_allowed` 405). Every other
+GET is resolved against the client directory: `/assets/boot.js` is generated from the composition's
+client timer binding (`window.__ELECTION_BOOT__ = {"timer": …}`; release = real timer, test
+composition may freeze it — C-13 item 5); a file path is served with its content type; an
+extensionless path is a client route and gets `index.html` (the shell); a missing file is
+`unknown_route` 404; a path escaping the client directory is refused. Everything is
+`Cache-Control: no-store`. A `TransportError` is written with its own status and kind; any other error
+is a 500 `system_fault` and is logged server-side. `stop` closes the listener and drops idle
+keep-alive sockets.
 
-**Interface.** `createWebServer({routes, host?, port?}) → {port, start(), stop()}`.
+**Interface.** `createWebServer({routes, host?, port?, clientDirectory?, clientBoot?}) → {port, start(), stop()}`.
 
-**Depends on / must never do.** Depends on `node:http` and `web/wire.js`. Must never call an
-application operation other than through the route table, never decide a refusal, and never expose
-a seam (no route reads the clock, selects a delivery outcome, pauses a transaction or reads the
-store).
+**Depends on / must never do.** Depends on `node:http`, `node:fs/promises`, `node:path` and
+`web/wire.js`. Must never call an application operation other than through the route table, never
+decide a refusal, and never expose a seam (no route reads the clock, selects a delivery outcome,
+pauses a transaction or reads the store).
 
 **Tests.** Planned: every HTTP-level criterion exercises this module; C-4, C-5, C-15 and C-18 are
 its own arrangements.
@@ -1007,15 +1086,16 @@ Keeping the table in one file means `docs/08-api.md` can be checked against it r
 that no handler can reach a repository (it receives only the operations object). The refusal-to-
 status mapping is documented here once; the code is carried through unchanged (C-4).
 
-**Implementation.** Fifteen routes for the operations of `docs/08-api.md`. `REFUSAL_STATUS` maps each
-of the sixteen codes to its documented HTTP status; a code missing from the table is a defect and is
-surfaced as a fault. Body validation is delegated to `web/wire.js`; the application's result is
+**Implementation.** Sixteen API routes for the operations of `docs/08-api.md`. `REFUSAL_STATUS` maps
+each of the sixteen codes to its documented HTTP status; a code missing from the table is a defect and
+is surfaced as a fault. Body validation is delegated to `web/wire.js`; the application's result is
 rendered as a success body (status 200 or 201), a refusal body with its status, or a transport-level
 input error (the one application result with no refusal code). Success bodies never contain a
-refusal field; a refusal body never contains success fields.
+refusal field; a refusal body never contains success fields. The sign-in-state response shape is not
+chosen here: `createRoutes` receives the serializer selected by composition (release shape by
+default, simulated shape when the pending-code provider is bound — ADR-14).
 
-**Interface.** `REFUSAL_STATUS` — frozen record; `createRoutes(operations) → route[]`, where each
-route is `{method, pattern, handle({body, params, sessionRef})}`.
+**Interface.** `REFUSAL_STATUS` → frozen record; `createRoutes(operations, {signInState?}) — route[]`, where each route is `{method, pattern, handle({body, params, sessionRef})}`.
 
 **Depends on / must never do.** Depends on `web/wire.js` and `web/serialize.js`. Must never reach a
 store, clock, delivery adapter or domain module, and must never change a refusal code or invent a
@@ -1060,21 +1140,47 @@ formats.
 **Design rationale.** The application returns instants as epoch milliseconds (the domain value type);
 the wire uses ISO-8601 UTC text (C-3). Keeping the conversion in one module means a response field is
 renamed or dropped in one place only, and the count and form shapes the tests read are visible
-together. The phrase "the interface wording" does not appear here: the server returns codes and
-facts, and the UX design owns every sentence the client shows (the UX document does not exist in this
-increment).
+together. "The interface wording" does not appear here: the server returns codes and facts, and the
+client's message register (`src/web/assets/messages.js`) owns every sentence a person reads.
 
 **Implementation.** `formView` renders a form view (instants as text, the phase, `remaining_ms` and
 the options); `formList` renders the selection list (name, instants, phase — no countdown value);
 `countRows` renders the per-option aggregate rows.
 
-**Interface.** `formView(view) → object`; `formList(forms) → {forms}`; `countRows(rows) → object[]`.
+**Interface.** `formView(view) — object`; `formList(forms) → {forms}`; `countRows(rows) — object[]`.
 
 **Depends on / must never do.** Depends on `web/wire.js`. Must never compute a phase, a count or a
 mask; those values arrive already decided.
 
 **Tests.** Planned: C-13's data items (`phase`, `remaining_ms`, counts) and TST-33 for the masked
 phone value that passes through unchanged; the rendering itself is the client's.
+
+### 7.5 `web/sign-in-state.js` — the sign-in-state read's two response shapes
+
+**Purpose.** The two declared response shapes of the sign-in-state read (ADR-13, ADR-14): a release
+shape with no `pending_code` member and a simulated shape with it.
+
+**Design rationale.** ADR-14 requires the release composition to have no value, no member and no
+binding that can expose a pending simulated code. One shared serializer with a conditional member
+would make the absence something an implementer has to remember; two separate factories make it a
+property of composition. The release shape contains no code path that could produce the member and
+is the default when no serializer is supplied, so a caller that does not decide gets the safe shape.
+
+**Implementation.** `createReleaseSignInStateSerializer()` returns a function rendering
+`{administrator: {signed_in}, voter: {state, masked_phone, delivery_state}, delivery_mode}`.
+`createSimulatedSignInStateSerializer()` returns the same shape plus `pending_code` (the string the
+application obtained from the pending-code provider, else `null`). Neither shape contains the
+sign-in reference or an account reference.
+
+**Interface.** `createReleaseSignInStateSerializer() — (data) => object`;
+`createSimulatedSignInStateSerializer() — (data) => object`.
+
+**Depends on / must never do.** Depends on nothing. Must never add the sign-in reference, an account
+reference, a ballot value or another subject's state; the release shape must never gain a
+`pending_code` member.
+
+**Tests.** Planned: the verifier's `tests/route/sign-in-state.test.js` (both shapes and the forbidden
+members).
 
 ---
 
@@ -1093,12 +1199,16 @@ startup rather than at the first sign-in.
 
 **Implementation.** `loadConfig(environment)` returns the store path, host, port, delivery route and
 (depending on the route) the SMS account/token/from/template/endpoint. `resolveStorePath` is the
-single store-path rule, shared with provisioning. The development defaults are
-`data/election.sqlite`, `127.0.0.1`, port 3000 and the simulated delivery route.
+single store-path rule, shared with provisioning. `resolveClientDirectory` is the single client-path
+rule: it defaults to `src/web/` resolved from this module's URL (so the command works from any
+working directory) and `ELECTION_CLIENT_DIR` overrides it. The development defaults are
+`data/election.sqlite`, `127.0.0.1`, port 3000, the simulated delivery route and the delivered
+`src/web/` directory.
 
-**Interface.** `loadConfig(environment?) → config`; `resolveStorePath(environment?) → string`.
+**Interface.** `loadConfig(environment?) — config`; `resolveStorePath(environment?) — string`;
+`resolveClientDirectory(environment?) — string`.
 
-**Depends on / must never do.** Depends on nothing. Must never contain a secret or a production
+**Depends on / must never do.** Depends on `node:url`. Must never contain a secret or a production
 credential default, and must never be readable through the interface.
 
 **Tests.** Planned: C-19 (the binding report) and TST-26 (the release route).
@@ -1115,14 +1225,22 @@ composition and the test composition, which is what stops the tests from exercis
 the customer does not get. The binding report is the release-configuration read of C-19.
 
 **Implementation.** `createSystem(bindings)` creates the store, binds the clock, random source,
-delivery adapter and observer (defaults: system clock, secure random, simulated delivery, no-op
-observer), builds the five operation groups, builds the route table and the HTTP server, and returns
-`{bindings, handles, port, start, stop}`. `startSystem` composes and starts. There is no argument
-that changes a business rule; only the adapters are substitutable.
+delivery adapter, observer and client timer (defaults: system clock, secure random, simulated
+delivery, no-op observer, real client timer), and derives two bindings so a caller cannot forget
+them: the pending-code provider from the delivery adapter (present only for the simulated route, and
+then the simulated sign-in-state shape; otherwise the release shape — ADR-14) and the client
+directory (`bindings.client.directory` or the `src/web/` default). It builds the five operation
+groups, the route table with the selected serializer, and the web server with the client boot
+binding, and returns `{bindings, handles, port, start, stop}`. `startSystem` composes and starts.
+There is no argument that changes a business rule; only the adapters and the client timer binding are
+substitutable.
 
-**Interface.** `createSystem({store: {path}, http?, clock?, randomSource?, delivery?, observer?,
-mode?}) → system`; `startSystem(bindings) → Promise<system>`. `system`:
-`{bindings, handles: {clock, randomSource, delivery, observer, store}, port, start(), stop()}`.
+**Interface.** `createSystem({store: {path}, http?, client?: {directory?, timer?: {mode: 'real'} |
+{mode: 'frozen', nowMs}}, clock?, randomSource?, delivery?, observer?, mode?}) — system`;
+`startSystem(bindings) — Promise<system>`. `system`:
+`{bindings, handles: {clock, randomSource, delivery, observer, store, pendingCodeProvider}, port,
+start(), stop()}`. The binding report includes `client: {directory, timer}` and
+`pendingCode: 'simulated' | 'none'` (ADR-14's configuration check).
 
 **Depends on / must never do.** Depends on every layer by design. Must never contain a business rule,
 and must never be reachable through the delivered interface.
@@ -1141,10 +1259,12 @@ is the documented configuration read; `node src/main.js --check-bindings` prints
 a store or a socket.
 
 **Implementation.** `describeReleaseBindings(environment)` returns `{mode: 'release', store, http,
-clock: 'system', randomSource: 'secure', delivery: <route>, observer: 'noop'}`.
-`createReleaseSystem(environment)` builds the delivery adapter from the route (simulated before
-release, the Twilio-shaped release adapter at release) and calls `createSystem` with the release
-adapters only.
+client: {directory, timer: 'real'}, clock: 'system', randomSource: 'secure', delivery: <route>,
+observer: 'noop', pendingCode: <'none'|'simulated'>}`. The `pendingCode` field is the ADR-14
+configuration check: `none` at the release route (no value, no member, no binding), `simulated` on
+the pre-release simulated route. `createReleaseSystem(environment)` builds the delivery adapter and
+the client directory from the route and configuration (simulated before release, the Twilio-shaped
+release adapter at release) and calls `createSystem` with the release adapters only.
 
 **Interface.** `describeReleaseBindings(environment?) → object`; `createReleaseSystem(environment?)
 → system`.
@@ -1166,7 +1286,8 @@ store, stopped and started again against the same path for the durability arrang
 
 **Implementation.** Top-level-await ESM. `--check-bindings` prints the release binding report and
 exits. Otherwise it composes and starts the release system, prints the listening address and the
-binding report, and stops cleanly on `SIGINT`/`SIGTERM`. Configuration comes from the environment
+binding report, and stops cleanly on `SIGINT`/`SIGTERM`. The listener serves both the JSON API and the
+browser client, so this one command runs the whole system; configuration comes from the environment
 (see `src/server/README.md`).
 
 **Interface.** A command: `node src/main.js [--check-bindings]`.
@@ -1210,7 +1331,7 @@ C-20).
 
 | Item | Provided by | Where it is documented |
 |---|---|---|
-| **C-1** programmatic composition entry point | `composition/create-system.js`: `createSystem(bindings)` / `startSystem(bindings)`, returning `{bindings, handles, port, start, stop}` | `src/server/README.md`; this document §8.2 |
+| **C-1** programmatic composition entry point | `composition/create-system.js`: `createSystem(bindings)` / `startSystem(bindings)`, returning `{bindings, handles, port, start, stop}`; the bindings include the store path, the client directory and the client timer (real or frozen) | `src/server/README.md`; this document §8.2 |
 | **C-2** injectable clock | `infrastructure/clock.js`: `createControllableClock()` with `set`, `advance`, `read`; bound through `createSystem({clock})`. Every operation samples once at its start; the domain cannot read a clock | §6.2 |
 | **C-3** machine-readable instants through the delivered operations | Creation and closing-time operations accept ISO-8601 UTC text; the form view returns `opens_at`, `closes_at` and `remaining_ms` in the same representation | `docs/08-api.md` |
 | **C-4** refusal channel with the exact code | `web/routes.js` `REFUSAL_STATUS` and the `{refusal: "<code>"}` envelope; no layer transforms a code | `docs/08-api.md` §2 |
@@ -1222,14 +1343,14 @@ C-20).
 | **C-10** per-test isolation | Each test creates its own store file under a temporary directory and passes `store.path` to `startSystem`; no test depends on another. **Limit:** the store is always a file — SQLite's `:memory:` database is private to one connection, which would make C-8 (inspect the same file) and C-11 (two concurrent paused transactions) impossible. C-10 explicitly allows a temporary file; this deviation from "in memory as the default" is reported | §9.1 |
 | **C-11** concurrent requests with a pausable transaction boundary | Concurrent HTTP handlers + `infrastructure/observer.js` `createPausableObserver({pauseOn})`; pause points: cast = after every refusal pre-check, before the first write; delete = after the ballot count, before the delete. The observer records holds and release times, and the event carries the attempt number so retries do not pause | §6.7, §5.5, §5.7; `docs/04-architecture.md` §7 ES-2; ADR-12 |
 | **C-12** stop and start with records preserved | `system.stop()` then a new `startSystem` against the same file path; WAL + `synchronous = FULL`; schema creation is idempotent and never resets | §6.10; `src/server/README.md` |
-| **C-13** interface observation hooks, display granularity, freezable client timer | **Partially provided.** The server provides the machine-readable values the hooks observe: `phase`, `remaining_ms` (null before opening, positive while open, `0` from the closing instant), counts, and the masked phone in JSON. The rendered countdown, the display hook and the freezable client timer are client-side and belong to the later client increment. `docs/06-ux-design.md` (delivered during this increment) now fixes the display granularity at one second (§4.1) and the rendered values the client must expose; **the client half is not provided in this round** | `docs/08-api.md`; `docs/06-ux-design.md` §4.1; reported in §10 |
-| **C-14** complete machine-checkable surface registers | **Provided for the server.** `docs/08-api.md` lists every operation, its request and success shape and every refusal it can return; the route table and status map are the implementation's register. The UX message register is `docs/06-ux-design.md` §4.2 (delivered during this increment); the audit that checks the two registers against a built client is a later round's | `docs/08-api.md` §7; `docs/06-ux-design.md` §4.2 |
+| **C-13** interface observation hooks, display granularity, freezable client timer | **Provided by the client.** Documented `data-observation` hooks on the rendered values: phase (`data-phase`), countdown (`data-served-remaining-ms`, `data-displayed-seconds`, `data-render-granularity-ms="1000"`, rendered text), counts (per option, `data-option-ref`/`data-count`), masked phone (rendered text), pending code (simulated only). Display granularity is one second and refresh cadence 1,000 ms (`docs/06-ux-design.md` §4.1). The client timer is a composition binding: the release composition serves the real `performance.now` timer, and `createSystem({client: {timer: {mode: 'frozen', nowMs}}})` serves a frozen timer in the test composition (no customer-reachable control). Hooks are on the same elements the interface renders — no hidden test elements | `docs/08-api.md` §5; `src/web/assets/countdown.js`, `../format.js`; `../pages-public.js` |
+| **C-14** complete machine-checkable surface registers | **Provided.** `docs/08-api.md` lists all sixteen operations with request/success shapes and every refusal, both sign-in-state shapes, and the client observation hooks; `src/web/assets/messages.js` is the finite message register with a stable identifier per message (transcribed from `docs/06-ux-design.md` §4.2/§5). The verifier's TST-44 reads `docs/08-api.md`; the message audit reads the register module | `docs/08-api.md` §3, §4.16, §5, §8; §11.2 below |
 | **C-15** form view without a completed sign-in | `GET /api/forms/{form_ref}` and `GET /api/forms` have no sign-in gate | `docs/08-api.md` |
-| **C-16** zero rendering at the closing instant | The form view returns `phase: "closed"` and `remaining_ms: 0` at exactly the closing instant (ADR-3 makes that instant closed); the client's obligation not to omit the zero state is a UX item | `docs/08-api.md` |
+| **C-16** zero rendering at the closing instant | The form view returns `phase: "closed"` and `remaining_ms: 0` at exactly the closing instant (ADR-3 makes that instant closed). The client renders `00:00:00` for at least one tick at the instant the countdown reaches zero, then performs the one documented re-request; the closed state itself carries no countdown value (`docs/06-ux-design.md` §4.1). This divergence between C-16 and UX §4.1 is recorded in §11.13 | `docs/08-api.md` §5; §11.13 |
 | **C-17** opaque identifiers and unknown-reference behaviour | Identifiers are 32 lower-case hex characters from `node:crypto`; an unknown form reference returns `form_not_found`, an unknown option reference returns `invalid_option`, an unknown phone number returns `account_not_found`, and a well-formed unknown sign-in reference on re-issue returns a transport-level `input_error` (no refusal code is defined for it) | `docs/08-api.md` |
 | **C-18** complete interface reference the tests can call | `docs/08-api.md`: addressing, cookie behaviour, request shapes, success fields, refusal sets, status mapping | `docs/08-api.md` |
 | **C-19** release composition containing only release adapters | `composition/release.js`: no test binding can enter; `describeReleaseBindings` and `node src/main.js --check-bindings` report the bindings | §8.3, §8.4 |
-| **C-20** no seam reachable through the delivered interface | No route reads or sets the clock, selects a delivery outcome, pauses or orders a transaction, reads the store or reveals a sign-in code at release; the release composition has no such binding to reach | `docs/08-api.md` §6 |
+| **C-20** no seam reachable through the delivered interface | No server route and no client screen reads or sets the clock, selects a delivery outcome, pauses or orders a transaction, reads the store, or reveals a sign-in code at release; the frozen client timer exists only in a test composition's served boot binding, never in the release one; the release composition has no such binding to reach | `docs/08-api.md` §5, §7 |
 
 ### 9.1 The one arrangement that is provided differently than the constraint describes
 
@@ -1280,34 +1401,375 @@ Two honest categories.
 | `domain/values.js` | Not covered directly; its shapes are exercised by the unknown-reference and identifier assertions (C-17) |
 | `application/ports.js` | Not covered directly; it is the contract every operation and adapter test depends on |
 | `web/serialize.js` | Not covered directly; its output is what the interface-evidence criteria read |
+| `web/sign-in-state.js` | Covered by the verifier's `tests/route/sign-in-state.test.js` (both shapes and the forbidden members) |
+| `infrastructure/pending-code-simulated.js` | Covered by the same route test (simulated shape, scoping, release absence) |
 | `composition/create-system.js` | Not covered as a criterion; every integration test uses it (C-1) |
 | `composition/config.js` | Covered indirectly by the release-binding check (C-19) and TST-26 |
 | `web/wire.js`, `web/server.js`, `web/routes.js` | Covered by every endpoint-level criterion and by C-3, C-4, C-5, C-15, C-18, C-20 — there is no separate unit test planned |
 | `infrastructure/credential-verifier.js` | Covered by TST-8 (administrator sign-in) and C-9 (provisioning) |
 | `domain/refusals.js` | Covered indirectly by every refusal assertion |
+| Client modules (`src/web/assets/*.js`) | The verifier's browser-evidence script (`process/build/ui-shots.mjs`) drives the delivered client in a headless browser and asserts each screen state before capturing it; the verifier's suite also has HTTP-level end-to-end journeys (`tests/e2e/`). There is no unit test for the client's DOM rendering |
 
-### 10.1 Interface gaps found when `docs/06-ux-design.md` arrived during this increment
+### 10.1 The two interface gaps found last round are closed
 
-`docs/06-ux-design.md` was written by `dg-ux` while this increment was being implemented. It is a
-client design, so it does not change the server's delivered behaviour, but it depends on two things
-the delivered surface does not provide. Both are **interface questions, not implementation
-decisions**, so they are escalated to `dg-design` rather than invented here:
+Last round this document recorded two gaps (`docs/06-ux-design.md` D-15 and D-12): the client could
+not read its own sign-in state, and it could not obtain a re-issued simulated code. Both were
+escalated instead of invented, and both are now settled by decision record: **ADR-13** adds
+`GET /api/sign-in-state` (operation 16), and **ADR-14** adds the simulated-only `pending_code`
+member supplied by the delivery adapter's transient memory. The implementation follows both, and
+`docs/08-api.md` §4.16 documents the two shapes. The remaining points where the UX design and the
+architecture differ are recorded in §11.13 rather than hidden.
 
-1. **Reading the requester's own sign-in state (D-15, the session bar on every screen).** The
-   design assumes the interface can render whether the browser is signed in, and as which kind of
-   subject. The server's cookie is an opaque reference and no delivered operation reports the
-   subject it resolves to; the sign-in operations are the only place the subject is established.
-   The UX design records this itself as a boundary question (E-4, ES-1) and a session model is
-   escalated there; a session-state read would be a new capability, which `docs/04-architecture.md`
-   §5.1 does not list.
-2. **Re-fetching the pending simulated sign-in code (D-12, S3 after a re-issue).** The UX copy for
-   `code_delivery_failed` tells the voter that when the code is re-issued they can reload the page
-   to see the new code. The only operation that returns a code in the simulated composition is the
-   sign-in start, which creates a new sign-in and a new code; there is no operation that reports the
-   current pending code for an existing sign-in. Providing one would be a new capability (and in the
-   release composition it must not exist at all), so it needs a design decision before the client
-   increment can implement that screen state.
+---
 
-Neither gap blocks the server deliverable or its own acceptance criteria. They are recorded so the
-client increment starts from a decided interface rather than a guess, and so the gate sees them as
-findings rather than as omissions.
+## 11. The browser client (`src/web/`)
+
+The client is the deliverable the lead's round instruction names: native ES modules and the DOM,
+served by the same server process, with **no build step, no bundler and no framework**. A framework
+was not needed: the ten screens are fetch — render — native form events, and a dependency would add
+an install step and a debugging surface nobody in the group owns. `src/web/index.html` is the shell
+(skip link, banner, `main`); the router renders one page template at a time from the six JSON reads.
+
+The client **contains no business rule and no refusal decision**: the sign-in state is a display
+input, a refusal is the server's code carried through unchanged, and every screen action is an
+operation the server still authorises (ADR-5; architecture §2.7). It renders only datums the client
+design's §3.1 allows, and it never shows a full phone number, an account or ballot reference, a
+who-voted state, a count cut other than per option, or a test control.
+
+### 11.1 Module: the client shell and router — `src/web/assets/app.js`
+
+**Purpose.** Boot the client from the served boot binding, build the layout (skip link, banner with
+the session bar, `main`), route the ten documented URLs with the History API, fetch the caller's own
+sign-in state before each page, and own `navigate`/`remount`/`refreshSession`/`onLeave`.
+
+**Design rationale.** One router and one layout keep the P-1/P-2/P-3 patterns identical on every
+screen and put the focus rule in one place (the h1 receives focus after navigation). Fetching the
+sign-in state once per navigation is what makes the session bar truthful after a reload (ADR-13) and
+keeps the page's signed-in/signed-out states in step with the server.
+
+**Implementation.** Reads `window.__ELECTION_BOOT__` and builds the timer; routes to the public or
+administrator page modules; on an unknown route renders S10 "Page not found"; on a render exception
+renders the transport-failure page rather than a blank screen; intercepts internal link clicks and
+handles `popstate`; stops the previous page's countdown through `onLeave`.
+
+**Interface.** Exposes nothing to other modules; it imports the page modules, `api.js`,
+`countdown.js`, `dom.js`, `messages.js` and `ui.js`. The documented observation configuration is
+exposed as `window.__ELECTION_CLIENT_OBSERVATION__ = {timerMode, renderGranularityMs}`.
+
+**Depends on / must never do.** May use the browser platform and the APIs in `api.js`; must never
+decide a refusal or a phase, never read the store, never hold a session value that the server did not
+return, and never import a server module.
+
+**Tests.** The verifier's browser-evidence script (`process/build/ui-shots.mjs`) and HTTP-level
+end-to-end tests (`tests/e2e/`); the observable hooks are listed in `docs/08-api.md` §5.
+
+### 11.2 Module: the client message register — `src/web/assets/messages.js`
+
+**Purpose.** Hold every user-visible string the client shows, with a stable message identifier, and
+transcribe the UX design's wording exactly: the 19 refusal-message rows of §4.2, the phase statements
+of P-4, the honesty copy of §5.2/§5.3, the session bar, loading/empty/transport copy, the status
+template and the confirmation text.
+
+**Design rationale.** AC-28.1 and AC-33.1 quantify over "every message the interface shows", so the
+register must be finite and in one place (C-14). The refusal code is the mapping key and the wording
+is the design's: keeping the table in a pure-data module means the message audit can import it in
+Node, a message cannot drift in a render function, and the honesty wording has exactly one home.
+
+**Implementation.** A frozen object per context: `REFUSAL_MESSAGES` keyed by code (with context keys
+for `not_signed_in`, `code_delivery_failed`, `form_closed`), `PHASE_MESSAGES`, `HONESTY`,
+`SESSION_BAR`, `LOADING`, `EMPTY`, `TRANSPORT`, `INPUT_ERRORS`, `STATUS_PAGE`, `CONFIRMATION`,
+`CAST_REVIEW`. Each message carries `id` and `text`; the one template message (`form_not_open`) has
+placeholders. The UX document names messages by code and does not carry identifiers; the register
+adds them — a gap for `dg-ux` at the audit round (§11.13).
+
+**Interface.** The named exports above; pure data, no imports.
+
+**Depends on / must never do.** Depends on nothing (importable in Node). Must never paraphrase the
+design's wording, never add a message the UX design does not define, and never put a raw refusal code
+into text shown to a person.
+
+**Tests.** The verifier's message audit (TST-28) reads this module and `docs/06-ux-design.md` §4.2;
+the positive phone-verification claim patterns are asserted against these strings.
+
+### 11.3 Module: the client API wrapper — `src/web/assets/api.js`
+
+**Purpose.** One `fetch` wrapper over the JSON interface: send a request, parse the response, return
+`{ok, body}` / `{ok: false, refusal}` / `{ok: false, transport}`.
+
+**Design rationale.** Keeping HTTP and parsing in one module means the pages never see a raw response
+and the refusal channel is handled the same way everywhere (C-4): the code is passed through
+unchanged, a transport problem is distinguished from a refusal, and no page invents an outcome.
+
+**Implementation.** `requestJson(method, path, body)` with a `fetch` catch as transport failure; one
+named function per delivered operation. Cookies are the browser's job (`HttpOnly`, same origin).
+
+**Interface.** `api.signInState`, `api.signInAdministrator`, `api.startVoterSignIn`,
+`api.completeVoterSignIn`, `api.listForms`, `api.viewForm`, `api.createForm`, `api.changeOptions`,
+`api.changeClosingTime`, `api.deleteForm`, `api.castBallot`, `api.liveCount`, `api.finalCount`,
+`api.createAccount`, `api.failedSignIns`, `api.reissueCode`.
+
+**Depends on / must never do.** Depends on the browser `fetch`; must never decide a refusal, retry
+silently, or send an account identifier the interface does not accept.
+
+**Tests.** Exercised by every browser-evidence step and by the HTTP-level end-to-end tests; no
+separate unit test planned.
+
+### 11.4 Module: the client formatting helpers — `src/web/assets/format.js`
+
+**Purpose.** Pure formatting: the countdown clock (`HH:MM:SS`, `D days, HH:MM:SS`), the fixed-time
+format `D MMM YYYY, HH:MM:SS (Zone)` with the viewer's zone, the `datetime-local` conversion, the
+displayed-seconds rule and the masked value passthrough.
+
+**Design rationale.** The countdown and date formats are the interface-evidenced criteria's object
+(FR-16, C-13 item 4), so they are pure functions with one implementation, importable in Node, rather
+than string building scattered through the screens. The display granularity (one second) and the
+masked value rule are stated there once.
+
+**Implementation.** `displayedSeconds` floors and clamps at zero; `formatCountdown` renders the two
+documented formats; `formatInstant` renders the documented zone-labelled form; `toDateTimeLocalValue`
+and `fromDateTimeLocalValue` convert between the viewer's zone and the wire's ISO UTC instant;
+`displayMaskedPhone` passes the application's masked value through unchanged (presentation never
+re-masks — ADR-5).
+
+**Interface.** `RENDER_GRANULARITY_MS`, `displayedSeconds`, `formatCountdown`, `viewerZoneLabel`,
+`formatInstant`, `formatInstantWithZone`, `toDateTimeLocalValue`, `fromDateTimeLocalValue`,
+`displayMaskedPhone`, `maskedPhoneTail`. Pure; no imports; importable in Node.
+
+**Depends on / must never do.** Depends on nothing. Must never format a zone-less time, never render
+a raw ISO string, and never compute a mask.
+
+**Tests.** The countdown/date format assertions of the browser-evidence script; no separate unit test
+planned.
+
+### 11.5 Module: the client countdown — `src/web/assets/countdown.js`
+
+**Purpose.** Implement §4.1: anchor on the server's remaining interval and the timer source, recompute
+once per second without accumulating error, clamp at zero, call `onZero` once.
+
+**Design rationale.** C-13 item 5 requires an injectable timer so a browser script can observe the
+countdown at the render instant without racing a running timer; making the timer a composition-
+provided binding (served in `/assets/boot.js`) keeps the release composition real and prevents a
+customer from controlling it. The controller is DOM-free so the arithmetic is testable in Node.
+
+**Implementation.** `createRealTimer()` (`performance.now`), `createFrozenTimer(nowMs)` and
+`timerFromBoot(boot)`; `createCountdown({servedRemainingMs, timer, onTick, onZero, granularityMs})`
+returns `{read, start, stop, reanchor}`. The page exposes the served and displayed values through the
+documented hooks and performs the §4.1 one-tick zero — one re-request behaviour.
+
+**Interface.** `createRealTimer`, `createFrozenTimer`, `timerFromBoot`, `createCountdown`.
+
+**Depends on / must never do.** Depends on `format.js`. Must never read the server clock, never claim
+the countdown is the authority, never show a negative or a positive value after zero, and never use a
+test timer in the release composition.
+
+**Tests.** C-13's countdown criteria (TST-15, TST-16, TST-20, C-16) through the browser-evidence
+hooks; the pure arithmetic is importable in Node.
+
+### 11.6 Module: the client DOM helpers — `src/web/assets/dom.js`
+
+**Purpose.** `el(tag, properties, children)`, `replace(container, — `, `text`, `setBusy`,
+`focusElement` → create native elements and set text with `textContent`.
+
+**Design rationale.** Building elements instead of `innerHTML` means a user-supplied value (a form
+name, an account name, a masked number) can never be interpreted as markup. One small helper keeps
+the render functions readable without a framework.
+
+**Interface.** `el`, `replace`, `text`, `setBusy`, `focusElement`.
+
+**Depends on / must never do.** Depends on the DOM only. Must never use `innerHTML`, never set an
+attribute from unvalidated input, and never contain a message string.
+
+**Tests.** Exercised by every browser-evidence step; no separate unit test.
+
+### 11.7 Module: the client shared UI patterns — `src/web/assets/ui.js`
+
+**Purpose.** The fixed patterns of §3.2: session bar (P-1), refusal region (P-5 with the §4.2 rules),
+status region (P-6), note panel (P-7), phase block and badge (P-4), status page (S10),
+administrator-required state (P-11), labelled fields, input errors, the honesty note.
+
+**Design rationale.** The refusal rules are the round's recorded-failure answer: placement at the
+point of action, focus movement, `role="alert"`, association with the causing control, the three-part
+message, and value preservation. Making that one builder means a screen cannot accidentally place a
+refusal somewhere a person has to scroll to find — the archived attempt's 352-pixel failure.
+
+**Implementation.** `refusalRegion` builds `role="alert"` with `tabindex="-1"`, the exact message,
+`data-refusal-code`/`data-message-id`, and for `not_administrator` the new-tab sign-in link; callers
+keep valid values and clear only the two stated exceptions (the administrator secret and the account
+phone number). `phaseBlock`/`phaseBadge` render the phase with text, never colour alone.
+`maskedPhoneValue` renders the masked value as the documented hook element.
+
+**Interface.** `refusalText`, `refusalMessageId`, `refusalRegion`, `focusRefusal`, `statusRegion`,
+`notePanel`, `phaseBlock`, `phaseBadge`, `sessionBar`, `maskedPhoneValue`, `statusPage`, `breadcrumb`,
+`backToForms`, `administratorRequired`, `labelledField`, `inputErrorRegion`, `honestyNote`.
+
+**Depends on / must never do.** Depends on `dom.js`, `format.js`, `messages.js`. Must never invent a
+message, never show a raw refusal code to a person, and never hide an action as a security measure.
+
+**Tests.** The refusal-placement/focus assertions of the browser-evidence script; no separate unit
+test.
+
+### 11.8 Module: the public screens — `src/web/assets/pages-public.js`
+
+**Purpose.** S1 (voting forms list), S2 (form view, ballot, live and final counts), S3 (voter
+sign-in) and S10 (status page).
+
+**Design rationale.** These screens carry the voter's task and the interface-evidenced criteria. They
+are separate from the administrator screens because the public surface and the administrator
+surface have different audiences and different refusals, and because S2 is the one screen that
+combines the countdown, the ballot, the live count and the final count — keeping the order and the
+phase-dependent regions in one render function is what prevents them disagreeing.
+
+**Implementation.** S1 renders the sorted list (name + phase badge; no counts or timestamps) and the
+administrator affordances only when the session says so. S2 renders the phase hook, the countdown
+hook while open, static options outside the open phase, the ballot region (sign-in prompt for a
+non-completed voter; radio fieldset + review + cast + confirmation for a completed one), the
+live-count region for an administrator while open, the final-count region after closing, and the
+administrator's manage link. Refusals are rendered in the region they came from with the exact
+message; `already_voted`, `form_not_open` and `form_closed` are placed in the ballot region. S3
+renders the start state or the code state from the sign-in-state read (masked phone, delivery mode,
+delivery-failure message, simulated code panel from `pending_code`), the honesty note, the
+replacement warning and the already-signed-in state. S10 renders the status template.
+
+**Interface.** `renderList`, `renderForm`, `renderSignIn`, `renderStatusPage` → each
+`async (ctx, — → {title, node}`.
+
+**Depends on / must never do.** Depends on `countdown.js`, `dom.js`, `format.js`, `messages.js`,
+`ui.js` and the API via the context. Must never show the live count to a non-administrator, never
+show the final count before closing, never render a full phone number or a ballot/user reference,
+never display a countdown value before opening, never claim the countdown closes the form, and never
+decide a refusal locally.
+
+**Tests.** The verifier's browser-evidence script (S1/S2/S3 states) and the HTTP-level end-to-end
+tests; the hooks are documented in `docs/08-api.md` §5.
+
+### 11.9 Module: the administrator screens — `src/web/assets/pages-admin.js`
+
+**Purpose.** S4 (administrator sign-in), S5 (create a voting form), S6 (manage), S7 (delete), S8
+(create a voter account) and S9 (recorded delivery failures), including the shared options editor.
+
+**Design rationale.** The administrator task screens have their own refusals and protections, and the
+options editor must be the same component at creation and in management (§3.8). Keeping them
+together keeps the two stated exceptions to value preservation (the secret cleared after
+`wrong_credentials`, the phone field cleared after `phone_taken`) and the region-scoped refusals in
+one place.
+
+**Implementation.** S4 renders the secret field, refusal with cleared field, already-signed-in state
+and replacement warning. S5 validates name/times/labels as input errors, creates the form, then
+saves the initial options through the change operation, and navigates to S6. S6 renders the phase and
+times read-only, the options region (editor before opening, frozen/closed read-only with the reason),
+the closing-time region (editable while not closed, read-only when closed) and the delete route, with
+region-scoped refusals and success statuses. S7 renders the explanation/warning and the
+`form_has_ballots` handling. S8 renders name/phone, the honesty note, the success panel with the
+masked number only, and the `phone_taken` exception. S9 renders the list, the two-sentence absence
+explanation, re-issue with the simulated/release success message and the re-issue-failure message.
+
+**Interface.** `renderAdministratorSignIn`, `renderFormNew`, `renderFormManage`, `renderFormDelete`,
+`renderAccountNew`, `renderDeliveryFailures` → each `async (ctx, — → {title, node}`; the options
+editor is a private helper of this module.
+
+**Depends on / must never do.** Depends on `dom.js`, `format.js`, `messages.js`, `ui.js` and the API
+via the context. Must never offer an action the server would refuse as though it would work, never
+show a count on the manage screen, never show the sign-in code to the administrator, and never show
+a full phone number as a rendered value (the live input is the one exception).
+
+**Tests.** The verifier's browser-evidence script (administrator states) and the HTTP-level
+end-to-end tests.
+
+### 11.10 Module: the client shell and stylesheet — `src/web/index.html`, `src/web/assets/styles.css`
+
+**Purpose.** The shell document (`lang="en"`, viewport, module script, boot script) and the design
+tokens and component rules of `docs/06-ux-design.md` §6 (colour, type scale, spacing, controls,
+focus treatment, layout).
+
+**Design rationale.** Native controls, one fluid column, no images, no animation, no breakpoints
+(§6.10, §8). Every colour is a design token hex value; the design's contrast computation is the
+design's measurement and this file does not claim conformance — the audit round measures the built
+client.
+
+**Implementation.** CSS custom properties for the palette, type scale and spacing; native
+`button`/`input`/`fieldset`; the two-colour focus ring (`outline` + `inset box-shadow` on filled
+buttons); `role`-less layout classes only; `prefers-color-scheme`, animation and transitions are
+deliberately absent (§8).
+
+**Interface.** Served at `/` (shell) and `/assets/styles.css`; the shell loads `/assets/boot.js` and
+`/assets/app.js`.
+
+**Depends on / must never do.** Depends on nothing. Must never add an image, icon, animation, custom
+widget, `!important` token override (except the focus rules) or a layout breakpoint.
+
+**Tests.** The audit round's stylesheet measurement (contrast, focus, text resize, reflow) is a later
+round's; the browser-evidence script checks rendered states.
+
+### 11.11 The refusal messages and the codes they map
+
+Every refusal in `docs/06-ux-design.md` §4.2 is implemented with the design's exact wording; the
+code is the mapping key and is never shown to a person. The context keys exist because one code has
+different wording in different places.
+
+| Code | Context | Message identifier (`messages.js`) | Screens |
+|---|---|---|---|
+| `not_administrator` | any administrator operation | `refusal.not_administrator` | S2 live count, S5, S6, S7, S8, S9 |
+| `wrong_credentials` | administrator sign-in | `refusal.wrong_credentials` | S4 |
+| `not_signed_in` | ballot | `refusal.not_signed_in.ballot` | S2 |
+| `not_signed_in` | final count | `refusal.not_signed_in.final_count` | S2 |
+| `wrong_sign_in_code` | voter sign-in code step | `refusal.wrong_sign_in_code` | S3 |
+| `code_delivery_failed` | simulated composition | `refusal.code_delivery_failed.simulated` | S3 |
+| `code_delivery_failed` | release composition | `refusal.code_delivery_failed.release` | S3 |
+| `account_not_found` | voter sign-in start | `refusal.account_not_found` | S3 |
+| `form_not_found` | status page / ballot | `refusal.form_not_found` (+ ballot suffix) | S10, S2 |
+| `form_not_open` | ballot | `refusal.form_not_open` | S2 |
+| `form_closed` | ballot | `refusal.form_closed.ballot` | S2 |
+| `form_closed` | closing-time region | `refusal.form_closed.closing_time` | S6 |
+| `form_closed` | options region | `refusal.form_closed.options` | S6 |
+| `invalid_option` | ballot (defensive) | `refusal.invalid_option` | S2 |
+| `multiple_options` | ballot (defensive) | `refusal.multiple_options` | S2 |
+| `already_voted` | ballot | `refusal.already_voted` | S2 |
+| `form_has_ballots` | delete | `refusal.form_has_ballots` | S7 |
+| `options_frozen` | options region | `refusal.options_frozen` | S6 |
+| `phone_taken` | account creation | `refusal.phone_taken` | S8 |
+| `final_count_not_available` | final-count region (defensive) | `refusal.final_count_not_available` | S2 |
+
+The eight refusal rules of §4.2 are implemented literally: (1) the region is rendered immediately
+before the control/region that caused it; (2) no navigation and valid values are kept — the only
+exceptions are the administrator secret after `wrong_credentials` and the phone field after
+`phone_taken`, both stated by the design; (3) the region is focusable (`tabindex="-1"`) and receives
+focus when it appears; (4) it carries `role="alert"` while successes use `role="status"`; (5) the
+causing control gets `aria-describedby` (and `aria-invalid` for a field); (6) the region is adjacent
+to the action, so it is in the viewport; (7) one message per code and context; (8) no claim the
+client cannot verify.
+
+### 11.12 Observation hooks and the display contract
+
+The client exposes the machine-readable hooks the interface-evidenced criteria read — phase,
+countdown served/displayed values and granularity, per-option counts, the rendered masked phone and
+the simulated pending code — documented in `docs/08-api.md` §5 (C-13, C-16). The display granularity
+is one second and the refresh cadence 1,000 ms; the frozen-timer binding is a test composition value
+served in `/assets/boot.js`, never a customer control.
+
+### 11.13 Where the UX design was silent, and what was chosen
+
+1. **The mask glyph.** UX §4.6 renders the mask with the bullet `•`; the application's masked value
+   uses `*` (documented in `docs/08-api.md`, and asserted by the verifier's mask tests). Presentation
+   must not re-mask (ADR-5), so the client renders the value it receives. Recorded for `dg-ux` to
+   align the glyph in the design or the API.
+2. **Message identifiers.** UX §4.2 names messages by code but gives no stable identifier; the
+   client register adds one per message (§11.11). C-14 expects `docs/06-ux-design.md` to carry them;
+   recorded for `dg-ux` at the audit round.
+3. **Server-rendered page statuses.** The UX design was written as if pages were server-rendered
+   (S10 "served with HTTP 404", S5/S7 "HTTP 303", P-8 "the server renders the page"). ADR-13's
+   alternative A3 rejected a server-rendered shell and the architecture is a JSON server plus a
+   browser client, so the shell is served with 200 for every client route and the client renders S10
+   in place; creation/deletion navigate client-side after the JSON success. Recorded for
+   `ca`/`dg-ux`.
+4. **The closed-state countdown.** UX §4.1 says the closed state keeps no countdown value; C-16
+   requires the zero state at the closing instant not to be omitted. The client renders `00:00:00`
+   for one tick when a running countdown reaches zero and then renders the closed state without a
+   countdown (the UX reading); a fresh load at exactly the closing instant shows the closed state.
+   Recorded for `dg-ux`/`dv-verify`.
+5. **Copy not fixed by the design.** A few operational sentences (the "checking the voting form…
+   status, the unknown-route status page text, the administrator-required prompt) are the smallest
+   phrasing consistent with the design's register; they are in `messages.js` and are visible for the
+   audit.
+6. **The selection list's sort.** UX §3.3 says name order with the reference as tie-break; the client
+   sorts by name and then by reference, and never displays the reference.
+

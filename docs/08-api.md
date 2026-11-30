@@ -4,7 +4,7 @@
 |---|---|
 | Document | A7 — the interface reference: every delivered operation, its authentication, its request and success shapes, and every refusal it can return |
 | Version | 1.0 |
-| Status | **Delivered with the first implementation increment.** This is the concrete interface the tests are written from (C-18) and the register the interface audit checks (C-14). The browser client and `docs/06-ux-design.md` are later increments. |
+| Status | **Delivered with the server and client increments.** This is the concrete interface the tests are written from (C-18) and the register the interface audit checks (C-14). The browser client is delivered in `src/web/` and served by the same process (§5). |
 | Prepared by | `dv-impl`, implementer, development group |
 | Prepared for | `dv-verify` (construct every request the acceptance criteria describe), `dg-ux` (the client's interface boundary), `pm` and the reviewers (the A7 gate check) |
 | Input | `docs/04-architecture.md` §2.7 (what may cross), §5 (the command surface), §8 (refusal codes and precedence); `docs/05-data-model.md`; `docs/02-specification.md` §3.0; `docs/03-use-cases.md`; `docs/09b-test-constraints.md` C-3 … C-5, C-13, C-14, C-17, C-18, C-20; `decisions/ADR-4.md` (the delivery boundary), `ADR-7.md` (the sign-in reference in a cookie) |

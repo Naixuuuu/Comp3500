@@ -237,3 +237,113 @@ entries 005–009, `process/00-charter.md` §6, and the glossary.
   message audit are client-increment work.
 - No blocker for the server increment itself.
 
+---
+
+## 2026-11-30 — client increment: the sign-in-state read, the served client, and a route-wiring defect
+
+**Delivered.**
+
+- **The two-decisions read, implemented.** `GET /api/sign-in-state` (operation 16) in both
+  compositions: the release shape has no `pending_code` member and the simulated shape (bound only
+  when the simulated delivery adapter is bound) carries the pending code from the adapter's
+  transient memory. New modules: `src/server/src/infrastructure/pending-code-simulated.js` (the
+  provider port view) and `src/server/src/web/sign-in-state.js` (the two shapes); the simulated
+  adapter gained the transient pending-code memory, the failing adapter passes the view through to
+  its simulated delegate, and the release adapter has no such memory — so the release composition
+  has no value, no member and no binding by construction. The composition entry point derives the
+  provider and the response shape from the bound adapter, and the binding report now includes
+  `pendingCode: "none" | "simulated"` (ADR-14's configuration check; verified for the release route:
+  `delivery: "release", pendingCode: "none"`).
+- **The browser client in `src/web/`** — 9 ES modules, a shell (`index.html`) and a stylesheet:
+  `app.js` (shell, router, session bar, navigation), `api.js`, `messages.js` (the message register
+  with a stable identifier per message), `format.js` (countdown/date formats, display granularity
+  one second), `countdown.js` (anchor + injectable timer), `dom.js`, `ui.js` (the §3.2 patterns
+  including the eight refusal rules), `pages-public.js` (S1, S2, S3, S10) and `pages-admin.js`
+  (S4–S9). No build step, no framework, no dependency. The server serves the client from the same
+  process and serves the shell for extensionless paths so deep links work; the client timer is a
+  composition binding served in `/assets/boot.js` (real in the release composition, frozen only in a
+  test composition).
+- Documentation: `docs/08-api.md` gains operation 16 with **both composition shapes**, the
+  served-client section with the machine-readable observation hooks (C-13) and the documented
+  granularity/cadence, the updated absent-operations list and the register-completeness statement;
+  `docs/07-modules.md` gains the pending-code, sign-in-state-shape and client module sections, the
+  updated C-item answers, and §11 (the browser client, the screens, the refusal-message mapping and
+  the UX/architecture divergences); `src/server/README.md` now describes the one command that runs
+  the whole system, including the client.
+
+**The route-wiring defect found by the live walkthrough — fixed.**
+
+`POST /api/voter/sign-in/start` returned 500 because the operation referenced `sessionRef` while its
+signature destructured only `phoneNumber` and the route passed only `phoneNumber` (the identifier was
+unbound, not merely undefined). The fix decides what the operation actually needs: a new sign-in
+replaces the previous one in the browser, and the replaced sign-in's pending-code display must be
+cleared (ADR-14), so the operation takes `{sessionRef, phoneNumber}` and the route supplies the
+cookie-resolved `sessionRef`. It is used only for that clearing; the account is still found by phone
+number, never by the session.
+
+**Audit across all sixteen routes, because a test that calls the operation directly could not see
+this class of defect.**
+
+1. Static audit (scratch script, not committed): each operation's destructured parameters extracted
+   with `Function.prototype.toString` compared with the keys each route handler passes. 16
+   operations / 16 route calls, zero mismatches after the fix; the only "missing route" is the
+   no-argument `listVotingForms()` call, which is correct.
+2. Live HTTP audit (scratch script, not committed): a real system over real HTTP exercising every
+   route. 37/37 assertions passed, including the previously broken start route, a same-browser
+   replacement start, the new sign-in-state read in started/completed/replaced states, the ballot
+   path, both counts, the failing-delivery → recorded-failure list → re-issue → state-read →
+   completion flow, delete and its refusal, and transport errors.
+
+**Measured (commands run; no line counts, no test counts and no benchmarks are claimed as
+deliverable metrics).**
+
+- `node --test` from the repository root: the verifier's suite passes (it is the verifier's artefact
+  and its count is theirs to report, not mine).
+- Ad-hoc headless-browser check (scratch script outside the repository, deleted after use; **not**
+  the delivered test suite): 32 assertions over the real client in Edge headless over CDP, all
+  passing — S1 list and phases, S2 not-open/no-countdown, open phase hooks (`served` 1800000 ms,
+  `displayed` 1800 s, `00:30:00`, granularity 1000 ms), AC-16.2 decrease over an advanced server
+  clock, S3 pending simulated code from the sign-in-state read, honesty copy, masked phone with the
+  full number absent, completion through the UI, ballot cast through the UI with the confirmation,
+  `already_voted` alert with the exact design message and focus, `wrong_credentials` alert with the
+  cleared secret field, all administrator screens, `phone_taken` alert with the cleared phone field,
+  per-option count hooks, closed state with no countdown, S10 status pages, and the exposed client
+  observation configuration.
+- Release composition check (`describeReleaseBindings` with the release route):
+  `delivery: "release", pendingCode: "none", client: {timer: "real"}, clock: "system",
+  observer: "noop"`.
+- Release command serves shell, deep link, stylesheet, app module, boot binding, JSON API and the two
+  proper 404 shapes.
+
+**Found (design silent/wrong; recorded in `docs/07` §11.13) and escalated in the report.**
+
+- **The mask glyph.** UX §4.6 renders the mask with the bullet `•`; the delivered application value
+  uses `*` (documented in `docs/08` and asserted by the verifier's mask tests). Presentation must not
+  re-mask (ADR-5), so the client renders the value it receives. For `dg-ux`/`dv-verify` to align.
+- **Message identifiers.** UX §4.2 names messages by code but carries no stable identifier; the
+  client register adds one per message (`messages.js`). C-14 expects the identifiers in the design
+  document — recorded for `dg-ux`.
+- **Server-rendered page assumptions.** UX S10 says "served with HTTP 404", S5/S7 say "HTTP 303",
+  P-8 says "the server renders the page". ADR-13's alternative A3 rejected a server-rendered shell
+  and the architecture is a JSON server plus a browser client, so the shell is served 200 for every
+  client route and the client renders S10 in place; statuses of the shell are not statuses of the
+  object. Recorded for `ca`/`dg-ux`.
+- **The zero-countdown conflict.** C-16 requires the zero state at the closing instant not to be
+  omitted; UX §4.1 says the closed state keeps no countdown value. Implemented the UX reading (a
+  running countdown shows `00:00:00` for one tick, then the closed state has no countdown value; a
+  fresh load at the exact closing instant renders closed). Recorded for `dg-ux`/`dv-verify`.
+- **Small copy not fixed by the design** (the "checking the voting form…" status, the page-not-found
+  wording) was chosen as the smallest consistent phrasing and placed in the message register for the
+  audit.
+- The earlier **C-10 in-memory deviation** still stands and is unchanged: the store is always a file
+  (unique temporary file per test), because `node:sqlite`'s in-memory database is private to one
+  connection and would defeat C-8 and C-11.
+
+**Not done / blocked.**
+
+- Nothing for this increment. The client's stylesheet measurement, the browser-evidence audit and the
+  rendered-message conformance audit are the later audit round's; this round makes no conformance
+  claim.
+- No `tests/` file was touched; `dv-verify` owns that directory and is writing it.
+
+
