@@ -18,6 +18,14 @@
  *    precedence `account_not_found → code_delivery_failed → wrong_sign_in_code` of
  *    `docs/02-specification.md` §3.0. A voter whose code was never delivered is told that, not
  *    told they typed the wrong code.
+ *
+ * It also owns the sign-in-state read of ADR-13 and the pending simulated code of ADR-14. The read
+ * takes no subject argument: it resolves the caller's own cookie and returns only the caller's own
+ * state, the masked phone number of the account concerned, its own delivery outcome and the
+ * delivery mode. The pending code is obtained from the delivered adapter's transient memory through
+ * a port that only the simulated composition binds, so the release composition has no provider, no
+ * value and no response member (ADR-14). The read never touches a ballot, a who-voted record or a
+ * count, and carries no sign-in reference, account reference or ballot value (ADR-13).
  */
 
 import { maskPhoneNumber } from '../domain/masked-phone.js';
@@ -32,13 +40,19 @@ import { sessionSubject } from './session.js';
 
 const ADMINISTRATOR_KEY = 'administrator';
 
+const VOTER_SIGN_IN_STATE = Object.freeze({
+  NONE: 'none',
+  STARTED: 'started',
+  COMPLETED: 'completed',
+});
+
 const IDENTITY_AUDIT_EVENT = Object.freeze({
   CODE_GENERATED: 'sign_in_code_generated',
   DELIVERY_FAILED: 'sign_in_code_delivery_failed',
   CODE_REISSUED: 'sign_in_code_reissued',
 });
 
-export function createIdentityOperations({ unitOfWork, randomSource, delivery }) {
+export function createIdentityOperations({ unitOfWork, randomSource, delivery, pendingCodeProvider }) {
   /**
    * Write the sign-in state and the audit event that describes the delivery attempt in one
    * transaction. A simulated delivery carries the code value into the audit trail (FR-23); the
@@ -59,6 +73,18 @@ export function createIdentityOperations({ unitOfWork, randomSource, delivery })
       codeValue: delivered && route === 'simulated' ? code : null,
     });
   }
+
+  /**
+   * A replaced sign-in no longer has a browser that can show its code; drop the transient copy. A
+   * refusal that leaves the old cookie in place must not call this, which is why it is invoked only
+   * after an operation has established a new sign-in.
+   */
+  function clearReplacedPendingCode(previousSignInRef, newSignInRef) {
+    if (pendingCodeProvider === undefined) return;
+    if (previousSignInRef === undefined || previousSignInRef === newSignInRef) return;
+    pendingCodeProvider.clearPendingCode(previousSignInRef);
+  }
+
 
   return {
     /**
@@ -94,11 +120,16 @@ export function createIdentityOperations({ unitOfWork, randomSource, delivery })
      * Start voter sign-in: identify the account by its stored phone number (exact text, ADR-6),
      * generate a sign-in code and hand it to the delivery port.
      *
+     * `sessionRef` is the caller's current sign-in reference (or `undefined`). It is needed because
+     * a new sign-in replaces the previous one in this browser; when it does, the replaced sign-in's
+     * pending-code display can never be shown again and is cleared (ADR-14). The reference is not
+     * otherwise used: the account is found by the phone number, never by the session.
+     *
      * A delivery failure is reported with `code_delivery_failed`, but the started sign-in is still
      * recorded and its session reference still returned to the browser: the administrator's
      * re-issue acts on that sign-in (FR-27, UC-13).
      */
-    async startVoterSignIn({ phoneNumber }) {
+    async startVoterSignIn({ sessionRef, phoneNumber }) {
       const account = await unitOfWork.read((transaction) =>
         transaction.accounts.findByPhone(phoneNumber),
       );
@@ -115,7 +146,7 @@ export function createIdentityOperations({ unitOfWork, randomSource, delivery })
       });
       const deliveryState = outcome.outcome === 'delivered' ? 'delivered' : 'failed';
 
-      return unitOfWork.write((transaction) => {
+      const result = await unitOfWork.write((transaction) => {
         transaction.signIns.create({
           signInRef,
           subjectKind: 'account',
@@ -145,6 +176,14 @@ export function createIdentityOperations({ unitOfWork, randomSource, delivery })
         if (typeof outcome.displayCode === 'string') data.sign_in_code = outcome.displayCode;
         return { ok: true, sessionRef: signInRef, data };
       });
+
+      // The new sign-in replaces any previous one in this browser, so a pending code belonging to
+      // the replaced sign-in can never be displayed again. Only a result that established the new
+      // sign-in does this; a refusal before the session cookie changes leaves the old code alone.
+      if (result.sessionRef !== undefined) {
+        clearReplacedPendingCode(sessionRef, result.sessionRef);
+      }
+      return result;
     },
 
     /**
@@ -155,7 +194,7 @@ export function createIdentityOperations({ unitOfWork, randomSource, delivery })
      * consume the code (ADR-7), and a replaced code no longer matches.
      */
     async completeVoterSignIn({ sessionRef, code }) {
-      return unitOfWork.write((transaction) => {
+      const result = await unitOfWork.write((transaction) => {
         const row = sessionRef === undefined ? undefined : transaction.signIns.get(sessionRef);
         const alreadyCompleted =
           row !== undefined && row.subject_kind === 'account' && row.state === 'completed';
@@ -181,6 +220,75 @@ export function createIdentityOperations({ unitOfWork, randomSource, delivery })
         transaction.signIns.complete(sessionRef);
         return { ok: true, data: { signed_in: true, subject: 'account' } };
       });
+
+      // A completed sign-in has no current code: the pending display is cleared so the read cannot
+      // return a code after completion (ADR-14, invariant I-17).
+      if (result.ok === true && sessionRef !== undefined) {
+        pendingCodeProvider?.clearPendingCode(sessionRef);
+      }
+      return result;
+    },
+
+    /**
+     * The caller's own sign-in state (ADR-13) and, in the simulated composition, the current
+     * pending simulated sign-in code (ADR-14).
+     *
+     * The operation takes no subject input of any kind: the only identity is the session-scoped
+     * cookie reference the presentation layer resolved. It reads `sign_in` (subject kind,
+     * started/completed state, delivery outcome) and the caller's own `account` row for the masked
+     * phone number. It never reads a recorded ballot, a who-voted record or a count, and returns no
+     * sign-in reference, account reference or ballot value (architecture §2.7; invariant I-16).
+     *
+     * The pending code is added only when the composition bound the simulated pending-code provider
+     * and the caller's sign-in is a started voter sign-in; the release composition binds no provider
+     * and its serializer has no member for it, so no release response can carry a code (ADR-14).
+     */
+    async readSignInState({ sessionRef }) {
+      const facts = await unitOfWork.read((transaction) => {
+        const signIn = sessionRef === undefined ? undefined : transaction.signIns.get(sessionRef);
+        const account =
+          signIn !== undefined && signIn.subject_kind === 'account'
+            ? transaction.accounts.findById(signIn.subject_ref)
+            : undefined;
+        return { signIn, account };
+      });
+
+      const administratorSignedIn =
+        facts.signIn !== undefined &&
+        facts.signIn.subject_kind === 'administrator' &&
+        facts.signIn.state === 'completed';
+
+      let voterState = VOTER_SIGN_IN_STATE.NONE;
+      if (facts.signIn !== undefined && facts.signIn.subject_kind === 'account') {
+        voterState =
+          facts.signIn.state === 'started'
+            ? VOTER_SIGN_IN_STATE.STARTED
+            : VOTER_SIGN_IN_STATE.COMPLETED;
+      }
+
+      const data = {
+        administrator: { signed_in: administratorSignedIn },
+        voter: {
+          state: voterState,
+          masked_phone:
+            facts.account === undefined ? null : maskPhoneNumber(facts.account.phone_number),
+          delivery_state: voterState === VOTER_SIGN_IN_STATE.STARTED ? facts.signIn.delivery_state : null,
+        },
+        // The delivery mode the deployment is in, so the client can render the honest copy about
+        // the code after a reload without guessing (ADR-13).
+        delivery_mode: delivery.route === 'release' ? 'release' : 'simulated',
+      };
+
+      if (
+        pendingCodeProvider !== undefined &&
+        voterState === VOTER_SIGN_IN_STATE.STARTED &&
+        sessionRef !== undefined
+      ) {
+        const pending = pendingCodeProvider.pendingCode(sessionRef);
+        if (typeof pending === 'string') data.pendingCode = pending;
+      }
+
+      return { ok: true, data };
     },
 
     /**

@@ -64,6 +64,8 @@ export function createReleaseDelivery({
 
   return Object.freeze({
     kind: 'release',
+    /** The delivery mode this adapter represents; the sign-in-state read reports it. */
+    route: 'release',
     async deliver({ phoneNumber, code }) {
       const request = {
         method: 'POST',

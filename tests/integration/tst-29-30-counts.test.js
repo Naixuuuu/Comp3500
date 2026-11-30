@@ -58,7 +58,7 @@ test('TST-29/AC-29.1, AC-29.2, AC-29.3: the live count is per-option and adminis
   });
 });
 
-test('TST-30/AC-30.1 … 30.4: the final count is per-option, available only after closing, to any completed sign-in', async () => {
+test('TST-30/AC-30.1, AC-30.2, AC-30.3, AC-30.4: the final count is per-option, available only after closing, to any completed sign-in', async () => {
   await withSystem({}, async (context) => {
     const { admin, form, one, two, voterOne, now } = await arrangement(context);
     const aggregate = withStore(context.storePath, (database) => ballotAggregateFromStore(database, form.form_ref));

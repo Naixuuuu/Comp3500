@@ -27,7 +27,7 @@ import {
 import { ballotCountFromStore, withStore } from '../helpers/store.js';
 import { withSystem } from '../helpers/system.js';
 
-test('TST-15/AC-15.1 and TST-16/AC-16.1 … 16.4: phase and remaining interval across the window', async () => {
+test('TST-15/AC-15.1 and TST-16/AC-16.1, AC-16.2, AC-16.3, AC-16.4: phase and remaining interval across the window', async () => {
   await withSystem({}, async (context) => {
     const now = context.clock.read();
     const opensAt = now + 60_000;

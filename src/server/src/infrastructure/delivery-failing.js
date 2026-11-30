@@ -8,6 +8,11 @@
  * a code the voter can actually use until release). It records each attempt so the test can count
  * them instead of inferring them.
  *
+ * When it delegates to an adapter that retains a pending code (the simulated one), it exposes the
+ * same pending-code view, so the sign-in-state read of ADR-14 keeps working in a test composition
+ * that uses this adapter to simulate delivery failures. The provider itself is bound by the
+ * composition only when the delivery route is `simulated` (see `pending-code-simulated.js`).
+ *
  * It is not part of the release composition and no request can select it (ES-6, ADR-12).
  */
 
@@ -16,8 +21,9 @@ export function createFailingDelivery({ failAttempts = [1], delegate = null, rou
   const attempts = [];
   let attempt = 0;
 
-  return {
+  const adapter = {
     kind: 'failing',
+    route,
     /** The attempts the test can count: one entry per delivery call. */
     attempts,
     async deliver(request) {
@@ -43,4 +49,12 @@ export function createFailingDelivery({ failAttempts = [1], delegate = null, rou
       return outcome;
     },
   };
+
+  // Pass the pending-code view through when the delegate has one (ADR-14's simulated memory).
+  if (delegate !== null && typeof delegate.pendingCode === 'function' && typeof delegate.clearPendingCode === 'function') {
+    adapter.pendingCode = (signInRef) => delegate.pendingCode(signInRef);
+    adapter.clearPendingCode = (signInRef) => delegate.clearPendingCode(signInRef);
+  }
+
+  return adapter;
 }

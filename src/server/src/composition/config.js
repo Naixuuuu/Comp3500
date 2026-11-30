@@ -11,6 +11,8 @@
  * ADR-12, ES-6).
  */
 
+import { fileURLToPath } from 'node:url';
+
 const DEVELOPMENT_DEFAULTS = Object.freeze({
   storePath: 'data/election.sqlite',
   httpHost: '127.0.0.1',
@@ -43,6 +45,19 @@ function parsePort(text) {
  */
 export function resolveStorePath(environment = process.env) {
   return environment.ELECTION_STORE_PATH ?? DEVELOPMENT_DEFAULTS.storePath;
+}
+
+/**
+ * The directory the presentation layer serves the browser client from: `src/web/` in the delivered
+ * repository. It is resolved from this module's URL rather than from the working directory, so the
+ * one command works from any directory; `ELECTION_CLIENT_DIR` overrides it for a deployment that
+ * places the client elsewhere.
+ */
+export function resolveClientDirectory(environment = process.env) {
+  if (typeof environment.ELECTION_CLIENT_DIR === 'string' && environment.ELECTION_CLIENT_DIR.length > 0) {
+    return environment.ELECTION_CLIENT_DIR;
+  }
+  return fileURLToPath(new URL('../../../../web/', import.meta.url));
 }
 
 /**

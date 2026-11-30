@@ -24,6 +24,7 @@ import {
   TransportError,
 } from './wire.js';
 import { countRows, formList, formView } from './serialize.js';
+import { createReleaseSignInStateSerializer } from './sign-in-state.js';
 
 /**
  * The documented mapping from each stable refusal code to an HTTP status. The status is a
@@ -79,7 +80,16 @@ function respond(result, successStatus, render) {
   throw new Error('the application operation returned an unrecognised result');
 }
 
-export function createRoutes(operations) {
+/**
+ * @param {object} operations the application operations assembled by the composition root
+ * @param {object} [serializers]
+ * @param {(data: object) => object} [serializers.signInState] the sign-in-state response shape
+ *   selected by composition. The default is the release shape, which has no `pending_code` member,
+ *   so a caller that does not decide gets the safe shape; the simulated composition passes the
+ *   simulated shape explicitly (ADR-14).
+ */
+export function createRoutes(operations, { signInState: signInStateSerializer } = {}) {
+  const signInState = signInStateSerializer ?? createReleaseSignInStateSerializer();
   return [
     {
       method: 'POST',
@@ -94,9 +104,10 @@ export function createRoutes(operations) {
     {
       method: 'POST',
       pattern: '/api/voter/sign-in/start',
-      handle: async ({ body }) =>
+      handle: async ({ body, sessionRef }) =>
         respond(
           await operations.identity.startVoterSignIn({
+            sessionRef,
             phoneNumber: requireString(body, 'phone_number'),
           }),
           200,
@@ -258,6 +269,14 @@ export function createRoutes(operations) {
           200,
           (data) => data,
         ),
+    },
+    {
+      method: 'GET',
+      pattern: '/api/sign-in-state',
+      // The caller's own state only; no request body, query parameter or subject reference is read
+      // (ADR-13). The shape is the composition's choice: the release shape has no pending code.
+      handle: async ({ sessionRef }) =>
+        respond(await operations.identity.readSignInState({ sessionRef }), 200, signInState),
     },
   ];
 }

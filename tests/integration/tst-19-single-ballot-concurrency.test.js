@@ -36,7 +36,7 @@ async function twoSessionsOnOneAccount(context, phoneNumber) {
   return clients;
 }
 
-test('TST-19/AC-19.1 and AC-19.2: simultaneous attempts record exactly one ballot', async () => {
+test('TST-19/AC-19.1 and AC-19.2 (shared AC-36.3): simultaneous attempts record exactly one ballot', async () => {
   const observer = createPausableObserver({
     pauseOn: (event) => event.operation === 'cast_ballot' && event.attempt === 0,
   });
@@ -67,7 +67,7 @@ test('TST-19/AC-19.1 and AC-19.2: simultaneous attempts record exactly one ballo
     // has happened. Without this assertion the test would pass for two sequential requests too.
     assert.equal(holds.length, 2, 'two attempts must be held');
     assert.ok(holds.every((hold) => hold.operation === 'cast_ballot'));
-    assert.ok(holds.every((hold) => hold.try === undefined || hold.attempt === 0));
+    assert.ok(holds.every((hold) => hold.attempt === 0), 'the first attempt of each request is held');
     assert.ok(holds.every((hold) => hold.released === false), 'no attempt may have written before the release');
     assert.equal(typeof holds[0].accountRef, 'string', 'the held attempt must belong to a resolved account');
     assert.equal(holds[0].accountRef, holds[1].accountRef, 'both attempts must be from the same account');

@@ -40,6 +40,7 @@ function storedState(context, formRef) {
   return withStore(context.storePath, (database) => ({
     formExists: database.prepare('SELECT 1 AS present FROM voting_form WHERE form_ref = ?').get(formRef) !== undefined,
     ballots: database.prepare('SELECT form_ref FROM recorded_ballot').all(),
+    rights: database.prepare('SELECT form_ref, account_ref FROM ballot_right').all(),
   }));
 }
 
@@ -86,12 +87,14 @@ test('TST-7/AC-7.2 (simultaneous): the outcome is one of the two allowed and no 
       expectRefusal(deleteResponse, 'form_has_ballots');
       assert.equal(state.formExists, true, 'the form must still exist when the cast won');
       assert.equal(state.ballots.length, 1, 'the accepted ballot must be recorded');
+      assert.equal(state.rights.length, 1, 'the who-voted row must be committed with the ballot');
       assert.equal(state.ballots[0].form_ref, formRef);
     } else {
       expectRefusal(castResponse, 'form_not_found');
       expectSuccess(deleteResponse, 200);
       assert.equal(state.formExists, false, 'the form must be gone when the deletion won');
       assert.equal(state.ballots.length, 0, 'no ballot may be recorded when the deletion won');
+      assert.equal(state.rights.length, 0, 'a losing cast must commit neither row (the rollback property)');
     }
     // The third, forbidden outcome: a ballot accepted and then absent (a row for a deleted form).
     for (const ballot of state.ballots) {
@@ -117,6 +120,7 @@ test('TST-7/AC-7.2 (cast-first): the ballot is recorded and the deletion is refu
     const state = storedState(context, formRef);
     assert.equal(state.formExists, true, 'the form must remain after the refused deletion');
     assert.equal(state.ballots.length, 1, 'the accepted ballot must remain recorded');
+    assert.equal(state.rights.length, 1, 'exactly one who-voted row must accompany the ballot');
   });
 });
 
@@ -137,5 +141,6 @@ test('TST-7/AC-7.2 (delete-first): the deletion succeeds and the cast is refused
     const state = storedState(context, formRef);
     assert.equal(state.formExists, false, 'the form must be deleted');
     assert.equal(state.ballots.length, 0, 'no ballot may be recorded for a deleted form');
+    assert.equal(state.rights.length, 0, 'no who-voted row may survive for a deleted form without its ballot');
   });
 });
