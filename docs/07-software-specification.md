@@ -21,7 +21,7 @@
 | **The records** | `docs/05-data-model.md` | the entities, keys, constraints, what is deliberately not stored, and the ordering/timing properties |
 | **The decisions** | `decisions/ADR-001.md` … `ADR-012.md` | every architecturally significant choice, with its rejected alternative, trade-off, accepted risk and checkable reversal condition |
 | **The interface** | this document §2–§3 | the fourteen operations and the response boundary |
-| **The models** | `docs/diagrams/fig1…fig8` | context, use case, two sequences, class, states, activity, architecture |
+| **The models** | `docs/diagrams/fig1…fig9` | context, use case, two sequences, class, states, activity, architecture |
 
 **Twelve decision records, and each one carries a rejected alternative and a checkable reversal condition.**
 That is not decoration: it is the only way a reader can tell a considered decision from a default.

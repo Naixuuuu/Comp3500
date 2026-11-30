@@ -706,6 +706,145 @@ def fig_arch():
     return "".join(s)
 
 
+# ============================================================ 9 entity-relationship
+def fig_er():
+    W, H = 1240, 900
+    s = head(W, H, "Figure 9 — Entity-relationship model of the stored database",
+             "the schema as an ER diagram: entities, keys, cardinalities — and the relationships that do not exist")
+
+    def ent(x, y, w, name, attrs, fill="#ffffff", stroke=BLUE):
+        top_h, row_h = 30, 17
+        h = top_h + len(attrs) * row_h + 10
+        out = [box(x, y, w, h, fill=fill, stroke=stroke, sw=1.6, rx=4),
+               f'<line x1="{x}" y1="{y+top_h}" x2="{x+w}" y2="{y+top_h}" stroke="{stroke}" stroke-width="1.2"/>',
+               t(x + w / 2, y + 20, name, 10.5, "middle", "700", NAVY)]
+        for i, a in enumerate(attrs):
+            out.append(t(x + 10, y + top_h + 16 + i * row_h, a, 8.4, "start", "400", "#33415c"))
+        return "".join(out), h
+
+    def foot(x, y, d):
+        """crow's foot at the many end"""
+        if d == "right":
+            return (line([(x - 14, y - 9), (x, y)], LINE, 1.5) + line([(x - 14, y), (x, y)], LINE, 1.5)
+                    + line([(x - 14, y + 9), (x, y)], LINE, 1.5))
+        if d == "left":
+            return (line([(x + 14, y - 9), (x, y)], LINE, 1.5) + line([(x + 14, y), (x, y)], LINE, 1.5)
+                    + line([(x + 14, y + 9), (x, y)], LINE, 1.5))
+        if d == "down":
+            return (line([(x - 9, y - 14), (x, y)], LINE, 1.5) + line([(x, y - 14), (x, y)], LINE, 1.5)
+                    + line([(x + 9, y - 14), (x, y)], LINE, 1.5))
+        return (line([(x - 9, y + 14), (x, y)], LINE, 1.5) + line([(x, y + 14), (x, y)], LINE, 1.5)
+                + line([(x + 9, y + 14), (x, y)], LINE, 1.5))
+
+    def one(x, y, d):
+        """the '1' end: a short bar"""
+        if d in ("right", "left"):
+            return line([(x, y - 8), (x, y + 8)], LINE, 1.8)
+        return line([(x - 8, y), (x + 8, y)], LINE, 1.8)
+
+    CW = 300
+    C1, C2, C3 = 70, 460, 880
+    r1, r2, r3 = 104, 290, 470
+
+    _, h_vf = ent(C1, r1, CW, "voting_form",
+                  ["form_ref        PK", "name", "opens_at  (instant)", "closes_at (instant)"])
+    s.append(ent(C1, r1, CW, "voting_form",
+                 ["form_ref        PK", "name", "opens_at  (instant)", "closes_at (instant)"])[0])
+    _, h_opt = ent(C1, r2, CW, "option",
+                   ["option_ref      PK", "form_ref   FK → voting_form", "label", "position"])
+    s.append(ent(C1, r2, CW, "option",
+                 ["option_ref      PK", "form_ref   FK → voting_form", "label", "position"])[0])
+    s.append(ent(C1, r3, CW, "account",
+                 ["account_ref     PK", "name", "phone_number  UNIQUE"])[0])
+
+    _, h_rb = ent(C2, r1, CW, "recorded_ballot",
+                  ["form_ref + ballot_nonce  PK", "option_ref  FK → option", "— no account column —",
+                   "— no time · no sequence —"], fill="#f7f7fb", stroke=GOLD)
+    s.append(ent(C2, r1, CW, "recorded_ballot",
+                 ["form_ref + ballot_nonce  PK", "option_ref  FK → option", "— no account column —",
+                  "— no time · no sequence —"], fill="#f7f7fb", stroke=GOLD)[0])
+    s.append(ent(C2, r2, CW, "account_right  (FR-36)",
+                 ["form_ref + account_ref  PK", "— no ballot column —",
+                  "— no time · no option —"], fill="#f7f7fb", stroke=GOLD)[0])
+
+    s.append(ent(C3, r1, CW, "sign_in",
+                 ["sign_in_ref     PK", "subject_kind / subject_ref", "state", "code_digest · delivery_state"])[0])
+    s.append(ent(C3, r2, CW, "audit_event",
+                 ["event_ref       PK", "event_kind", "sign_in_ref  FK → sign_in",
+                  "account_ref  FK → account", "delivery_route · code_value"])[0])
+    s.append(ent(C3, r3, CW, "administrator_identity",
+                 ["administrator_key  PK", "credential_verifier"])[0])
+
+    # ---- cardinalities that exist
+    # voting_form 1 --< option
+    s.append(line([(C1 + CW / 2, r1 + h_vf), (C1 + CW / 2, r2)], LINE, 1.4))
+    s.append(one(C1 + CW / 2, r1 + h_vf + 12, "down"))
+    s.append(foot(C1 + CW / 2, r2, "down"))
+    s.append(t(C1 + CW / 2 + 10, (r1 + h_vf + r2) / 2 + 4, "1 : 0..N", 8.2, "start", "700", GREY))
+    # voting_form 1 --< recorded_ballot
+    s.append(line([(C1 + CW, r1 + 46), (C2, r1 + 46)], LINE, 1.4))
+    s.append(one(C1 + CW + 12, r1 + 46, "right"))
+    s.append(foot(C2, r1 + 46, "right"))
+    s.append(t((C1 + CW + C2) / 2, r1 + 36, "1 : 0..N", 8.2, "middle", "700", GREY))
+    # option 1 --< recorded_ballot
+    s.append(line([(C1 + CW, r2 + 20), (C2, r1 + h_rb - 20)], LINE, 1.4))
+    s.append(one(C1 + CW + 12, r2 + 20, "right"))
+    s.append(foot(C2, r1 + h_rb - 20, "right"))
+    # sign_in 1 --< audit_event
+    s.append(line([(C3 + CW / 2, r1 + 118), (C3 + CW / 2, r2)], LINE, 1.4))
+    s.append(one(C3 + CW / 2, r1 + 130, "down"))
+    s.append(foot(C3 + CW / 2, r2, "down"))
+    s.append(t(C3 + CW / 2 + 10, (r1 + 130 + r2) / 2, "1 : 0..N", 8.2, "start", "700", GREY))
+
+    # account 1 --< account_right  (local route, so the account entity is not left with no line at all)
+    lane = C1 + CW + 42
+    s.append(line([(C1 + CW, r3 + 18), (lane, r3 + 18), (lane, r2 + 74), (C2, r2 + 74)], LINE, 1.4))
+    s.append(one(C1 + CW + 12, r3 + 18, "right"))
+    s.append(foot(C2, r2 + 74, "right"))
+    s.append(t(lane + 8, (r3 + 18 + r2 + 74) / 2, "1 : 0..N", 8.2, "start", "700", GREY))
+
+    # ---- the two relationships that DO NOT exist
+    gx = C2 + CW / 2
+    s.append(line([(gx, r1 + h_rb + 12), (gx, r2 - 12)], RED, 1.6, "4,5"))
+    s.append(line([(gx - 15, (r1 + h_rb + r2) / 2 - 15), (gx + 15, (r1 + h_rb + r2) / 2 + 15)], RED, 2.8))
+    s.append(line([(gx + 15, (r1 + h_rb + r2) / 2 - 15), (gx - 15, (r1 + h_rb + r2) / 2 + 15)], RED, 2.8))
+    s.append(t(gx + 28, (r1 + h_rb + r2) / 2 - 4, "no relationship —", 8.6, "start", "700", RED))
+    s.append(t(gx + 28, (r1 + h_rb + r2) / 2 + 10, "ballot ↔ voter is impossible", 8.6, "start", "700", RED))
+
+    # ---- the complete relationship table
+    ty = 590
+    s.append(box(70, ty, W - 140, 210, fill="#fbfcfe", stroke="#c9d6e6", sw=1.2, rx=8))
+    s.append(t(86, ty + 24, "EVERY RELATIONSHIP — the six drawn above, and the two long references listed rather than routed", 9.4, "start", "700", NAVY))
+    rows = [
+        ("voting_form", "option", "1 : 0..N", "a form has zero or more options; an option belongs to exactly one form"),
+        ("voting_form", "recorded_ballot", "1 : 0..N", "a ballot belongs to exactly one form"),
+        ("option", "recorded_ballot", "1 : 0..N", "a ballot names exactly one option of its own form"),
+        ("voting_form", "account_right", "1 : 0..N", "a who-voted row belongs to exactly one form"),
+        ("account", "account_right", "1 : 0..N", "a who-voted row belongs to exactly one account"),
+        ("account", "sign_in", "1 : 0..N", "a voter sign-in names its account by the polymorphic subject"),
+        ("sign_in", "audit_event", "1 : 0..N", "an event belongs to exactly one sign-in"),
+        ("account", "audit_event", "1 : 0..N", "an event names the account it concerns"),
+    ]
+    for i, (a, b, card, why) in enumerate(rows):
+        col = i // 4
+        yy = ty + 52 + (i % 4) * 22
+        xx = 86 + col * 560
+        s.append(t(xx, yy, a, 8.2, "start", "700", "#33415c"))
+        s.append(t(xx + 128, yy, "→", 8.2, "start", "400", GREY))
+        s.append(t(xx + 146, yy, b, 8.2, "start", "700", "#33415c"))
+        s.append(t(xx + 268, yy, card, 8.2, "start", "700", PURPLE))
+        s.append(t(xx, yy + 13, why, 7.4, "start", "400", GREY))
+    s.append(t(86, ty + 196, "Absent by design, and this is the requirement rather than an omission: "
+                             "recorded_ballot → account, recorded_ballot → account_right, recorded_ballot → sign_in.",
+               8.2, "start", "700", RED))
+
+    s.append(t(70, H - 26, "Crow's foot marks the many end; the bar marks the one end. A primary key is PK; a foreign "
+                           "key is FK. Every entity is WITHOUT ROWID or an ordinary table according to its privacy role.",
+               8.6, "start", "400", GREY))
+    s.append('</svg>')
+    return "".join(s)
+
+
 FIGURES = [
     ("fig1_context", fig_context),
     ("fig2_usecase", fig_usecase),
@@ -715,12 +854,29 @@ FIGURES = [
     ("fig6_state", fig_state),
     ("fig7_activity", fig_activity),
     ("fig8_architecture", fig_arch),
+    ("fig9_er", fig_er),
 ]
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(BUILD, exist_ok=True)
-    pages = [f'<div class="page">{fn()}</div>' for _, fn in FIGURES]
+    cover = (
+        '<div class="page"><div style="text-align:center;font-family:Segoe UI,Arial,sans-serif;">'
+        '<div style="font-size:12px;letter-spacing:2px;color:#5c6879;">COMP 3500SEF · ELECTION MANAGEMENT AND VOTING SYSTEM</div>'
+        '<div style="font-size:34px;font-weight:700;color:#12386b;margin-top:18px;">The model set</div>'
+        '<div style="font-size:15px;color:#5c6879;margin-top:10px;">nine models of one system, each drawn from a '
+        'document rather than from memory</div>'
+        '<div style="margin-top:30px;font-size:13px;color:#33415c;line-height:2;">'
+        '1 &nbsp; context model<br>2 &nbsp; use case model<br>3 &nbsp; sequence — casting a ballot<br>'
+        '4 &nbsp; sequence — voter sign-in<br>5 &nbsp; class model — the persistent records<br>'
+        '6 &nbsp; state machine model<br>7 &nbsp; activity model — casting a ballot<br>'
+        '8 &nbsp; architecture — eight parts, one-way dependencies<br>'
+        '9 &nbsp; entity-relationship model of the stored database</div>'
+        '<div style="margin-top:34px;font-size:11px;color:#8a93a3;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.7;">'
+        'Every figure is generated by process/build/build_diagrams.py from docs/03, docs/04, docs/05 and the '
+        'decision records. None was drawn by hand, so none can drift from its source without the generator changing.'
+        '</div></div></div>')
+    pages = [cover] + [f'<div class="page">{fn()}</div>' for _, fn in FIGURES]
     html = ("<!DOCTYPE html><html><head><meta charset='utf-8'><style>"
             "@page{size:A4 landscape;margin:0}*{margin:0;padding:0}"
             ".page{width:297mm;height:210mm;display:flex;align-items:center;justify-content:center;"
@@ -737,7 +893,10 @@ if __name__ == "__main__":
     import pymupdf
     doc = pymupdf.open(PDF)
     print(f"pages: {doc.page_count}")
+    combined = os.path.join(OUT, "All-Figures.pdf")
+    doc.save(combined)
+    print(f"  combined: {os.path.basename(combined)}  {os.path.getsize(combined)//1024} KB")
     for i, (name, _) in enumerate(FIGURES):
         png = os.path.join(OUT, f"{name}.png")
-        doc[i].get_pixmap(dpi=185).save(png)
+        doc[i + 1].get_pixmap(dpi=185).save(png)
         print(f"  {os.path.basename(png):26} {os.path.getsize(png)//1024:4} KB")

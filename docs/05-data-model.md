@@ -43,6 +43,10 @@ This document defines the stored records. It states the entities, their keys, co
 | **sign_in** | A sign-in: the opaque reference the cookie carries, its subject kind, its state, and, for a voter sign-in, the current code digest and delivery outcome | CR-4, CR-10; FR-8, FR-23, FR-24, FR-27 |
 | **audit_event** | The recorded events the requirements name: sign-in-code generation, delivery failure, re-issue | CR-10; FR-23, FR-27 |
 
+![Figure 9 — Entity-relationship model of the stored database](diagrams/fig9_er.png)
+
+**Figure 9 is this document drawn.** It is the database design as an ER diagram: the eight entities, their primary and foreign keys, and the cardinality of every relationship — with the relationships that **do not exist** marked rather than omitted, because for this schema an absence is a requirement. The UML class model (`docs/diagrams/fig5_class.png`) is the same records drawn as a structural model; the two are not duplicates in different notation, they answer different questions — the class model asks what the system's structures *are*, the ER model asks what the **database** stores and what may be joined to what.
+
 **Relationships.** A voting form has zero or more options, zero or more recorded ballots and zero or more FR-36 records. An option belongs to exactly one voting form. A recorded ballot belongs to exactly one voting form and names exactly one option of that form. An FR-36 record belongs to exactly one voting form and exactly one account. An account has zero or more FR-36 records and zero or more sign-ins. The administrator identity has zero or more administrator sign-ins. A sign-in has zero or more audit events.
 
 **There is no relationship between a recorded ballot and an account or a sign-in,** and **no relationship between a recorded ballot and an FR-36 record.** That absence is CR-13's requirement, expressed in the schema (`docs/04-architecture.md` §3.3).
