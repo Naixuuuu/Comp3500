@@ -677,9 +677,122 @@ Transport: `unknown_sign_in_ref` (404) — the reference does not exist or is no
 sign-in. The specification fixes no refusal code for this condition, so it is not one of the sixteen
 (architecture §8); no state changes.
 
+### 4.16 Read the caller's own sign-in state
+
+**`GET /api/sign-in-state`** — ADR-13, ADR-14; navigation plumbing for the client design (D-15; P-1,
+P-11, P-12, P-14; S1-E4/E5, S2-E7/E9, S3). Audience: anyone; it returns **only the caller's own
+state**, resolved from the `election_session` cookie. It accepts no query parameter, no request body
+and no subject reference: another person's cookie can only report that cookie's own state. It changes
+nothing and has no refusal codes.
+
+**The response has two composition-dependent shapes.** The `pending_code` member exists **only when
+the simulated delivery route is bound** (ADR-14); the release shape has no such member and the
+release composition has no value, no member and no binding that could produce one.
+
+**Simulated composition shape** (the `ELECTION_DELIVERY_ROUTE=simulated` route: the development and
+pre-release composition):
+
+```json
+{
+  "administrator": { "signed_in": false },
+  "voter": {
+    "state": "started",
+    "masked_phone": "**********01",
+    "delivery_state": "delivered"
+  },
+  "delivery_mode": "simulated",
+  "pending_code": "482913"
+}
+```
+
+**Release composition shape** (`ELECTION_DELIVERY_ROUTE=release` — no `pending_code` member):
+
+```json
+{
+  "administrator": { "signed_in": false },
+  "voter": {
+    "state": "completed",
+    "masked_phone": "**********01",
+    "delivery_state": null
+  },
+  "delivery_mode": "release"
+}
+```
+
+| Member | Meaning and rules |
+|---|---|
+| `administrator.signed_in` | Whether this browser's cookie resolves to a completed administrator sign-in. |
+| `voter.state` | `"none"` (no voter sign-in), `"started"` (a code was generated, not yet presented) or `"completed"` (the correct code was presented). A `started` sign-in does not make the voter statement true for any other operation (FR-25). |
+| `voter.masked_phone` | The masked phone number of the account concerned (FR-33; the full number never crosses). `null` when there is no voter sign-in. |
+| `voter.delivery_state` | `"delivered"` or `"failed"` for the current sign-in code while the voter sign-in is `started`; `null` otherwise. |
+| `delivery_mode` | `"simulated"` or `"release"` — the delivery route in force, so the client renders the honest copy after a reload. |
+| `pending_code` | **Simulated composition only.** The current pending simulated sign-in code for the caller's own `started` voter sign-in, or `null` when no code is pending. Supplied by the simulated delivery adapter's transient memory (ADR-14), never stored, never returned for a completed sign-in, never returned to an administrator, and non-existent in the release shape. |
+
+The read never returns the sign-in reference, an account reference, a ballot value or nonce, a count,
+a full phone number, or any fact about another subject (architecture §2.7; invariants I-16 and I-17).
+The shape is selected by the composition: the release shape is the default when no simulated
+pending-code provider is bound, so a caller that does not decide gets the safe shape. The release
+configuration check reports which shape is in force as `pendingCode: "none"` or
+`pendingCode: "simulated"` (`node src/main.js --check-bindings`; C-19).
+
 ---
 
-## 5. The outbound text-message delivery request (release)
+## 5. The served browser client
+
+The same server process serves the browser client (`src/web/`), so one command runs the whole system.
+Requests under `/api/` go to the sixteen operations above; every other GET is a static client file,
+and an extensionless path is a client route for which the shell (`index.html`) is served so a deep
+link such as `/forms/{form_ref}` works after a reload. The client renders the ten page templates of
+`docs/06-ux-design.md` §2.1 from these operations; every decision remains on the server.
+
+| Path | Served | Purpose |
+|---|---|---|
+| `/` | client shell; client route S1 | Voting forms list. |
+| `/forms/{form_ref}` | client shell; client route S2 | Voting form view, ballot and counts. |
+| `/sign-in` | client shell; client route S3 | Voter sign-in. |
+| `/administrator/sign-in` | client shell; client route S4 | Administrator sign-in. |
+| `/administrator/forms/new` | client shell; client route S5 | Create a voting form. |
+| `/administrator/forms/{form_ref}/manage` | client shell; client route S6 | Manage a voting form. |
+| `/administrator/forms/{form_ref}/delete` | client shell; client route S7 | Delete confirmation. |
+| `/administrator/accounts/new` | client shell; client route S8 | Create a voter account. |
+| `/administrator/delivery-failures` | client shell; client route S9 | Recorded delivery failures. |
+| `/assets/boot.js` | generated | The boot binding: the client timer source (C-13 item 5). The release composition serves `{"timer":{"mode":"real"}}`; a test composition may serve a frozen timer so a browser script can observe the countdown at the render instant. This is a composition binding, not a customer control. |
+| `/assets/app.js`, `/assets/pages-*.js`, `/assets/*.js`, `/assets/styles.css` | static | The client modules and stylesheet. |
+
+**Machine-readable observation hooks (C-13, C-16).** The elements that show the values the
+interface-evidenced criteria read carry documented `data-observation` attributes; the hooks observe
+the same values the interface renders (no hidden test elements), and the release and test
+compositions serve the same markup.
+
+| Hook | Where | Attributes / text |
+|---|---|---|
+| Phase | S2 (also S6/S7) | `data-observation="phase"` with `data-phase` = `not_open` \| `open` \| `closed`. |
+| Countdown | S2, open phase only | `data-observation="countdown"`, `data-served-remaining-ms` (the interval the server supplied for this render), `data-displayed-seconds` (the currently displayed value in whole seconds), `data-render-granularity-ms="1000"`; the element's text is the rendered `HH:MM:SS` / `D days, HH:MM:SS`. There is no countdown element before opening or after closing (FR-15, UX §4.1). |
+| Counts | S2 live-count and final-count regions | `data-observation="counts"` on the table (`data-count-kind` = `live` \| `final`); each row `data-observation="count"` with `data-option-ref` and `data-count`, and the option label and number as text. |
+| Masked phone | session bar, S2 review, S3, S8 success, S9 list | `data-observation="masked-phone"`; the element's text is the rendered masked value from the application (`*`-masked, last two characters visible; the design's bullet glyph is a typographic rendering of the same mask). |
+| Pending simulated code | S3, simulated composition only | `data-observation="pending-code"`; text is the code from the sign-in-state read. Absent in the release composition. |
+| Client timer configuration | every page | `window.__ELECTION_CLIENT_OBSERVATION__ = { timerMode, renderGranularityMs }`; `renderGranularityMs` is 1000. |
+
+**Documented display contract.** Countdown display granularity is **one second** and the refresh
+cadence is **1,000 ms** (`docs/06-ux-design.md` §4.1; FR-16 AC-16.1's "equals" holds at that
+granularity). At the closing instant a page that was open shows `00:00:00` for at least one tick and
+then performs one re-request of the same form view; the closed state itself carries no countdown
+value (UX §4.1). Fixed times render as `D MMM YYYY, HH:MM:SS (Zone)` in the viewer's zone, with the
+stored instant as ISO text behind the scenes. The client is dependency-free ES modules; the complete
+message register is `src/web/assets/messages.js` (`docs/07-modules.md` §11).
+
+**Routing and HTTP status.** The client is a browser application, not server-rendered pages: the
+shell is served with 200 for every client route and the client renders S10 in place when a form
+reference does not exist. `docs/06-ux-design.md` was written with server-rendered page statuses in a
+few places (S10 "served with HTTP 404", S5/S7 "HTTP 303"); those are the one point where the UX
+design assumes a page-rendering server that ADR-13's alternative A3 rejected. The delivered
+architecture is the JSON server plus a browser client, so the status of the shell is not the status
+of the object. This is recorded as a UX/architecture divergence for `ca`/`dg-ux`
+(`docs/07-modules.md` §11.1).
+
+---
+
+## 6. The outbound text-message delivery request (release)
 
 The release delivery adapter produces this request. The service is chosen by the delivery team under
 constraint C-1; the chosen service interface is Twilio's documented Messages API (v2010-04-01). The
@@ -713,7 +826,7 @@ this increment does not have.
 
 ---
 
-## 6. Deliberately absent operations
+## 7. Deliberately absent operations
 
 There is no route for any of these, and their absence is the design (`docs/04-architecture.md` §5.2,
 ES-6, C-20):
@@ -722,8 +835,9 @@ ES-6, C-20):
 |---|---|
 | Reading or setting the clock; forcing a delivery outcome; pausing or ordering a transaction; reading the store | Test arrangements are composition bindings, never interface capabilities (ADR-12, ES-6). A verifier that finds one has found a defect. |
 | Signing out; session expiry; lockout; rate limiting | Not required; ADR-7 adds no timer and no sign-out. |
-| Reading the current session or subject | Not a capability the requirements or the design define; the sign-in operations are the only place the subject is established. **Recorded as an interface gap for the client increment:** `docs/06-ux-design.md` (the client design, delivered during this increment) renders the requester's sign-in state in a session bar on every screen (D-15) and records the session model as an open boundary question (E-4, ES-1); the server has no operation that reports it. It is listed here rather than invented — a session read would be a new capability needing a design decision. |
-| Reporting the pending simulated sign-in code for an existing sign-in | `docs/06-ux-design.md` tells the voter to reload the sign-in page after a re-issue to see the new simulated code (D-12, S3), but the only operation that returns a code is the sign-in start, which creates a new sign-in. **Recorded as an interface gap for the client increment:** a "current pending code" read would be a new capability (and must not exist in the release composition), so it needs a design decision before it is built. |
+| Reading another subject's sign-in state, or a pending code for a sign-in the caller does not hold | The sign-in-state read (operation 16) is scoped to the caller's own cookie and accepts no subject input (ADR-13, ADR-14); another subject's state would be a scoping defect, not a capability. |
+| A per-account "this account has already cast a ballot" state, even for the caller's own account | New customer-visible capability, not required; the who-voted record stays the guard inside the cast operation and `already_voted` is the specified statement (architecture §5.2, ES-5). |
+| A pre-delete "this voting form holds recorded ballots" read | Not required; the delete protection is the `form_has_ballots` refusal at the attempt (architecture §5.2, ES-3). |
 | Viewing voter accounts, a who-voted list, or any per-account record | Not required, and a correlation surface (ADR-1). The only account-related reads are the exact-text sign-in lookup and the masked recorded-failure list (administrator). |
 | Changing or deleting an account, or changing a phone number | No account lifecycle (out of scope). |
 | Creating, changing or deleting the administrator identity through the interface | ADR-8: the one identity is provisioned out of band by `src/provision-administrator.js`. |
@@ -731,25 +845,32 @@ ES-6, C-20):
 | Editing or deleting a recorded ballot; a receipt or a voter-verifiable record | Not required (`docs/02-specification.md` §6.4); a receipt is a reserved concept and a scope addition. |
 | Any count other than per voting form and per option | ADR-11: another cut would be a correlation channel and is not required. |
 | A per-account count, a count history or a voting timeline | ADR-1, ADR-11. |
+| Any client-side control of the clock, the delivery outcome or the transaction, or any client-side read of the stored records | The client is a browser application over this surface; ES-6 and C-20 apply to it as they do to the server routes. |
 | Data export, backup, monitoring, multi-tenancy, localisation | Confirmed out of scope (`docs/01-requirements.md` §4.3). |
 
 ---
 
-## 7. Register completeness
+## 8. Register completeness
 
 C-14 requires the interface register to be finite and complete, and C-18 requires it to be precise
 enough to construct every request. Both are checkable against the implementation:
 
-- The route table is `src/server/src/web/routes.js`; it contains exactly the fifteen operations of
+- The route table is `src/server/src/web/routes.js`; it contains exactly the sixteen operations of
   §3, and `REFUSAL_STATUS` contains exactly the sixteen codes of §2.3.
 - Every refusal any operation can return is listed in that operation's refusal list. A code that
   appears in a response but not in this document is a defect; a route that appears in the route
   table but not here is a defect; a route or message added later must be added here in the same
   change.
+- The sign-in-state read has **two documented shapes** (§4.16), and which one is in force is
+  reported by the release configuration check (`pendingCode: "none"` or `"simulated"`). A release
+  response with a `pending_code` member is a defect.
 - Every success field the acceptance criteria read — instants, phase, `remaining_ms`, counts, option
-  identities, masked phone number, delivery state — is documented above.
+  identities, masked phone number, delivery state, sign-in state, pending code — is documented above.
+- The client's observation hooks and its display granularity and refresh cadence are documented in
+  §5 (C-13 items 1–5).
 
-The client-side half of the register — every message the interface shows, with a stable message
-identifier, which AC-28.1 and AC-33.1 quantify over — is `docs/06-ux-design.md` §4.2 (delivered
-during this increment by `dg-ux`). The client that renders it is a later increment; this document
-and that one together are the two registers the later interface audit checks.
+The client-side message register — every message the interface shows, each with a stable message
+identifier, which AC-28.1 and AC-33.1 quantify over — is `src/web/assets/messages.js`
+(`docs/07-modules.md` §11.2), transcribed from `docs/06-ux-design.md` §4.2 and §5. The UX document
+names the messages by code but does not carry message identifiers; the client register adds them, and
+that is recorded as a gap for `dg-ux` to fold into the design document at the audit round.

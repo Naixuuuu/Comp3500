@@ -4,7 +4,7 @@
 |---|---|
 | Document | A7 — the modules of `src/server/`: the map, what each module does and why it is separate, how it works, its interface, its boundary and the tests that are planned to cover it |
 | Version | 1.0 |
-| Status | **Delivered with the first implementation increment.** The browser client is a later increment; the UX design it will be built from (`docs/06-ux-design.md`) was delivered during this round. This document covers the server only. |
+| Status | **Delivered with the server and client increments.** The browser client (`src/web/`) is built against `docs/06-ux-design.md` and served by the same process as the JSON API. This document covers both deliverables and the two interface additions of ADR-13/ADR-14. |
 | Prepared by | `dv-impl`, implementer, development group |
 | Prepared for | `dv-verify` (test arrangements and the interfaces to call), `dg-design` (the design this implements), `pm` and the reviewers (the module review of `docs/04-architecture.md` §2.3), `dg-ux` (the interface boundary of the later client) |
 | Input | `docs/04-architecture.md` (layers, dependency rule, invariants, refusal table); `docs/05-data-model.md`; `docs/02-specification.md`; `docs/03-use-cases.md`; `decisions/ADR-1.md` … `ADR-12.md`; `docs/09b-test-constraints.md` (the test arrangements); `process/00-charter.md` §4 artefact A7 and §6 |
@@ -39,11 +39,15 @@ in `src/server/README.md`.
 
 ### 1.1 The delivered surface at a glance
 
-- 37 implementation modules under `src/server/src/` (including the two commands `src/main.js` and
+- 39 implementation modules under `src/server/src/` (including the two commands `src/main.js` and
   `src/provision-administrator.js`), plus `package.json` and the README.
-- One HTTP interface: 15 operations, documented in `docs/08-api.md`.
+- The browser client under `src/web/`: 9 ES modules, a shell (`index.html`) and a stylesheet, served
+  by the same process. No build step and no framework: the client is native ES modules and the DOM.
+- One HTTP interface: 16 operations, documented in `docs/08-api.md`, plus the served client surface
+  and its machine-readable observation hooks.
 - Zero runtime dependencies (the brief permits at most one, `express`; it was not needed).
-- One store file, one server process, one administrator identity provisioned out of band.
+- One store file, one server process, one administrator identity provisioned out of band, one
+  command runs the whole system.
 
 ---
 

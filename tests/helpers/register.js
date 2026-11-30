@@ -113,6 +113,15 @@ export const OPERATIONS = Object.freeze([
   { id: 13, method: 'POST', path: '/api/accounts', success: 201, refusals: ['not_administrator', 'phone_taken'] },
   { id: 14, method: 'GET', path: '/api/failed-sign-ins', success: 200, refusals: ['not_administrator'] },
   { id: 15, method: 'POST', path: '/api/failed-sign-ins/:sign_in_ref/reissue', success: 200, refusals: ['not_administrator'] },
+  {
+    id: 16,
+    method: 'GET',
+    path: '/api/sign-in-state',
+    success: 200,
+    refusals: [],
+    decisionRecord: 'decisions/ADR-13.md',
+    decisionRecordMentions: 'GET /api/sign-in-state',
+  },
 ]);
 
 /** The change operations `docs/02-specification.md` defines on a voting form (AC-12.1). */
@@ -127,23 +136,13 @@ export function changeOperationPaths(formRef) {
  * An operation delivered by the implementation that the interface register `docs/08-api.md` does not
  * yet list, with the decision record that documents it.
  *
- * `GET /api/sign-in-state` is decided and specified by ADR-13 (and ADR-14's pending-code member); the
- * implementation and this suite exercise it. The documentation register `docs/08-api.md` was not
- * updated in the same change, which C-14 requires — that is recorded as a reconciliation finding in
- * the round log, not hidden. This list is how the suite keeps the two facts separate: the route is
- * reachable and tested, and it is not in the documented register yet. When the register is updated,
- * the check in TST-44 fails until the operation is moved into `OPERATIONS` — it cannot silently drift.
+ * `GET /api/sign-in-state` was decided by ADR-13 (and ADR-14's pending-code member) and is now in the
+ * documented register `docs/08-api.md`, so it moved from the pending list into `OPERATIONS`. The
+ * mechanism that forced the move is kept: `PENDING_REGISTER_OPERATIONS` still exists so that the next
+ * operation decided by a decision record before its documentation cannot drift silently — TST-44 fails
+ * until it is either documented and promoted, or removed.
  */
 export const PENDING_REGISTER_OPERATIONS = Object.freeze([
-  {
-    id: 16,
-    method: 'GET',
-    path: '/api/sign-in-state',
-    success: 200,
-    refusals: [],
-    decisionRecord: 'decisions/ADR-13.md',
-    decisionRecordMentions: 'GET /api/sign-in-state',
-  },
 ]);
 
 /** Every operation the delivered implementation is expected to expose: documented plus pending. */
