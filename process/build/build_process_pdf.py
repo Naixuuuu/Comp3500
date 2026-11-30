@@ -95,6 +95,19 @@ ul { margin:0 0 2.5mm 4.5mm; }
 li { margin-bottom:0.8mm; }
 .note { border-left:3px solid #b8860b; background:#fffbf0; padding:2mm 3mm; font-size:8.8pt;
         color:#5a4a1a; margin:2.5mm 0; }
+.org { margin:3mm 0 2mm; }
+.tier { border:1px solid #c9d6e6; border-radius:6px; padding:2.5mm 3mm; margin-bottom:2.5mm; background:#fbfcfe; }
+.tier h3 { font-size:9.4pt; color:#12386b; margin-bottom:2mm; letter-spacing:.3px; }
+.chips { display:flex; gap:2.5mm; flex-wrap:wrap; }
+.chip { border:1.6px solid #12386b; border-radius:6px; padding:1.8mm 2.5mm; font-size:8.2pt; background:#fff; flex:1 1 30%; min-width:44mm; }
+.chip.agent { border-style:dashed; border-color:#a9791a; background:#fffdf5; }
+.chip b { display:block; font-size:8.8pt; color:#12386b; margin-bottom:0.6mm; }
+.chip.agent b { color:#7a5a00; }
+.chip span { color:#5c6879; font-size:7.6pt; }
+.conn { text-align:center; font-size:7.8pt; color:#12386b; margin:1mm 0; }
+.conn.no { color:#a03030; font-weight:700; }
+.chipcol { display:flex; gap:2mm; }
+.chipcol .chip { flex:1; }
 .foot { margin-top:4mm; padding-top:1.8mm; border-top:1px solid #dbe3ee; font-size:7.8pt; color:#7c8aa2; }
 .page { page-break-before: always; }
 """
@@ -121,6 +134,72 @@ it is acceptable. The three are deliberately done by different roles.</p>
 <div class="page"></div>
 
 <div class="eyebrow">COMP 3500SEF · GROUP PROJECT · PROCESS NOTE 2</div>
+<h1>Who does what</h1>
+<div class="sub">People own the requirements and the verdict; agents do the engineering</div>
+
+<p>The organisation is not a formality in this project: it decides who is allowed to answer which question.
+Two tiers, and the boundary between them is the whole design.</p>
+
+<div class="org">
+  <div class="tier">
+    <h3>THE GROUP — real people</h3>
+    <div class="chips">
+      <div class="chip"><b>GROUP LEADER</b><span>elected by the group · receives each round report · gives the verdict</span></div>
+      <div class="chip"><b>CUSTOMER</b><span>states the requirements · judges each round · single point of contact</span></div>
+      <div class="chip"><b>OTHER GROUP MEMBERS</b><span>the third-party review — a role these people take on, not a separate post</span></div>
+    </div>
+  </div>
+  <div class="conn">Customer &#8596; technical assistant, on the customer's side &nbsp;|&nbsp; reviewer findings &#8594; Group Leader</div>
+  <div class="tier">
+    <h3>THE DELIVERY TEAM — agents</h3>
+    <div class="chips">
+      <div class="chip agent"><b>TECHNICAL ASSISTANT · ca</b><span>turns the customer's words into requirements · challenges the team · never decides</span></div>
+      <div class="chip agent"><b>PROJECT MANAGER · lead</b><span>plans rounds · assigns work · runs the gate · assembles the submission</span></div>
+    </div>
+  </div>
+  <div class="conn no">&#10005; the Group Leader and the Project Manager never communicate: everything passes through the Customer</div>
+  <div class="chipcol">
+    <div class="tier" style="flex:1;">
+      <h3>DESIGN GROUP</h3>
+      <div class="chip agent" style="margin-bottom:1.6mm;"><b>dg-req</b><span>specification · use cases · traceability</span></div>
+      <div class="chip agent" style="margin-bottom:1.6mm;"><b>dg-design</b><span>architecture · data model · decision records</span></div>
+      <div class="chip agent" style="margin-bottom:1.6mm;"><b>dg-ux</b><span>screens · interaction · accessibility measurement</span></div>
+      <div class="chip agent"><b>reviewer</b><span>prepares the review pack · issues no verdict</span></div>
+    </div>
+    <div class="tier" style="flex:1;">
+      <h3>DEVELOPMENT GROUP</h3>
+      <div class="chip agent" style="margin-bottom:1.6mm;"><b>dv-impl</b><span>implementation · module and interface documentation</span></div>
+      <div class="chip agent" style="margin-bottom:1.6mm;"><b>dv-verify</b><span>automated tests · evidence pack</span></div>
+      <div class="chip agent" style="margin-bottom:1.6mm;"><b>dv-deck</b><span>slides · the 15–25 minute script</span></div>
+      <div class="chip agent" style="background:#fdf4f4;border-color:#a03030;"><b style="color:#7a2020;">no agent</b><span style="color:#7a2020;">may add a feature nobody specified</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>Four rules the chart exists to enforce</h2>
+
+<table>
+  <tr><th style="width:34%">Rule</th><th>Why</th></tr>
+  <tr><td class="k">The Group Leader never deals with the Project Manager</td>
+      <td>one accountable interface, and it stops the delivery team negotiating scope directly with the group</td></tr>
+  <tr><td class="k">The reviewers are the group's own members</td>
+      <td>the authors of the work are the agents, so an agent reviewing them would not be independent. The <i>role</i> is third-party, not the person</td></tr>
+  <tr><td class="k">The technical assistant sits on the customer's side</td>
+      <td>if the same side both proposes a technology and approves it, the approval is worth nothing</td></tr>
+  <tr><td class="k">Only people accept a round</td>
+      <td>an agent that both produces and approves its own work has not been checked by anyone</td></tr>
+</table>
+
+<div class="note"><b>Why the customer has a technical assistant at all.</b> The Customer is a member of the
+group and is not a software engineer. They cannot evaluate "Express versus Fastify", but they can and must
+evaluate what a technical choice means for them — cost, privacy, what the system will not do. The assistant
+exists to translate, and to argue for the customer rather than for the supplier.</div>
+
+
+
+<div class="page"></div>
+
+<div class="eyebrow">COMP 3500SEF · GROUP PROJECT · PROCESS NOTE 3</div>
 <h1>What a round has to produce</h1>
 <div class="sub">Eight artefacts, checked one by one, before the round can close</div>
 
@@ -180,7 +259,7 @@ the charter is the authority; this note is a reading aid.</div>
 
 <div class="page"></div>
 
-<div class="eyebrow">COMP 3500SEF · GROUP PROJECT · PROCESS NOTE 3</div>
+<div class="eyebrow">COMP 3500SEF · GROUP PROJECT · PROCESS NOTE 4</div>
 <h1>The design phase iterates three times</h1>
 <div class="sub">A floor set by the Customer, and a rule that stops the three passes being the same pass</div>
 
