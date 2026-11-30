@@ -467,3 +467,53 @@ documentation rather than in this journal's decisions list.
 **Why this entry matters for the round.** A prototype is handed to the Group Leader to be judged. It
 cannot be judged while two of its own specifications disagree, because the Group Leader would be judging
 which document wins rather than whether the system works.
+
+---
+
+## 013 — 30 November 2026 — round 1 voided, and two platform requirements added
+
+**Context.** The Customer reviewed the first round and rejected its foundation, not its execution: the system
+had been built on Node.js without Express, and without an MVC separation. The Customer then stated that
+**Node.js and Express are requirements**, and that the implementation must follow **MVC**.
+
+**DECISION — round 1 is void.** The implementation, the tests, the architecture, the data model, the UX
+design, the module documentation, the interface reference, the verification design, the fourteen decision
+records, the browser evidence, the review brief and the round report are all withdrawn from the working tree.
+They are archived as tag `round-1-void`.
+
+The code was not defective: 138 automated tests passed and nine screens had been captured from a real
+browser. It was withdrawn because **it was not the system the Customer asked for**. That distinction matters
+for the paper: a round can pass every check the team set itself and still be the wrong build, because the
+checks were written against the wrong constraints.
+
+**Why this is the expensive kind of discovery.** The two constraints are not subtle, and they are not late
+information: the Customer had to state them because nothing in the process ask the right question at the
+right time. The requirements document recorded what the system must *do*; it never recorded what platform
+the system must *run on*. That is the third element of a requirement and it was missing.
+
+**DECISION — two requirements added, `CR-14` and `CR-15`.**
+
+| ID | Requirement | Acceptance criterion |
+|---|---|---|
+| `CR-14` | built on **Node.js** with the **Express** framework | Express declared and used for the HTTP surface; every documented operation answered |
+| `CR-15` | **MVC** separation, visible in the code and enforceable as a rule | a controller holds no data-access statement of its own; a view holds no business rule of its own; the check is evidence, not a directory listing |
+
+**M3 is now 2, and it was 0.** These are the first requirements in this project to change **after** a
+specification existed, and the count is honest rather than flattering: the previous zero was a property of
+how early the decisions were made, not of how carefully the scope was bounded. A scope can be complete about
+behaviour and silent about platform.
+
+**DECISION — the specification is produced again.** `docs/02-specification.md` was written under the old
+constraints and is withdrawn with the round. `docs/03-use-cases.md` is retained for now because use cases
+describe behaviour and the behaviour has not changed by one user-visible act — they are marked for
+revalidation against the new specification rather than assumed still correct.
+
+**What survives, and why.** The process record survives: the charter, the journal, the lessons from the
+archived first attempt, the measurement plan, the control-experiment design, the parallelism analysis, the
+role prompts and the agent logs. Those describe **how the team works**, and nothing about the platform
+changes how a requirement is traced to a test.
+
+**Consequence for the paper.** This is the second time the same failure class has appeared in this project:
+work that satisfied the letter of what was written and missed what was wanted. The first attempt built before
+the requirements existed; this round built something the requirements permitted and the Customer did not
+want. Both are recorded, and neither is explained away.

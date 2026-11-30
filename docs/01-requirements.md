@@ -3,14 +3,14 @@
 | | |
 |---|---|
 | Document | A1 — the requirements of record |
-| Version | 3 — the eleven Customer decisions from `process/01-journal.md` entries 005 and 006 are folded in |
-| Status | **FROZEN.** These are the requirements of record. A later change is made only by a change request under the contract's change procedure (`contract/02-contract-terms.md` §5) and is counted in M3. **M3 currently = 0**: all eleven decisions were made before the specification exists. |
+| Version | 4 — the eleven decisions from journal entries 005 and 006, **plus two platform requirements the Customer added on 30 November 2026** (`CR-14`, `CR-15`, journal entry 013) |
+| Status | **FROZEN.** These are the requirements of record. A later change is made only by a change request under the contract's change procedure (`contract/02-contract-terms.md` §5) and is counted in M3. **M3 currently = 2**: the two platform requirements below were added after a first specification had been produced, and their cost is recorded in journal entry 013. |
 | Prepared by | `ca`, the Customer's Technical Assistant, on the Customer's side. The requirements are the Customer's; this document formalises them and decides none of them except the one the Customer delegated. |
 | Prepared for | The Customer (who approved it) and the delivery team (who work from it) |
 | Source | `docs/00-customer-statement.md` — **FROZEN**, both batches, verbatim — and the Customer's decisions recorded in `process/01-journal.md` entries 005 and 006. The frozen statement is never edited. |
 | Date | 30 November 2026 |
-| **M1 — requirements of record** | **12** — `CR-1` … `CR-6`, `CR-8` … `CR-11`, `CR-12`, `CR-13`. One further requirement, interface simplicity, was withdrawn; it is recorded under the withdrawal identifier `CR-7` in §4 and is not counted. |
-| **M2 — requirements with a testable acceptance criterion** | **12 of 12** |
+| **M1 — requirements of record** | **14** — `CR-1` … `CR-6`, `CR-8` … `CR-11`, `CR-12`, `CR-13`, `CR-14`, `CR-15`. One further requirement, interface simplicity, was withdrawn; it is recorded under the withdrawal identifier `CR-7` in §4 and is not counted. |
+| **M2 — requirements with a testable acceptance criterion** | **14 of 14** |
 | **Open questions** | **0** |
 | **Placeholders** | **0** |
 | Vocabulary | `docs/00-glossary.md`. A product term used here and not defined there is a defect in this document. |
@@ -270,6 +270,51 @@ At release, real delivery is used, and a failed delivery is handled openly: it i
 
 ---
 
+### CR-14 — The system is built on Node.js with the Express framework
+
+*Batch 3, statement 1 of 2 — added by the Customer on 30 November 2026 (journal entry 013).* The
+Customer's words:
+
+> 为什么不用 express和nodejs是要求的
+
+**Restatement.** The server is implemented on **Node.js** and uses **Express** as its HTTP framework. These
+are not implementation preferences to be traded away: the Customer requires them.
+
+**Acceptance criterion.** The delivered server runs on Node.js and declares Express as a runtime dependency;
+the HTTP surface is served through Express, not through a hand-rolled framework beneath it; the system starts
+with a documented command and answers every documented operation.
+
+**Not decided here.** Which Express major version, and which middleware the design chooses. Those are design
+questions, and they are answered in a decision record.
+
+---
+
+### CR-15 — The implementation follows the MVC pattern
+
+*Batch 3, statement 2 of 2 — added by the Customer on 30 November 2026 (journal entry 013).* The
+Customer's words:
+
+> 你应该使用mvc等模型
+
+**Restatement.** The system is organised as **Model, View and Controller**, with the separation visible in the
+code and enforceable as a rule rather than as a convention.
+
+| Part | Holds |
+|---|---|
+| **Model** | the data and the rules that govern it — the store, the entities, the invariants |
+| **View** | presentation — what a user sees: the browser client's screens, and the JSON representation the server returns |
+| **Controller** | request handling — receiving a request, asking the model, choosing the view, returning a response |
+
+**Acceptance criterion.** The delivered code has an identifiable Model, View and Controller, and the
+separation is checkable: a controller contains no data-access statement of its own, and a view contains no
+business rule of its own. The check is recorded as evidence, not asserted from a directory listing.
+
+**Not decided here.** Whether the pattern is the classic three-part one or a variant with an additional layer
+(for example a service layer between controller and model). That is an architectural decision and belongs in
+a decision record with its alternatives.
+
+---
+
 ## 3. Actors
 
 Two actors appear in the Customer's statement. No other actor is stated; the delivery team may not invent one.
@@ -359,3 +404,16 @@ For traceability, the eleven decisions and where they live:
 ---
 
 **End of the requirements of record.** This document is frozen. The Customer's decisions are recorded in the journal (entries 005 and 006) and folded into the requirements above. Nothing in this document is decided by the delivery team, the project manager or the Customer's assistant, except the one decision the Customer delegated (`CR-13`).
+
+---
+
+## The Customer's third statement, and what it cost
+
+The two requirements above were added **after** a first specification had already been produced and a first
+round had been built. They are therefore the first entries in this project's M3 count, which now reads **2**
+rather than zero. That is not a technicality: the round was voided, the implementation and its documents were
+withdrawn, and the specification is being produced again against the new constraints. The cost is recorded in
+journal entry 013 because a process that can hide a rollback cannot be trusted with its own measurements.
+
+The two requirements say nothing about *how* Express is used or *what shape* the MVC split takes. Both are
+design questions. What the Customer has fixed is: Node.js, Express, and an MVC separation that can be checked.
