@@ -3,12 +3,12 @@
 | | |
 |---|---|
 | Document | Contract record, document 2 of 2 |
-| Status | **DRAFT, unratified.** Aligned to the frozen requirements (`docs/01-requirements.md` v3) and to `process/01-journal.md` entries 005 and 006. Not in force until signed at section 10. |
-| Version | 2 (draft, revised 30 November 2026) |
+| Status | **AGREED — signature date 30 November 2026** (journal entry 007). Aligned to the frozen requirements (`docs/01-requirements.md` v3) and to `process/01-journal.md` entries 005, 006 and 007. In force from the signature date. |
+| Version | 3 (final, 30 November 2026) |
 | Parties | **Customer** (a member of the student group; single point of contact) and the **delivery team** (Project Manager `pm`, design group `dg-req` / `dg-design` / `dg-ux`, development group `dv-impl` / `dv-verify`, presentation `dv-deck`) |
 | Customer's technical assistant | `ca`. On the customer's side; not a party; owns the requirements record and this contract; checks evidence; makes no decisions. |
-| Requirements input | `docs/00-customer-statement.md` — **frozen** — and the Customer's eleven decisions in `process/01-journal.md` entries 005 and 006, folded into `docs/01-requirements.md` (v3, **frozen**). This contract does not add requirements; it binds the parties to that frozen record. |
-| Date prepared | 30 November 2026 (revised the same day to align with the Customer's decisions) |
+| Requirements input | `docs/00-customer-statement.md` — **frozen** — and the Customer's eleven decisions in `process/01-journal.md` entries 005 and 006, folded into `docs/01-requirements.md` (v3, **frozen**). The contract terms themselves were settled in journal entry 007. This contract does not add requirements; it binds the parties to that frozen record. |
+| Date prepared | 30 November 2026 (final: contract model confirmed and procedural windows set, journal entry 007) |
 
 > **Plain-language promise.** This document says who decides what, what counts as proof, what
 > happens if something changes, and what happens if one side stops. A decision that belonged to the
@@ -57,14 +57,15 @@ project in the one state where that model is honest: the customer's requirements
 (`docs/00-customer-statement.md`), the requirements have been formalised into testable acceptance
 criteria before design (`docs/01-requirements.md` v3, frozen), and design precedes code. The process
 is still incremental — design, implementation and validation repeat per round, and a rejected round
-returns to design — but the *specification is settled once*, so specification and development are not
-interleaved. The scope ceiling is the frozen requirements: CR-1 to CR-6, CR-8 to CR-11 and CR-12 to
-CR-13 (CR-7 is a withdrawal).
+returns to design — but that incrementality is confined to implementation below the frozen
+specification: the *specification is settled once*, before design, and it is not re-opened mid-build
+except through the change procedure. The scope ceiling is the frozen requirements: CR-1 to CR-6,
+CR-8 to CR-11 and CR-12 to CR-13 (CR-7 is a withdrawal).
 
-**The barrier to a clean signature is gone.** All eleven points were answered before the specification
-exists — four in journal entry 005, seven in journal entry 006 — and folded into the frozen
-requirements (`docs/01-requirements.md` v3: M1 = 12, M2 = 12, zero open questions, zero placeholders,
-M3 = 0). The route was taken:
+**The conditions for a clean signature were met before it was signed.** All eleven points were answered
+before the specification existed — four in journal entry 005, seven in journal entry 006 — and folded
+into the frozen requirements (`docs/01-requirements.md` v3: M1 = 12, M2 = 12, zero open questions,
+zero placeholders, M3 = 0). The route was taken:
 
 1. the customer answered the eleven decisions (journal entries 005 and 006);
 2. `docs/01-requirements.md` records the answers as testable acceptance criteria — every requirement
@@ -87,9 +88,10 @@ frozen scope in `docs/01-requirements.md`.
   `process/03-metrics.md`; they are not silent edits to the frozen text. **M3 currently = 0**, because
   all eleven decisions were made before the specification exists.
 
-The Customer confirms the specification-based fixed-scope model at signature (section 10). No separate
-decision is requested now: the conditions it depended on — the eleven decisions answered and the
-requirements frozen — are met and recorded (journal entries 005 and 006; `docs/01-requirements.md` v3).
+The Customer confirmed the contract model in journal entry 007: **specification-based, fixed scope**.
+The time-boxed incremental alternative was **rejected**: the deadline is fixed at 8 December 2026, and
+a time-boxed engagement guarantees only an increment at a time; with eight days left the customer needs
+a scope ceiling, not an open-ended engagement. The terms are signed under this model (section 10).
 
 ---
 
@@ -126,7 +128,10 @@ whether account creation is available through the client, opening-time handling,
 sign-in-code validity periods, whether to give the voter a receipt, whether an individual recorded
 ballot may be edited or deleted, the mechanism of ballot unlinkability, the text-message service, and
 deployment choices. They are listed in document 1 section 3. **None is scope:** each is accepted or
-refused at a gate (or recorded as a design decision), and the customer may refuse any of them.
+refused at a gate (or recorded as a design decision), and the customer may refuse any of them. A
+proposal that would add customer-visible capability — a receipt, for example, or the ability to edit a
+recorded ballot — is also a change under section 5 before it is built; a gate acceptance of a design
+choice does not by itself add scope.
 
 **Derived and supporting scope.** The specification may need requirements the customer did not state
 (single-ballot enforcement, ballot unlinkability, administrator-only operations and so on). The design
@@ -214,14 +219,18 @@ is not part of the delivered baseline.
 
 ### 4.4 Timing and record
 
-- The round evidence pack is due `[[ROUND REPORT WINDOW]]` after the round closes; the Customer's
-  verdict is due `[[ACCEPTANCE WINDOW]]` after that.
+- The round evidence pack is due **on the same working day** after the round closes; the Customer's
+  verdict is due **within 24 hours** after that.
 - Verdicts are recorded in the append-only journal (`process/01-journal.md`), using ACCEPTED,
-  ACCEPTED WITH RECORDED DEFECTS or REJECTED, with reasons. (The journal is the proposed place; the
-  Customer may name a different customer-owned record at signature.)
+  ACCEPTED WITH RECORDED DEFECTS or REJECTED, with reasons. (The journal is the recorded place; a
+  different customer-owned record would need a change under section 5.)
 - A rejection states, for each reason, what would make the item acceptable.
 - The round report is the artefact the Group Leader receives; the Customer forwards it and relays the
   verdict and third-party review findings to the delivery team.
+- **The windows bind both sides equally.** The delivery team must present the evidence on the same
+  working day and respond to a defect within 24 hours; the Customer's 24-hour acceptance window is
+  fair only because the team is held to the same tightness. A contract whose windows bind only the
+  customer would be a different contract.
 
 ### 4.5 Final acceptance
 
@@ -254,7 +263,8 @@ A change is any:
 - addition, removal or alteration of a CR, including any change to the frozen statement's meaning
   (the frozen file itself is never edited; the change is recorded in the journal and applied in
   `docs/01-requirements.md`);
-- alteration of an accepted customer decision (journal entries 005 and 006);
+- alteration of an accepted customer decision or a settled contract term (journal entries 005, 006 and
+  007);
 - addition or alteration of a customer-visible derived requirement;
 - alteration of an acceptance criterion or of the evidence standard;
 - addition of an external dependency (for example a real text-message delivery account).
@@ -281,7 +291,7 @@ There is no money in this contract. The Project Manager must state the cost of a
 - the evidence that must be produced or re-produced;
 - the schedule risk against the 8 December 2026 deadline.
 
-The assessment is due within `[[CHANGE ASSESSMENT WINDOW]]`. If the change endangers the deadline, the
+The assessment is due **on the same working day**. If the change endangers the deadline, the
 customer's options are stated plainly: accept the schedule risk, defer the change to after submission
 (recorded as future work), or narrow another in-scope item to make room.
 
@@ -298,7 +308,8 @@ specification) counts it.
 There are no open requirement-level decisions left (journal entries 005 and 006). If a delivery
 question arises that the requirements do not settle, the delivery team records it as a **proposal**
 (document 1, section 3), carries it visibly in the round evidence pack, and the customer may accept it
-at a gate or overturn it through this change procedure. Silence is not acceptance: a proposal the
+at a gate or overturn it through this change procedure. A proposal that would add customer-visible
+capability is a change under section 5 before it is built. Silence is not acceptance: a proposal the
 customer has not answered is not delivered scope, and it cannot be used to avoid evidencing the
 requirements that do exist. The requirements themselves change only through section 5.
 
@@ -307,6 +318,12 @@ requirements that do exist. The requirements themselves change only through sect
 A change cannot rewrite the evidence of an already accepted increment, and cannot make already
 delivered behaviour retrospectively non-compliant. It starts a new increment and is judged by the
 acceptance criteria that applied when it was delivered.
+
+**The customer is not locked out.** An accepted round does not close the scope. The Customer may
+propose a change at any time, including after acceptance of the first round. What acceptance protects
+is the evidence already produced, not the customer's ability to ask for something different in later
+work. Proposing is always allowed; this procedure prices and records the change, and only the evidence
+already produced is protected from being rewritten.
 
 ---
 
@@ -322,12 +339,12 @@ acceptance criteria that applied when it was delivered.
 | 4 | The working build and its tests | Each round | `src/`, `tests/`; server and client test suites passing by recorded command |
 | 5 | Browser evidence for client behaviours | Each round with client changes | Screenshots that show the claimed state, produced by a script that asserts the effect happened |
 | 6 | Module and interface documentation; UX design with its accessibility measurement and evidence (a measurement, not a conformance claim) | Each round as it changes | `docs/` |
-| 7 | The round report to the Group Leader | `[[ROUND REPORT WINDOW]]` after each round | What works, what changed, what does not work, verified numbers, decisions needed, review findings |
+| 7 | The round report to the Group Leader | On the same working day after each round's gate | What works, what changed, what does not work, verified numbers, decisions needed, review findings |
 | 8 | The round's measurements | Each round and at the gate | Fixed plan `process/03-metrics.md`; aggregation in `logs/pm/round-NN.md` |
 | 9 | The report, presentation and logbook material | By the course deadline | `BRIEF.md` deliverables; English only; no unresolved placeholders |
 | 10 | Run instructions for the delivered system | Before final acceptance | A README that describes the delivered system, not the archived attempt |
 | 11 | Honest statement of limitations, evidence gaps and undecided points | Every round and in the final acceptance pack | Mirrors sections 7 and 8 of this document |
-| 12 | Response to a rejection or recorded defect | `[[DEFECT RESPONSE WINDOW]]` | A new increment with the reason addressed or the evidence supplied |
+| 12 | Response to a rejection or recorded defect | Within 24 hours | A new increment with the reason addressed or the evidence supplied |
 | 13 | No invented facts | Always | Every claim cites a file, a test or a command (`process/00-charter.md` section 6) |
 
 ### 6.2 The Customer owes the delivery team
@@ -336,10 +353,10 @@ acceptance criteria that applied when it was delivered.
 |---|---|---|---|
 | 1 | The requirements statement and the requirements of record | Done — frozen in `docs/00-customer-statement.md` and `docs/01-requirements.md` (v3) | The same statement is the input to both measurement conditions; the requirements of record are frozen before design |
 | 2 | Decisions on any outstanding points | **Done — all eleven answered before the specification** (journal entries 005 and 006) | No requirement-level decisions remain; anything new is a proposal under section 5.5 |
-| 3 | An acceptance verdict for each round | `[[ACCEPTANCE WINDOW]]` after the evidence pack | ACCEPTED / ACCEPTED WITH RECORDED DEFECTS / REJECTED, with reasons |
+| 3 | An acceptance verdict for each round | Within 24 hours of the evidence pack | ACCEPTED / ACCEPTED WITH RECORDED DEFECTS / REJECTED, with reasons |
 | 4 | Final sign-off of the whole delivery | Before 8 December 2026, 23:59 | Section 4.5 gate |
 | 5 | The Group Leader's round verdict and reviewers' findings, relayed to the team | With each acceptance verdict | The Group Leader never contacts the Project Manager directly |
-| 6 | The course and group facts the team cannot invent: `[[GROUP NUMBER]]`, `[[MEMBER NUMBER]]`, `[[MEMBER NAMES]]`, `[[LEADER?]]`, `[[VIDEO URL]]` | `[[DATA DEADLINE]]` | Needed for the report cover, logbook and submission |
+| 6 | The group's course facts needed for the report cover, logbook and submission: group number, member number, member names, group leader and video URL | Before the report is assembled for submission, and no later than 8 December 2026, 23:59 | These are the group's facts, not the delivery team's; the Customer supplies them when the report is assembled, and no value is invented before then |
 | 7 | Access to the group's submission constraints and any lecturer feedback | As it arrives | So the delivery meets the actual marking rules |
 | 8 | One voice | Always | The Customer is the single point of contact; no other member gives the delivery team conflicting instructions |
 | 9 | A decision, even a refusal | By each deadline | Silence is handled by section 5.5; it is not acceptance |
@@ -411,9 +428,8 @@ unanswered question**, which is what makes the specification-based fixed contrac
 
 ### 9.1 If the delivery team stops
 
-The Project Manager must tell the Customer in writing as soon as this is known
-(`[[NOTICE PERIOD]]` notice). Work stops at the end of the current round. The delivery team hands
-over:
+The Project Manager must tell the Customer in writing as soon as this is known (at least 24 hours'
+notice). Work stops at the end of the current round. The delivery team hands over:
 
 - the current repository state, including code, documents, tests, decisions, prompts and logs;
 - the round report for the round in progress, stating honestly what works and what does not;
@@ -424,7 +440,7 @@ presentation must not claim undelivered capability (`BRIEF.md`); incomplete item
 delivered or as future work. The group remains responsible for the course's submission obligations; a
 stopped delivery team does not remove the students' obligation to submit what exists, honestly
 described. Ownership of the repository and the produced materials after termination stays with the
-student group; the Customer may specify otherwise at signature.
+student group; the Customer may specify otherwise by a change under section 5.
 
 **Precedent.** The previous attempt was stopped in exactly this way: the working tree was archived as
 tag `attempt-1-baseline`, the lessons were written down (`process/02-lessons-from-attempt-1.md`), and
@@ -455,23 +471,26 @@ cannot extend those rules.
 - Both sides keep the journal, the prompts and logs, and the round reports; they are the record.
 - No payment, penalty or damages apply (section 6.3). The consequences that remain are the course's
   assessment rules and the truthfulness rules in `BRIEF.md`.
-- **Confidentiality:** no confidentiality obligation is proposed; the Customer may require one at
-  signature.
+- **Confidentiality:** no confidentiality obligation is proposed; the Customer may require one by a
+  change under section 5.
 
 ---
 
 ## 10. Sign-off
 
-This contract takes effect when the Customer signs it. Until then the project follows
-`process/00-charter.md`, the frozen requirements (`docs/01-requirements.md` v3) and the proposals in
-document 1 section 3.
+This contract took effect on its signature date, **30 November 2026** (journal entry 007). From that
+date the terms recorded here, the frozen requirements (`docs/01-requirements.md` v3) and the proposals
+in document 1 section 3 govern the work.
 
-| Party | Name | Decision or acknowledgement | Date |
+| Party | Who signs | Decision or acknowledgement | Date |
 |---|---|---|---|
-| Customer | `[[CUSTOMER NAME]]` | Accept this contract / reject with reasons | `[[DATE]]` |
-| Project Manager (delivery team) | `pm` | Accept on behalf of the delivery team / reject with reasons | `[[DATE]]` |
-| Group Leader | `[[GROUP LEADER NAME]]` | Acknowledge the group-process role in section 4.1 | `[[DATE]]` |
+| Customer | The group member who owns the requirements — the Customer | Accepted this contract | 30 November 2026 |
+| Project Manager (delivery team) | `pm`, on behalf of the delivery team | Accepted on behalf of the delivery team | 30 November 2026 |
+| Group Leader | The group's elected leader | Acknowledged the group-process role in section 4.1 | 30 November 2026 |
 | Customer's technical assistant | `ca` | Evidence checked; no decision made | 30 November 2026 |
+
+Personal names are written on the signed copy by the people signing; the roles above identify the
+signatories, so no name is invented and no placeholder is left in the contract.
 
 ---
 
@@ -513,7 +532,8 @@ in that round; metrics M9, M10, M13 and M4 are the gate checks.
   customer's eleven decisions.
 - `process/01-journal.md` — append-only decisions, including the restart (entry 000); the
   single-option / abstraction-level-reuse / frozen-input decisions (entry 004); the four customer
-  decisions of entry 005; and the seven customer decisions and requirements freeze of entry 006.
+  decisions of entry 005; the seven customer decisions and requirements freeze of entry 006; and the
+  contract model, the clarified change procedure and the procedural windows of entry 007.
 - `process/00-charter.md` — process, roles, artefact gate, traceability, Definition of Done; section 8
   amended to single-option design with mandatory alternatives and a reversal condition.
 - `process/02-lessons-from-attempt-1.md` — what the archive supports and what it does not.

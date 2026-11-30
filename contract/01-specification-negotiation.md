@@ -6,8 +6,8 @@
 | Prepared by | `ca`, the Customer's Technical Assistant. On the customer's side; not a party to the contract and not a decision-maker, except for the one decision the Customer delegated (CR-13). |
 | Prepared for | The Customer (human) and the Project Manager (`pm`) |
 | Date | 30 November 2026, revised the same day after the Customer's decisions |
-| Status | **DRAFT — aligned to the frozen requirements and to `process/01-journal.md` entries 005 and 006. The contract itself is not yet signed.** |
-| Requirements input | `docs/00-customer-statement.md` — **FROZEN** — together with the Customer's decisions in `process/01-journal.md` entries 005 and 006, now folded into `docs/01-requirements.md` (v3, **FROZEN**). This document must never become a second source of requirements. |
+| Status | **FINAL — aligned to the frozen requirements and to `process/01-journal.md` entries 005, 006 and 007. The contract was signed on 30 November 2026 (journal entry 007).** |
+| Requirements input | `docs/00-customer-statement.md` — **FROZEN** — together with the Customer's decisions in `process/01-journal.md` entries 005 and 006, now folded into `docs/01-requirements.md` (v3, **FROZEN**), and the contract terms settled in journal entry 007. This document must never become a second source of requirements. |
 | System state | The repository was restarted from an empty tree (journal entry 000). There is **no implementation code** (pm log, round 0: 0 lines), and no specification exists yet: the requirements were frozen first, deliberately, so that the specification is written from them rather than the other way round. The archived first attempt (git tag `attempt-1-baseline`) is an **abandoned prototype**, reused only as design knowledge (journal entry 004). |
 
 > **What this record is for.** The customer stated requirements twice (batch 1 and batch 2), and then
@@ -270,23 +270,17 @@ which is why the evidence above comes from code, tests and commands, not from th
 
 ## 9. Decisions the customer still has to make
 
-**At requirements level: none.** All eleven questions have been answered (journal entries 005 and
-006), and the requirements are frozen with no open questions and no unresolved placeholders
-(`docs/01-requirements.md` v3, §5).
+**None.** All eleven requirement questions were answered before the specification (journal entries 005
+and 006), and the requirements are frozen with no open questions and no unresolved placeholders
+(`docs/01-requirements.md` v3, §5). The contract terms were settled and signed on 30 November 2026
+(journal entry 007): the contract model is **specification-based, fixed scope** — the time-boxed
+alternative was rejected — and every procedural window is set, including the signature date. No
+decision in either contract document depends on an unanswered question.
 
-What remains for the customer is **contract-level**, not requirement-level, and is settled at
-signature in document 2:
-
-1. Sign the contract (document 2, section 10) or reject it with reasons.
-2. Confirm the contract model recorded in document 2, section 2.
-3. Confirm that no confidentiality obligation is required, or specify one (document 2, section 9.4).
-4. The contract facts that cannot be invented: customer name, group data, and the process windows in
-   document 2 (unknown facts there, not requirements).
-
-If the customer wants to change any requirement after the freeze, that is a change request under
-document 2, section 5, and it is counted in M3. **M3 currently = 0.**
+A later requirement change is a change request under document 2, section 5, and is counted in M3.
+**M3 currently = 0.** The customer is not locked out by an accepted round (document 2, section 5.6).
 
 **What this document decides.** Nothing that belongs to the customer. It records the customer's
 statement, the eleven decisions with their journal entries, the proposals the delivery team still
-makes, the trade-offs the customer accepted, and the confirmed scope boundaries. The requirements
-themselves are frozen in `docs/01-requirements.md`.
+makes, the trade-offs the customer accepted, the confirmed scope boundaries, and the settled contract
+terms. The requirements themselves are frozen in `docs/01-requirements.md`.

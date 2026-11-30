@@ -162,3 +162,109 @@ requirements before they are frozen.
 and confirm; it is not frozen until they do. The ADR for CR-13 and the alignment of both contract
 documents with journal entry 005 are for the design group and the project manager respectively.
 
+---
+
+## 004 — 30 November 2026 — the last seven answers folded in; requirements frozen; contract record aligned
+
+**Written after the fact, in the same working session.** Journal entry 006 arrived while the contract
+alignment was in progress; the requirements freeze and the alignment are recorded together here.
+
+**Produced.**
+- `docs/01-requirements.md` v3 — **FROZEN**: 202 lines / 6,647 words at the final count. All seven
+  journal-006 answers are folded in: no resumption (CR-4, CR-8, CR-9); release delivery paid by the
+  project, with failures reported, recorded and re-issued and never silently blocking a voter (CR-10);
+  exactly one option per ballot (CR-2); form protections — never delete a form holding ballots, not
+  editable once closed, options freeze at opening (CR-3, CR-4); final count visible to any signed-in
+  account (CR-11); the out-of-scope list confirmed with the accessibility exception stated explicitly
+  (no conformance claim, but measurement and reporting required, §4.3); phone number only, used only
+  for the sign-in code, masked everywhere, no other personal data beyond name and number (CR-12).
+  M1 = 12, M2 = 12, open questions 0, placeholders 0, M3 = 0.
+- `contract/01-specification-negotiation.md` and `contract/02-contract-terms.md` aligned to journal
+  entries 005/006 and the frozen requirements: each settled point names its journal entry; scope rows
+  state agreed outcomes only, with team proposals moved to a separate list; the eleven decisions are
+  tabulated; the out-of-scope list is confirmed; the accessibility exception is in both.
+- `docs/00-glossary.md` v3: new terms Final count, Delivery failure, Masked phone number, Personal
+  data, Accessibility measurement and Frozen requirements; **Proposal** replaces **Team default**;
+  the placeholder markers are described without leaving bracket tokens in the text.
+
+**Measured.** M1 = 12 (`Select-String -Path docs/01-requirements.md -Pattern '^### CR-\d+ —'` → 12);
+M2 = 12 (`'^\*\*How we will check it works\.\*\*'` → 12); open-question headings 0; `CUSTOMER TO
+DECIDE` markers 0; `[[...]]` placeholder tokens: requirements 0, glossary 0, contract/01 0,
+contract/02 18 at the moment of freezing (all contract facts: process windows, names, group data).
+Contract/02 then grew again in entry 005, where the token count reached 0.
+
+**Found.** (1) The contract record was stale on 30 November: contract/01 still listed the eleven
+decided points as open defaults, and contract/02 §3 stated design choices (one option per ballot, a
+receipt, ballot immutability, "second factor", "server"/"client", "window", a real text message before
+release) as agreed scope. Fixed; the drift is the finding recorded as F-4 in entry 003. (2) The
+precedence orderings differ: contract/02 §1 ranks the contract first and the frozen statement second,
+while `docs/01-requirements.md` §1 says the frozen statement and the journal govern if the requirements
+document disagrees. No substantive conflict was found in the documents' content; recorded for the gate
+(F-10, still open at entry 005). (3) Source defects F-1 and F-2 are unchanged and remain recorded.
+
+**Escalated.** Nothing new: all eleven decisions were in the journal, and the requirements were frozen
+with none open.
+
+**Not done / blocked.** The contract model and the procedural windows were the last open terms. They
+were settled in journal entry 007 and applied in entry 005.
+
+---
+
+## 005 — 30 November 2026 — contract finalised: model confirmed, windows set, zero placeholders
+
+**Context.** Journal entry 007: the Customer confirmed the specification-based fixed-scope contract
+model (the time-boxed incremental alternative was rejected) and set every procedural window; the
+signature date is 30 November 2026.
+
+**Delivered (final).**
+- `contract/02-contract-terms.md` v3 FINAL, 437 lines / 7,236 words / 45,476 bytes: §2 records the
+  journal-007 model decision, with the Lecture 3 tension paragraph kept and sharpened (incrementality
+  confined to implementation below the frozen specification); §4.4 carries the windows (round evidence
+  pack and round report on the same working day, acceptance verdict within 24 hours) and states that
+  **the windows bind both sides equally**; §5.1, §5.3 and §5.5 updated (change assessment on the same
+  working day; a proposal that adds customer-visible capability is also a change); §5.6 adds "the
+  customer is not locked out"; §6.1 rows 7 and 12 and §6.2 rows 3 and 6 carry the values, the group
+  facts row is rewritten without tokens and the data deadline set to the submission date; §9.1 notice
+  period 24 hours; §9.1/§9.4 no longer refer to unsigned terms; §10 records the signature date
+  30 November 2026 with signatories identified by role (names written on the signed copy); Appendix C
+  records journal entry 007.
+- `contract/01-specification-negotiation.md` FINAL, 230 lines: status FINAL; §9 rewritten — no
+  requirement- or contract-level decisions remain, M3 = 0, customer not locked out.
+- `docs/00-glossary.md` v4, 93 lines: rule 6 routes new questions through the change procedure; the
+  proposal rule aligned with the contract; §5 debt table updated (contracts, metrics and README now
+  aligned; one stale M5 phrase recorded for the project manager).
+
+**Measured (commands recorded).**
+- `[[...]]` placeholder tokens, final: `contract/` = **0** (contract/01 0, contract/02 0); `docs/` =
+  **0**. Command: `(Select-String -Path 'contract\*.md' -Pattern '\[\[[^\]]*\]\]' -AllMatches).Matches.Count`
+  → 0; the same command over `docs\*.md` → 0.
+- Requirement measures are unchanged by journal 007 (it changes no requirement): M1 = 12, M2 = 12,
+  M3 = 0, open questions 0, placeholders 0 in `docs/01-requirements.md`.
+- The 18 contract placeholders from entry 004 were resolved: six procedural windows filled with the
+  journal-007 values, the signature date filled, and the remaining group/name tokens removed rather
+  than invented — the sign-off block identifies signatories by role and states that names are written
+  on the signed copy; the group-facts row states that the Customer supplies those facts by the
+  submission deadline (8 December 2026, 23:59).
+
+**Found.** Remaining cross-document items, reported and not silently fixed:
+- **F-8** `process/00-charter.md` §4 artefact A4 still says the UX design "states conformance against
+  a named standard, with computed evidence". That contradicts the journal-006 decision (no formal
+  accessibility conformance claim; measurement and reporting instead) as carried in
+  `docs/01-requirements.md` §4.3, `contract/01` §6 and `contract/02` §4.2/§6.1. It is a
+  process-document conflict for the project manager to align through a journal entry, not a
+  contract-requirements conflict.
+- **F-9** `process/03-metrics.md` M5's description still says "whether the two-option rule was
+  applied" — stale after charter §8; the method row and D2 are already corrected. Wording only.
+- **F-10** Precedence orderings differ: `contract/02` §1 ranks the contract first and the frozen
+  statement second, while `docs/01-requirements.md` §1 says the frozen statement and the journal govern
+  if the requirements document disagrees. No substantive conflict was found in the documents' content;
+  recorded for the gate rather than edited unilaterally.
+- No substantive contradiction remains between the contract, the frozen requirements and the glossary:
+  all 12 requirements map one-to-one, the out-of-scope list is identical, and M1/M2/M3 match.
+
+**Escalated.** Nothing further: the model and the windows are the Customer's (journal 007). Signature
+and the group's own facts remain the humans' to execute.
+
+**Not done / blocked.** None. The requirements and the contract are final; the design group can start.
+
+
