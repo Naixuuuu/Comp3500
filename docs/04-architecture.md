@@ -416,7 +416,7 @@ checkA(sourceTree, layerMap, rules):
 
 ### 4.4 TST-38 Check B — the behavioural boundary check (B-1b)
 
-**What it does.** A behavioural check that builds the application in the test composition, injects a **recording verifier** and a **recording view**, drives every catalogued operation through the running HTTP surface, and inspects the responses and the internal records of the check composition.
+**What it does.** A behavioural check that builds the application through the seam that exists — **`createApp({ operations, views, verifyRefusal })`**, assembled from the delivered part factories — with a **recording verifier** and a **recording view**, drives every operation through it, and inspects what the parts were asked to do. `createSystem` wires its own views and verify capability and exposes no injection point; the seam `createApp` takes is the one the check uses, and the delivered emitter's rejection of an unminted refusal is proved by the fabrication probe rather than by the recording.
 
 **What it asserts.**
 

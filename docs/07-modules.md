@@ -549,7 +549,7 @@ inspection is inspection-only, not automated.
   `createApp` returns the binder's `manifest`, which equals `OPERATION_CATALOGUE`; the live Express 5
   application carries exactly one route per operation (`app.router.stack`); `emit-result.js` verifies a
   refusal's provenance before the views see it; a hand-built refusal becomes a 500 fault; and every
-  response is written only by `emit-result.js`. Delivered status: the verifier's Check B file was not
+  response is written only by `emit-result.js`. Delivered status: the verifier's Check B file **is now delivered and passes** — see the replacement below. Historical note (superseded): the file was not
   present when this increment was reported; the equivalent failing/ passing cases are recorded in
   `tests/unit/http-boundary.test.js`.
 - **`TST-37`** (platform): reads the operation list from `docs/08-api.md`, checks Express is a declared
@@ -557,5 +557,27 @@ inspection is inspection-only, not automated.
   documented operation to one route and one answer. The seams it needs are the `package.json` scripts
   and dependency record, `docs/08-api.md` §3, `createSystem`/`createApp`, and `app.router.stack`.
   Delivered status: the start command, route set and all fourteen answers were verified by hand (the
-  implementation-log check); the verifier's test file was not present when this increment was
+  implementation-log check); the verifier's test file **is now present and passing**; the historical note is that it was not present when this increment was
   reported.
+
+### 12.1 Delivered status of the two boundary checks
+
+This section supersedes any "not present" wording above it, which was written before the verification increment landed.
+
+| Check | File | Status | Evidence |
+|---|---|---|---|
+| **`TST-38` Check A** (structural, `B-1a`/`B-2`) | `tests/checks/check-a-boundary.mjs` | **PASS** | 35 files classified into the eight parts, no boundary violation, emitter `web/emit-result.js` |
+| **`TST-38` Check B** (behavioural, `B-1b`) | `tests/checks/tst-38-check-b.test.js` | **PASS** | 14 catalogue entries = 14 manifest = 14 live Express routes = 14 documented; 54 driven responses; every emitted refusal verified; **a hand-built refusal is `500 {"error":{"kind":"fault"}}` and never reaches the view or the response** |
+| **`TST-37`** (platform, `C-3`) | `tests/checks/tst-37-platform.test.js` | **PASS** | Node v24.20.0 on the documented start command; Express 5.3.0 declared and resolved; **exact two-way equality** documented ↔ manifest ↔ live `app.router.stack`; one Express importer, no second server, no path matching outside the edge |
+
+**The recorded negative runs — `C-4`'s actual evidence — are in `tests/checks/negative-runs/`**, twelve files with a
+`summary.json`: each check passes, then a deliberate violation makes it fail with its real output, then it passes
+again. The failing outputs are quoted in `docs/09-verification.md`. Reproduce with
+`node tests/checks/record-negative-runs.mjs`.
+
+**One seam worth naming, because it is where the documents and the build diverge.** `docs/04` §4.4 describes Check B
+"building the application in the test composition and injecting a recording verifier and view". The delivered
+`createSystem` wires its own views and verify capability and exposes no injection point; the seam that exists is
+**`createApp({ operations, views, verifyRefusal })`**, and Check B assembles it from the delivered part factories. The
+behaviour is not weaker — the fabrication probe proves the delivered emitter rejects an unminted refusal — but the
+sentence in `§4.4` names an injection that is not there, and a reader should not have to discover that.
