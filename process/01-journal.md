@@ -171,3 +171,38 @@ seen them.
 **Measured impact.** M3 (requirements changed after first specification) will record these as
 clarifications supplied **before** the first specification, not as later changes — the distinction
 matters, because a change after the documents exist costs rework and one before them does not.
+
+---
+
+## 006 — 30 November 2026 — the last seven questions answered, and the requirements frozen
+
+**Context.** Entry 005 settled four points. Twelve requirements remained with seven open questions,
+all marked `CUSTOMER TO DECIDE`. The customer reviewed the recommended defaults and approved all
+seven without amendment.
+
+**DECISION — the seven, as approved**
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | May voting resume after the closing time? | **No.** Once the closing time has passed the form accepts no further ballot and cannot be reopened for voting. |
+| 2 | Who pays for real delivery at release, and what if a message cannot reach a voter? | The project pays. A failed delivery is an error the system reports and the administrator can resolve by re-issuing; every such event is recorded. A delivery failure must never silently block a voter. |
+| 3 | One option or several per ballot? | **Exactly one.** |
+| 4 | May a form that already holds ballots be changed or deleted? | **Not deleted.** Not editable once it closes. Its options freeze when it opens. A ballot is the record of a vote; deleting the form would destroy it. |
+| 5 | Who may see the final count after voting has stopped? | **Any signed-in user.** |
+| 6 | Confirm the out-of-scope list | **Confirmed**, with one deliberate exception: accessibility is **not** excluded from measurement. No formal conformance claim is made, but the design measures and reports what it does and does not meet. |
+| 7 | What may be kept of voters' phone numbers? | **The number only**, used only to deliver the sign-in code. Interfaces show it masked. No other personal data beyond name and number. |
+
+**Decision 6 is the one worth noting.** The easy move would have been to exclude accessibility along
+with everything else. It is excluded as a *claim*, not as a *measurement*: the project may not say
+"WCAG compliant" without evidence, and it may not say "accessibility out of scope" to avoid looking.
+That distinction is in the requirements, not just in this journal.
+
+**Requirements are now FROZEN.** `docs/01-requirements.md` is the requirements of record. Any later
+change is a change request under the contract's change procedure and is counted in M3.
+
+**Consequence for the gate.** M3 (requirements changed after the first specification) currently reads
+**zero**, and that is a meaningful zero: all eleven customer decisions were made *before* the
+specification exists, so no document has to be rewritten. The previous attempt did it the other way
+round, and its gap analysis had to justify work already done instead of directing work not started.
+
+**Next.** The contract record is aligned to these decisions, then the design group starts.
