@@ -632,3 +632,46 @@ taken literally:
 **Recorded because the paper is about exactly this.** The interesting question in a multi-agent build is not whether
 agents can produce work; it is whether a process can make them disagree productively with nobody human in the room.
 This delegation is the cleanest test of it the project will get.
+
+---
+
+## 017 — 30 November 2026 — the design phase closes: three passes, and the third one settled
+
+**Context.** The Customer delegated the three design passes to the delivery team (entry 016). They are done.
+
+**What the three passes produced, and what each pass is evidence of.**
+
+| Pass | Done by | Produced | What it is evidence of |
+|---|---|---|---|
+| **1** | `dg-design` | a structural proposal, one rejected alternative at depth, and **three weaknesses it named against itself** | that the proposer will criticise its own work rather than defend it |
+| **2** | `design-critic`, then `dg-design` | 11 findings (3 blocking) from an agent that did not write pass 1, then a revised proposal answering all eleven: **10 accepted, 1 accepted in part, 0 silently refused** | that an independent critic with nothing invested finds what the proposer missed — all three self-declared weaknesses were judged under-called |
+| **3** | `dg-design` | the settled architecture, the data model, **12 decision records**, and `TST-37`/`TST-38` defined with their failure modes | that the settlement answers the weaknesses it inherited rather than deferring them |
+
+**The change that justified the whole exercise.** Pass 1 placed the single-ballot guard's enforcement point at a
+unique constraint, but its cast path pre-read the record and returned `already_voted` first — so on a serialised
+store the constraint could never be the deciding step, and the test arrangement manufactured the only interleaving in
+which it could act. The critic called this blocking and said it would stake its credibility on it. Pass 2 removed the
+pre-read, made the insert's uniqueness rejection the deciding step, and consequently **withdrew the test-only
+transaction seam entirely**: the removal diagnostic is now "drop the constraint, re-run, observe a second recorded
+ballot", which fails for the right reason. Without three passes this would have shipped as a guard that was
+described rather than enforced.
+
+**The settlement, in numbers.** 12 decision records, each with a named rejected alternative, a trade-off, a
+plain-language accepted risk and a checkable reversal condition. The architecture enforces all 36 functional
+requirements and all 5 non-functional requirements in one table naming the deciding place and the second line for
+each. `TST-37` and `TST-38` are specified with what makes each fail and with the negative runs the gate requires.
+
+**One limitation needs the Customer, and it is stated rather than absorbed.** `T-2`: the record surface genuinely
+satisfies the strict unlinkability reading — no value, no order column, no exposed row identifier, and `WITHOUT
+ROWID` tables keyed by a random nonce and by (form, account) — but **raw database-file internals** (page allocation,
+the rollback journal during a transaction, file metadata) could still reveal that a ballot row and a who-voted row
+were written together. That is a machine-level gap, not a record-level one. It is recorded as an accepted limitation
+with its consequence in plain language, and `ADR-004` carries the reversal condition: if the Customer will not accept
+it, the storage representation changes. **This is the one remaining requirement-level question, and it is the
+Customer's, not the team's.**
+
+**What the design phase did not do, by design.** `TST-37` and `TST-38` are **specified, not implemented**. They are
+the verification group's next work, and `C-4` is satisfied only when their recorded failing runs exist. A boundary
+check that has never been observed to fail is a sentence with a filename.
+
+**M3 stays 2.** The design phase changed no requirement.
