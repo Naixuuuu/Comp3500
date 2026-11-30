@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node src/main.js",
-    "provision-admin": "node src/provision-admin.js",
+    "provision-administrator": "node src/provision-administrator.js",
     "check-bindings": "node src/main.js --check-bindings",
     "test": "node --test ../../tests"
   }

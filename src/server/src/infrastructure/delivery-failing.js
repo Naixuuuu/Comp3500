@@ -30,7 +30,7 @@ export function createFailingDelivery({ failAttempts = [1], delegate = null, rou
           signInRef: request.signInRef,
           accountRef: request.accountRef,
         });
-        return { outcome: 'failed', route };
+        return { outcome: 'failed', route, reason: 'configured_failure' };
       }
       const outcome = await delegate.deliver(request);
       attempts.push({

@@ -9,6 +9,9 @@
  * clock            now() -> instant (epoch milliseconds, UTC)
  * randomSource     opaqueRef() -> identifier; ballotNonce() -> identifier; signInCode() -> text
  * delivery         deliver(request) -> { outcome: 'delivered'|'failed', route, displayCode? }
+ *                  a failed outcome carries a `reason` category (a fact, not stored: the data
+ *                  model keeps only `delivered`/`failed`, so no failure reason becomes personal
+ *                  data — ADR-4, data model §3.7)
  * transactionObserver  afterPreChecks(event) -> Promise<void>
  * unitOfWork       read(fn) -> Promise<value>; write(fn) -> Promise<value>
  * repositories     the stored facts, reached only through unitOfWork

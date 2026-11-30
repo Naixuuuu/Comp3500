@@ -583,7 +583,8 @@ This block was run in the project root (`E:\HKMU\comp3500sef\project_election`) 
 (Select-String -Path docs/09-verification.md -Pattern '^\| \*\*INS-\d+\*\* \|').Count
 # 10 tests delivered under tests/
 Test-Path tests
-# 11 implementation files under src/
+# 11 implementation files under src/  [STALE AT WRITING — was 0 when this table was produced;
+# the server increment has since delivered 37 modules. Re-measure at the gate, do not quote this line.]
 (Get-ChildItem -Recurse -File src).Count
 # 12 requirements of record traced to a designed test (rows of 9.1 with a test id)
 (Select-String -Path docs/09-verification.md -Pattern '^\| CR-\d+ \| FR-[^|]*\| TST-').Count

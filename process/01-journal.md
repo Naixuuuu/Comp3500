@@ -381,3 +381,37 @@ that had become wrong, and it said so rather than failing silently or quietly ig
 contradicts the rule it enforces is not a safety mechanism; it is a way to fail correct work. The
 correction came from the agent under review, which is the behaviour a review process is supposed to
 produce.
+
+---
+
+## 011 — 30 November 2026 — the server increment is delivered, and two interface gaps are escalated rather than invented
+
+**Context.** The server increment is complete: 37 modules across four layers, 15 endpoints, one process, and
+**zero runtime dependencies** — even the one permitted dependency was not needed, because `node:http` covers
+the route surface. Every arrangement the verification design required (C-1 … C-20) is answered in
+`docs/07-modules.md` §9, including the ones that matter most: a controllable clock, a pausable transaction
+boundary with ordered release, three delivery adapters, a recording transport, and store inspection.
+
+**What the implementer did that is worth recording.** It reported two interface gaps rather than inventing
+answers: the client needs an operation to read its own current sign-in state (UX D-15), and a way to fetch the
+pending simulated code after a re-issue (UX D-12). Neither exists in the architecture's surface. Both are
+escalated. An implementer that quietly added an endpoint would have made the client look finished and the
+architecture a lie.
+
+**FIXED — M9 drift, found by the implementer.** `docs/09-verification.md` §9.2 recorded "implementation files
+under src/ = 0", a design-time snapshot that the implementation made false. The gate requires M9 = 0, so the
+line is marked stale **with the reason** rather than silently overwritten: a document that is edited to match
+reality without recording that it was wrong has lost the evidence that it was ever wrong.
+
+**A finding that improves the privacy claim.** The data model asserted that no cast order is stored. The
+implementer made the two privacy-sensitive records `WITHOUT ROWID`, so the database engine adds no implicit
+row ordinal — an implicit identifier would have been a cast-order sequence and would have failed CR-13's
+strict reading. The claim is now true at the physical layer, not only at the logical one.
+
+**A deviation, declared.** The verification design's C-10 asked for an in-memory store per test; that
+conflicts with C-8 (inspect the same file) and C-11 (two paused transactions) under `node:sqlite`. The
+implementer used a unique temporary file per test, which C-10 explicitly allows, and recorded it. That is the
+right handling of a constraint that contradicts itself: comply with the intent, record the deviation.
+
+**Escalated to the design group, not decided here.** The two client interface gaps. The design group owns the
+interface surface; the project manager does not add endpoints to make a round look complete.

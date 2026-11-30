@@ -107,3 +107,133 @@ entries 005–009, `process/00-charter.md` §6, and the glossary.
   register) are client-side artefacts of the later increment. The server provides the
   machine-readable values they observe (`phase`, `remaining_ms`, counts, masked phone) and the
   API surface register in `docs/08-api.md`; the rendered-message register is `dg-ux`'s.
+
+---
+
+## 2026-11-30 — session complete: server, module documentation and interface reference delivered
+
+**Delivered.**
+
+- `src/server/` — 37 ES modules, `package.json` and `README.md`: the domain (5 modules), the
+  application layer (8), the infrastructure adapters and store (15), the presentation layer (4),
+  the composition root (5, including the two commands). Node 24, ES modules, zero runtime
+  dependencies, the built-in `node:sqlite` and `node:crypto` only. The layer boundaries of
+  `docs/04-architecture.md` §2.1 are kept as import boundaries; the composition root is the only
+  module that sees every adapter.
+- The delivered HTTP surface: 15 operations, documented in `docs/08-api.md` with request shapes,
+  success examples, every refusal code with status and condition, the transport-error catalogue,
+  the cookie behaviour and the outbound release delivery request.
+- `docs/07-modules.md` — the module map, one fixed-shape section per module (purpose; design
+  rationale; implementation; interface; depends on / must never do; tests), the dependency-rule
+  enforcement, the answer record for `docs/09b-test-constraints.md` C-1 … C-20 and the list of
+  what has no automated coverage.
+- A runnable command: `node src/main.js` starts the release composition and prints the binding
+  report; `node src/main.js --check-bindings` prints the report without listening;
+  `node src/provision-administrator.js` provisions the one administrator identity out of band.
+- `src/server/README.md` — run instructions, the environment table (no secret default in source)
+  and the operating model (one process, one store).
+
+**Measured (commands run; no line counts, no test counts, no benchmarks are claimed).**
+
+- Implementation modules: `(Get-ChildItem src/server/src -Recurse -File -Filter *.js).Count` → 37.
+- Delivered operations: `(Select-String -Path src/server/src/web/routes.js -Pattern "method: '").Count` → 15.
+- Refusal status mappings: `(Select-String -Path src/server/src/web/routes.js -Pattern '^  [a-z_]+: \d+,$').Count` → 16.
+- Module sections in `docs/07-modules.md`: 37 module sections plus four explanatory subsections —
+  `(Select-String -Path docs/07-modules.md -Pattern '^### ').Count`.
+- An ad-hoc end-to-end smoke script (a scratch file outside the repository, deleted after the run;
+  **not** the delivered test suite and not claimed as acceptance evidence) exercised every
+  endpoint, every documented refusal, both ordered concurrency releases, the simultaneous-attempt
+  arrangement, the stop/start against the same store, the read-only inspection, the failing and
+  simulated delivery paths and the release delivery request with the recording transport. The run
+  ended `SMOKE OK`. `node --check` over every module was clean.
+- `node src/main.js --check-bindings` printed `mode: release`, `clock: system`,
+  `randomSource: secure`, `delivery: simulated`, `observer: noop` (recorded output in this
+  session).
+- `ELECTION_ADMINISTRATOR_SECRET=… node src/provision-administrator.js` wrote the identity and
+  exited 0; without the variable it exited 2 and wrote nothing.
+- The release command started on a chosen port and answered `GET /api/forms` with
+  `{"forms":[]}`.
+- Read-only store inspection (`new DatabaseSync(path, { readOnly: true })`): eight record tables,
+  six insert-only triggers, `recorded_ballot` and `ballot_right` are `WITHOUT ROWID` (a
+  `SELECT rowid` on either fails), the recorded-ballot column set is exactly the three columns of
+  the data model and the who-voted column set exactly the two.
+
+**Changed after `docs/06-ux-design.md` and `docs/09-verification.md` arrived during the session.**
+
+- The UX design fixes the masked-phone shape in §4.6 (visible last two characters for stored text
+  of at least six characters; shorter text fully masked). The domain's mask rule was changed from
+  a five-character to a six-character threshold to follow the delivered design. `docs/07` and
+  `docs/08` state the rule.
+- ADR-4 says a failed delivery outcome carries a reason category. The failing and release
+  adapters now report `reason` (`configured_failure`, `transport_error`, `provider_rejected`) as a
+  port fact; it is deliberately not stored (the data model keeps only `delivered`/`failed`), which
+  is also what the UX design's E-2 records.
+- `docs/09-verification.md` V-4 was "AC-26.2 has no object until the service is chosen and
+  documented". The implementer has now chosen the service interface — Twilio's documented
+  Messages API (v2010-04-01) — and recorded the exact request in `docs/08-api.md` §5. V-4 is
+  unblocked for TST-26.
+- V-7 asks for three TST-7 runs (simultaneous, cast-first, delete-first). The observer supports
+  releasing one held operation in a chosen order, and both ordered releases were exercised in the
+  smoke run; the behaviour is documented in `docs/07` §6.7 and §9 (C-11).
+- V-12 asks that a ballot naming no option reach the rule: the request shape makes `option_refs`
+  optional (defaults to an empty list), documented in `docs/08` §4.10.
+
+**Escalated (recorded, not resolved by this role).**
+
+- **To `dg-design`: two client-increment interface gaps created by the delivered UX design.** The
+  UX design renders the requester's own sign-in state in a session bar on every screen (D-15) and
+  assumes a reload of the sign-in screen shows a re-issued simulated code (D-12). Neither is a
+  capability in `docs/04-architecture.md` §5.1, and no delivered operation reports the current
+  session or the current pending code. Adding either is an interface change and possibly a new
+  capability, so it is not invented here; `docs/07-modules.md` §10.1 and `docs/08-api.md` §6 record
+  it.
+- **To `dg-design` / the gate: C-10's "default integration store is in memory".** The delivered
+  store is always a file and per-test isolation is a unique temporary file. SQLite's in-memory
+  database is private to one connection, which would make C-8's direct inspection impossible and
+  C-11's simultaneous paused transactions impossible. C-10 itself allows a temporary file; the
+  deviation from "in memory as the default" is stated in `docs/07` §9.1.
+- **To `dv-verify`: two limits of the test evidence.** The stop-and-start test must start a new
+  process against the same file path (C-12); `system.stop()`/`startSystem()` in one test process
+  also works but is not the process stop a criterion asks for. The pausable observer's pause
+  predicate should normally exclude `attempt > 0`, because a contended transaction is retried and
+  would otherwise pause again (the contract is in `docs/07` §6.7).
+- **To `pm`: a stale measurement in `docs/09-verification.md` §9.2.** Row 11 ("implementation
+  files under `src/`") reads 0, a design-time snapshot taken before the implementation existed; the
+  delivered implementation is non-zero (the command is in "Measured" above). That document is
+  `dv-verify`'s and was not edited.
+
+**Found (defects and ambiguities noticed in the design documents, recorded where found).**
+
+- `docs/09b-test-constraints.md` C-10 vs C-8/C-11: the in-memory default is incompatible with the
+  inspection and concurrency arrangements under the chosen engine (above).
+- `docs/09b-test-constraints.md` cites `docs/09-verification.md` as its companion; at the time the
+  constraints were read, that document did not exist in the tree. It was delivered later in the
+  session, so the cross-reference now resolves; no edit was made either way.
+- ADR-4's "delivery failed (with a reason category)" had no declared shape and the data model
+  stores no reason; the port contract now declares the reason and the application does not store
+  it (the UX design's E-2 confirms no reason is shown).
+- The specification's FR-30 wording, its AC-30.2 and ADR-8's subject kinds pull against each other
+  (the UX design records the same tension as ES-2). The implementation follows
+  `docs/04-architecture.md` §5.1's reading — "any completed sign-in", so a completed administrator
+  subject may read a final count — and documents it in `docs/08` §4.12.
+- The one-session-one-sign-in model: ADR-7 speaks of "an opaque session-scoped sign-in reference in
+  a cookie", and the implementation keeps one cookie and therefore one sign-in per browser
+  session. The UX design makes the same assumption and escalates it as E-4/ES-1, so the
+  assumption is now visible rather than hidden; `docs/08` §2.1 states it for the client.
+- The specification fixes no refusal code for completing voter sign-in with no started sign-in, or
+  for an unknown re-issue reference. The first is reported `wrong_sign_in_code` (no code can match);
+  the second is a transport-level `input_error`, distinct from all sixteen codes. Both are recorded
+  in `docs/07`/`docs/08` and are interpretations the gate should see.
+
+**Not done / blocked.**
+
+- The browser client is a later increment by instruction; `docs/06-ux-design.md` is now delivered
+  and the client can be built against it plus `docs/08-api.md`, once the two interface gaps above
+  are decided.
+- The automated acceptance tests are `dv-verify`'s; `tests/` does not exist in this round, so
+  `npm test` (which runs `node --test ../../tests`) has nothing to run yet. That is the intended
+  split, not a defect.
+- C-13's rendered countdown/display hook/freezable client timer and the client half of the C-14
+  message audit are client-increment work.
+- No blocker for the server increment itself.
+

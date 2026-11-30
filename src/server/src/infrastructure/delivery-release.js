@@ -84,8 +84,10 @@ export function createReleaseDelivery({
         response = await transport.send(request);
       } catch {
         // A transport failure is a delivery failure: it is reported, recorded and recoverable by a
-        // re-issue (FR-27). The adapter reports the fact; the application decides what it means.
-        return { outcome: 'failed', route: 'release' };
+        // re-issue (FR-27). The adapter reports the fact and a reason category; the application
+        // decides what it means, and the reason is not stored (data model §3.7 keeps only
+        // delivered/failed, so no failure reason becomes personal data).
+        return { outcome: 'failed', route: 'release', reason: 'transport_error' };
       }
       const delivered =
         typeof response === 'object' &&
@@ -93,7 +95,9 @@ export function createReleaseDelivery({
         typeof response.status === 'number' &&
         response.status >= 200 &&
         response.status < 300;
-      return { outcome: delivered ? 'delivered' : 'failed', route: 'release' };
+      return delivered
+        ? { outcome: 'delivered', route: 'release' }
+        : { outcome: 'failed', route: 'release', reason: 'provider_rejected' };
     },
   });
 }

@@ -4,7 +4,7 @@
 |---|---|
 | Document | A7 — the modules of `src/server/`: the map, what each module does and why it is separate, how it works, its interface, its boundary and the tests that are planned to cover it |
 | Version | 1.0 |
-| Status | **Delivered with the first implementation increment.** The browser client and the UX design (`docs/06-ux-design.md`) are later increments; this document covers the server only. |
+| Status | **Delivered with the first implementation increment.** The browser client is a later increment; the UX design it will be built from (`docs/06-ux-design.md`) was delivered during this round. This document covers the server only. |
 | Prepared by | `dv-impl`, implementer, development group |
 | Prepared for | `dv-verify` (test arrangements and the interfaces to call), `dg-design` (the design this implements), `pm` and the reviewers (the module review of `docs/04-architecture.md` §2.3), `dg-ux` (the interface boundary of the later client) |
 | Input | `docs/04-architecture.md` (layers, dependency rule, invariants, refusal table); `docs/05-data-model.md`; `docs/02-specification.md`; `docs/03-use-cases.md`; `decisions/ADR-1.md` … `ADR-12.md`; `docs/09b-test-constraints.md` (the test arrangements); `process/00-charter.md` §4 artefact A7 and §6 |
@@ -39,8 +39,8 @@ in `src/server/README.md`.
 
 ### 1.1 The delivered surface at a glance
 
-- 37 implementation modules under `src/server/src/`, plus `src/main.js` and `src/provision-admin.js`
-  inside `src/server/src/`, `package.json` and the README.
+- 37 implementation modules under `src/server/src/` (including the two commands `src/main.js` and
+  `src/provision-administrator.js`), plus `package.json` and the README.
 - One HTTP interface: 15 operations, documented in `docs/08-api.md`.
 - Zero runtime dependencies (the brief permits at most one, `express`; it was not needed).
 - One store file, one server process, one administrator identity provisioned out of band.
@@ -90,7 +90,7 @@ Layer names are the architecture's: **D** = domain, **A** = application, **I** =
 | Composition root | `src/composition/create-system.js` | C | every layer |
 | Release composition | `src/composition/release.js` | C | every layer |
 | Release command | `src/main.js` | C | `composition/release.js` |
-| Provisioning command | `src/provision-admin.js` | C | `infrastructure/*`, `composition/config.js` |
+| Provisioning command | `src/provision-administrator.js` | C | `infrastructure/*`, `composition/config.js` |
 
 ---
 
@@ -105,10 +105,12 @@ literally, and the review can check it with one search:
 | `application/*` | `domain/*`, `application/*` (its ports and its own helpers) | `infrastructure/`, `web/`, `composition/`, any `node:` module |
 | `infrastructure/*` | the domain, the application's port definitions, its own files, `node:` built-ins | `web/`, `composition/`, and any application operation module |
 | `web/*` | its own files; it receives the application operations as values | `domain/`, `infrastructure/`, `composition/`, any store, clock, delivery or refusal decision |
-| `composition/*`, `main.js`, `provision-admin.js` | everything | nothing — this is the one place allowed to see every layer |
+| `composition/*`, `main.js`, `provision-administrator.js` | everything | nothing — this is the one place allowed to see every layer |
 
-The command used to check that no forbidden edge exists is a search for import statements:
-`Select-String -Path src/server/src/**/*.js -Pattern "^import"`. The module review of
+The command used to check that no forbidden edge exists is a search for import statements, run
+from the repository root:
+`Get-ChildItem src/server/src -Recurse -Filter *.js | Select-String -Pattern '^import'`.
+The module review of
 `docs/04-architecture.md` §2.3 additionally checks:
 
 - that each refusal code is produced by an application operation through a domain decision;
@@ -211,9 +213,12 @@ application must call before returning means the full number never crosses the l
 (FR-33 note), so it is decided once, here.
 
 **Implementation.** Keep the last two characters visible and replace every other character with
-`*`. A value shorter than five characters is fully masked — otherwise the "mask" would reveal a
-short value entirely. The rule works on arbitrary text, because the specification invents no
-phone-number format (gap G-11, ADR-6), so the mask cannot assume digits or a length.
+`*` when the stored text is at least six characters; a stored text shorter than six characters is
+fully masked — otherwise the "mask" would reveal a short value entirely. (The shape of the mask is a
+design matter the specification leaves open, FR-33 note; `docs/06-ux-design.md` §4.6, delivered
+during this increment, fixes it, and this module follows it.) The rule works on arbitrary text,
+because the specification invents no phone-number format (gap G-11, ADR-6), so the mask cannot
+assume digits or a length.
 
 **Interface.**
 - `maskPhoneNumber(phoneNumber) → string`.
@@ -676,9 +681,11 @@ request. The message wording is configuration (a `{code}` template), because wor
 `{endpoint}/2010-04-01/Accounts/{accountSid}/Messages.json` with Basic authentication and a
 `application/x-www-form-urlencoded` body of `To`, `From`, `Body`; a 2xx response is delivered, any
 other status or a transport throw is a delivery failure (reported, recorded and recoverable by a
-re-issue, FR-27). The adapter never returns the code. `createRecordingTransport` records requests and
-returns a configured status, opening no connection; `createHttpTransport` is the real fetch-based
-transport for the release composition.
+re-issue, FR-27). A failure carries a reason category (`transport_error` or `provider_rejected`) as
+the port contract of ADR-4 declares; the application does not store it, because the data model keeps
+only `delivered`/`failed` on the sign-in record. The adapter never returns the code.
+`createRecordingTransport` records requests and returns a configured status, opening no connection;
+`createHttpTransport` is the real fetch-based transport for the release composition.
 
 **Interface.** `createReleaseDelivery({transport, accountSid, authToken, fromNumber,
 messageTemplate, endpoint?}) → adapter`; `createHttpTransport({fetchImplementation?}) → transport`;
@@ -702,8 +709,9 @@ D1 would have required. It is not part of the release composition and no request
 
 **Implementation.** `createFailingDelivery({failAttempts, delegate, route})`: attempts are numbered
 from 1; an attempt in `failAttempts` (or any attempt when no delegate is bound) returns a failure
-with the configured route; every other attempt is delegated (normally to the simulated adapter) and
-its outcome is recorded. `attempts` is the recorded evidence the test reads.
+with the configured route and the reason category `configured_failure`; every other attempt is
+delegated (normally to the simulated adapter) and its outcome is recorded. `attempts` is the recorded
+evidence the test reads.
 
 **Interface.** `createFailingDelivery({failAttempts?, delegate?, route?})` → `{kind, attempts,
 deliver(request)}`.
@@ -1074,7 +1082,7 @@ phone value that passes through unchanged; the rendering itself is the client's.
 
 **Design rationale.** The brief requires configuration from the environment with development
 defaults that are obviously not production. Keeping it in one module means `main.js`,
-`provision-admin.js` and the release binding report agree on the same variables. No secret has a
+`provision-administrator.js` and the release binding report agree on the same variables. No secret has a
 default in source; the variables required only at release are required only when the release route is
 selected, so a development run needs no credentials and a release route without them fails at
 startup rather than at the first sign-in.
@@ -1164,7 +1172,7 @@ rule, never accept a test binding and never expose an interface operation.
 
 **Tests.** Planned: C-12 (stop and start), C-19 (the printed report), TST-6.
 
-### 8.5 `provision-admin.js` — the out-of-band provisioning command
+### 8.5 `provision-administrator.js` — the out-of-band provisioning command
 
 **Purpose.** Create or re-provision the one administrator identity from an operator-supplied secret
 (ADR-8, C-9).
@@ -1174,12 +1182,12 @@ interface: a route that could create an administrator would be a customer-visibl
 requirements do not define. A documented command is the setup act; without it every
 administrator-only criterion is blocked (C-9).
 
-**Implementation.** Reads `ELECTION_ADMIN_SECRET` (required, no default), resolves the store path,
-creates the store schema if missing, hashes the secret with a fresh salt and writes the singleton row
-through the repository's provisioning method. Running it again re-provisions, which is the only
-recovery route because account lifecycle is out of scope.
+**Implementation.** Reads `ELECTION_ADMINISTRATOR_SECRET` (required, no default), resolves the store
+path, creates the store schema if missing, hashes the secret with a fresh salt and writes the
+singleton row through the repository's provisioning method. Running it again re-provisions, which is
+the only recovery route because account lifecycle is out of scope.
 
-**Interface.** A command: `ELECTION_ADMIN_SECRET=... node src/provision-admin.js`.
+**Interface.** A command: `ELECTION_ADMINISTRATOR_SECRET=... node src/provision-administrator.js`.
 
 **Depends on / must never do.** Depends on the store adapter, the credential verifier and the
 configuration. Must never be reachable as a route, and must never ship a default secret.
@@ -1206,12 +1214,12 @@ C-20).
 | **C-6** delivery port with three adapters and a recording transport | `delivery-simulated.js`, `delivery-release.js` (`createRecordingTransport`), `delivery-failing.js`; the release adapter returns no code | §6.4, §6.5, §6.6 |
 | **C-7** inspectable audit trail | `audit_event` with `event_ref`, `event_kind`, `sign_in_ref`, `account_ref`, `delivery_route`, `code_value` (simulated only); no cast event; no time column | §6.15, §6.8 |
 | **C-8** direct read-only inspection of the stored records | A SQLite file; open read-only with `node:sqlite` `new DatabaseSync(path, {readOnly: true})`. All eight record types and every column are plain values; `recorded_ballot` and `ballot_right` are `WITHOUT ROWID`, so the engine exposes no implicit ordinal (`SELECT rowid` fails) and the inspection can prove it. No application-level encryption or encoding except the code digest the data model requires | `src/server/README.md`; §6.8 |
-| **C-9** documented provisioning step | `src/provision-admin.js`, requiring `ELECTION_ADMIN_SECRET`; writes the singleton row; no route can create or change it | §8.5 |
+| **C-9** documented provisioning step | `src/provision-administrator.js`, requiring `ELECTION_ADMINISTRATOR_SECRET`; writes the singleton row; no route can create or change it | §8.5 |
 | **C-10** per-test isolation | Each test creates its own store file under a temporary directory and passes `store.path` to `startSystem`; no test depends on another. **Limit:** the store is always a file — SQLite's `:memory:` database is private to one connection, which would make C-8 (inspect the same file) and C-11 (two concurrent paused transactions) impossible. C-10 explicitly allows a temporary file; this deviation from "in memory as the default" is reported | §9.1 |
-| **C-11** concurrent requests with a pausable transaction boundary | Concurrent HTTP handlers + `infrastructure/observer.js` `createPausableObserver({pauseOn})`; pause points: cast = after every refusal pre-check, before the first write; delete = after the ballot count, before the delete. The observer records holds and release times, and the event carries the attempt number so retries do not pause | §6.7, §5.4, §5.6, §5.7 in `docs/04-architecture.md` |
+| **C-11** concurrent requests with a pausable transaction boundary | Concurrent HTTP handlers + `infrastructure/observer.js` `createPausableObserver({pauseOn})`; pause points: cast = after every refusal pre-check, before the first write; delete = after the ballot count, before the delete. The observer records holds and release times, and the event carries the attempt number so retries do not pause | §6.7, §5.5, §5.7; `docs/04-architecture.md` §7 ES-2; ADR-12 |
 | **C-12** stop and start with records preserved | `system.stop()` then a new `startSystem` against the same file path; WAL + `synchronous = FULL`; schema creation is idempotent and never resets | §6.10; `src/server/README.md` |
-| **C-13** interface observation hooks, display granularity, freezable client timer | **Partially provided.** The server provides the machine-readable values the hooks observe: `phase`, `remaining_ms` (null before opening, positive while open, `0` from the closing instant), counts, and the masked phone in JSON. The rendered countdown, the display hook, the display granularity, the refresh cadence and the freezable client timer are client-side and belong to the later client increment; the UX design that fixes granularity does not exist yet. **Cannot be fully provided in this round** | `docs/08-api.md`; reported in §10 |
-| **C-14** complete machine-checkable surface registers | **Partially provided.** `docs/08-api.md` lists every operation, its request and success shape and every refusal it can return, and `docs/07`/`docs/08` are the register the review checks. The UX message register is `docs/06-ux-design.md`'s object and does not exist in this increment. **The message half cannot be provided in this round** | `docs/08-api.md` |
+| **C-13** interface observation hooks, display granularity, freezable client timer | **Partially provided.** The server provides the machine-readable values the hooks observe: `phase`, `remaining_ms` (null before opening, positive while open, `0` from the closing instant), counts, and the masked phone in JSON. The rendered countdown, the display hook and the freezable client timer are client-side and belong to the later client increment. `docs/06-ux-design.md` (delivered during this increment) now fixes the display granularity at one second (§4.1) and the rendered values the client must expose; **the client half is not provided in this round** | `docs/08-api.md`; `docs/06-ux-design.md` §4.1; reported in §10 |
+| **C-14** complete machine-checkable surface registers | **Provided for the server.** `docs/08-api.md` lists every operation, its request and success shape and every refusal it can return; the route table and status map are the implementation's register. The UX message register is `docs/06-ux-design.md` §4.2 (delivered during this increment); the audit that checks the two registers against a built client is a later round's | `docs/08-api.md` §7; `docs/06-ux-design.md` §4.2 |
 | **C-15** form view without a completed sign-in | `GET /api/forms/{form_ref}` and `GET /api/forms` have no sign-in gate | `docs/08-api.md` |
 | **C-16** zero rendering at the closing instant | The form view returns `phase: "closed"` and `remaining_ms: 0` at exactly the closing instant (ADR-3 makes that instant closed); the client's obligation not to omit the zero state is a UX item | `docs/08-api.md` |
 | **C-17** opaque identifiers and unknown-reference behaviour | Identifiers are 32 lower-case hex characters from `node:crypto`; an unknown form reference returns `form_not_found`, an unknown option reference returns `invalid_option`, an unknown phone number returns `account_not_found`, and a well-formed unknown sign-in reference on re-issue returns a transport-level `input_error` (no refusal code is defined for it) | `docs/08-api.md` |
@@ -1273,3 +1281,29 @@ Two honest categories.
 | `web/wire.js`, `web/server.js`, `web/routes.js` | Covered by every endpoint-level criterion and by C-3, C-4, C-5, C-15, C-18, C-20 — there is no separate unit test planned |
 | `infrastructure/credential-verifier.js` | Covered by TST-8 (administrator sign-in) and C-9 (provisioning) |
 | `domain/refusals.js` | Covered indirectly by every refusal assertion |
+
+### 10.1 Interface gaps found when `docs/06-ux-design.md` arrived during this increment
+
+`docs/06-ux-design.md` was written by `dg-ux` while this increment was being implemented. It is a
+client design, so it does not change the server's delivered behaviour, but it depends on two things
+the delivered surface does not provide. Both are **interface questions, not implementation
+decisions**, so they are escalated to `dg-design` rather than invented here:
+
+1. **Reading the requester's own sign-in state (D-15, the session bar on every screen).** The
+   design assumes the interface can render whether the browser is signed in, and as which kind of
+   subject. The server's cookie is an opaque reference and no delivered operation reports the
+   subject it resolves to; the sign-in operations are the only place the subject is established.
+   The UX design records this itself as a boundary question (E-4, ES-1) and a session model is
+   escalated there; a session-state read would be a new capability, which `docs/04-architecture.md`
+   §5.1 does not list.
+2. **Re-fetching the pending simulated sign-in code (D-12, S3 after a re-issue).** The UX copy for
+   `code_delivery_failed` tells the voter that when the code is re-issued they can reload the page
+   to see the new code. The only operation that returns a code in the simulated composition is the
+   sign-in start, which creates a new sign-in and a new code; there is no operation that reports the
+   current pending code for an existing sign-in. Providing one would be a new capability (and in the
+   release composition it must not exist at all), so it needs a design decision before the client
+   increment can implement that screen state.
+
+Neither gap blocks the server deliverable or its own acceptance criteria. They are recorded so the
+client increment starts from a decided interface rather than a guess, and so the gate sees them as
+findings rather than as omissions.

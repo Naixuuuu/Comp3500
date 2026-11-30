@@ -54,7 +54,7 @@ the contract between the two.
   administrator's re-issue). A request presents it with the standard `Cookie` header.
 - **One sign-in per browser session.** The cookie holds one sign-in reference. Starting or
   completing a new sign-in replaces the previous one; the voter sign-in and administrator sign-in
-  are separate operations with separate results.
+  are separate operations with separate outcomes.
 
 ### 2.2 Value formats
 
@@ -65,7 +65,7 @@ the contract between the two.
 | Phase | `"not_open"` \| `"open"` \| `"closed"` | `"open"` |
 | `remaining_ms` | integer ≥ 0 while open or closed, `null` before opening | `5400000`, `0`, `null` |
 | `count` | integer ≥ 0 | `0` |
-| `masked_phone` | the stored text with every character except the last two replaced by `*`; a value shorter than five characters is fully masked | `"******78"` |
+| `masked_phone` | the stored text with every character except the last two replaced by `*` when the stored text is at least six characters; a value shorter than six characters is fully masked | `"******78"` |
 | `subject` | `"administrator"` \| `"account"` | `"account"` |
 | `delivery_state` | `"delivered"` \| `"failed"` | `"delivered"` |
 
@@ -719,10 +719,11 @@ ES-6, C-20):
 |---|---|
 | Reading or setting the clock; forcing a delivery outcome; pausing or ordering a transaction; reading the store | Test arrangements are composition bindings, never interface capabilities (ADR-12, ES-6). A verifier that finds one has found a defect. |
 | Signing out; session expiry; lockout; rate limiting | Not required; ADR-7 adds no timer and no sign-out. |
-| Reading the current session or subject | Not a capability the requirements or the design define; the sign-in operations are the only place the subject is established. **Recorded as an interface gap for the client increment:** after a page reload the client has no operation that reports the session's subject without a side effect. It is listed here rather than invented. |
+| Reading the current session or subject | Not a capability the requirements or the design define; the sign-in operations are the only place the subject is established. **Recorded as an interface gap for the client increment:** `docs/06-ux-design.md` (the client design, delivered during this increment) renders the requester's sign-in state in a session bar on every screen (D-15) and records the session model as an open boundary question (E-4, ES-1); the server has no operation that reports it. It is listed here rather than invented — a session read would be a new capability needing a design decision. |
+| Reporting the pending simulated sign-in code for an existing sign-in | `docs/06-ux-design.md` tells the voter to reload the sign-in page after a re-issue to see the new simulated code (D-12, S3), but the only operation that returns a code is the sign-in start, which creates a new sign-in. **Recorded as an interface gap for the client increment:** a "current pending code" read would be a new capability (and must not exist in the release composition), so it needs a design decision before it is built. |
 | Viewing voter accounts, a who-voted list, or any per-account record | Not required, and a correlation surface (ADR-1). The only account-related reads are the exact-text sign-in lookup and the masked recorded-failure list (administrator). |
 | Changing or deleting an account, or changing a phone number | No account lifecycle (out of scope). |
-| Creating, changing or deleting the administrator identity through the interface | ADR-8: the one identity is provisioned out of band by `src/provision-admin.js`. |
+| Creating, changing or deleting the administrator identity through the interface | ADR-8: the one identity is provisioned out of band by `src/provision-administrator.js`. |
 | Changing a voting form's opening time, name or any other detail | The specification defines exactly two change operations: options and closing time (FR-12). |
 | Editing or deleting a recorded ballot; a receipt or a voter-verifiable record | Not required (`docs/02-specification.md` §6.4); a receipt is a reserved concept and a scope addition. |
 | Any count other than per voting form and per option | ADR-11: another cut would be a correlation channel and is not required. |
@@ -746,5 +747,6 @@ enough to construct every request. Both are checkable against the implementation
   identities, masked phone number, delivery state — is documented above.
 
 The client-side half of the register — every message the interface shows, with a stable message
-identifier, which AC-28.1 and AC-33.1 quantify over — is `docs/06-ux-design.md`'s object and does not
-exist in this increment. See `docs/07-modules.md` §9 (C-13, C-14) and §10.
+identifier, which AC-28.1 and AC-33.1 quantify over — is `docs/06-ux-design.md` §4.2 (delivered
+during this increment by `dg-ux`). The client that renders it is a later increment; this document
+and that one together are the two registers the later interface audit checks.
