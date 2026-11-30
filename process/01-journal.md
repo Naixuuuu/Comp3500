@@ -1082,3 +1082,41 @@ put to the Customer as named conditions and accepted with the conditions visible
 written before the acceptance.
 
 **M3 stays 2.**
+
+---
+
+## 028 — 1 December 2026 — the interface exists: `v0.5.0-alpha.1`
+
+**What was missing and why it mattered.** `v0.1.0-alpha.1` was a server with no interface, so **a person could not
+vote**. Every requirement about what a voter or an administrator *sees* was unobservable, and the charter's A4 gate —
+the UX design and its accessibility measurement — had been empty since the round that was voided.
+
+**What exists now.** `src/client/`: five files, vanilla HTML/CSS/JS, no framework and no build step, serving ten
+screens that call the fourteen documented operations and invent none. Served by the edge as **terminal static
+middleware** rather than as routes, so **`TST-37` still compares exactly fourteen route layers** and Check A still
+classifies only the eight server parts, with the emitter writing the bytes. **No check was weakened and no negative run
+needed regenerating**, which is the outcome to check hardest when a new subsystem lands — the temptation is to widen a
+check until the new thing fits.
+
+**Verified at the gate, not from the report.** The server prints `election server v0.5.0-alpha.1 listening on …`;
+`GET /` returns the client; `#/form/<ref>` renders a real form with a live countdown and the honesty note beside it; the
+cast confirmation carries *"There is no receipt and no confirmation number"*; the `already_voted` refusal appears as an
+alert with the design's wording **while the page still says it cannot show whether the account has voted** — which is
+the requirement, not a gap. 155 tests pass and the three checks pass.
+
+**Three things the interface has to say that a normal product would hide**, and does:
+1. the phone is **not verified**, stated beside the phone step and beside the code field;
+2. there is **no receipt**, stated in the cast confirmation and in the footer;
+3. there is **no "already voted" state**, so the interface says plainly that it cannot tell you — and the refusal is
+   the only truth.
+
+**One honest note about the version.** This is `-alpha` and not `-beta`. The ten screens are built, but `-beta` means
+*feature complete and frozen for review*, and the verification record still describes a build with no interface. A
+beta is a promise to a reviewer that nothing will move under them; **it is not given until the record and the build
+agree.**
+
+**Open, and with the verification role.** `docs/09-verification.md` is stale; the **twenty accessibility checks** that
+`docs/10` recorded as fail-because-unbuilt can now be measured, and measuring them is the A4 gate; and the acceptance
+criteria whose evidence is the interface need coverage that is about what a person sees. **The round cannot close
+until those are done**, because the requirements are not met by a build whose own verification record describes a
+different build.
