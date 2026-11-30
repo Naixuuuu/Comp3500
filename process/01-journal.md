@@ -834,3 +834,39 @@ the acceptance, is a decision someone can be held to. The difference is the whol
 not merely specified.** `TST-37` and `TST-38` are still **specified, not run**: the platform evidence and the boundary
 check with its recorded failing runs. Until those runs exist, `C-3` and `C-4` are unmet, and no amount of design
 review changes that.
+
+---
+
+## 022 — 1 December 2026 — the first prototype of this cycle opens: v0.1.0
+
+**Context.** The design is settled, reviewed four times, and gated. The Customer has accepted the two limitations
+(`T-2`, `T-17`). Nothing in the design is waiting on a decision. It is time to build, and this is the first round where
+the project's own claims can be **produced** rather than specified.
+
+**DECISION — the prototype is numbered `v0.1.0`.** Semantic versioning, and the zero is the point: `0.x` says the
+software is not stable and the interface may still change, which is the honest label for a first prototype. The
+`1.0.0` release comes after acceptance, not before. Document artefacts keep their own numbering (`docs/01` v4,
+`docs/02` v2.0, `docs/06`/`docs/07` v1.1) because a document is revised rather than versioned, and the decision
+records do not renumber at all — `ADR-008` gained an amendment section instead of becoming `ADR-013`.
+
+**What is being built, and by whom.** Two agents with disjoint write scopes, which is the parallelism rule of
+`process/05-parallelism.md` applied to the first time it matters:
+
+| Agent | Scope | Deliverable |
+|---|---|---|
+| `dv-impl` | `src/server/` | the eight parts, the fourteen operations, the eight records, the running server |
+| `dv-verify` | `tests/` | the acceptance suite, and `TST-37` and `TST-38` **with their recorded negative runs** |
+
+**The brief to both carries the project's hard-won corrections explicitly, and this is deliberate.** The single-ballot
+rule is decided by the insert's unique rejection and there is no pre-read: that defect cost a full design pass, and
+both agents are told so. Refusals are values carrying minted provenance. Nothing reachable through the delivered
+interface may select a test behaviour. These are not reminders; they are the two things most likely to be lost when
+code is written quickly, and the review history is the record of that.
+
+**What this round must produce that no earlier round could.** `TST-37` and `TST-38` are **specified and unrun**. Until
+their failing runs exist, `C-3` and `C-4` are unmet, and no amount of design review changes that. The verification
+brief states the requirement in the form the contract does: **a check that has never been observed to fail is a
+sentence with a filename.**
+
+**M3 stays 2.** Implementation changes no requirement, and if it needs to, that is a finding to report rather than a
+change to make.
