@@ -181,55 +181,61 @@ the charter is the authority; this note is a reading aid.</div>
 <div class="page"></div>
 
 <div class="eyebrow">COMP 3500SEF · GROUP PROJECT · PROCESS NOTE 3</div>
-<h1>How the design phase actually iterated</h1>
-<div class="sub">Three passes, each one triggered by the work below it finding something wrong above it</div>
+<h1>The design phase iterates three times</h1>
+<div class="sub">A floor set by the Customer, and a rule that stops the three passes being the same pass</div>
 
-<p>The round diagram on the first page shows one loop. In practice the design phase looped <b>three
-times</b>, and none of the three was a rework of the same thing: each pass was sent back by a
-different agent, for a different reason. Recording them separately matters, because "the design was
-iterated" hides the interesting fact — <b>the feedback came from below, not from the reviewer above.</b></p>
-
-<table>
-  <tr><th style="width:9%">Pass</th><th style="width:19%">Who</th><th style="width:26%">Produced</th>
-      <th style="width:24%">What sent it back</th><th style="width:22%">Who reported it</th></tr>
-  <tr><td class="k">1</td><td><code>dg-req</code></td>
-      <td>specification, 36 functional requirements, 73 acceptance criteria, 13 use cases</td>
-      <td>three document defects: the charter named files that do not exist, and the design prompt
-          still required two options after the charter had been amended to one</td>
-      <td><b>the agent producing the specification</b>, which read the documents it was told to obey</td></tr>
-  <tr><td class="k">2</td><td><code>dg-design</code></td>
-      <td>architecture, data model, 12 decision records, the CR→FR→UC→ADR→TST matrix</td>
-      <td>the charter's own gate rule contradicted the amended charter: A3 still demanded two options,
-          so a <i>compliant</i> design would have failed the gate. Plus seven escalations.</td>
-      <td><b>the agent being measured against the gate</b></td></tr>
-  <tr><td class="k">3</td><td><code>dg-design</code> again</td>
-      <td>decision records 13 and 14, and an amended interface surface</td>
-      <td>the implementer refused to invent two interfaces the design did not specify, and asked
-          instead</td>
-      <td><b>the agent consuming the design</b></td></tr>
-</table>
-
-<div class="note"><b>Why this is the most useful page of the three.</b> A process that only shows the
-planned loop cannot show that the loop works. Each pass here was a genuine correction found by someone
-who was forced to read someone else's work with a reason to object. None of the three was found by the
-project manager.</div>
-
-<h2>What the three passes cost, and what they bought</h2>
+<p>The first page shows the round loop. This page fixes a rule about one part of it: <b>the design phase is
+not one pass.</b> The Customer requires <b>at least three iterations</b> before a design is settled. The reason
+is on the record: an earlier round produced a single design pass, the architecture was wrong in a way nobody
+challenged, and it was accepted because it was <i>finished</i> rather than because it had survived anything.</p>
 
 <table>
-  <tr><th style="width:30%">Measured</th><th>Value</th></tr>
-  <tr><td class="k">Design passes</td><td><b>3</b></td></tr>
-  <tr><td class="k">Decision records produced</td><td>14, each with a rejected alternative and a checkable reversal condition</td></tr>
-  <tr><td class="k">Cross-document defects found before any code</td><td>6 (3 in pass 1, 1 in pass 2, 2 in pass 3)</td></tr>
-  <tr><td class="k">Requirements changed after the specification existed</td><td><b>0</b> — every customer decision was taken before it</td></tr>
-  <tr><td class="k">Defects that would have survived to the build had the passes not happened</td><td>a correct design failing the gate; two undocumented interfaces; a prompt ordering a withdrawn rule</td></tr>
+  <tr><th style="width:8%">Pass</th><th style="width:30%">What it must produce</th>
+      <th style="width:34%">What sends it to the next pass</th><th style="width:28%">How a reader can tell it happened</th></tr>
+  <tr><td class="k">1</td>
+      <td>a structural proposal: the separation it uses, the boundaries between parts, where each invariant is enforced</td>
+      <td>it must name <b>at least one alternative it rejected</b> and why that alternative lost</td>
+      <td>the proposal carries a rejected alternative, not only a chosen one</td></tr>
+  <tr><td class="k">2</td>
+      <td>the proposal taken apart: what breaks, what the alternative would actually have cost, which boundary cannot be tested</td>
+      <td>it must find <b>at least one thing wrong with pass 1</b></td>
+      <td>the second document contradicts or amends the first in a named place</td></tr>
+  <tr><td class="k">3</td>
+      <td>the settled architecture and the decision records, with every boundary expressed as something checkable</td>
+      <td>it must answer: <b>how would you know if someone broke this boundary?</b></td>
+      <td>each boundary has a check, not a sentence</td></tr>
 </table>
 
-<div class="note" style="border-left-color:#12386b;background:#f4f7fb;color:#12386b;"><b>The honest
-counterweight.</b> Three design passes are three times the design cost. They were affordable only
-because each pass was triggered by an artefact that already existed — the specification, the gate, the
-implementation — rather than by a review meeting. A design loop that has to be re-opened by a person
-reading everything is a different, much more expensive thing.</div>
+<div class="note"><b>The rule that stops theatre.</b> An iteration that produces no criticism of the previous
+one has not iterated — it has re-typed. The floor is therefore not satisfied by producing three documents; it
+is satisfied by each pass naming what it changed and why. Three passes with no disagreement across them are
+one pass written three times.</div>
+
+<h2>Why a floor, and not "as many as needed"</h2>
+
+<p>"As many as needed" is satisfied by one, because the person doing it decides when it is needed. A floor is a
+constraint on the deliverer rather than on their judgement, which is the only kind that survives a deadline.
+The counterweight is stated too: <b>three passes cost roughly three times the design effort</b>, and that cost
+is defensible only because each pass is triggered by something that already exists — a proposal, a boundary, a
+test — rather than by a review meeting somebody had to schedule.</p>
+
+<h2>What the Customer fixed, and what the design group decides</h2>
+
+<table>
+  <tr><th style="width:38%">Fixed by the Customer</th><th>Decided by the design group</th></tr>
+  <tr><td>the platform: <b>Node.js with Express</b></td>
+      <td>how Express is used: routing, middleware, error handling, and what sits beneath it</td></tr>
+  <tr><td>that the architecture is <b>chosen, recorded and enforceable</b>, with a rejected alternative and a checkable boundary</td>
+      <td>the pattern itself: MVC, or MVC with an application layer, or a layered or hexagonal arrangement</td></tr>
+  <tr><td>that the design phase <b>iterates at least three times</b></td>
+      <td>what each pass contains, provided each one changes something and says what</td></tr>
+</table>
+
+<div class="note" style="border-left-color:#a03030;background:#fdf4f4;color:#7a2020;"><b>Recorded because the
+project got this wrong once.</b> An earlier version of the requirement named a specific pattern. That would have
+made a <i>directory layout</i> into an acceptance criterion — measuring the letter of the instruction instead of
+the property it was meant to buy. The requirement was corrected the same day (journal entry 014). A mandated
+pattern can be satisfied without being good; a chosen-and-checkable structure cannot.</div>
 
 </body></html>"""
 

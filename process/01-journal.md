@@ -517,3 +517,49 @@ changes how a requirement is traced to a test.
 work that satisfied the letter of what was written and missed what was wanted. The first attempt built before
 the requirements existed; this round built something the requirements permitted and the Customer did not
 want. Both are recorded, and neither is explained away.
+
+---
+
+## 014 — 30 November 2026 — the architecture requirement corrected, and the design phase now has a floor of three iterations
+
+**Context.** Two corrections to entry 013, both from the Customer, both worth recording because a journal that
+shows only settled decisions is a journal nobody should trust.
+
+**CORRECTED — `CR-15` no longer mandates MVC.** Entry 013 recorded the architecture requirement as "the
+implementation follows MVC". The Customer clarified that MVC is **not** a hard requirement: a **reasonable
+approach, chosen deliberately**, is what is wanted.
+
+The requirement now says the architecture must be:
+1. **chosen for a reason** — naming the separation it uses and why it suits this problem;
+2. **recorded with the alternative it rejected**, and why that alternative lost;
+3. **enforceable as a rule** — a boundary that can be checked, not a convention that decays.
+
+The pattern name is left to the design group. What the Customer fixed is the quality bar, not the vocabulary.
+
+**Why the correction matters more than the wording.** Entry 013's version would have made a *pattern name* an
+acceptance criterion, which is the same class of mistake as the round that was voided: measuring the letter of
+the instruction instead of the property it was trying to buy. A mandated pattern can be satisfied by a
+directory layout; a chosen-and-checkable structure cannot.
+
+`CR-14` is unchanged: **Node.js and Express are requirements**, not preferences.
+
+**DECISION — the design phase has a floor of three iterations.** The Customer requires the design phase to
+iterate at least three times, and requires that this appear in the process diagram.
+
+This is recorded as a **process requirement**, not a schedule preference, and it has a consequence for how the
+design group is asked to work: a first design submission is **not** expected to be the design. The floor exists
+because the previous round produced a single design pass and the architecture was wrong in a way nobody
+challenged — the design was accepted because it was finished, not because it had survived anything.
+
+What each iteration must do differently, stated now so that the three passes cannot be the same pass repeated:
+
+| Iteration | What it must produce | What sends it forward |
+|---|---|---|
+| **1** | a structural proposal: the separation, the boundaries, the invariants | it must name at least one alternative it rejected |
+| **2** | the proposal taken apart: what breaks, what the alternatives would have cost, which boundary is untestable | it must find at least one thing wrong with iteration 1 |
+| **3** | the settled architecture and the decision records, with the boundaries expressed as checks | it must be able to answer "how would you know if someone broke this boundary?" |
+
+An iteration that produces no criticism of the previous one has not iterated; it has re-typed.
+
+**M3 remains 2** — this entry corrects a requirement's wording and adds a process rule, and neither changes the
+behaviour the system must exhibit.

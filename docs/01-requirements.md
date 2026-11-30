@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document | A1 — the requirements of record |
-| Version | 4 — the eleven decisions from journal entries 005 and 006, **plus two platform requirements the Customer added on 30 November 2026** (`CR-14`, `CR-15`, journal entry 013) |
+| Version | 4 — the eleven decisions from journal entries 005 and 006, **plus two platform requirements the Customer added on 30 November 2026** — `CR-14` and `CR-15`, journal entries 013 and 014, the second corrected the same day |
 | Status | **FROZEN.** These are the requirements of record. A later change is made only by a change request under the contract's change procedure (`contract/02-contract-terms.md` §5) and is counted in M3. **M3 currently = 2**: the two platform requirements below were added after a first specification had been produced, and their cost is recorded in journal entry 013. |
 | Prepared by | `ca`, the Customer's Technical Assistant, on the Customer's side. The requirements are the Customer's; this document formalises them and decides none of them except the one the Customer delegated. |
 | Prepared for | The Customer (who approved it) and the delivery team (who work from it) |
@@ -289,29 +289,33 @@ questions, and they are answered in a decision record.
 
 ---
 
-### CR-15 — The implementation follows the MVC pattern
+### CR-15 — The architecture is chosen deliberately, recorded, and enforceable
 
-*Batch 3, statement 2 of 2 — added by the Customer on 30 November 2026 (journal entry 013).* The
-Customer's words:
+*Batch 3, statement 2 of 2 — added by the Customer on 30 November 2026, and corrected the same day
+(journal entries 013 and 014).* The Customer's words:
 
 > 你应该使用mvc等模型
 
-**Restatement.** The system is organised as **Model, View and Controller**, with the separation visible in the
-code and enforceable as a rule rather than as a convention.
+…and then, on being asked whether a named pattern was required:
 
-| Part | Holds |
-|---|---|
-| **Model** | the data and the rules that govern it — the store, the entities, the invariants |
-| **View** | presentation — what a user sees: the browser client's screens, and the JSON representation the server returns |
-| **Controller** | request handling — receiving a request, asking the model, choosing the view, returning a response |
+> 不mvc不是硬性要求 选用合理的方式
 
-**Acceptance criterion.** The delivered code has an identifiable Model, View and Controller, and the
-separation is checkable: a controller contains no data-access statement of its own, and a view contains no
-business rule of its own. The check is recorded as evidence, not asserted from a directory listing.
+**Restatement.** The Customer does **not** mandate a named pattern. What is required is that the architecture
+be **chosen for a reason, written down with the alternatives it rejected, and enforceable as a rule** rather
+than left as a convention that decays.
 
-**Not decided here.** Whether the pattern is the classic three-part one or a variant with an additional layer
-(for example a service layer between controller and model). That is an architectural decision and belongs in
-a decision record with its alternatives.
+**Acceptance criterion.** The delivered system has an architecture document that (a) names the separation it
+uses, (b) states why that separation suits this problem, (c) records at least one rejected alternative with the
+reason it lost, and (d) defines a boundary that can be **checked** — a layer that is not permitted to perform a
+particular kind of work, with that prohibition testable rather than described.
+
+**What this deliberately leaves to the design group.** Whether the separation is MVC, or MVC with an
+application layer, or a hexagonal arrangement, or something else. The Customer has fixed the *quality bar*, not
+the *pattern name*.
+
+**Why this is a requirement at all.** Both failures in this project came from work that satisfied what was
+written and missed what was wanted. A structure that is chosen and recorded is checkable; a structure that is
+implied is not.
 
 ---
 
