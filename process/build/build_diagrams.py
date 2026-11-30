@@ -645,82 +645,90 @@ def fig_activity():
 
 # ============================================================ 8 architecture
 def fig_arch():
-    """Three columns, and no part sits under a part it does not depend on.
+    """A layer cake, not a graph.
 
-    Earlier layouts had Domain directly under Views, which reads as nesting. Here Domain is alone in the
-    middle column: Application services, Identity and Persistence can import it without a line crossing the
-    figure, and the only vertical pair in that column is Ports and adapters -> Domain, which is the direction
-    docs/04 §2.3 permits. Views sits alone in the third column, so nothing reads as being under it.
+    Rows are layers; every permitted dependency is a short vertical arrow between adjacent rows, at the
+    same x as the part it leaves. The composition root is the frame around the three rows rather than a
+    box below them, because it touches every part and drawing it as a node would need an arrow to each.
     """
-    W, H = 1260, 880
-    s = head(W, H, "Figure 8 — Architecture: the eight parts and every permitted import",
-             "an arrow means 'may import'. Columns group parts; they do not nest them.")
+    W, H = 1240, 900
+    s = head(W, H, "Figure 8 — Architecture: layers and their permitted dependencies",
+             "an arrow means 'may import'. Rows group parts; they do not nest them.")
 
-    C1, C2, C3, CW = 80, 480, 880, 300
-    r0, r1, r2, r3 = 134, 254, 394, 534
+    L, R, CW = 150, 690, 400
+    rows = [210, 340, 470]
 
     def part(x, y, w, title, sub, fill, stroke):
         return (box(x, y, w, 76, fill=fill, stroke=stroke, sw=1.8, rx=8)
                 + t(x + w / 2, y + 30, title, 11.5, "middle", "700", NAVY)
-                + t(x + w / 2, y + 52, sub, 8.4, "middle", "400", "#39445a"))
+                + t(x + w / 2, y + 52, sub, 8.6, "middle", "400", "#39445a"))
 
-    s.append(part(C1, r0, W - 2 * C1, "HTTP edge",
+    # row 1
+    s.append(part(L, rows[0], 2 * CW + 120, "HTTP edge",
                   "owns Express: the application, the route table, transport middleware, the per-operation handler",
                   "#dde8f5", BLUE))
-    s.append(part(C1, r1, CW, "Application services", "one transaction per write · the ordered rules", "#e3eaf6", PURPLE))
-    s.append(part(C2, r1, CW, "Domain", "pure rules · phase · refusal minting · masked phone", "#dcefe2", GREEN))
-    s.append(part(C3, r1, CW, "Views", "maps a result to a status and a body", "#dde8f5", BLUE))
-    s.append(part(C1, r2, CW, "Identity", "sign-in state · the first refusal condition", "#e3eaf6", PURPLE))
-    s.append(part(C2, r2, CW, "Ports and adapters", "clock · random · delivery · credentials", "#f7dede", RED))
-    s.append(part(C1, r3, CW, "Persistence", "records · constraints · transactions", "#faedcf", GOLD))
+    # row 2
+    s.append(part(L, rows[1], CW, "Application services",
+                  "one transaction per writing operation · the ordered rules", "#e3eaf6", PURPLE))
+    s.append(part(R, rows[1], CW, "Views",
+                  "the only place a result becomes a status and a body", "#dde8f5", BLUE))
+    # row 3
+    s.append(part(L, rows[2], CW, "Identity",
+                  "sign-in state · the first refusal condition", "#e3eaf6", PURPLE))
+    s.append(part(R, rows[2], CW, "Domain", "pure rules · phase · refusal minting · masked phone", "#dcefe2", GREEN))
+    # row 4
 
-    def arrow(pts):
-        return line(pts, LINE, 1.6, "", "arw")
+    # row 4: persistence + ports
+    r4 = 600
+    s.append(part(L, r4, CW, "Persistence", "records · constraints · transaction boundary", "#faedcf", GOLD))
+    s.append(part(R, r4, CW, "Ports and adapters", "clock · random · delivery · credential verifier",
+                  "#f7dede", RED))
 
-    # HTTP edge -> application services, -> views (straight down), -> identity (down the left margin)
-    s.append(arrow([(C1 + CW / 2, r0 + 76), (C1 + CW / 2, r1)]))
-    s.append(arrow([(C3 + CW / 2, r0 + 76), (C3 + CW / 2, r1)]))
-    s.append(arrow([(C1 + 26, r0 + 38), (46, r0 + 38), (46, r2 + 38), (C1, r2 + 38)]))
+    def down(x, y1, y2, label=""):
+        out = line([(x, y1), (x, y2)], LINE, 1.7, "", "arw")
+        if label:
+            out += t(x + 10, (y1 + y2) / 2 + 4, label, 8.4, "start", "400", "#39445a")
+        return out
 
-    # application services -> identity, -> domain, -> persistence, -> ports
-    s.append(arrow([(C1 + CW / 2, r1 + 76), (C1 + CW / 2, r2)]))
-    s.append(arrow([(C1 + CW, r1 + 24), (C2, r1 + 24)]))
-    s.append(arrow([(C1 + CW - 24, r1 + 76), (C1 + CW - 24, r3 + 24), (C1 + CW, r3 + 24)]))
-    s.append(arrow([(C1 + CW, r1 + 58), (C1 + CW + 22, r1 + 58), (C1 + CW + 22, r2 + 58), (C2, r2 + 58)]))
+    # edge -> services, edge -> views
+    s.append(down(L + CW / 2, rows[0] + 76, rows[1]))
+    s.append(down(R + CW / 2, rows[0] + 76, rows[1]))
+    # services -> identity, services -> domain
+    s.append(down(L + CW / 2, rows[1] + 76, rows[2]))
+    s.append(line([(L + CW / 2 + 90, rows[1] + 76), (L + CW / 2 + 90, rows[1] + 108),
+                   (R + CW / 2, rows[1] + 108), (R + CW / 2, rows[2])], LINE, 1.7, "", "arw"))
+    # views -> domain?  views import nothing project-specific; no arrow is correct
+    # identity -> persistence, domain -> ports, persistence -> ports
+    s.append(down(L + CW / 2, rows[2] + 76, r4))
+    # Ports and adapters -> Domain: docs/04 §2.3 permits this direction, not the reverse
+    s.append(line([(R + CW / 2, r4), (R + CW / 2, rows[2] + 76)], LINE, 1.7, "", "arw"))
 
-    # identity -> domain, -> ports, -> persistence
-    s.append(arrow([(C1 + CW, r2 + 20), (C2, r1 + 66)]))
-    s.append(arrow([(C1 + CW, r2 + 40), (C2, r2 + 40)]))
-    s.append(arrow([(C1 + CW / 2 + 50, r2 + 76), (C1 + CW / 2 + 50, r3)]))
+    # the composition root is the frame
+    fx, fy, fw, fh = L - 60, rows[0] - 52, 2 * CW + 240, r4 + 76 - rows[0] + 104
+    s.append(box(fx, fy, fw, fh, fill="none", stroke=GREY, sw=2, rx=14, dash="10,6"))
+    s.append(t(fx + 18, fy + 24, "COMPOSITION ROOT", 10.5, "start", "700", GREY))
+    s.append(t(fx + 18, fy + 42, "builds every part inside this frame, chooses release or test, "
+                                "and distributes the minting capability", 8.6, "start", "400", "#39445a"))
 
-    # persistence -> domain (domain value types, which is why the line runs up the gutter)
-    s.append(arrow([(C1 + CW, r3 + 20), (C1 + CW + 46, r3 + 20), (C1 + CW + 46, r1 + 66), (C2, r1 + 66)]))
+    # the one non-vertical relationship: the root wires the edge, drawn as a short bracket, not an arrow
 
-    # ports and adapters -> domain: the permitted vertical pair
-    s.append(arrow([(C2 + CW / 2, r2), (C2 + CW / 2, r1 + 76)]))
-
-    px, py, pw, ph = 30, 84, W - 60, r3 + 76 - r0 + 94
-    s.append(box(px, py, pw, ph, fill="none", stroke=GREY, sw=2, rx=14, dash="10,6"))
-    s.append(t(px + 18, py + 24, "COMPOSITION ROOT", 10.5, "start", "700", GREY))
-    s.append(t(px + 18, py + 42, "may import every part inside this frame and nothing outside it: wiring, capability "
-                                "distribution and start-up only - and not Express", 8.6, "start", "400", "#39445a"))
-
-    py2 = 690
-    s.append(box(60, py2, W - 120, 96, fill="#eaf0f8", stroke="#9aa9c0", sw=1.3, rx=8))
-    s.append(t(78, py2 + 24, "THE THREE BOUNDARIES AND WHAT ENFORCES EACH", 9.4, "start", "700", NAVY))
+    # boundaries panel
+    py = 736
+    s.append(box(60, py, W - 120, 104, fill="#eaf0f8", stroke="#9aa9c0", sw=1.3, rx=8))
+    s.append(t(78, py + 24, "THE THREE BOUNDARIES AND WHAT ENFORCES EACH", 9.4, "start", "700", NAVY))
     rowdata = [("B-1a", "data access is confined to identity, services and persistence", "TST-38 Check A"),
                ("B-1b", "every refusal in a response was minted by a rule part", "TST-38 Check B"),
                ("B-2", "Express appears only in the edge; no layer below knows HTTP", "TST-38 Check A")]
     for i, (b, text, chk) in enumerate(rowdata):
-        yy = py2 + 46 + i * 18
+        yy = py + 46 + i * 19
         s.append(t(78, yy, b, 8.8, "start", "700", PURPLE))
         s.append(t(132, yy, text, 8.8, "start", "400", "#1c2739"))
         s.append(t(W - 82, yy, chk, 8.8, "end", "400", "#39445a"))
 
-    s.append(t(60, py2 + 118, "Thirteen permitted imports, all drawn. Views and Domain have no outgoing arrow: "
-                              "docs/04 §2.3 forbids both from importing anything project-specific.",
+    s.append(t(60, H - 32, "Only the principal permitted edges are drawn; the full list is docs/04 §2.3. "
+                           "Views import nothing project-specific, which is why Views has no outgoing arrow.",
                8.8, "start", "400", "#39445a"))
-    s.append(t(60, py2 + 136, "A check that cannot fail is not a check: each boundary has a recorded negative run.",
+    s.append(t(60, H - 22, "A check that cannot fail is not a check: each boundary has a recorded negative run.",
                9, "start", "700", RED))
     s.append('</svg>')
     return "".join(s)
