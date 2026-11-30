@@ -83,3 +83,44 @@ with one agent and one request. Its prompt, its single response, and the result 
 
 **Consequence.** The main build must not consult any single-agent output, and the control run must
 not be influenced by anything learned about how the build went.
+
+---
+
+## 004 — 30 November 2026 — charter amended: one design option, and the archive treated as reused knowledge
+
+**Context.** Two changes to how the project runs, both requested by the customer before any code
+exists.
+
+**Decision 1 — one design option instead of two.** Charter v1.0 required two competing options for each
+architecturally significant decision. The customer asked for a single option with an evaluation.
+
+*What this costs.* Producing two options forced each to be justified against the other. With one, the
+first idea can become the design by default. This is a real loss of rigour, accepted knowingly.
+
+*What replaces it.* The alternatives section of every ADR becomes mandatory, and so does a **checkable
+reversal condition**. The cost removed from writing a second design is spent on recording why the
+others were rejected. Recorded in `00-charter.md` §8.
+
+**Decision 2 — the archived first attempt is reused at the abstraction level.** The customer ruled
+that the original code is not to be reused as code, but that the **knowledge** gained from it is
+reused. In the course's own terms (Lecture 7, reuse levels, p.42):
+
+> "The abstraction level — at this level, you don't reuse software directly but use knowledge of
+> successful abstractions in the design of your software."
+
+So the archive contributes design knowledge — what the data model must not do, which invariants are
+load-bearing, which failure modes are real — and contributes **no** source code, no schema, and no
+document text. `02-lessons-from-attempt-1.md` is the record of that reuse, and every claim in it is
+cross-referenced to the archive tag `attempt-1-baseline` so it can be checked.
+
+*Why this distinction matters for the paper.* It is the difference between "we started from scratch"
+(which is false — we started from what we learned) and "we reused the code" (also false — nothing was
+carried over). Abstraction-level reuse is exactly the middle position, and the course has a name for
+it.
+
+**Decision 3 — the customer's requirements are frozen as one input.** Both the process build and the
+later single-agent control must receive byte-identical text. `docs/00-customer-statement.md` records
+both batches verbatim and is never edited.
+
+**Consequence.** No implementation code exists yet. The requirements are now allowed to come before
+the design, and the design before the code.

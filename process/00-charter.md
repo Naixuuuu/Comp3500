@@ -136,21 +136,43 @@ requirements existed, and it was thrown away. What the current process builds ar
 Each round still produces a **round report** for the Group Leader, because that is the artefact the
 Group Leader receives — not because the build is a prototype.
 
-## 8. Two-option design rule
+## 8. Single-option design, with the alternatives recorded
 
-For any decision that constrains the architecture, the design group must produce **two options** that
-differ on a **named quality attribute**, plus a decision matrix with weighted criteria.
+**Amended 30 November 2026.** Version 1.0 of this charter required two competing design options for
+every architecturally significant decision. The customer asked for a **single option with an
+evaluation** instead. The reasoning and the cost are recorded in `01-journal.md` entry 004; this
+section is the amended rule.
 
-Three anti-theatre rules:
+### What the design group delivers
 
-1. both options must be described at the same level of detail — no half-page option against a
-   three-page one;
-2. the matrix must show at least one criterion the **rejected** option wins;
-3. the record must state **what would make us choose the other one** — a condition, not a vague
-   regret.
+For each architecturally significant decision, **one** design, plus a record containing:
 
-The rule applies to architecturally significant decisions only. Applying it to every module would
-double the design cost for no benefit, and would invite straw men.
+| Part | Requirement |
+|---|---|
+| Decision | the question, in one sentence |
+| Chosen option | how it works, what enforces the invariant, what it costs |
+| **Alternatives considered** | at least one, named, with the reason it was rejected. A rejection reason that could apply to the chosen option too is not a reason |
+| Trade-off | the quality attribute the decision actually trades against |
+| Accepted risk | what the decision makes worse, in plain language |
+| Reversal condition | what would make us revisit it — a checkable condition, not a regret |
+
+### What this rule explicitly gives up
+
+Producing two options forced each to be justified against the other. With one option, the risk is
+that the first idea becomes the design by default and its disadvantages are never voiced.
+
+Two guardrails replace it:
+
+1. **The alternatives section is mandatory.** "There was no alternative" is not an acceptable entry;
+   if a decision genuinely has none, that is a signal the decision was already made elsewhere.
+2. **The reversal condition is mandatory and checkable.** It must name a situation, a measurement, or
+   a scale at which this design would fail — not a feeling.
+
+### Why this is a defensible choice, not laziness
+
+Two options roughly double the design cost. The customer judged that cost not worth it here. What is
+**not** acceptable is dropping the alternatives on the floor — so the cost removed from producing a
+second design is spent on recording why the others were rejected.
 
 ## 9. What is not negotiable
 

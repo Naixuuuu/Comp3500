@@ -22,22 +22,20 @@ What makes this a decision rather than an obvious choice. What would go wrong un
 
 ## Options
 
-> The two-option rule applies whenever reversal is expensive. Both options get the **same depth** —
-> a half-page option against a three-page one is not a comparison.
-
-### Option A — <name>
+### Chosen option — <name>
 
 How it works. What enforces the invariant. What it costs.
 
-### Option B — <name>
+### Alternatives considered
 
-How it works. What enforces the invariant. What it costs.
+At least one. For each: what it was, and the specific reason it was rejected. A rejection reason that
+would also apply to the chosen option is not a reason.
 
 ## Decision matrix
 
 Weights are stated **before** the scores, and must sum to 100.
 
-| Criterion | Weight | A | B | Why this weight |
+| Criterion | Weight | Chosen | Best alternative | Why this weight |
 |---|---|---|---|---|
 | | | | | |
 
@@ -48,10 +46,10 @@ never a bare number.
 
 Which option, and the one sentence that settles it.
 
-## The losing option's advantage
+## What the rejected alternative does better
 
-At least one criterion on which the **rejected** option wins. If there is none, this was not a
-decision and the ADR should be deleted rather than dressed up.
+At least one thing the rejected alternative wins on. If there is nothing, the alternatives section is
+decorative and should say so.
 
 ## Reversal condition
 

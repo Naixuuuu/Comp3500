@@ -21,6 +21,31 @@ deliverable of the abandoned attempt; it is a record of measuring it.
 | Round reports | 3 |
 | Commissioned review | 20 candidate findings from a review-preparation agent |
 
+## How the archive is reused: abstraction level, not code
+
+The customer ruled that the first attempt may be reused as **knowledge** but not as **code**. That is
+the course's *abstraction level* of reuse (Lecture 7, p.42): "you don't reuse software directly but
+use knowledge of successful abstractions in the design of your software."
+
+| Reused | Not reused |
+|---|---|
+| which invariants are load-bearing, and why | any source file |
+| which data-model decisions are expensive to reverse | the database schema |
+| which failure modes actually occur | any document text |
+| the shape of the problem (forms, options, a window, a per-form right) | any test |
+| the measurement approach, and its earlier failures | any UI |
+
+Every claim in this file is checkable against tag `attempt-1-baseline`:
+
+```
+git show attempt-1-baseline:docs/01-requirements.md
+git checkout attempt-1-baseline -- .
+```
+
+The point of recording it this way is that "we started from nothing" would be false, and "we reused
+the code" would also be false. Abstraction-level reuse is the accurate middle, and it is the version
+the paper can defend.
+
 ## Why it was abandoned
 
 Not because the code failed — it worked. Because **the process could not be honestly described**, and
