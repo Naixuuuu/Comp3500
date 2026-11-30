@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Round 2 review harness — voting system v0.1.0</title>
+<style>
+  :root { --ink:#0d141d; --navy:#0b2f5f; --grey:#3d4a5c; --line:#c3cedd; --bg:#f4f7fb;
+          --red:#8f1f1f; --green:#14563a; --amber:#7a4d00; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; margin:0; background:var(--bg); color:var(--ink); }
+  header { background:var(--navy); color:#fff; padding:18px 26px; }
+  header h1 { margin:0 0 6px; font-size:19px; }
+  header p { margin:0; font-size:13px; color:#cfdcec; }
+  .wrap { display:grid; grid-template-columns: 1fr 520px; gap:18px; padding:18px 26px 40px; }
+  h2 { font-size:14px; color:var(--navy); margin:22px 0 8px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:12px; }
+  .card h3 { margin:0 0 4px; font-size:13px; color:var(--navy); }
+  .card .why { font-size:12px; color:var(--grey); margin:0 0 10px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  input, select { font:inherit; font-size:12.5px; padding:6px 8px; border:1px solid var(--line); border-radius:5px; }
+  input[type=text] { min-width:180px; }
+  button { font:inherit; font-size:12.5px; padding:6px 12px; border:1px solid var(--navy);
+           background:var(--navy); color:#fff; border-radius:5px; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--navy); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  label { font-size:12px; color:var(--grey); }
+  #log { background:#0d141d; color:#d8e2ef; border-radius:8px; padding:12px; font:12px/1.5 Consolas, monospace;
+         height:calc(100vh - 150px); overflow:auto; white-space:pre-wrap; }
+  .ok { color:#7fd6a3; } .bad { color:#ff9b9b; } .ref { color:#ffd27f; }
+  .note { font-size:12px; background:#fdf6e3; border-left:4px solid var(--amber); padding:10px 12px;
+          border-radius:0 6px 6px 0; color:#4a3a12; margin-bottom:14px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .stat { display:flex; justify-content:space-between; font-size:12.5px; padding:3px 0; border-bottom:1px dotted var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Round 2 review harness — voting system <code>v0.1.0</code></h1>
+  <p>This is a <b>review aid</b>, not the product client. The product is a server that answers JSON. The browser client is a later artefact and does not exist yet, which is why this page exists.</p>
+</header>
+
+<div class="wrap">
+  <div>
+    <div class="note">
+      <b>Every button calls the real delivered server.</b> Nothing here is simulated by the page.
+      The panel on the right shows the exact request and the exact response, including the refusal code when there is one.
+    </div>
+
+    <h2>0 — Session</h2>
+    <div class="card">
+      <h3>Administrator signs in</h3>
+      <p class="why">Operation 1. A wrong secret must be refused with <code>wrong_credentials</code>; the right one sets a cookie.</p>
+      <div class="row">
+        <input id="secret" type="text" value="hkmU-2026-demo">
+        <button onclick="signIn()">Sign in</button>
+        <button class="ghost" onclick="signInWrong()">Try a wrong secret</button>
+      </div>
+    </div>
+
+    <h2>1 — Voting forms</h2>
+    <div class="card">
+      <h3>List, then create a form</h3>
+      <p class="why">Operations 5 and 9. Creating needs the administrator cookie. The form's window decides whether it accepts ballots.</p>
+      <div class="row"><button class="ghost" onclick="listForms()">List forms</button></div>
+      <div class="row" style="margin-top:8px">
+        <input id="formName" type="text" value="Test vote">
+        <input id="opensAt" type="text" value="" placeholder="opens_at ISO">
+        <input id="closesAt" type="text" value="" placeholder="closes_at ISO">
+        <button onclick="createForm()">Create</button>
+        <button class="ghost" onclick="createOpenNow()">Create open-now form</button>
+      </div>
+    </div>
+
+    <h2>2 — Accounts and voter sign-in</h2>
+    <div class="card">
+      <h3>Create a voter account, then sign in with the code</h3>
+      <p class="why">Operations 14, 2 and 3. Delivery is <b>simulated</b>, so the code comes back in the response — that is the honesty limit stated in the requirements.</p>
+      <div class="row">
+        <input id="accName" type="text" value="Alice Example">
+        <input id="accPhone" type="text" value="+85255550001">
+        <button onclick="createAccount()">Create account</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="voterPhone" type="text" value="+85255550001">
+        <button onclick="voterStart()">Start sign-in</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="voterCode" type="text" value="" placeholder="6-digit code">
+        <button onclick="voterComplete()">Complete sign-in</button>
+      </div>
+    </div>
+
+    <h2>3 — Ballots and counts</h2>
+    <div class="card">
+      <h3>The vote path</h3>
+      <p class="why">Operations 6, 13, 7 and 8. Casting twice must be refused with <code>already_voted</code> — that refusal comes from the insert's unique rejection, not from a read.</p>
+      <div class="row">
+        <input id="formRef" type="text" value="" placeholder="form_ref">
+        <input id="optionRef" type="text" value="" placeholder="option_ref">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="ghost" onclick="viewForm()">View form</button>
+        <button onclick="castBallot()">Cast ballot</button>
+        <button class="ghost" onclick="castAgain()">Cast again (must refuse)</button>
+        <button class="ghost" onclick="liveCount()">Live count</button>
+        <button class="ghost" onclick="finalCount()">Final count</button>
+      </div>
+    </div>
+
+    <h2>4 — What would count as a finding</h2>
+    <div class="card">
+      <p class="why" style="margin:0">
+        A second ballot accepted for one account · a refusal code that is not in <code>docs/08-api.md</code> ·
+        a full phone number in any response · a closed form accepting a ballot · an operation answering without
+        entitlement · <code>already_voted</code> returned before the attempt.
+        The report's §5 lists what is <i>known</i> not to work — please do not report those as defects.
+      </p>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h3>Session state</h3>
+      <div class="stat"><span>administrator cookie</span><b id="sCookie">no</b></div>
+      <div class="stat"><span>form_ref</span><b id="sForm">—</b></div>
+      <div class="stat"><span>option_ref</span><b id="sOption">—</b></div>
+      <div class="stat"><span>voter sign-in</span><b id="sVoter">none</b></div>
+      <div class="stat"><span>requests</span><b id="sReq">0</b></div>
+    </div>
+    <div id="log">Ready. Sign in as administrator first.\n</div>
+  </div>
+</div>
+
+<script>
+const logEl = document.getElementById('log');
+let requests = 0;
+function log(line, cls) {
+  const span = cls ? `<span class="${cls}">${line}</span>` : line;
+  logEl.innerHTML += span + '\n';
+  logEl.scrollTop = logEl.scrollHeight;
+}
+function iso(offsetMinutes) {
+  return new Date(Date.now() + offsetMinutes * 60000).toISOString();
+}
+async function call(method, path, body) {
+  requests++;
+  document.getElementById('sReq').textContent = requests;
+  log(`\n→ ${method} ${path}${body ? '  ' + JSON.stringify(body) : ''}`, 'ok');
+  let res, text;
+  try {
+    res = await fetch(path, {
+      method,
+      headers: body ? { 'content-type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    text = await res.text();
+  } catch (e) {
+    log(`✗ transport error: ${e}`, 'bad');
+    return null;
+  }
+  const statusCls = res.status < 400 ? 'ok' : 'bad';
+  log(`← ${res.status}  ${text}`, statusCls);
+  let json = null;
+  try { json = JSON.parse(text); } catch {}
+  if (json && json.refusal) log(`   refusal: ${json.refusal}`, 'ref');
+  if (res.headers.get('set-cookie')) log('   set-cookie present');
+  return { status: res.status, json, text };
+}
+
+async function signIn() {
+  const r = await call('POST', '/api/administrator/sign-in', { secret: document.getElementById('secret').value });
+  document.getElementById('sCookie').textContent = r && r.status === 200 ? 'yes' : 'no';
+}
+async function signInWrong() {
+  await call('POST', '/api/administrator/sign-in', { secret: 'definitely-wrong' });
+}
+async function listForms() {
+  const r = await call('GET', '/api/voting-forms');
+  if (r && r.json && r.json.forms && r.json.forms.length) {
+    adoptForm({ json: { form: r.json.forms[0] } });
+  }
+}
+async function createForm() {
+  const r = await call('POST', '/api/voting-forms', {
+    name: document.getElementById('formName').value,
+    opens_at: document.getElementById('opensAt').value || iso(-5),
+    closes_at: document.getElementById('closesAt').value || iso(55),
+  });
+  adoptForm(r);
+}
+async function createOpenNow() {
+  const r = await call('POST', '/api/voting-forms', {
+    name: 'Open now ' + new Date().toLocaleTimeString(),
+    opens_at: iso(-5),
+    closes_at: iso(60),
+    options: ['Option A', 'Option B'],
+  });
+  adoptForm(r);
+}
+async function adoptForm(r) {
+  const f = r && r.json && (r.json.form ?? r.json);
+  if (!f || !f.form_ref) return;
+  document.getElementById('formRef').value = f.form_ref;
+  document.getElementById('sForm').textContent = f.form_ref;
+  // a created form may come back without its option_refs, so read the form to get them
+  const v = await call('GET', '/api/voting-forms/' + encodeURIComponent(f.form_ref));
+  const opts = (v && v.json && v.json.form && v.json.form.options) || [];
+  if (opts.length) {
+    document.getElementById('optionRef').value = opts[0].option_ref;
+    document.getElementById('sOption').textContent = opts[0].option_ref;
+  }
+}
+async function createAccount() {
+  await call('POST', '/api/accounts', {
+    name: document.getElementById('accName').value,
+    phone_number: document.getElementById('accPhone').value,
+  });
+}
+async function voterStart() {
+  const r = await call('POST', '/api/voter/sign-in/start', {
+    phone_number: document.getElementById('voterPhone').value,
+  });
+  if (r && r.json && r.json.sign_in_code) {
+    document.getElementById('voterCode').value = r.json.sign_in_code;
+    document.getElementById('sVoter').textContent = 'started (code captured)';
+  } else {
+    document.getElementById('sVoter').textContent = 'started?';
+  }
+}
+async function voterComplete() {
+  const r = await call('POST', '/api/voter/sign-in/complete', {
+    code: document.getElementById('voterCode').value,
+  });
+  document.getElementById('sVoter').textContent = r && r.status === 200 ? 'signed in' : 'not signed in';
+}
+async function viewForm() {
+  const ref = document.getElementById('formRef').value || 'missing';
+  await call('GET', '/api/voting-forms/' + encodeURIComponent(ref));
+}
+async function castBallot() {
+  const ref = document.getElementById('formRef').value || 'missing';
+  await call('POST', '/api/voting-forms/' + encodeURIComponent(ref) + '/ballots', {
+    option_refs: [document.getElementById('optionRef').value],
+  });
+}
+async function castAgain() { await castBallot(); }
+async function liveCount() {
+  const ref = document.getElementById('formRef').value || 'missing';
+  await call('GET', '/api/voting-forms/' + encodeURIComponent(ref) + '/live-count');
+}
+async function finalCount() {
+  const ref = document.getElementById('formRef').value || 'missing';
+  await call('GET', '/api/voting-forms/' + encodeURIComponent(ref) + '/final-count');
+}
+</script>
+</body>
+</html>
