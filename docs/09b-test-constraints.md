@@ -14,7 +14,7 @@
 
 ## 1. Purpose, and the rule these constraints carry
 
-`docs/02-specification.md` §7.2 names five arrangements the design must provide. ADR-12 provides those five as composition bindings. That is necessary but not sufficient: the seventy-three acceptance criteria also need to *read the stored records directly*, to *capture the release delivery request offline*, to *observe the interface's values without a running timer racing the observation*, and to *know the complete delivered surface*. Those needs are listed here so the implementer does not have to guess them.
+`docs/02-specification.md` §7.2 names five arrangements the design must provide. ADR-12 provides those five as composition bindings. That is necessary but not sufficient: every acceptance criterion also needs arrangements to *read the stored records directly*, to *capture the release delivery request offline*, to *observe the interface's values without a running timer racing the observation*, and to *know the complete delivered surface*. Those needs are listed here so the implementer does not have to guess them.
 
 Two rules govern this file.
 
