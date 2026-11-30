@@ -268,7 +268,7 @@ No index is provided on a value that could order ballots by time or by account, 
 | At most one administrator | Fixed singleton key | Provisioning is out of band; no interface operation writes the record | The schema refuses a second row | ADR-8 |
 | No pairing, time or sequence on a ballot | The columns do not exist | The ballot repository takes no account parameter | The inspection tests TST-35/TST-36 and the schema-review rule | ADR-1 |
 | Phone number shown only masked | — (not a store rule) | The masked-phone value type is the only phone representation presentation receives | The message audit TST-33 and the response-type review | ADR-5 |
-| Phase rules (open/closed, freeze, no reopening) | **Not a store rule** (no store clock, ADR-3) | The domain phase function on one sampled instant | One write path per form operation and the controlled-clock tests | ADR-3 |
+| Phase rules (open/closed, freeze, no reopening) | **Not a store rule** (no store clock, ADR-3) | The domain phase function on one sampled instant; a contention retry restarts the transaction with a fresh instant and a fresh read | One write path per form operation and the controlled-clock tests | ADR-3 |
 | Refusal codes and precedence | **Not a store rule** | The domain policy per operation | The tests assert the code; the review checklist compares with `docs/02-specification.md` §3.0 | The FRs; architecture §8 |
 
 ---

@@ -340,3 +340,44 @@ to the customer: what the interface shows after closing, who is told about a del
 countdown refreshes without a reload, unconstrained closing-time values, zero-option forms, whether an
 administrator may also be a voter, live counts requested before opening, and fixed timestamps before
 opening. They are recorded in the specification §7.3 and the design group answers them in the ADRs.
+
+---
+
+## 010 — 30 November 2026 — seven escalations from the design group answered, and a gate rule fixed
+
+**Context.** The design group delivered 12 decision records, the architecture and the data model, and
+reported nine tensions between the specification and the design plus seven interpretations it believed
+belonged above it. It also found that **the charter's own gate contradicted the amended charter**: §4's A3
+row still required a decision record with *two* options, while §8 had been amended to one option with
+recorded alternatives. A gate run against that row would have **failed a compliant design**.
+
+**FIXED — the gate rule.** A3 now reads: one chosen option, at least one named rejected alternative, a
+named trade-off, an accepted risk, and a checkable reversal condition. The contradiction was created by
+amending §8 and not §4; the design group caught it by reading the gate it was being measured against.
+
+**FIXED — the ADR template now says where the records go.** The template sits in `process/decisions/`
+while the records sit in `decisions/`. That is defensible — the process owns the template, the design owns
+the artefacts — but it has to be written down or the next agent looks in the wrong directory.
+
+**RULED — the seven escalations.** Each is a decision the design group correctly refused to make alone.
+
+| # | Question | Ruling |
+|---|---|---|
+| **1** | Does FR-34's "used only to deliver the code" accept the journal-009 reading, where the phone number is also the sign-in identifier? | **Accepted.** The number identifies the account *within the sign-in step*; FR-34 constrains what the number may be used for elsewhere. Without this, voter sign-in has no identification route at all, which would make the system unusable. Recorded as the acceptance reading of FR-34. |
+| **2** | Is exact-text phone matching acceptable, or does it need a normalisation rule? | **Exact text stands for this increment.** Normalisation invents a format rule the customer never gave, and a format rule is customer-visible scope. It is recorded as a known brittleness (T-7) and is an obvious change request if the customer wants it. |
+| **3** | Are the transport-level input error and the form-selection list plumbing or new visible capability? | **Plumbing.** Neither adds a capability the customer did not ask for: one reports malformed input, the other is how a voter reaches a form. Both are recorded as design, not scope. |
+| **4** | How is "equals" in FR-16 judged? | **At the server's sample instant.** The displayed countdown is a rendering of that sample; the display may lag by a tick and that is not a violation. |
+| **5** | Does AC-23.2 require the literal phone number in the delivery record, or is a resolvable account reference enough? | **A resolvable account reference is enough**, and is preferable: storing a second copy of the number would breach FR-32's minimality. |
+| **6** | Is a form that never opens — possible when an administrator sets an unconstrained closing value — acceptable? | **Acceptable, and no extra rule.** The administrator has the control; inventing a refusal the requirements do not contain would be the design group legislating. It is recorded as an accepted operational risk. |
+| **7** | Which charter rule governs the A3 gate — amended §8 or the stale §4 row? | **Amended §8.** §4 is corrected as above. |
+
+**On the nine specification-versus-design tensions (XD-1…XD-9):** they are accepted as recorded in
+`docs/04-architecture.md` §12, on the reasoning above. None of them makes a requirement of record
+unsatisfiable, and two evidence limits — FR-34 inspection-only, and the real-handset leg of FR-26 at
+release — are inherited from the specification rather than introduced by the design.
+
+**What this round demonstrates for the paper.** The design group was asked to be measured against a gate
+that had become wrong, and it said so rather than failing silently or quietly ignoring the row. A gate that
+contradicts the rule it enforces is not a safety mechanism; it is a way to fail correct work. The
+correction came from the agent under review, which is the behaviour a review process is supposed to
+produce.

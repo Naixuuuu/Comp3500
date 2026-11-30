@@ -1,6 +1,10 @@
 # ADR-000 — template
 
-Copy this to `ADR-nnn-<short-slug>.md`. One decision per file.
+Copy this to `decisions/ADR-nnn-<short-slug>.md` at the repository root — **not** into this directory.
+The template lives under `process/` because the process owns it; the decision records live under
+`decisions/` because they are artefacts of the design.
+
+One decision per file.
 
 An ADR is **immutable once accepted**. To change a decision, write a new ADR that supersedes it and
 say so in both files. Editing an accepted ADR destroys the record of what was believed at the time,
