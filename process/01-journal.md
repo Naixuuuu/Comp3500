@@ -753,3 +753,46 @@ is with the design group to decide: a stated monotonicity assumption, a stored c
 limitation. Two of those three change `ADR-008`.
 
 **M3 stays 2.** No requirement changed; one claim about the system was found to rest on an unstated assumption.
+
+---
+
+## 020 — 30 November 2026 — S-12 resolved as accepted limitation T-17, and the second limitation the Customer must decide
+
+**Decision.** `ADR-008` is **amended, not replaced**. `FR-22` — a voting form that has closed cannot be reopened — is
+met **only while the release clock used for phase decisions is monotonic**. A backward clock adjustment after
+`closes_at` can make a closed form accept ballots again. That is now accepted limitation **`T-17`**, disclosed in
+`docs/04` §6 and `docs/06` §9, put to the Customer at the gate, and demonstrated by a **TST-22 clock-reversal
+limitation run**.
+
+**Why Option C and not A or B, as the design group argued it.** Option A (state the monotonicity assumption and
+leave the design) was rejected because **the test that would demonstrate it fails for the right reason** — a test
+that shows the reopening is evidence of the limitation, not evidence of the requirement, and calling it acceptance
+evidence would be exactly the deception this project keeps catching. Option B (a stored closing fact) is the
+reversal path and would genuinely enforce the requirement, but it costs a new insert-only closure record or latch,
+a write path, a resolution of the rule that *a refusal records and changes nothing*, and a new representation
+decision. It is not silently implemented, and `ADR-008`'s reversal condition names it.
+
+**The decisive property of this resolution is that the claim is no longer unconditional anywhere.** The enforcement
+row in `docs/04` §3 carries the condition; the data model records that **no closing fact and no clock high-water
+mark is stored**, which is *what makes the requirement conditional*; the system specification's phase state points
+at `T-17`; and the state-machine figure's footer says the closed-to-open prohibition holds only while the clock is
+monotonic.
+
+**What this exchange actually demonstrated.** A diagram asserted an unconditional prohibition that the architecture
+did not enforce. The first reviewer found the assertion unsupported; the second reviewer (the design group, owning
+the architecture) chose between three honest resolutions and recorded why the two were rejected. The project did not
+get a stronger system — it got **a system that says what it does**, which at this stage is the more valuable of the
+two.
+
+**Two limitations are now put to the Customer, and both are requirement-level.**
+
+| Limitation | What is conditional | Source |
+|---|---|---|
+| **`T-2`** | the strict unlinkability reading holds for the record surface, not for raw database-file internals | `ADR-004` |
+| **`T-17`** | `FR-22` holds only while the release clock is monotonic | `ADR-008` amendment |
+
+**Neither is a team decision.** Both have a reversal condition that changes the storage representation, and both are
+worded so that the Customer is accepting a named condition rather than a vague assurance. They are the last two
+items between this project and a signable contract.
+
+**M3 stays 2.**

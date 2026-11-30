@@ -118,11 +118,11 @@ Three state models govern the system, and the figure separates them by what they
 
 | Model | Stored? | Why |
 |---|---|---|
-| **A voting form's phase** (`not_open` → `open` → `closed`) | **No — derived from the clock** | A stored phase is a second source of truth that can fall out of step with the clock. It is evaluated at the moment of every decision. There is **no transition back**: a closed form cannot be reopened (`FR-22`). |
+| **A voting form's phase** (`not_open` → `open` → `closed`) | **No — derived from the clock** | A stored phase is a second source of truth that can fall out of step with the clock. It is evaluated at the moment of every decision, and no closing fact is stored. There is **no transition back while the release clock is monotonic**: a closed form cannot be reopened (`FR-22`). A backward clock adjustment can return the phase to `open`; this is accepted limitation `T-17` (ADR-008 amendment), not an unstated assumption. |
 | **A sign-in record's state** (`started` → `completed`) | **Yes**, forced by a `CHECK` | A code may be re-issued while the sign-in is still `started`; a completed sign-in is terminal, so `completed → started` is forbidden. |
 | **An account's ballot right on one form** | **Yes, as the existence of an insert-only row** | The `FR-36` record is keyed by (form, account); the row's existence is the right. There is no stored `available`/`consumed` column and no update: the transition is the insert, and update or delete is rejected. That is what makes a second ballot impossible rather than merely refused. |
 
-The figure marks the three transitions the design explicitly forbids: a closed form cannot be reopened (`FR-22`), a completed sign-in cannot return to `started` (`ADR-010`), and the `FR-36` row cannot be updated or deleted (append-only, `docs/05-data-model.md` §5.1). The phase is derived, so a `not_open` → `closed` step can occur directly when the closing time is at or before the opening time (`G-6`); that is a consequence of the clock function, not a stored transition and not a refusal added by the design.
+The figure marks the three transitions the design explicitly forbids: a closed form cannot be reopened (`FR-22`), a completed sign-in cannot return to `started` (`ADR-010`), and the `FR-36` row cannot be updated or deleted (append-only, `docs/05-data-model.md` §5.1). **The closed-form transition is the one that is conditional on the clock:** it holds only while the release clock is monotonic; if an operator sets the server clock back after `closes_at`, the form can accept ballots again. This is accepted limitation `T-17`; the normal TST-22 run keeps the clock monotonic, and the TST-22 clock-reversal limitation run records the reopening and the failing FR-22 assertion. The phase is derived, so a direct `not_open` → `closed` step can occur when the closing time is at or before the opening time (`G-6`); that is a consequence of the clock function, not a stored transition. The exact wording put to the Customer is in §9.
 
 ![Figure 7 — Activity model: casting a ballot](diagrams/fig7_activity.png)
 
@@ -197,11 +197,20 @@ round:
    (behavioural: `B-1b`) — **including recorded negative runs in which the boundary is deliberately broken and
    the check fails for the right reason**.
 4. **The known limitations are in the round evidence and the Customer's verdict.** The limitations this
-   specification discloses — at least `T-2` (the machine-level residual that the record surface does not remove)
-   and the `NE-1` … `NE-5` evidence limits — are listed in the round's evidence pack and round report, and `T-2`
-   is put to the Customer for acceptance at the gate or for a change to the representation. The contract's own
-   known-limitations list (`contract/02-contract-terms.md` §7, acknowledged at §4.5.3) is a separate list; this
-   document does not silently add rows to it or convert a non-acceptance into silence.
+   specification discloses — at least `T-2` (the machine-level residual that the record surface does not remove),
+   the `NE-1` … `NE-5` evidence limits, and `T-17` (FR-22 is conditional on a monotonic release clock) — are
+   listed in the round's evidence pack and round report. `T-2` is put to the Customer for acceptance at the gate
+   or for a change to the representation; `T-17` is put to the Customer in this exact wording:
+   > "FR-22 (a voting form that has closed cannot be reopened for voting) is met only while the server clock used
+   > for phase decisions does not move backwards. If an operator sets that clock back after a form's closing
+   > time, the form can accept ballots again. The delivered design stores no closing fact and does not guard the
+   > phase against a backwards clock. The Customer is asked to accept this limitation at the gate, or to require
+   > the stored-closing-fact solution (ADR-008, Option B) as a change before implementation."
+   The TST-22 clock-reversal limitation run must show the reopening and record the failing FR-22 assertion; a run
+   that does not show reopening is not limitation evidence and must be investigated. The normal TST-22 run (with
+   a monotonic controllable clock) remains the acceptance test for the monotonic case.
+   The contract's own known-limitations list (`contract/02-contract-terms.md` §7, acknowledged at §4.5.3) is a
+   separate list; this document does not silently add rows to it or convert a non-acceptance into silence.
 
 **Item 3 is the one most often skipped.** A boundary check that has never been observed to fail is a sentence
 with a filename. It is not evidence, and this specification does not accept it as evidence.

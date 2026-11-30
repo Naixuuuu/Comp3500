@@ -454,7 +454,7 @@ def fig_class():
 
 # ============================================================ 6 state
 def fig_state():
-    W, H = 1140, 760
+    W, H = 1140, 800
     s = head(W, H, "Figure 6 — State machine models",
              "one phase derived from the clock, two stored — a forbidden transition is marked, never arrowed")
 
@@ -512,15 +512,17 @@ def fig_state():
     s.append(forbidden([(930, 428), (930, 470), (730, 470), (730, 428)],
                        "row cannot be updated or deleted (append-only)", 830, 488))
 
-    s.append(t(40, H - 76, "The phase is a function of the clock evaluated at the moment of every decision: there is "
+    s.append(t(40, H - 96, "The phase is a function of the clock evaluated at the moment of every decision: there is "
                            "no stored phase to fall out of step.", 9.2, "start", "700", NAVY))
-    s.append(t(40, H - 58, "The sign-in state is stored and forced by a CHECK; the FR-36 record is an insert-only "
+    s.append(t(40, H - 78, "The sign-in state is stored and forced by a CHECK; the FR-36 record is an insert-only "
                            "row, not an available/consumed column.", 9, "start", "400", GREY))
-    s.append(t(40, H - 40, "The design explicitly forbids three transitions: closed → open (FR-22), completed → started (ADR-010), and "
+    s.append(t(40, H - 60, "The design explicitly forbids three transitions: closed → open (FR-22), completed → started (ADR-010), and "
                            "deleting or updating the FR-36 row.", 9, "start", "400", GREY))
-    s.append(t(40, H - 22, "The cast phase refusals are form_not_open and form_closed; the FR-36 insert's unique "
+    s.append(t(40, H - 42, "The cast phase refusals are form_not_open and form_closed; the FR-36 insert's unique "
                            "rejection is already_voted. A direct not_open → closed step can occur when the closing "
                            "instant is at or before the opening instant (G-6).", 8.6, "start", "400", GREY))
+    s.append(t(40, H - 24, "The closed → open prohibition holds only while the release clock is monotonic; a backward "
+                           "clock is accepted limitation T-17 (ADR-008 amendment).", 8.8, "start", "700", RED))
     s.append('</svg>')
     return "".join(s)
 

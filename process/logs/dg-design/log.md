@@ -213,7 +213,7 @@ Append-only. One entry per working session, in the format of `../README.md`.
 | S-09 | §9 item 4 | The design limitations T-2 and NE-1…NE-5 are acknowledged under contract §4.5.3 / §7 | Contract §7 lists archive/process risks; it does not contain T-2 or the NE list; the design limitation must be put to the Customer at the gate, not silently added to §7 | Yes — wording corrected; T-2 put to the Customer for acceptance or change |
 | S-10 | §1 in-scope row | "append-only records" | Only the ballot, who-voted and audit records are append-only; forms, options and accounts are ordinary records | Yes |
 | S-11 | §8 requirements-of-record row | `CR-1 … CR-15, CR-7 withdrawn` as a 14-item list | The 14 are `CR-1`…`CR-6` and `CR-8`…`CR-15`; the notation invited a 15-item reading | Yes — explicit ranges |
-| S-12 | §6 / fig6 | "A closed form cannot be reopened" as an unconditional state-machine fact | The phase is derived from the server clock (ADR-008); no source states the release clock is monotonic or guards the phase against a backwards adjustment. If the clock is set back after `closes_at`, the same phase function returns `open` again, which FR-22 forbids | **No — docs/04 and ADR-008 are out of scope for this review; recorded as the weakest claim below and escalated to the lead** |
+| S-12 | §6 / fig6 | "A closed form cannot be reopened" as an unconditional state-machine fact | The phase is derived from the server clock (ADR-008); no source states the release clock is monotonic or guards the phase against a backwards adjustment. If the clock is set back after `closes_at`, the same phase function returns `open` again, which FR-22 forbids | **Resolved by the ADR-008 amendment (Option C, accepted limitation T-17): the condition is now explicit in `docs/04`, `docs/05` and `docs/06`, put to the Customer, and demonstrated by the TST-22 clock-reversal limitation run. The requirement is not claimed unconditionally.** |
 
 ### Defects found — software specification (`docs/07`)
 
@@ -298,3 +298,34 @@ All eight PNGs were regenerated from `process/build/build_diagrams.py`; no PNG w
 ### The one claim in the whole set I consider still weakest
 
 **`docs/06` §6 / fig6: "a closed form cannot be reopened" as a state-machine fact (S-12).** The phase is derived from the server clock (ADR-008), and no source states that the release clock is monotonic or guards the phase against a backwards clock adjustment. If an operator sets the clock back after `closes_at`, the same phase function returns `open` again, which FR-22 forbids. The figure and the system specification now present the forbidden transition as a property of the model, while the settled architecture does not record the assumption that makes it true. This is **not fixed here** because `docs/04` and `ADR-008` are out of scope for this review; the artefact fix stops at an accurate figure and the direct `not_open`→`closed` note. What would settle it: a recorded decision that the release clock is monotonic for phase evaluation, or a guarded closing fact (which would be a stored phase/closed flag and would change ADR-008), plus a test arrangement that moves the controllable clock backwards; and `ca`'s acceptance if the operating model allows operator clock changes.
+
+---
+
+## 2026-11-30 — S-12 decision: FR-22 and a backwards clock
+
+**The decision is Option C — accepted limitation T-17.** It resolves S-12; the paragraph above records the finding as it stood before the decision.
+
+**The sentence that states it.** "FR-22 is met only while the release clock used for phase decisions is monotonic; a backward clock adjustment after `closes_at` can make a closed form accept ballots again. This is accepted limitation `T-17`, disclosed in `docs/04` §6 and `docs/06` §9, put to the Customer at the gate, and demonstrated by the TST-22 clock-reversal limitation run. The requirement is not claimed to be met unconditionally."
+
+**Is the forbidden transition now unconditional?** No. It is true **only under the stated monotonic release-clock condition**; if an operator sets the clock back after closing, the derived phase returns to `open` and the form can accept ballots again. The documents no longer present the transition as an unconditional property.
+
+**Why not A or B.**
+
+- **A (implicit/explicit monotonic-clock assumption) is rejected.** The backwards-clock test would move the controllable clock and observe the form reopen; the FR-22 assertion would fail for the right reason, which exposes that the assumption is not an enforcement. A prose assumption would repeat the original defect at a higher level of polish.
+- **B (stored closing fact) is the robust observed-case answer and is the reversal path, not implemented.** It costs a new insert-only record or close latch, a write path for the operation that observes closure, a resolution of the rule that a refusal records and changes nothing (a refused ballot attempt cannot itself write the latch), and either a separate closing job or an accepted unobserved window. That is a larger representation change than the settled design justifies now; if the Customer refuses T-17, B is implemented and the representation is amended in ADR-008.
+
+**What changed.**
+
+- `decisions/ADR-008.md` — status amended; a full **Amendment — 30 November 2026: a backwards clock and FR-22** with Context, options A/B/C, named trade-off, a 100-weighted decision matrix (C 3.55, B 3.10, A 2.90), chosen Option C, the exact Customer wording, what B does better, a checkable reversal condition, accepted risk and the TST-22 arrangement.
+- `docs/04-architecture.md` — the FR-22 enforcement-table row now states the monotonic-clock condition; §3.6 gains "FR-22 and a backwards clock (accepted limitation T-17)"; the §3.7 controllable-clock arrangement is extended to the TST-22 backwards step; T-17 is added to the accepted-limitation table; the ADR-008 summary row records the amendment; §9 adds the implementation obligation not to claim FR-22 unconditionally.
+- `docs/05-data-model.md` — the schema-enforcement note states that no closing fact or clock high-water mark is stored and points to T-17; the deliberate non-storage row for a stored phase/closed flag now says this is what makes FR-22 conditional rather than implicit.
+- `docs/06-system-specification.md` — the phase state in §6 is conditional on the monotonic clock and points to T-17; §9 puts T-17 to the Customer with the exact wording below.
+- `docs/diagrams/fig6_state.png` — regenerated from the generator; its footer now says the closed→open prohibition holds only while the release clock is monotonic, with T-17 as the limitation.
+
+**The test arrangement, named as the specification would name it.** **TST-22** is the FR-22 test. The normal TST-22 run keeps the controllable clock monotonic and tests AC-22.1/AC-22.2 (all changes refused, later ballot refused). The **TST-22 clock-reversal limitation run** uses the existing ES-2 controllable-clock arrangement (`docs/04` §3.7): close a form, observe its closure, move the controllable clock backwards to before `closes_at`, then attempt the change operations and a ballot. Under Option C the form can accept again; the run records the reopening and the failing FR-22 assertion as the limitation evidence. **The limitation run can fail for the right reason** — it shows exactly what the Customer is being asked to accept — and it is not counted as a passing acceptance criterion. A run that does not show reopening is not limitation evidence and must be investigated.
+
+**Exact wording put to the Customer (also in `docs/06` §9).**
+
+> "FR-22 (a voting form that has closed cannot be reopened for voting) is met only while the server clock used for phase decisions does not move backwards. If an operator sets that clock back after a form's closing time, the form can accept ballots again. The delivered design stores no closing fact and does not guard the phase against a backwards clock. The Customer is asked to accept this limitation at the gate, or to require the stored-closing-fact solution (ADR-008, Option B) as a change before implementation."
+
+**No code was written and no test was run.** The only edits are the design and model files above; `docs/01`–`docs/03`, the contract and `process/design-phase/*` were not touched.

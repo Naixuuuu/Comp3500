@@ -177,7 +177,7 @@ This is the security-relevant record. Its definition is deliberately three colum
 | S-13 | No cast event can be recorded in the audit trail | The event-kind enum is closed and contains no cast value | FR-36; CR-13 | ADR-004 |
 | S-14 | A sign-in's shape is consistent with its kind and state | Check constraint: a started account sign-in has a code digest and a delivery state; an administrator sign-in is completed; a completed voter sign-in has no pending code state beyond the recorded digest | FR-24, FR-27 | ADR-002, ADR-010 |
 
-**What the schema does not and must not enforce.** The phase rules (no ballot before opening, none at or after closing, options frozen at opening, no change after closing) are **not** schema constraints, because they depend on the server-sampled instant and the design deliberately does not use the store's clock (ADR-008). They are domain rules applied inside one operation, with the controlled-clock tests as evidence. A trigger using the store's own time would be a second clock and a second authority, and is forbidden. The refusal order is likewise application logic, not a constraint; the schema enforces the facts the order is decided from.
+**What the schema does not and must not enforce.** The phase rules (no ballot before opening, none at or after closing, options frozen at opening, no change after closing) are **not** schema constraints, because they depend on the server-sampled instant and the design deliberately does not use the store's clock (ADR-008). They are domain rules applied inside one operation, with the controlled-clock tests as evidence. A trigger using the store's own time would be a second clock and a second authority, and is forbidden. The schema also stores **no closing fact and no clock high-water mark**: the phase is recomputed from the sampled clock every time, so a backwards clock adjustment can make a closed phase return to `open`. This is accepted limitation **T-17** in the ADR-008 amendment, not an unstated assumption; the normal TST-22 run keeps the clock monotonic, and the TST-22 clock-reversal limitation run records the reopening. The refusal order is likewise application logic, not a constraint; the schema enforces the facts the order is decided from.
 
 ---
 
@@ -263,7 +263,7 @@ TST-36 is not a column-presence check; it can fail on an order channel. It asser
 | Not stored | Why |
 |---|---|
 | A stored count, running total, cache or count history | FR-5 makes the recorded ballots the only source of every count; a stored count can disagree (ADR-008) |
-| A stored phase, "closed" flag or countdown value | The phase is computed from the two instants and the sampled instant; a flag would be a second authority (ADR-002/ADR-008) |
+| A stored phase, "closed" flag, closing fact or clock high-water mark | The phase is computed from the two instants and the sampled instant; a flag would be a second authority (ADR-002/ADR-008), and not storing a closing fact is exactly what makes FR-22 conditional on a monotonic release clock (T-17, ADR-008 amendment) rather than an unstated assumption |
 | A sign-in or code validity end | The design adds no time expiry (ADR-010); an expiry would be behaviour no requirement asks for |
 | An option-change history, countdown-change history, form creation/modification time | No requirement asks for one; history is a timing channel and extra data |
 
