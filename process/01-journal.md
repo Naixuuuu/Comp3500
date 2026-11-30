@@ -292,3 +292,51 @@ rule to apply.
 delivery team satisfy the letter of an agreement while missing what was asked for. That is precisely the
 failure the archived attempt displayed: work that answered questions nobody had asked, justified after
 the fact by a gap analysis.
+
+---
+
+## 009 — 30 November 2026 — the specification is delivered, and three rulings on what it exposed
+
+**Context.** `docs/02-specification.md` (36 functional requirements, 5 non-functional, 13 use cases,
+35 of 36 functional requirements carrying a test id) and `docs/03-use-cases.md` are delivered. The design
+group reported rather than papered over five requirements it believes are not testable as stated, ten
+ambiguities, and three cross-document defects. That is the correct behaviour and it is recorded.
+
+**FIXED — X-3, the design prompt contradicted the charter.** `process/prompts/dg-design.md` still ordered
+two competing design options, while charter §8 had been amended to one option with recorded alternatives
+(journal entry 004). Left alone, the next step would have followed the superseded rule. The prompt now
+states the amended rule, and the last stale instruction in it is gone.
+
+**FIXED — X-1 and X-2, the charter named files that do not exist.** Its artefact table pointed at
+`docs/02-…`, `docs/03-…`, `docs/04-ux.md` and `docs/05-…`, while the files actually delivered are
+`02-specification`, `03-use-cases`, and — from the design group — `04-architecture`, `05-data-model`,
+`06-ux-design`, `07-modules`, `08-api`. The table now names them. This is the same class of defect as
+F-1: a document referring to something that is not there, invisible until someone follows the link.
+
+**RULED — G-1, how a voter identifies their account at sign-in.** The requirements never say. CR-10 keys
+the code to the account's phone number; CR-12 says the number is used "only to deliver the sign-in code",
+which read strictly would forbid using it as the identifier. The design group called this blocking and
+correctly refused to invent an answer.
+
+**Ruling: the voter signs in by typing the phone number on their account.** Reasons:
+- it is the only identifier the system already holds, so no new personal data is added, which is what
+  CR-12 constrains;
+- a separately issued account reference would be additional stored data, and a name is not unique;
+- CR-12's restriction is about what the number may be used *for elsewhere*, not about the sign-in step
+  itself: the sign-in step is exactly the delivery of the code.
+
+This is recorded as a **team proposal within the contract's proposal list** (the shape of sign-in), not
+as a requirement change, and it is therefore the customer's to refuse at a gate without going through
+the change procedure.
+
+**RULED — G-2, the strength of CR-13.** The specification adopted the strict reading: neither the stored
+values nor their order or timing may correlate the who-voted record with the recorded ballots. The strict
+reading is accepted, because the inexpensive alternative is a design that "usually" does not link, which
+is not what the customer was told. The CR-13 decision record must state how order and timing are kept
+from correlating, and must carry a test.
+
+**NOT RULED, and deliberately so.** G-3 to G-11 are design matters that belong to the design group, not
+to the customer: what the interface shows after closing, who is told about a delivery failure, whether the
+countdown refreshes without a reload, unconstrained closing-time values, zero-option forms, whether an
+administrator may also be a voter, live counts requested before opening, and fixed timestamps before
+opening. They are recorded in the specification §7.3 and the design group answers them in the ADRs.

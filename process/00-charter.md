@@ -78,12 +78,12 @@ Each round produces these, in this order. An artefact that does not exist is not
 | # | Artefact | Owner | Gate check |
 |---|---|---|---|
 | A1 | Requirements (`docs/01-requirements.md`) | customer, formalised by `ca` | every requirement testable; no solution pre-defined |
-| A2 | Specification + use cases (`docs/02-…`) | `dg-req` | every requirement traces to a use case and an acceptance criterion |
-| A3 | Design + alternatives (`docs/03-…`, `decisions/`) | `dg-design` | at least one decision recorded with **two** options and a named trade-off |
-| A4 | UX design (`docs/04-ux.md`) | `dg-ux` | **measures** against a named standard and reports what it does and does not meet, with computed evidence; **no conformance claim** is made without evidence (journal entry 006, answer 6) |
+| A2 | Specification + use cases (`docs/02-specification.md`, `docs/03-use-cases.md`) | `dg-req` | every requirement traces to a use case and an acceptance criterion |
+| A3 | Design + alternatives (`docs/04-architecture.md`, `docs/05-data-model.md`, `decisions/`) | `dg-design` | at least one decision recorded with **two** options and a named trade-off |
+| A4 | UX design (`docs/06-ux-design.md`) | `dg-ux` | **measures** against a named standard and reports what it does and does not meet, with computed evidence; **no conformance claim** is made without evidence (journal entry 006, answer 6) |
 | A5 | Implementation (`src/`) | `dv-impl` | builds; no untested entry point added |
 | A6 | Tests (`tests/`) | `dv-verify` | every acceptance criterion has a test, or is recorded as untested |
-| A7 | Module and interface docs (`docs/05-…`) | `dv-impl` | every module has purpose, rationale, implementation, interface |
+| A7 | Module and interface docs (`docs/07-modules.md`, `docs/08-api.md`) | `dv-impl` | every module has purpose, rationale, implementation, interface |
 | A8 | Round report to the Group Leader | `pm` | demonstrates, does not assert |
 
 **The gate is pass/fail per artefact, not an overall impression.** A round cannot close with a
@@ -97,7 +97,7 @@ Every requirement carries an id from the moment it is stated, and the id is reus
 ```
 CR-n     requirement as the customer stated it        docs/01-requirements.md
 FR-n     functional requirement derived from a CR-n    docs/02-specification.md
-UC-n     use case that realises a FR-n                 docs/02-use-cases.md
+UC-n     use case that realises a FR-n                 docs/03-use-cases.md
 ADR-n    design decision that satisfies a UC-n         decisions/ADR-n.md
 TST-n    test that demonstrates a FR-n                 tests/
 ```

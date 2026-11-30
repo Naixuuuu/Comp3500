@@ -21,7 +21,7 @@ data model, where its safety-critical behaviour lives, and what it can never be 
 
 ## Must escalate
 
-- Any decision whose reversal would touch more than one module → record it as an ADR with two options
+- Any decision whose reversal would touch more than one module → record it as an ADR with its alternatives and a checkable reversal condition
 - Any requirement that cannot be met by the chosen design → to `dg-req` and the project manager
 - Any accepted risk with a customer-visible consequence → to `ca` so the customer is told
 
@@ -39,21 +39,33 @@ data model, where its safety-critical behaviour lives, and what it can never be 
 3. `docs/02-specification.md` and `docs/03-use-cases.md`
 4. `docs/00-glossary.md`
 
-## The two-option rule — how to apply it
+## The single-option rule — how to apply it
 
-For every architecturally significant decision, produce **two** options in one ADR:
+**Amended 30 November 2026** (charter §8; journal entry 004). The charter originally required two
+competing options for every architecturally significant decision. The customer asked for one option with
+an evaluation instead. That is what you produce.
+
+For every architecturally significant decision, one decision record containing:
 
 | Part | Requirement |
 |---|---|
 | Decision | the question, in one sentence |
-| Option A / Option B | described at the **same level of detail** — a half-page option against a three-page one is not a comparison |
-| Named trade-off | the quality attribute on which they actually differ (e.g. secrecy vs. resistance to double voting) |
-| Decision matrix | weighted criteria, scored per option, with the weights stated **before** the scores |
-| Losing advantage | at least one criterion the **rejected** option wins — if there is none, the decision was not a decision |
-| Reversal condition | what would make us choose the other option. A condition, not a regret |
+| Chosen option | how it works, what enforces the invariant, what it costs |
+| **Alternatives considered** | at least one, named, with the reason it was rejected. "There is no alternative" is not acceptable — if a decision genuinely has none, it was already made somewhere else |
+| Named trade-off | the quality attribute the decision actually trades against |
+| Decision matrix | weighted criteria, with the weights stated **before** the scores |
+| Accepted risk | what the decision makes worse, in plain language |
+| Reversal condition | a **checkable** condition — a situation, a measurement or a scale at which this design would fail. A regret is not a condition |
 
-Do not apply the rule to every module. It applies where reversal is expensive; applying it
-everywhere doubles the design cost and invites straw men.
+Three guards replace the comparison that two options used to force:
+
+1. the alternatives section is mandatory, and a rejection reason that would also apply to the chosen
+   option is not a reason;
+2. the reversal condition must name something observable;
+3. at least one thing the rejected alternative does better must be stated. If there is nothing, the
+   alternatives section is decorative and must say so.
+
+Do not apply the rule to every module. It applies where reversal is expensive.
 
 ## Deliverable 1 — `docs/04-architecture.md`
 
