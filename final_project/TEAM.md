@@ -42,32 +42,93 @@ parts rather than discarded.
 
 ---
 
-## 2. Roles
+## 2. The organisation
+
+The student group is not a flat team, and this project's reporting line is part of what the
+report describes. Four layers, top to bottom:
+
+```
+                         GROUP LEADER
+                    (the student group's leader)
+                     ╱                        ╲
+      CUSTOMER (human student)          OTHER GROUP LEADER
+        ⇄ CUSTOMER ANALYST (agent)      (third-party reviewer)
+                     ╲                        ╱
+                      PROJECT MANAGER (lead)
+                     ╱                        ╲
+          DESIGN GROUP                   DEVELOPMENT GROUP
+```
+
+| Role | Who | Responsibility |
+|---|---|---|
+| **Group Leader** | the group's elected leader (human) | Receives the prototype report at the end of **every** round. Owns the decision to accept a round. Escalation point for anything that cannot be settled inside a group. |
+| **Customer** | the human student | States the requirements, judges each round, owns CR-1…CR-6. |
+| **Customer Analyst** | `customer` (agent) | Drafts stories and gathers evidence for the customer. Never decides. |
+| **Other Group Leader** | `peer-reviewer` (agent) | Sits **outside** this group and reviews what we produce as a third party would: does the artefact hold up to someone who was not in the room? Reports to the Group Leader, not to the project manager. |
+| **Project Manager** | `lead` (root) | Plans the rounds, assigns work, accepts the consolidated increment, builds the PDF, owns the repository. Reports to the Group Leader. |
+
+The third-party reviewer is deliberately **not** on the project manager's reporting line. A
+reviewer who can be reassigned by the person they are reviewing is not a reviewer.
+
+### The two groups
 
 | Role | Agent | Responsibility | Does not |
 |---|---|---|---|
-| **Project Manager** | `lead` (root) | Plans increments, assigns work, accepts the consolidated increment, builds the final PDF, owns the repository | Rewrite a team member's chapter |
-| **Customer** | `customer` | Writes user stories with acceptance criteria; reviews each increment against them; accepts or rejects with reasons | Write report prose or code |
-| **Design group** | `dev-req` | Report §1 introduction, §2 process, §3 requirement engineering | Touch design or implementation chapters |
-| | `dev-design` | Report §4 system modelling, §5 architecture and design | Touch requirements or testing chapters |
-| | `dev-evo` | Report §8 evolution, §9 conclusion, references, appendix | Restate earlier chapters |
-| **Development group** | `dev-impl` | Report §6 implementation, §7 validation and testing | Invent features; every claim must cite a file or a test |
+| **Design group** | `dev-req` | §1–§3, plus the software specification and use case model | Touch implementation code |
+| | `dev-design` | §4–§5, plus the module design and interface documentation | Touch requirements |
+| | `dev-evo` | §6–§7 (evolution, conclusion) | Restate earlier chapters |
+| | `dev-ux` | The UX design document and its compliance evidence | Change the visual style without a stated principle |
+| **Development group** | `dev-impl` | §6 implementation, §7 validation and testing | Invent features; every claim cites a file or a test |
 | | `dev-deck` | Presentation deck and the 15–25 minute speaker script | Write report prose |
 
-Six agents. Three design, two development, one customer, coordinated by the project manager.
+Seven agents: one customer analyst, one third-party reviewer, three design, two development,
+coordinated by the project manager.
 
 ---
 
-## 3. How one increment runs
+## 3. Prototype or increment? — the distinction the report must keep
+
+These are **not** the same thing, and conflating them is one of the easiest ways to lose marks.
+
+| | **Prototype** | **Increment** |
+|---|---|---|
+| Purpose | to find out what the requirement actually is | to deliver a slice of the finished system |
+| Fate | may be **thrown away**, and often is | is **kept** and extended |
+| Course reference | requirements engineering — prototyping for elicitation | Lecture 2, p.7 — "specification, development and validation are interleaved" |
+| Judge it by | did it teach us something? | does it satisfy its acceptance criteria? |
+
+**What actually happened here**
+
+| Round | Output | Correct name | Why |
+|---|---|---|---|
+| Round 1 | the first implementation (`legacy/`) | **evolutionary prototype** | built before the customer's requirements existed, in order to find out what the problem was; it was then **replaced**, and only its reusable parts survived |
+| Round 2 | `app/server` | **increment 1** | implements CR-1…CR-6; kept and extended |
+| Round 3 | `app/web` + account provisioning | **increment 2** | extends increment 1 with the client and the missing capability |
+
+So: **only Round 1's output is a prototype.** Rounds 2 and 3 are increments. The report must say
+this plainly, and it is a *stronger* story than claiming four prototypes, because it shows the team
+knowing when to stop exploring and start delivering.
+
+**But every round still needs a demonstration for the Group Leader.** That is a real requirement of
+the group's process, and it is satisfied by a **prototype report**: a short document with the round's
+working build, what changed, what it demonstrates, and what is not done. It is called a prototype
+report because that is what the Group Leader receives — not because the artefact is a prototype.
+Template: `rounds/DEMO-REPORT-TEMPLATE.md`.
+
+---
+
+## 4. How one round runs
 
 ```
-   ①  customer  →  proposes user stories + acceptance criteria
+   ①  customer  →  states requirements / judges the last round
                       │
-   ②  design group  →  turns stories into design: requirements, models, architecture
+   ②  design group  →  specification, use cases, models, UX, module design
                       │
    ③  development group  →  implements and validates; documents what was built
                       │
-   ④  review  →  customer evaluates against the acceptance criteria
+   ④  customer judges against the acceptance criteria
+                      │
+   ⑤  PROTOYPE REPORT to the Group Leader, and third-party review by the Other Group Leader
                       │
            ┌──────────┴──────────┐
         accepted              rejected
@@ -75,8 +136,8 @@ Six agents. Three design, two development, one customer, coordinated by the proj
       next increment      back to ② with reasons
 ```
 
-An increment is **not** "a chapter is finished". It is "a set of user stories is implemented
-and can be evaluated". The report chapters are the *record* of those increments.
+An increment is **not** "a chapter is finished". It is "a set of requirements is implemented and
+can be demonstrated". The report chapters are the *record* of those increments.
 
 ---
 
