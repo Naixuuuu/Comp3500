@@ -177,6 +177,60 @@ branch, with no follow-up. That is the "wish at the agent" condition. Both are m
 <div class="foot">Process note generated from <code>process/00-charter.md</code> ·
 the charter is the authority; this note is a reading aid.</div>
 
+
+<div class="page"></div>
+
+<div class="eyebrow">COMP 3500SEF · GROUP PROJECT · PROCESS NOTE 3</div>
+<h1>How the design phase actually iterated</h1>
+<div class="sub">Three passes, each one triggered by the work below it finding something wrong above it</div>
+
+<p>The round diagram on the first page shows one loop. In practice the design phase looped <b>three
+times</b>, and none of the three was a rework of the same thing: each pass was sent back by a
+different agent, for a different reason. Recording them separately matters, because "the design was
+iterated" hides the interesting fact — <b>the feedback came from below, not from the reviewer above.</b></p>
+
+<table>
+  <tr><th style="width:9%">Pass</th><th style="width:19%">Who</th><th style="width:26%">Produced</th>
+      <th style="width:24%">What sent it back</th><th style="width:22%">Who reported it</th></tr>
+  <tr><td class="k">1</td><td><code>dg-req</code></td>
+      <td>specification, 36 functional requirements, 73 acceptance criteria, 13 use cases</td>
+      <td>three document defects: the charter named files that do not exist, and the design prompt
+          still required two options after the charter had been amended to one</td>
+      <td><b>the agent producing the specification</b>, which read the documents it was told to obey</td></tr>
+  <tr><td class="k">2</td><td><code>dg-design</code></td>
+      <td>architecture, data model, 12 decision records, the CR→FR→UC→ADR→TST matrix</td>
+      <td>the charter's own gate rule contradicted the amended charter: A3 still demanded two options,
+          so a <i>compliant</i> design would have failed the gate. Plus seven escalations.</td>
+      <td><b>the agent being measured against the gate</b></td></tr>
+  <tr><td class="k">3</td><td><code>dg-design</code> again</td>
+      <td>decision records 13 and 14, and an amended interface surface</td>
+      <td>the implementer refused to invent two interfaces the design did not specify, and asked
+          instead</td>
+      <td><b>the agent consuming the design</b></td></tr>
+</table>
+
+<div class="note"><b>Why this is the most useful page of the three.</b> A process that only shows the
+planned loop cannot show that the loop works. Each pass here was a genuine correction found by someone
+who was forced to read someone else's work with a reason to object. None of the three was found by the
+project manager.</div>
+
+<h2>What the three passes cost, and what they bought</h2>
+
+<table>
+  <tr><th style="width:30%">Measured</th><th>Value</th></tr>
+  <tr><td class="k">Design passes</td><td><b>3</b></td></tr>
+  <tr><td class="k">Decision records produced</td><td>14, each with a rejected alternative and a checkable reversal condition</td></tr>
+  <tr><td class="k">Cross-document defects found before any code</td><td>6 (3 in pass 1, 1 in pass 2, 2 in pass 3)</td></tr>
+  <tr><td class="k">Requirements changed after the specification existed</td><td><b>0</b> — every customer decision was taken before it</td></tr>
+  <tr><td class="k">Defects that would have survived to the build had the passes not happened</td><td>a correct design failing the gate; two undocumented interfaces; a prompt ordering a withdrawn rule</td></tr>
+</table>
+
+<div class="note" style="border-left-color:#12386b;background:#f4f7fb;color:#12386b;"><b>The honest
+counterweight.</b> Three design passes are three times the design cost. They were affordable only
+because each pass was triggered by an artefact that already existed — the specification, the gate, the
+implementation — rather than by a review meeting. A design loop that has to be re-opened by a person
+reading everything is a different, much more expensive thing.</div>
+
 </body></html>"""
 
 if __name__ == "__main__":
