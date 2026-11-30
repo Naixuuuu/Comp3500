@@ -1036,3 +1036,49 @@ receiver instead, and that is with the verification role now. **A check that can
 that will eventually be fooled by a comment.**
 
 **M3 stays 2.**
+
+---
+
+## 027 — 1 December 2026 — `v0.1.0` is complete: the checks pass, the evidence exists, and the round report is written
+
+**State of the round, verified at the gate rather than assembled from reports.**
+
+| Measurement | Value |
+|---|---|
+| Automated tests | **155, all passing, 0 failing** |
+| Acceptance criteria covered | **72 of 73**, the gap named rather than skipped |
+| Source | 35 files, 2,969 lines |
+| Tests | 5,529 lines |
+| Operations | 14, each registered once through one binder |
+| `TST-37` | **PASS** — two-way exact equality between the documented operations, the manifest and the live Express route stack |
+| `TST-38` Check A | **PASS** — 35 files classified, no boundary violation |
+| `TST-38` Check B | **PASS** — a hand-built refusal becomes a 500 fault and reaches neither the view nor the response |
+| Recorded deliberate violations | **5**, each with its real failing output |
+
+**`C-3` and `C-4` are now satisfied, and this is the first time in the project that sentence is true.** Both were
+specified and unrun for the whole design phase. The evidence is in `tests/checks/negative-runs/` — twelve files plus a
+`summary.json`, each run pass → injected violation fails with its output → restored pass. **A check never observed to
+fail is a sentence with a filename; these have been observed to fail and the sentences are on disk.**
+
+**The round report is `process/rounds/round-02.md`.** It is written for the Group Leader and it separates what works
+from what does not, with the second section as long as the first. Two things in it are worth naming here:
+
+1. **One design defect was caught by review and one was not.** The caught one was the pre-read of the FR-36 record,
+   which would have shipped a single-ballot guard that could never be the deciding step. The missed one was that
+   `FR-27` had no way to address a failed sign-in — five rounds of review did not find it, and building did, in the
+   first hour. That asymmetry is the most honest thing this project has learned and it belongs in the paper.
+2. **The limitations are stated with their effect on a person**, not as a list of nouns: the phone is not verified,
+   the records cannot be joined but the file might leak, a backwards clock reopens a form, an existing divergent store
+   opens silently. Each names the decision record or the reason.
+
+**What the round does not have, and does not pretend to.** No browser client, so a human cannot vote in a browser
+yet. `AC-34.1` is an inspection rather than a test. No migration mechanism. No real handset has received a code. The
+next round's first item is the client, because the system cannot be used without one and because the UX design has
+never been measured against a delivered screen.
+
+**DECISION — the goal is complete and the round goes to the Group Leader for a verdict.** The Group Leader is asked for
+a verdict, not a decision: nothing in this round is waiting on an answer. The two requirement-level limitations were
+put to the Customer as named conditions and accepted with the conditions visible, each with its reversal condition
+written before the acceptance.
+
+**M3 stays 2.**
