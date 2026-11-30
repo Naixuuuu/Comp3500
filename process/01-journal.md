@@ -903,3 +903,51 @@ intent rather than state. The recovery did not depend on it: the working tree, t
 said what they were. **A summary of intent is not evidence; the tree is.**
 
 **M3 stays 2.**
+
+---
+
+## 024 — 1 December 2026 — the bottom half is verified, and implementation found a design defect
+
+**State.** `2566a94`: 1,489 lines of `src/`, 2,111 lines of tests, **55 unit tests passing**, and the structural
+boundary check classifying all sixteen files into their parts with **one** violation — `R-EMITTER-MISSING`, because
+the edge does not exist yet. That single failure is the check working: nothing can answer a request, and the check
+says so rather than passing quietly.
+
+I ran both myself rather than accepting the report, because a report that says "tests pass" is a claim and the tree is
+the evidence.
+
+**What exists.** The schema with the two `WITHOUT ROWID` records and six append-only triggers; the store with
+`BEGIN IMMEDIATE` and a rejection of any callback that returns a thenable, so a transaction cannot suspend; repositories
+that report **facts** (`duplicate`, `phone_taken`, `form_has_ballots`) rather than meanings, so the mapping to a refusal
+code happens in the service where the ordered list lives; the four ports and their adapters; and identity.
+
+**The single-ballot rule is implemented as the design says and not the way that cost a round.** `accountRight.insert`
+returns `{ outcome: 'duplicate' }` on a unique rejection. The cast path maps that to `already_voted`. **No read of the
+FR-36 record exists anywhere in the code.** The defect that survived a whole design pass is not present in the build.
+
+**IMPLEMENTATION FOUND A REAL DESIGN DEFECT, AND IT IS THE SAME SHAPE AS `T-17`.** `FR-27` requires a delivery failure
+to be recoverable. The fourteen-operation catalogue has **no list operation and no operation that reveals a sign-in
+reference**, so no administrator can address the failed sign-in that needs re-issuing. `docs/04` §3.6 operation 4
+presumes a reference the interface never supplies. `dv-impl` implemented the re-issue addressed by the **account's
+phone number** — the only identifier the account record holds — and correctly reported that this **exceeds
+`ADR-011`'s enumerated uses** rather than quietly doing it.
+
+**RULING.** The use is permitted. It stays within `CR-12` because it serves **delivering the sign-in code** — the code
+cannot be re-issued without locating the failed attempt, and `FR-27` requires recovery to exist — rather than serving
+identification for any other purpose. `dg-design` is amending `ADR-011` to name the use, record the rejected
+alternative (a fifteenth list operation, which would still not let an administrator tell two failures apart), and give
+it a reversal condition. **An enumeration that grows without a decision record is the defect; the use itself is not.**
+
+**Two smaller rulings, recorded because they were choices.** A re-issued delivery that fails returns a **success result
+carrying `deliveryState: "failed"`**, audited and re-issuable, rather than gaining a refusal code — `FR-27` requires
+reporting, recording and recovery, not a code, and widening the closed sixteen-code vocabulary to serve a case the
+requirements never wrote would be the tail wagging the dog. And when two failures exist for one account and nothing
+distinguishes them, the re-issue **refuses with a transport-level input error** rather than choosing arbitrarily.
+
+**One limitation to state in the prototype report.** No migration mechanism is delivered: an existing store with a
+divergent schema is opened unchanged and the divergence goes undetected. A first prototype against a freshly created
+store does not need migration, and `docs/07` §7 delegates the mechanism — but it must be said plainly, not left
+implicit.
+
+**M3 stays 2.** No requirement changed; one decision record needed an amendment because implementation is where
+enumerations get tested.
