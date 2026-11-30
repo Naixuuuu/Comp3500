@@ -143,14 +143,14 @@ The navigation is shaped by the object, not by a menu. A person's task is always
 
 Rules the implementer must keep:
 
-1. **One identity area, always visible.** The header carries the session bar: "Administrator: not signed in / signed in" and "Voter: not signed in / signed in to the account ending ••••42". Each fact is a separate statement, so a person can always see which door they are in. Links "Voter sign-in" and "Administrator sign-in" appear beside the state that is not signed in.
+1. **One identity area, always visible.** The header carries the session bar: "Administrator: not signed in / signed in" and "Voter: not signed in / signed in to the account ending ****42". Each fact is a separate statement, so a person can always see which door they are in. Links "Voter sign-in" and "Administrator sign-in" appear beside the state that is not signed in.
 2. **The list is the hub.** S1 is the home link; every other task screen has "Back to voting forms" or a breadcrumb whose root is the list. The administrator's non-form tasks (S8, S9) are reached from the "Administrator actions" region on S1.
 3. **Object pages carry object actions.** S2 carries the ballot/final-count/live-count regions and a link to S6 for an administrator. S6 carries the two change regions and the route to S7. S7 carries the confirmation. The same object is never edited from a list row.
 4. **The manage link only appears where the object is.** An administrator reaches S6 from the "Manage" link in an S1 row or from S2; S6 is not a global screen.
 5. **No modal dialogs.** The cast review (§4.3), the delete confirmation (S7), the refusal messages and the "frozen options" state are pages or in-page regions. There is no dialog to trap focus, no overlay to dismiss, and no Back behaviour that surprises.
 6. **No automatic navigation on input or focus.** Nothing submits when a field changes (WCAG 2.2.1/3.2.1/3.2.2 by design). The only state that changes without a person's input is the countdown reaching zero, which is the phase and is handled in §4.1.
 7. **Order of actions.** Primary action last in the region it belongs to; destructive action alone, separated, last on the page. Every page's h1 is its unique title subject.
-8. **The session bar's wording is fixed** (§4.6): "Signed in as administrator" / "Signed in to the account ending ••••42" / "Not signed in". It never uses a person's name, because none is stored.
+8. **The session bar's wording is fixed** (§4.6): "Signed in as administrator" / "Signed in to the account ending ****42" / "Not signed in". It never uses a person's name, because none is stored.
 
 ### 2.4 What is deliberately not a screen
 
@@ -212,7 +212,7 @@ Rules the implementer must keep:
 
 These patterns are specified once and referenced by every screen.
 
-**P-1 — The header and session bar.** Banner with the home link "Voting system" and the session bar (§4.6). The session bar's two statements: "Administrator: not signed in / signed in" and "Voter: not signed in / signed in to the account ending ••••42". Links: "Administrator sign-in", "Voter sign-in" beside the state that is not signed in.
+**P-1 — The header and session bar.** Banner with the home link "Voting system" and the session bar (§4.6). The session bar's two statements: "Administrator: not signed in / signed in" and "Voter: not signed in / signed in to the account ending ****42". Links: "Administrator sign-in", "Voter sign-in" beside the state that is not signed in.
 
 **P-2 — The breadcrumb.** On S2, S6, S7: `Voting forms / {name}` with "Voting forms" linking to S1; the current page's name as plain text. On S5, S8 and S9: a "Back to voting forms" link at the top instead of a breadcrumb (their object is not a voting form).
 
@@ -238,7 +238,7 @@ Every phase statement is text; the badge colour is never the only cue (WCAG 1.4.
 
 **P-11 — Administrator-required state.** On S5–S9, when the requester is not signed in as administrator, the page renders the h1, a message "Sign in as administrator to use this page." and the link to S4. This is a navigation affordance, not a refusal; the application still refuses any operation reached without the entitlement (`not_administrator`). It is not a permission claim.
 
-**P-12 — Already-signed-in state.** On S3, if the requester already has a completed voter sign-in: "You are already signed in to the account ending ••••42." + "This sign-in lasts until you close the browser. There is no sign-out." + "Continue to voting forms" (or the return link). On S4, the equivalent administrator state. The form is not shown again.
+**P-12 — Already-signed-in state.** On S3, if the requester already has a completed voter sign-in: "You are already signed in to the account ending ****42." + "This sign-in lasts until you close the browser. There is no sign-out." + "Continue to voting forms" (or the return link). On S4, the equivalent administrator state. The form is not shown again.
 
 **P-13 — Not-found state.** S10 renders: h1 "Voting form not found" (or "Page not found"), a sentence that the referenced object does not exist or may have been deleted, that nothing was changed, and a "Back to voting forms" link. It is served with HTTP 404.
 
@@ -300,7 +300,7 @@ Every phase statement is text; the badge colour is never the only cue (WCAG 1.4.
 | S2-E6 | Options — static | When the form is not open (or the person cannot see a ballot control), the options are a plain list in presentation order. If there are no options: "This voting form has no options." | D-2 |
 | S2-E7 | Ballot region — signed-out | When the form is open and there is no completed voter sign-in: the options are presented as a static list (S2-E6) and the region says "Sign in to cast a ballot on this voting form." + "Voter sign-in" link (S3, carrying the return to this voting form). | D-5, D-15 |
 | S2-E8 | Ballot region — signed in | When the form is open and the sign-in is a completed voter sign-in: a `fieldset` with `legend` "Choose one option", one native radio button per option (label = the option label; the label is a full-height clickable area), the instruction "Choose one option to continue.", and the "Review your ballot" button. The button is disabled until an option is chosen, with the stated reason (P-15). If the form has no options: "This voting form has no options, so no ballot can be cast on it." | D-2, D-5 |
-| S2-E9 | Review state (in page) | After "Review your ballot": h2 "Review your ballot"; "You are about to cast a ballot for: {option label}." + "Casting a ballot records it permanently. It cannot be changed or removed after it is cast." + "Casting as the account ending ••••42." + "Cast ballot" (primary) and "Change selection" (secondary). The countdown remains visible above. | D-2, D-9 |
+| S2-E9 | Review state (in page) | After "Review your ballot": h2 "Review your ballot"; "You are about to cast a ballot for: {option label}." + "Casting a ballot records it permanently. It cannot be changed or removed after it is cast." + "Casting as the account ending ****42." + "Cast ballot" (primary) and "Change selection" (secondary). The countdown remains visible above. | D-2, D-9 |
 | S2-E10 | Casting state | The "Cast ballot" button is disabled and relabelled "Casting ballot…"; the region has `aria-busy="true"`; the selection is preserved; nothing else changes (P-16). | — |
 | S2-E11 | Confirmation state (for this response only) | Replaces S2-E8/S2-E9: "Your ballot was recorded." + "A recorded ballot cannot be changed or removed. There is no confirmation code to save." + "You can see the final count after the voting form closes." + links "Back to voting forms" and "View this voting form". If the response also carries the option: "Recorded: {option label}." | D-2, D-14 |
 | S2-E12 | Live-count region (administrator sign-in, open phase only) | h2 "Live count (administrator only)"; a per-option list including options with zero; the sentence "This is the current number of recorded ballots per option." + "Refresh live count" button. No auto-refresh. The region is absent for every other requester. | D-7, D-2 |
@@ -317,6 +317,7 @@ Every phase statement is text; the badge colour is never the only cue (WCAG 1.4.
 - **Loading:** the page as P-8; the count regions separately as P-8 ("Loading the live count…", "Loading the final count…").
 - **Transport failure:** P-10 for the page ("This voting form could not be loaded. Reload to try again."); for a count region ("The live count could not be loaded. Retry." or, after a successful earlier read, "The live count could not be refreshed. The numbers shown may be out of date." + "Retry"). The count numbers are never silently kept as if current.
 - **Refusals:** see the message table in §4.2. This screen can show `form_not_found` (via S10), `not_signed_in`, `form_not_open`, `form_closed`, `invalid_option`, `multiple_options`, `already_voted`, `not_administrator` (live count), `final_count_not_available`.
+- **The zero state on the way out (ruling, journal entry 012).** A page that is open when the closing instant arrives shows `00:00:00` before it changes to the closed state, so the number does not jump from `00:00:01` to nothing. A page *loaded* at or after the closing instant shows the closed state directly and never renders a countdown, because there is nothing left to count down. The two moments are different, and the verification constraint C-16 that forbids omitting the zero state is reconciled with this by that distinction rather than by one of them giving way.
 - **Countdown at zero:** §4.1. The screen changes to the closed state when the server says so, or to the "check the voting form" state if the re-request fails.
 - **Confirmation:** S2-E11. It is not re-shown after a reload (nothing is stored to show it; §4.3).
 
@@ -344,7 +345,7 @@ Every phase statement is text; the badge colour is never the only cue (WCAG 1.4.
 | S3-E8 | Cross-link | "Are you an administrator? Administrator sign-in." | — |
 | S3-E9 | Replacement warning | P-14, if the browser holds a completed administrator sign-in | D-15 |
 | S3-E10 | Code state: step label | "Step 2 of 2: the sign-in code" | — |
-| S3-E11 | Code state: account statement | "A sign-in code was generated for the account ending ••••42." | D-9 |
+| S3-E11 | Code state: account statement | "A sign-in code was generated for the account ending ****42." | D-9 |
 | S3-E12 | Code state: simulated code panel | Only in the simulated composition: "Sign-in code (shown on screen because delivery is simulated until release): {code}" + the one-line limitation note of §5.2. The code is rendered exactly as the simulated delivery adapter supplies it and is never placed anywhere else. | D-12 |
 | S3-E13 | Code state: release statement | Only in the release composition: "A sign-in code has been sent as a text message to the phone number on this account. Enter it below." No code value is rendered anywhere. | — |
 | S3-E14 | Code field and submit | Label "Sign-in code"; text input; "Complete sign-in" (primary); "Use a different phone number" (returns to the start state). | — |
@@ -530,7 +531,7 @@ Every phase statement is text; the badge colour is never the only cue (WCAG 1.4.
 | S8-E5 | Phone field | Label "Phone number"; helper "Stored exactly as typed. The voter must type it exactly the same way to sign in. Each phone number belongs to exactly one account."; `type="tel"`, `autocomplete="tel"`. Required. | — |
 | S8-E6 | Honesty note | "The system uses this number to deliver sign-in codes. It does not verify that the number belongs to the voter. One phone number belongs to one account, but the system cannot tell whether two accounts belong to the same person." (§5.3.) | — |
 | S8-E7 | Submit | "Create account" (primary). | — |
-| S8-E8 | Success panel | "The account was created. The phone number, shown masked, is ••••••••42. Sign-in codes will be delivered to it." + "Create another account" (returns to an empty form) and "Back to voting forms". The masked number is the only phone value rendered. | D-9 |
+| S8-E8 | Success panel | "The account was created. The phone number, shown masked, is ********42. Sign-in codes will be delivered to it." + "Create another account" (returns to an empty form) and "Back to voting forms". The masked number is the only phone value rendered. | D-9 |
 | S8-E9 | Status and refusal regions | P-5/P-6 | D-13 |
 
 **Actions.** Create the account; create another; go back.
@@ -725,13 +726,20 @@ The raw code is not shown to the person: it is jargon. It is carried in the resp
 
 **The session bar's states.** Each of the two statements is independent and always true:
 - "Administrator: not signed in" + link "Administrator sign-in", or "Administrator: signed in".
-- "Voter: not signed in" + link "Voter sign-in", or "Voter: signed in to the account ending ••••42".
+- "Voter: not signed in" + link "Voter sign-in", or "Voter: signed in to the account ending ****42".
 
 At most one is "signed in" under the session model above; the interface never implies otherwise. The no-sign-out decision (ADR-7) is stated on the sign-in screens, not hidden.
 
 **The doors are visibly different.** Administrator sign-in and voter sign-in are separate screens with separate credentials and separate refusals (ADR-8). Each screen cross-links to the other; the copy on both says the two are separate and that being signed in to one does not sign the person in to the other.
 
-**The masked phone rule.** The masked value is computed in the application layer from `account.phone_number` and is the only phone representation presentation receives (ADR-5). The mask keeps the last two characters of the stored text and replaces every other character with "•" when the stored text is at least 6 characters; a stored text shorter than 6 characters is masked entirely. Example: "61234567" becomes "••••••67". The mask is a display rule only; it is not a phone-number format rule (gap G-11) and it never feeds a comparison.
+**The masked phone rule.** The masked value is computed in the application layer from `account.phone_number` and is the only phone representation presentation receives (ADR-5). The mask keeps the last two characters of the stored text and replaces every other character with "`*`" when the stored text is at least 6 characters; a stored text shorter than 6 characters is masked entirely. Example: "61234567" becomes "******67".
+
+**Ruling (journal entry 012) — the glyph is the server's, not the design's.** An earlier version of this
+paragraph specified "•" while the delivered application returns "`*`". ADR-5 says presentation must not
+re-mask a value it receives, so the client renders the received string verbatim and the glyph belongs to
+the layer that produces it. The document is corrected to the delivered glyph rather than the code being
+changed to match a decorative choice: the value is produced once, in one place, and no layer reformats it.
+Any future change to the glyph is an application change, not a presentation change. The mask is a display rule only; it is not a phone-number format rule (gap G-11) and it never feeds a comparison.
 
 ### 4.7 Dates, times, zones and display granularity
 

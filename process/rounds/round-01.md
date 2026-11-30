@@ -8,6 +8,8 @@
 that will be delivered and will be kept. The *report* is called a prototype report because that is the
 document the Group Leader receives (`process/00-charter.md` §7).
 **Verdict requested:** accept / reject this round
+**Review material:** `review/review-brief-01.md` — prepared for the group's own members, who perform
+the third-party review. The findings in it are candidates; the verdict is theirs.
 
 ---
 
@@ -74,6 +76,33 @@ the truth or does not. Three places do: the unverified-phone box, the countdown 
 statement that no code exists to save. None of those is testable as a behaviour; all three are the
 difference between a system that is honest about its limits and one that is not.
 
+## 1c. How to run it
+
+One command, from `src/server/`, with no install step — there are no dependencies to install.
+
+```sh
+# 1. create the one administrator identity (the secret is not shipped; choose any for a local run)
+ELECTION_ADMINISTRATOR_SECRET='choose-a-secret' node src/provision-administrator.js
+
+# 2. start the system — the API and the browser client on the same port
+ELECTION_STORE_PATH='data/election.sqlite' ELECTION_HTTP_PORT=3000 node src/main.js
+```
+
+Then open `http://127.0.0.1:3000/`. The administrator signs in with the secret from step 1; a voter
+account has to be created by the administrator before a voter can sign in.
+
+**Verified from a clean store:** `/` returns the client, `/assets/app.js` and `/assets/styles.css` are
+served, `/api/forms` returns `{"forms":[]}`. One process serves both.
+
+**If you would rather watch it prove itself**, run the two evidence scripts instead of clicking:
+
+```sh
+node process/build/walkthrough.mjs     # 24 real HTTP steps, printed as they happen
+node process/build/ui-shots.mjs        # drives a real browser, writes 9 screenshots
+```
+
+Both create their own temporary store and clean up after themselves.
+
 ---
 
 ## 2. What changed since the last round
@@ -98,11 +127,12 @@ This is the section that makes the report worth reading.
 | Not working | Effect | Planned |
 |---|---|---|
 | ~~No browser client~~ | **Now delivered.** Nine screens captured by driving the real client in a headless browser. Still not audited for accessibility. | audit in a later round |
-| **Two tests failing** | `TST-44` (the documented register still lists 15 operations, the new read makes 16) and the suite traceability check. Both are the verifier's in-progress artefacts from the new `sign-in-state` read | this round, before the gate |
+| ~~Two tests failing~~ | **Fixed.** Both were in-progress artefacts of the sixteenth operation; the register was reconciled and the suite is green. | closed |
 | **No session bar / no client at all** | the two UX-driven interface gaps were settled by ADR-13/14; the client is being built against them | client increment |
 | **Real text messages never sent** | delivery is simulated; the phone is **not verified**. Anyone who sees the screen can complete sign-in | by design, and stated in the requirements §4.2 |
 | **No "you already voted" display** | the record exists but the boundary forbids exposing it, so a voter learns from a refusal after a wasted attempt | accepted limitation (ADR-13 refuses the extra read) |
 | **Countdown can go stale** | after an administrator changes the closing time, a page that is already open re-checks only at the old zero. The server still decides every ballot, but the screen can show a wrong time | client increment; the UX design records it as its weakest decision |
+| ~~Two specification conflicts~~ | **Ruled and closed** (journal entry 012): the masked-phone glyph belongs to the server, and the zero countdown is two different moments — a page already open shows `00:00:00` before the closed state, a page loaded after closing shows no countdown | closed |
 | **No multi-process guarantee** | one process, one store file. Two server processes against one store are untested | out of scope, confirmed by the customer |
 
 ---

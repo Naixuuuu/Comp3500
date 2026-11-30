@@ -415,3 +415,55 @@ right handling of a constraint that contradicts itself: comply with the intent, 
 
 **Escalated to the design group, not decided here.** The two client interface gaps. The design group owns the
 interface surface; the project manager does not add endpoints to make a round look complete.
+
+---
+
+## 012 — 30 November 2026 — the two design conflicts the implementation found, ruled and closed
+
+**Context.** The implementer refused to invent answers to four places where the UX design was silent or
+wrong, and asked instead. Two of them were genuine contradictions between two accepted documents. Both
+are closed here, before the prototype goes to the Group Leader, because a prototype delivered with two
+open contradictions is not a prototype — it is a question.
+
+**RULED — the masked-phone glyph: the server's, not the design's.**
+
+The UX design specified `•` and said the application computes the mask; the delivered application
+returns `*`. Both documents are internally consistent and they disagree with each other.
+
+The ruling is that **the glyph belongs to the layer that produces the value**. ADR-5 already says
+presentation must not re-mask a value it receives, and that rule exists so that a phone number is
+formatted in exactly one place. A presentation layer that reformats `*` into `•` would be re-masking by
+another name.
+
+Consequence: `docs/06-ux-design.md` is corrected to the delivered glyph, and its three examples are
+updated. **No code changes.** The alternative — changing the application to emit `•` — was rejected
+because it would put a decorative choice in the layer that also decides what may leave the process.
+
+*Recorded because it is the small version of a large question:* when a design document and the code
+disagree about something cosmetic, the correct answer is not automatically "change the code to match the
+document". It is "work out which layer owns the fact".
+
+**RULED — the zero countdown: two different moments, both correct.**
+
+The verification design's constraint C-16 forbids omitting the zero state at the closing instant. The UX
+design says the closed state carries no countdown value. Read as one statement they contradict; read as
+two moments they do not.
+
+| Moment | What the screen shows | Why |
+|---|---|---|
+| a page **already open** when the closing instant arrives | `00:00:00`, then the closed state | the number must not jump from `00:00:01` to nothing; that reads as a broken page |
+| a page **loaded** at or after the closing instant | the closed state directly, no countdown | there is nothing left to count down, and rendering a timer that is already over is noise |
+
+Both documents now say this, and the delivered client already behaves this way. Neither constraint gives
+way; the distinction was simply missing.
+
+**The remaining two escalations are not contradictions and are closed as design matters:** the UX design
+names messages by code only and the client adds stable message ids (the verification design needs them, and
+the ids are an implementation detail, not a new requirement); and the UX design's assumption that the
+server renders some pages is superseded by ADR-13, which rejected a server-rendered shell — the client
+routes are served 200 and the not-found content is rendered in place. Both are recorded in the module
+documentation rather than in this journal's decisions list.
+
+**Why this entry matters for the round.** A prototype is handed to the Group Leader to be judged. It
+cannot be judged while two of its own specifications disagree, because the Group Leader would be judging
+which document wins rather than whether the system works.
