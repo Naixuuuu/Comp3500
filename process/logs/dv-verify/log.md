@@ -83,3 +83,48 @@ Metrics this round (from `process/03-metrics.md`):
 - **Blocked until `docs/06-ux-design.md` exists:** `TST-28` / AC-28.1 (V-19) has no message register to audit, and the zero-rendering decision for AC-16.3 (V-6) is not yet made.
 - **AC-34.1 will remain inspection-only**: no test is claimed for it, and the inspection cannot satisfy the literal "exactly one use" while the journal entry 009 ruling stands (V-17).
 - The paid provider's real network call, the real handset leg and the release exercise (`INS-4`) remain release-time evidence and are not part of the delivered suite (`NE-2`).
+
+---
+
+## 2026-11-30 — route-level coverage, the end-to-end journey, and the sign-in wiring defect
+
+**Delivered.**
+
+- `tests/route/operation-routes.test.js` — **16 route-level tests, one per delivered operation**: the request constructed as a browser would (method, path, body, session cookie), asserting the documented success shape (field sets, no refusal field) and the documented refusal envelope / transport-error envelope. This makes the *wiring* of each operation an explicit assertion, not an incidental one.
+- `tests/route/sign-in-state.test.js` — **4 contract tests** for the ADR-13/ADR-14 read: own-state scope (two sessions cannot see each other), pending simulated code on start / replaced on re-issue / cleared on completion, the release shape has no `pending_code` member and no code path that could produce one, and a forged/absent cookie reads `none`.
+- `tests/e2e/journey.test.js` — **1 end-to-end test over the real `src/main.js` process**, adapted from `_build/walkthrough.mjs` (which lived outside the repository and was therefore not evidence): provision out of band, admin sign-in, wrong credential, create form, set options, create account, duplicate phone, wait for the real opening instant, voter sign-in start (the step the defect broke), sign-in-state, complete, view, cast, second ballot refused, live count, final-count refusals, close by moving the closing time into the past, ballot refused, final count, deletion refused, store inspection, and **no 5xx in any response of the whole journey**.
+- `tests/helpers/register.js` — `PENDING_REGISTER_OPERATIONS` for `GET /api/sign-in-state`: documented by ADR-13, not yet in `docs/08-api.md`. `TST-44` now asserts delivered routes equal the documented register plus the pending operation, that each pending operation is cited by its decision record, and that it cannot silently remain pending once `docs/08-api.md` lists it.
+- `tests/meta/traceability.test.js` — the M4 check now reads the §9.1 CR → FR → test matrix only; before, the §3.1 summary rows double-counted the matrix.
+- `docs/09-verification.md` — §13, the implementation and evidence record (suite, counts, route/e2e additions, register reconciliation, deferred client half, metric record). The design section is unchanged; this is the record of what was implemented.
+
+**Measured (commands in this session, from the repository root).**
+
+- Full suite: **138 tests, 138 pass, 0 fail** — `node --test "tests/**/*.test.js"`.
+- Test cases and files: **32 test files, 138 cases** — `(Get-ChildItem -Recurse -File tests -Filter '*.test.js').Count`; cases by counting `^test(` in each file.
+- Directory breakdown (same counting method): unit 36, integration 72, route 20, contract 2, inspection 4, e2e 1, meta 2, harness smoke 1.
+- **Direct application-operation calls in the suite: 0** — `(Select-String -Path "tests/**/*.js" -Pattern 'operations\.(identity|forms|balloting|accounts|counts)\.').Count` → 0. The suite reaches the system through HTTP: **128 `/api` call sites** — `(Select-String -Path "tests/**/*.js" -Pattern "\.(post|get|put|delete)\('/api|\.call\('(GET|POST|PUT|DELETE)', '/api").Count` → 128.
+- Every `sessionRef` occurrence in the tests is cookie handling, not an operation argument: the only pattern is `sessionRefOf(client)`, which reads the `election_session` Set-Cookie value so the test can address a re-issue. No test passes a `sessionRef` to an operation.
+- Route coverage: **16 of 16 delivered operations** exercised at the route level (the fifteen of `docs/08-api.md` plus ADR-13's sign-in-state read); no operation's wiring was found unreachable.
+- **M12 = 138** (the suite count above). **M13 = 1** (AC-34.1 inspection-only; 72 designed rows carry a test id, 1 does not). **M4 = 12 of 12** requirements of record traced (the meta test prints `M4 traceability: crTraced=12/12`).
+- `docs/09-verification.md` after the §13 record was added: **763 lines, 18,849 words** — `(Get-Content docs/09-verification.md).Count`; `((Get-Content docs/09-verification.md -Raw) -split '\s+' | Where-Object { $_ -ne '' }).Count`. This supersedes the line and word count of the earlier entry for that file; the earlier count was correct for the file at that time (append-only log).
+
+**Escalated.**
+
+- **To `dv-impl` and `pm` — documentation register drift (M9).** `GET /api/sign-in-state` is delivered and tested, and `docs/08-api.md` (mtime 17:16) does not list it while the route landed at 17:33. C-14 requires the register in the same change; `docs/07-modules.md` §9 is likewise stale for the new operation and its two composition shapes. The suite records the operation as pending documentation and fails when the documentation lists it without the register being updated — the drift is visible rather than silently tolerated.
+- **To `dv-impl` and `pm` — tree freeze.** Verification ran against a moving tree this round: the working tree was edited by `dv-impl` while the suite was running (see the defect below). A verification round should begin only against a committed, frozen tree; this is a rework cause (M8) and a documentation-drift source.
+
+**Found.**
+
+- **Defect: voter sign-in start returned 500 (`ReferenceError: sessionRef is not defined`).** Smallest reproducing case: provision the administrator, create an account, `POST /api/voter/sign-in/start` with the account's phone number → HTTP 500 `{"transport_error":"system_fault"}`; server stderr `ReferenceError: sessionRef is not defined at Object.startVoterSignIn (app-identity.js:179:34)`.
+  - **Timeline and honest attribution.** The committed increment (`aa9fee9`) was green: the suite ran 116/116 pass at 17:29 against it. The defect was introduced by the **uncommitted in-flight edit** at 17:31–17:32 that changed `startVoterSignIn` to take the caller's `sessionRef` (ADR-13/ADR-14) before the route was updated; it was fixed at 17:33:22 (the route now passes `sessionRef`; a live probe and the full suite are green afterwards).
+  - **The suite caught it.** The route-driven run at 17:33 failed with `expected status 200, got 500` from `TST-26/AC-26.1` and many other route tests, and the server emitted the `ReferenceError` above. The suite's tests do not call the application operation directly (0 occurrences, command above), so they could not have supplied `sessionRef` themselves.
+  - **The structural gap that was real, and is now closed.** The suite had no single test whose purpose was "the system is usable at all" over the real process, and no explicit per-operation route-wiring test (TST-44 exercised operations incidentally). The route tests and the journey test are that coverage; the journey test fails on any step that is not its documented outcome, including the sign-in start.
+- **No other operation's wiring is unreachable.** All sixteen route tests pass: every documented operation answers its route with the documented success or refusal envelope, `GET /api/sign-in-state` included; the ADR-13 scoping check finds no other cookie's state and no forbidden member.
+- **Assumption corrections.** (a) The delivered interface is **not** 15 operations: ADR-13/ADR-14 add a sixteenth, `GET /api/sign-in-state`; the register tracking above handles it. (b) The lead's diagnosis that "your tests call the application operation directly and supply `sessionRef` themselves" does not describe this suite (0 direct calls; evidence above); the correct statement is that the suite was run before the in-flight change and then caught it when it appeared. (c) No `web/` client directory exists and no rendered client was delivered in this round, so the client-rendered halves of the interface-evidenced criteria remain deferred as recorded below.
+- The prototype walkthrough `_build/walkthrough.mjs` remains outside `tests/`; the adapted journey test is the evidence now in the suite, and the walkthrough file is a prototype demonstration only.
+
+**Not done / blocked.**
+
+- The client-rendered halves of `TST-15`, `TST-16`, `TST-23`, `TST-26`, `TST-28`, `TST-29`, `TST-30` and `TST-33` remain deferred: their server-side values and response surfaces are asserted, but no built client exists to render or inspect. The deferral is recorded, not stubbed.
+- `INS-4` (the real text message at release) remains release-time evidence (`NE-2`); `AC-34.1` remains inspection-only (M13 = 1).
+- The documentation register (`docs/08-api.md`, and `docs/07-modules.md` §9) needs the sixteenth operation and its two composition shapes; the suite will fail until the pending operation is promoted into the documented register (the test states exactly what to do).

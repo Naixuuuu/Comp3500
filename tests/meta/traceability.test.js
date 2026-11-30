@@ -68,9 +68,13 @@ test('suite traceability: every designed criterion has a test; only AC-34.1 has 
 
 test('suite traceability: every requirement of record is traced to a test in the suite (M4)', () => {
   const design = readFileSync(join(PROJECT_ROOT, 'docs', '09-verification.md'), 'utf8');
-  // The CR → FR → test matrix in §9.1: one row per requirement of record (CR-7 is the withdrawal
-  // and has no test, by design).
-  const matrixRows = design
+  // The CR → FR → test matrix in §9.1 only: the §3.1 coverage summary also has CR rows, and reading
+  // both would double-count the matrix.
+  const matrixStart = design.indexOf('### 9.1 CR → FR → test');
+  const matrixEnd = design.indexOf('### 9.2');
+  assert.ok(matrixStart >= 0 && matrixEnd > matrixStart, 'the CR → FR → test matrix section must be found');
+  const matrixSection = design.slice(matrixStart, matrixEnd);
+  const matrixRows = matrixSection
     .split(/\r?\n/)
     .map((line) => /^\| (CR-\d+) \| (.*)$/.exec(line))
     .filter((match) => match !== null)

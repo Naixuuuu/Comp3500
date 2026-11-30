@@ -51,6 +51,29 @@ That last line is the one that matters: without it the database engine would add
 which is a **cast-order sequence**, and a cast order is enough to pair a ballot with a voter. The
 privacy claim is true at the physical layer, not only the logical one.
 
+## 1b. What you can do in a browser
+
+The client is delivered and was driven in a real headless browser, not asserted. The capture script is
+`process/build/ui-shots.mjs`; it refuses to take a picture unless the screen shows the expected state,
+because the archived attempt produced two byte-identical screenshots and called them evidence.
+
+| Screenshot | What it shows | What is notable |
+|---|---|---|
+| `01-public-form-list.png` | session bar, form list, phase badge | the session bar reads the caller's own state (ADR-13); before opening the form shows "Not yet open for voting" and **no timer** |
+| `02-voter-sign-in.png` | step 1 of 2, phone number | **the honesty box**: "What this sign-in step does and does not prove" — it states plainly that the phone is not verified and anyone who sees the screen can complete it |
+| `03-sign-in-code-shown.png` | the simulated code on screen | only present when the simulated delivery route is bound |
+| `04-signed-in-voter.png` | the voter signed in | the bar shows the masked number, never the full number |
+| `05-ballot.png` | the form, the countdown, the options | the countdown states that it is a display and the system decides |
+| `06-ballot-selected.png` | one option chosen | |
+| `07-ballot-review.png` | the review step | the voter sees the choice again before committing |
+| `08-ballot-recorded.png` | confirmation | it says there is **no confirmation code to save**, which is true: the design refuses a receipt |
+| `09-second-ballot-refused.png` | a second attempt | `422 invalid_option` — the precedence is the specification's, and the refusal precedes `already_voted` |
+
+**What the screenshots caught that the tests could not.** The screen text is where a design either tells
+the truth or does not. Three places do: the unverified-phone box, the countdown disclaimer, and the
+statement that no code exists to save. None of those is testable as a behaviour; all three are the
+difference between a system that is honest about its limits and one that is not.
+
 ---
 
 ## 2. What changed since the last round
@@ -74,7 +97,7 @@ This is the section that makes the report worth reading.
 
 | Not working | Effect | Planned |
 |---|---|---|
-| **No browser client at all** | Everything above is HTTP only. You cannot click anything yet. | the client increment, in progress |
+| ~~No browser client~~ | **Now delivered.** Nine screens captured by driving the real client in a headless browser. Still not audited for accessibility. | audit in a later round |
 | **Two tests failing** | `TST-44` (the documented register still lists 15 operations, the new read makes 16) and the suite traceability check. Both are the verifier's in-progress artefacts from the new `sign-in-state` read | this round, before the gate |
 | **No session bar / no client at all** | the two UX-driven interface gaps were settled by ADR-13/14; the client is being built against them | client increment |
 | **Real text messages never sent** | delivery is simulated; the phone is **not verified**. Anyone who sees the screen can complete sign-in | by design, and stated in the requirements §4.2 |
@@ -88,11 +111,13 @@ This is the section that makes the report worth reading.
 
 | Fact | Value | Command |
 |---|---|---|
-| Automated tests | **117 written, 115 pass, 2 fail** | `node --test` from the repository root |
+| Automated tests | **138, all passing** | `node --test` from the repository root |
 | Server modules | 37 | `Get-ChildItem src/server/src -Recurse -Filter *.js` |
 | HTTP endpoints | 16 after the new read | `docs/08-api.md` |
 | Runtime dependencies | **0** | `src/server/package.json` |
 | Walkthrough steps | 24, all real HTTP requests | `node process/build/walkthrough.mjs` |
+| Client screens captured | 9, by driving the real client | `node process/build/ui-shots.mjs` |
+| Client modules | 11 files, no framework, no build step | `src/web/` |
 | Decision records | 14 | `decisions/ADR-*.md` |
 
 ---

@@ -172,8 +172,7 @@ export const EMPTY = Object.freeze({
   deliveryFailuresHint: 'Failed deliveries appear here so you can re-issue the code.',
   optionsEditor: 'No options yet. A voting form with no options cannot accept any ballot.',
   optionsView: 'This voting form has no options.',
-  noBallotOptions:
-    'This voting form has no options, so no ballot can be cast on it.',
+  noBallotOptions: 'This voting form has no options, so no ballot can be cast on it.',
 });
 
 /** Transport-failure and unknown-outcome copy (§4.4 / P-10). */
@@ -182,7 +181,7 @@ export const TRANSPORT = Object.freeze({
   votingForm: 'This voting form could not be loaded. Reload to try again.',
   liveCount: 'The live count could not be loaded. Retry.',
   liveCountStale: 'The live count could not be refreshed. The numbers shown may be out of date.',
-  finalCount: 'The final count could not be loaded. Error. Retry.',
+  finalCount: 'The final count could not be loaded. Retry.',
   deliveryFailures: 'The delivery failures could not be loaded. Reload to try again.',
   sessionState: 'Your sign-in state could not be loaded. Reload to try again.',
   generic: 'The request did not complete.',

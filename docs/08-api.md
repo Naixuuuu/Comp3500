@@ -14,11 +14,12 @@
 
 ## 1. Scope and what this document is
 
-This is the complete delivered HTTP surface of the server: fifteen operations, one per capability
-the design fixes (`docs/04-architecture.md` §5.1), plus the outbound text-message request the
-release delivery adapter produces. It states, for every operation, the method and path, the
-authentication and audience, the request body with types, a success response with an example, and
-**every refusal code**, with its HTTP status and the condition that triggers it.
+This is the complete delivered HTTP surface of the server: sixteen operations, one per capability
+the design fixes (`docs/04-architecture.md` §5.1) — the last being the sign-in-state read of
+ADR-13/ADR-14 — plus the outbound text-message request the release delivery adapter produces, plus
+the browser client the same process serves (§5). It states, for every operation, the method and
+path, the authentication and audience, the request body with types, a success response with an
+example, and **every refusal code**, with its HTTP status and the condition that triggers it.
 
 It is not the UX design. The server returns facts and stable refusal codes; every sentence a person
 reads is the client's, from the message table `docs/06-ux-design.md` will define. The codes here are
@@ -168,9 +169,11 @@ it is `not_signed_in`. There is no sign-out operation (ADR-7).
 | 13 | Create a voter account | `POST` | `/api/accounts` | Administrator | 201 | `not_administrator`, `phone_taken` |
 | 14 | List recorded delivery failures | `GET` | `/api/failed-sign-ins` | Administrator | 200 | `not_administrator` |
 | 15 | Re-issue a sign-in code | `POST` | `/api/failed-sign-ins/{sign_in_ref}/reissue` | Administrator | 200 | `not_administrator`; transport `unknown_sign_in_ref` |
+| 16 | Read the caller's own sign-in state | `GET` | `/api/sign-in-state` | Anyone; returns only the caller's own state | 200 | — (an unsigned request is a success shape reporting the unsigned state) |
 
 Where a refusal list is written in precedence order, that order is the behaviour: only the first
-applicable code is returned.
+applicable code is returned. Operation 16 is the navigation plumbing of ADR-13/ADR-14, not a
+requirement-level capability; it changes nothing and accepts no parameter.
 
 ---
 

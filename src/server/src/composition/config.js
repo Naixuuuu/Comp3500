@@ -57,7 +57,8 @@ export function resolveClientDirectory(environment = process.env) {
   if (typeof environment.ELECTION_CLIENT_DIR === 'string' && environment.ELECTION_CLIENT_DIR.length > 0) {
     return environment.ELECTION_CLIENT_DIR;
   }
-  return fileURLToPath(new URL('../../../../web/', import.meta.url));
+  // From `src/server/src/composition/config.js`, three levels up is `src/`, then `web/`.
+  return fileURLToPath(new URL('../../../web/', import.meta.url));
 }
 
 /**

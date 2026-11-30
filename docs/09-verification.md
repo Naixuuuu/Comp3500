@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Document | A6 preparation — the verification strategy and the design of every test the acceptance criteria require |
-| Version | 1.0 |
-| Status | **Test design only. No test code exists in this round and no test has run.** This document designs the tests and fixes the arrangements the implementation must provide; it is not evidence that any behaviour works. |
+| Version | 1.1 — §13 added after the suite was implemented; the design sections are unchanged |
+| Status | **Design plus the round-2 implementation and evidence record (§13).** The design sections state the plan; §13 and the run command state what was measured. Where the two differ, §13 and the round log govern. |
 | Prepared by | `dv-verify`, verification, development group |
 | Prepared for | `dv-impl` (the arrangements, in `docs/09b-test-constraints.md`), `dg-design` (the design obligations ES-1 … ES-6), `dg-req` (the ambiguous acceptance criteria reported in §11), `pm` (the round gate) |
 | Input | `docs/02-specification.md` (36 functional requirements, 73 acceptance criteria counted in §9.2, §3.0 refusal register and precedence, §7.2 not-evidenced list, §7.3 ES-1 … ES-6); `docs/03-use-cases.md` (the refusal codes are the assertions); `docs/01-requirements.md`; `docs/04-architecture.md`; `docs/05-data-model.md`; `decisions/ADR-1.md` … `decisions/ADR-12.md`; `process/03-metrics.md`; `process/01-journal.md` entries 005–009; `process/02-lessons-from-attempt-1.md` |
@@ -23,7 +23,7 @@ It exists **before** the implementation so that it constrains the implementation
 
 ### 1.2 What this document is not
 
-It is not a test plan for a suite that exists; it contains no test code and no `tests/` directory is created in this round. It does not claim any acceptance criterion is met. It does not weaken an acceptance criterion: where a criterion cannot be demonstrated as written, that is recorded as a finding (§11), never resolved by substituting an easier assertion.
+It is not a test plan for a suite that exists; it contains no test code. When this document was written the suite did not exist and no `tests/` directory was created in that round; the suite was implemented in the following round, and its record is §13. It does not claim any acceptance criterion is met. It does not weaken an acceptance criterion: where a criterion cannot be demonstrated as written, that is recorded as a finding (§11), never resolved by substituting an easier assertion.
 
 ### 1.3 The one rule about evidence
 
@@ -695,6 +695,68 @@ When the tests are written in a later round, the suite is done only when all of 
 5. Every inspection names its object, its procedure and its falsifier, and its output is in the evidence index.
 6. The suite command, its output and its failures are in the evidence index, and the counts in the round report are quoted from that command.
 7. Any criterion whose test cannot be written because an arrangement in `docs/09b-test-constraints.md` was not provided is listed in M13 with the missing arrangement named — never dropped, never replaced by a weaker test.
+
+---
+
+## 13. Implementation and evidence record (round 2)
+
+The design above was implemented as the suite under `tests/` after the server increment. This section
+records what exists, what was measured, and what remains deferred — it is an evidence record, not a
+change to the design.
+
+**The suite.** 138 test cases in 32 test files, all run by one command from the repository root:
+
+```powershell
+node --test "tests/**/*.test.js"
+```
+
+Measured result at the time of writing: **138 tests, 138 pass, 0 fail**. The directory breakdown,
+taken by counting `^test(` in each test file:
+
+| Directory | Cases | What it is |
+|---|---|---|
+| `tests/unit/` | 36 | The pure rules: phase and remaining time, the per-operation refusal policies, masking. No store, no HTTP, no clock of their own (§2.1). |
+| `tests/integration/` | 72 | One group per acceptance criterion, driving the delivered HTTP interface and reading the store directly for the inspection criteria; plus TST-37 … TST-45. |
+| `tests/route/` | 20 | One route-level test per delivered operation (16 operations) and the ADR-13/ADR-14 sign-in-state contract. |
+| `tests/contract/` | 2 | TST-26: the release delivery request against the documented interface, offline. |
+| `tests/inspection/` | 4 | INS-1, INS-2, INS-3 as executable recorded inspections. INS-4 is the release procedure document. |
+| `tests/e2e/` | 1 | The end-to-end journey over the real process: the check that the system is usable at all. |
+| `tests/meta/` | 2 | Suite traceability: every designed criterion has a test (AC-34.1 excepted); every requirement of record traces to a suite test. |
+| `tests/` (smoke) | 1 | Harness smoke: composition, provisioning, session, direct store read. |
+
+**Zero tests call an application operation directly.** All 95 tests that exercise system behaviour do
+so through HTTP requests (`tests/helpers/http.js`); the only `sessionRef` values in the suite are read
+from the response cookie, never supplied to an operation. The 43 tests that make no HTTP request are
+by design: the 36 unit tests, the two meta checks, and the static inspection/register/configuration
+checks in INS-1, TST-44 and TST-45.
+
+**Route-level coverage and the end-to-end journey were added after a live-walkthrough defect.** The
+voter sign-in start operation returned 500 (`ReferenceError: sessionRef is not defined`) in the
+uncommitted working tree after the operation's signature changed to take the caller's session
+reference and the route did not pass it. The suite's route-driven tests caught it in the same session
+(the failing run is quoted in `process/logs/dv-verify/log.md`), and the two additions make both
+questions explicit: every operation is reachable through its documented route (`tests/route/`), and
+the whole journey works over the real process (`tests/e2e/journey.test.js`, adapted from the
+prototype walkthrough so that the walkthrough is evidence under `tests/` rather than a file outside
+the repository).
+
+**Register reconciliation (open).** The sixteenth delivered operation, `GET /api/sign-in-state`, is
+decided by ADR-13/ADR-14 and is documented by that decision record, but `docs/08-api.md` does not yet
+list it (C-14 requires the register to be updated in the same change). The suite tracks it as
+`PENDING_REGISTER_OPERATIONS` in `tests/helpers/register.js`: the route is exercised and its contract
+tested, and the test fails if the operation appears in `docs/08-api.md` without being promoted into
+the documented register. This is recorded as a documentation finding, not hidden.
+
+**Still deferred, and recorded as such.** The client-rendered halves of the interface-evidenced
+criteria (TST-15, TST-16, TST-23, TST-26, TST-28, TST-29, TST-30, TST-33) remain deferred because no
+built client exists in this round; their server-side values and response surfaces are asserted, and
+the round log states the deferral. INS-4 (the real handset at release) is release-only. AC-34.1
+remains inspection-only (M13 = 1).
+
+**Metric record for this round, with commands.** M4 = 12 of 12 requirements traced (the meta test
+prints `M4 traceability: crTraced=12/12`). M12 = 138 (the suite count above, from the run in this
+session). M13 = 1 (AC-34.1; the design table has 72 rows with a test id and 1 without). The measured
+pass count is the one produced by the command, never a figure copied from a report.
 
 ---
 
