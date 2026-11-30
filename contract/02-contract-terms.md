@@ -74,8 +74,8 @@ CR-8 to CR-11 and CR-12 to CR-13 (CR-7 is a withdrawal).
 
 **The conditions for a clean signature were met before it was signed.** All eleven points were answered
 before the specification existed — four in journal entry 005, seven in journal entry 006 — and folded
-into the frozen requirements (`docs/01-requirements.md` v3: M1 = 12, M2 = 12, zero open questions,
-zero placeholders, M3 = 0). The route was taken:
+into the frozen requirements (`docs/01-requirements.md` v4: M1 = 14, M2 = 14, zero open questions,
+zero placeholders, M3 = 2 after the platform requirements of journal entries 013 and 014). The route was taken:
 
 1. the customer answered the eleven decisions (journal entries 005 and 006);
 2. `docs/01-requirements.md` records the answers as testable acceptance criteria — every requirement
@@ -126,6 +126,8 @@ archived first attempt is **not** part of the deliverable; it is reused as desig
 | **CR-11** Live count administrator-only; final count for signed-in accounts | While a form is open, only the administrator sees the live per-option count; after it closes, any signed-in account sees the final count. Evidence: an administrator read, a non-administrator refusal while open, a signed-in read after closing. | frozen statement batch 2 item 4; final count: journal entry 006, answer 5 |
 | **CR-12** One phone number per account; minimal personal data | One phone number belongs to exactly one account and each account has exactly one number; the only personal data held is a name and the number; the number is used only for the sign-in code and is shown masked in every interface. Evidence: duplicate-number refusal, account-record inspection, masking check, use check. | journal entry 005 (D-IDENTITY); journal entry 006, answer 7 |
 | **CR-13** Ballots cannot be tied to the account | A recorded ballot carries nothing that identifies or can be turned into the account that cast it; the separate record of who voted does not show which ballot. Evidence: stored-record inspection plus the duplicate-refusal test. | journal entry 005 (D-SECRECY), delegated decision; cost and reversal condition in document 1 §5.1 |
+| **CR-14** Node.js with Express | The server runs on Node.js and Express is a declared runtime dependency used for the HTTP surface; every documented operation is answered through the Express application. Evidence: the start command, the dependency declaration, and the operation register exercised end to end. | frozen statement batch 3, item 1; journal entry 013 |
+| **CR-15** Architecture chosen, recorded, enforceable | The architecture names the separation it uses, states why it suits this problem, records at least one rejected alternative with its reason, and defines a boundary that a check can exercise. Evidence: the architecture document, the decision records, and a boundary check that passes on the build and whose checkability is shown by a recorded failing run. | frozen statement batch 3, item 2; journal entries 013 and 014 |
 
 **What this section deliberately does not do:** it does not name a design. It says what must be true,
 not how. The derived requirements (`FR-n`), use cases, design decisions (`ADR-n`) and tests (`TST-n`)
@@ -159,6 +161,12 @@ high-availability guarantee; no load or availability figure; no multi-tenancy; n
 operational hardening in the delivered code. Also outside the contract: reuse of archived code, schema
 or document text, and migration. No other exclusion is agreed; a scope addition needs a change under
 section 5.
+
+**Recorded against this contract.** A first delivery round was completed and then **voided by the Customer**,
+because it satisfied the behaviour but not the two requirements above: it was built on Node.js without Express, and
+its architecture had not been chosen and recorded as `CR-15` now requires. The implementation and its documents were
+withdrawn and archived. This is why `M3` reads 2 rather than zero, and it is recorded here rather than in a footnote:
+a contract that hides a rollback cannot be used to judge the next round.
 
 ---
 
@@ -201,8 +209,8 @@ Each round is accepted or rejected as **one increment**, covering the gate artef
    - **M10** unresolved placeholders = 0;
    - **M13** acceptance criteria with no test, listed explicitly (never hidden in a percentage);
    - **M4** requirements traced to a test, reported as a count;
-   - **M1**, **M2** and **M3** as recorded in `docs/01-requirements.md`: M1 = 12, M2 = 12 (re-counted
-     after the freeze) and M3 = 0.
+   - **M1**, **M2** and **M3** as recorded in `docs/01-requirements.md`: M1 = 14, M2 = 14 (re-counted
+     after the freeze) and M3 = 2.
 
 **The evidence rule.** Every acceptance criterion claimed for the round must name a test, a screenshot
 that shows the claimed state, or a recorded command transcript. Numbers are quoted only from a command
@@ -409,8 +417,8 @@ the journal entry that settles it. The requirements themselves are in `docs/01-r
 ## 8. Recorded decisions — nothing remains open at requirements level
 
 **None at requirements level.** All eleven questions were answered before the specification exists and
-folded into the frozen requirements (`docs/01-requirements.md` v3): M1 = 12, M2 = 12, zero open
-questions, zero placeholders, M3 = 0. The previous version of this section listed them as team
+folded into the frozen requirements (`docs/01-requirements.md` v4): M1 = 14, M2 = 14, zero open
+questions, zero placeholders, M3 = 2. The previous version of this section listed them as team
 defaults; that version is superseded and must not be quoted. The table below is the checkable record of
 where each settlement came from.
 

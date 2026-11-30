@@ -3,15 +3,17 @@
 | | |
 |---|---|
 | Document | A2 — the use case model, companion to `docs/02-specification.md` |
-| Version | 1.0 |
-| Status | **For design, implementation and verification.** Derived from `docs/01-requirements.md` v3 (frozen) through the functional requirements in `docs/02-specification.md`. This document adds no customer-visible scope. |
+| Version | 2.0 — revision 2: revalidated against requirements v4 (`CR-14`, `CR-15`; journal entries 013 and 014). The 13 use cases are unchanged in number and in flow; UC-8 now records the journal-009 ruling on how the voter identifies the account. The revalidation is in §7. |
+| Status | **For design, implementation and verification.** Revision 2; derived from `docs/01-requirements.md` **v4** (frozen) through the functional requirements in `docs/02-specification.md` v2. This document adds no customer-visible scope. |
 | Prepared by | `dg-req`, requirements engineer, design group |
 | Prepared for | `dg-design` (design), `dg-ux` (interface flows), `dv-impl` (implementation), `dv-verify` (exception paths and their refusal codes) |
-| Input | `docs/02-specification.md` (§3 functional requirements, §3.0 refusal codes, §7.1 traceability); `docs/01-requirements.md` v3 (frozen); `docs/00-glossary.md` v4 |
+| Input | `docs/02-specification.md` v2 (§3 functional requirements, §3.0 refusal codes, §5 constraints C-3 and C-4, §7.1 traceability); `docs/01-requirements.md` v4 (frozen, `M1 = 14`, `M2 = 14`, `M3 = 2`); `docs/00-glossary.md` v4; `process/01-journal.md` entries 005–014 |
 | Date | 30 November 2026 |
-| Counts | **13 use cases** (`UC-1` … `UC-13`). Every use case states its primary actor, trigger, preconditions, a numbered main success scenario, alternate and exception flows carrying the exact refusal codes where the system refuses, and postconditions. **4 include/extend relationships**, each with the reason it exists. §6 is the figure brief for the use case diagram; the diagram itself is not drawn here. |
+| Counts | **13 use cases** (`UC-1` … `UC-13`), unchanged in number and flow by revision 2. Every use case states its primary actor, trigger, preconditions, a numbered main success scenario, alternate and exception flows carrying the exact refusal codes where the system refuses, and postconditions. **4 include/extend relationships**, each with the reason it exists. `CR-14` and `CR-15` add **no use case and no actor**: they constrain how the system is built and checked, not what a user does (§7). §6 is the figure brief for the use case diagram; the diagram itself is not drawn here. |
 | Refusal codes | The exact codes are defined once, in `docs/02-specification.md` §3.0, and used here unchanged. A refusal flow names its code verbatim; an alternate flow that refuses nothing says so. |
 | Vocabulary | `docs/00-glossary.md`. A product term used here and not defined there is a defect in this document. |
+
+**Revision 2 (30 November 2026) — revalidation, not a rewrite.** The customer voided round 1 and added `CR-14` (Node.js with the Express framework) and `CR-15` (an architecture chosen, recorded and checkable) to the requirements (journal entries 013 and 014). `docs/02-specification.md` carries them as constraints C-3 and C-4. This document was revalidated against those requirements: **all 13 use cases still hold**, none is added, removed or renumbered, and the only text changed is UC-8's identification step, which records the journal-009 ruling that predates and is independent of the two new requirements. §7 records the judgement and the basis for it.
 
 ---
 
@@ -21,7 +23,7 @@ This document shows how the functional requirements in `docs/02-specification.md
 
 Each use case names the functional requirements it realises, so the chain is `CR → FR → UC → TST` as `docs/02-specification.md` §7.1 records it. This document does not decide screens, layout, wording or technology; those belong to `dg-ux` and `dg-design`. Where the requirements leave a choice to design, or where a gap in the requirements was found, the use case names it and points to `docs/02-specification.md` §7.3; it does not quietly settle it.
 
-**Two actors only.** The requirements state two actors and allow no others (`docs/01-requirements.md` §3; `docs/02-specification.md` §2). There is no auditor, presiding officer, observer or audience for a live count. A request that a voter or administrator makes while not signed in is a refusal in the flow that guards it, not a third actor.
+**Two actors only.** The requirements state two actors and allow no others (`docs/01-requirements.md` §3; `docs/02-specification.md` §2). There is no auditor, presiding officer, observer or audience for a live count. A request that a voter or administrator makes while not signed in is a refusal in the flow that guards it, not a third actor. `CR-14` and `CR-15` add no actor and no use case; they are platform and architecture constraints on how the system is built and checked (§7).
 
 ---
 
@@ -304,14 +306,14 @@ Each use case names the functional requirements it realises, so the chain is `CR
 | Supporting actor | Administrator (only on the delivery-failure path, through the extending use case UC-13) |
 | Trigger | The voter needs a signed-in account to cast a ballot or to view a final count. |
 | Preconditions | An account exists for the voter (created by an administrator, UC-7). |
-| Requirements realised | FR-23, FR-24, FR-26, FR-27, FR-28, FR-33 (a masked phone number is shown), FR-34 (the phone number is used only to deliver the sign-in code). |
+| Requirements realised | FR-23, FR-24, FR-26, FR-27, FR-28, FR-33 (a masked phone number is shown), FR-34 (the phone number is used only inside the sign-in step — identification and delivery of the sign-in code; reading settled by journal entries 009 and 010). |
 | Related use cases | **Extended by UC-13** (re-issue of the sign-in code after a delivery failure). |
 | Postconditions | **Success:** the voter's sign-in on the account is complete and the account counts as signed in for the operations that require it. **Failure:** the sign-in is not completed; no ballot can be cast and no final count can be viewed from that attempt. |
 
 **Main success scenario.**
 
-1. The voter starts voter sign-in by presenting the identification of their account. **Which value identifies the account is not settled by the requirements — see gap G-1 in `docs/02-specification.md` §7.3; this use case does not decide it.**
-2. The system identifies the account.
+1. The voter starts voter sign-in by typing the phone number of their account. (Journal entry 009 rules this identification route; journal entry 010 accepts it as the reading of `FR-34`. See `docs/02-specification.md` §7.3 G-1.)
+2. The system identifies the account that holds that phone number.
 3. The system generates a sign-in code for the phone number of that account.
 4. The system hands the sign-in code to the delivery mechanism. Which route applies depends on the configuration; see A1 and A2.
 5. The voter presents the sign-in code.
@@ -326,11 +328,11 @@ Each use case names the functional requirements it realises, so the chain is `CR
 
 **Exception flows.**
 
-- **E1 — no account corresponds to the identification presented.** The system refuses with exactly **`account_not_found`** and generates no sign-in code. *(FR-23)*
+- **E1 — no account holds the phone number presented.** The system refuses with exactly **`account_not_found`** and generates no sign-in code. *(FR-23)*
 - **E2 — delivery of the sign-in code fails.** The system reports the failure with exactly **`code_delivery_failed`** (the voter is not left in silence), records the event in the audit trail, and the administrator may re-issue the sign-in code through the extending use case UC-13. The voter is not silently blocked. *(FR-27)*
 - **E3 — a wrong sign-in code is presented.** The system refuses with exactly **`wrong_sign_in_code`**; the sign-in is not completed. The voter may present a sign-in code again; how long a code remains valid is a design matter (`contract/01-specification-negotiation.md` §3 item 5). *(FR-24)*
 
-**Notes.** The sign-in code step confirms that the correct sign-in code was presented; it does **not** verify that the phone number belongs to the person signing in, and no interface may describe the phone as verified (FR-28; the limitation is the customer's, journal entry 005). Interfaces that show the phone number show it masked (FR-33). The phone number is used only to deliver the sign-in code (FR-34 — an inspection-only criterion); gap G-1 records the tension between that requirement and an identification route that would use the phone number.
+**Notes.** The sign-in code step confirms that the correct sign-in code was presented; it does **not** verify that the phone number belongs to the person signing in, and no interface may describe the phone as verified (FR-28; the limitation is the customer's, journal entry 005). Interfaces that show the phone number show it masked (FR-33). The phone number is used only inside the sign-in step — identifying the account and delivering the sign-in code — and for nothing else (FR-34; reading settled by journal entries 009 and 010). The inspection that evidences this is recorded in `docs/02-specification.md` §7.2.
 
 ---
 
@@ -599,4 +601,32 @@ A legend box in the bottom-right corner of the canvas, outside the system bounda
 
 ---
 
-**End of the use case model.** The functional requirements it realises are in `docs/02-specification.md`; the gaps and cross-document defects it names are recorded there in §7.3 and are reported to the project manager and `ca`, not resolved here.
+## 7. Revalidation against requirements v4 (revision 2)
+
+**What changed above this document.** The customer voided round 1 and added two requirements: `CR-14` (the system is built on Node.js with the Express framework) and `CR-15` (the architecture is chosen for a reason, recorded with a rejected alternative, and enforceable as a checkable boundary) — journal entries 013 and 014. `docs/02-specification.md` v2 carries them as constraints C-3 and C-4. Neither requirement adds an actor, a user goal or a user-visible behaviour: they constrain **how the system is built** and **how its structure is checked**. No use case is added, removed or renumbered.
+
+**Judgement: all 13 use cases still hold under `CR-14` and `CR-15`.** Each use case describes what an actor does and what the system does in response — administrator sign-in, form management, voter sign-in, viewing a voting form, casting a ballot, counting, re-issue — in technology-neutral terms. No use case names or assumes a transport, an HTTP operation shape, a framework, a process model, a directory layout or a layering; none assumes a client/server split or a database. The new constraints change **how those flows are delivered** (through Express) and **how the code structure is enforced** (a checkable boundary), not what the flows are. The include/extend relationships (§5) and the figure brief (§6) are unchanged.
+
+| Use case | Still holds under `CR-14` / `CR-15`? | Basis |
+|---|---|---|
+| UC-1 Administrator signs in as administrator | Yes | Describes an actor's goal and a system response; assumes no transport, screen technology or layering. |
+| UC-2 Administrator creates a voting form | Yes | Behaviour only; the creation route and its screen are design matters, not use-case assumptions. |
+| UC-3 Administrator views voting forms | Yes | Behaviour only; no browser-rendering or process assumption. |
+| UC-4 Administrator changes a voting form | Yes | Behaviour only; the change operations are described as goals, not as routes. |
+| UC-5 Administrator changes the countdown | Yes | Behaviour only; the countdown and its refusals are unchanged by the platform. |
+| UC-6 Administrator deletes a voting form | Yes | Behaviour only; the protection on recorded ballots is unchanged. |
+| UC-7 Administrator creates a voter account | Yes | Behaviour only; whether the form is a screen or another route is already a design matter (`contract/01`, §3 item 3). |
+| UC-8 Voter signs in | Yes — unchanged by the platform constraints | The flow is behaviour only. Its identification step was already recorded per journal-009 ruling (typing the account's phone number), which is independent of, and predates, `CR-14`/`CR-15`; journal entry 010 accepted the reading of `FR-34`. Nothing in the flow depends on, or is changed by, the framework or the architecture boundary. |
+| UC-9 View a voting form's options, phase and countdown | Yes | Behaviour only; the countdown phases and refusal codes are unchanged. |
+| UC-10 Cast a ballot | Yes | Behaviour only; the ballot, duplicate-refusal and unlinkability behaviours are unchanged, and the architecture boundary check (C-4) does not change any response or refusal code. |
+| UC-11 View the live count | Yes | Behaviour only; the administrator-only entitlement and count semantics are unchanged. |
+| UC-12 View the final count | Yes | Behaviour only; the signed-in entitlement and post-closing visibility are unchanged. |
+| UC-13 Administrator re-issues a sign-in code | Yes | Behaviour only; the recovery flow and its codes are unchanged. |
+
+**What would have forced a rewrite — and did not happen.** A use case would have had to be rewritten if it had assumed an operation shape the platform changes (for example "the voter posts a form to a particular path"), a screen that only one rendering technology can provide, a client/server division of responsibility, or a layer-specific responsibility (for example "the controller validates the ballot"). None of the 13 does: they state actor intent and system response. The only text changed is UC-8's identification step and its `account_not_found` exception, which record the journal-009 ruling; no other use case text was changed by this revision.
+
+**Consequence for traceability.** `CR-14` and `CR-15` trace to constraints C-3 and C-4 and to TST-37 and TST-38 in `docs/02-specification.md` §7.1, not to a use case, because they have no user-visible behaviour. The use cases continue to trace to the 36 functional requirements as before.
+
+---
+
+**End of the use case model.** The functional requirements it realises are in `docs/02-specification.md`; the gaps, rulings and cross-document defects it references are recorded there in §7.3 and are reported to the project manager and `ca`, not resolved here.

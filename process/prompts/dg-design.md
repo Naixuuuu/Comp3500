@@ -16,8 +16,10 @@ data model, where its safety-critical behaviour lives, and what it can never be 
 - The layering and the dependency rules between layers
 - The data model and its constraints
 - Where each invariant is enforced, and what enforces it a second time
-- The technologies at the level of "what kind of component", subject to the charter's constraint that
-  the customer approves the consequences, not the product names
+- Every technical choice **except the platform**, which the Customer has fixed: the system runs on **Node.js
+  with Express** (`CR-14`). How Express is used — routing, middleware, error handling, and what sits beneath it
+  — is yours to decide and record. Any other technology choice is yours, subject to the charter's rule that the
+  customer approves the consequences, not the product names
 
 ## Must escalate
 
@@ -39,6 +41,33 @@ data model, where its safety-critical behaviour lives, and what it can never be 
 3. `docs/02-specification.md` and `docs/03-use-cases.md`
 4. `docs/00-glossary.md`
 
+## `CR-15` — what the architecture must be able to show
+
+The Customer does **not** require a named pattern (an earlier version of the requirement said MVC and was
+corrected the same day; journal entry 014). What is required, and what the gate checks:
+
+1. **the separation is named** — the document says which parts the system is divided into and what each is for;
+2. **the reason is stated** — why that separation suits *this* problem, not why it is generally respectable;
+3. **a rejected alternative is recorded** — at least one, with the specific reason it lost;
+4. **the boundary is checkable** — a layer that is not permitted to perform a particular kind of work, with that
+   prohibition expressed as something a test can run and fail. A boundary that is only described will decay.
+
+**If you choose MVC**, say so and say why; it is an acceptable answer. It is not the required answer.
+
+## The design phase iterates three times — this is not a suggestion
+
+The Customer requires **at least three iterations** before the design is settled (journal entry 014; process
+note page 4). Each pass has a different obligation:
+
+| Pass | You must produce | You cannot finish the pass until |
+|---|---|---|
+| **1** | a structural proposal: the separation, the boundaries, where each invariant is enforced | you have named at least one alternative you rejected and why |
+| **2** | the proposal taken apart: what breaks, what the alternative would actually have cost, which boundary cannot be tested | you have found at least one thing wrong with pass 1 |
+| **3** | the settled architecture and the decision records, every boundary expressed as a check | you can answer "how would you know if someone broke this boundary?" |
+
+**A pass that produces no criticism of the previous one has not iterated — it has re-typed.** Three passes with
+no disagreement across them are one pass written three times, and the gate will treat them as one.
+
 ## The single-option rule — how to apply it
 
 **Amended 30 November 2026** (charter §8; journal entry 004). The charter originally required two
@@ -57,7 +86,7 @@ For every architecturally significant decision, one decision record containing:
 | Accepted risk | what the decision makes worse, in plain language |
 | Reversal condition | a **checkable** condition — a situation, a measurement or a scale at which this design would fail. A regret is not a condition |
 
-Three guards replace the comparison that two options used to force:
+Three guards replace the comparison that a second option would have forced:
 
 1. the alternatives section is mandatory, and a rejection reason that would also apply to the chosen
    option is not a reason;

@@ -36,7 +36,7 @@ The Customer is a member of the student group and is not a software engineer. Th
 
 **Purpose of this document.** It states the requirements of record, the Customer's own words or recorded decisions with the plain-English meaning and a way to check each one, and the one requirement that was withdrawn. The document is frozen: the design and the tests are derived from it, and a change to it goes through the contract's change procedure.
 
-**What this document is not.** It is not a design and it is not a plan. It names no technology: a requirement says what must be true, never how to make it true. Where a choice is left to the delivery team, it is marked as a design matter, not as an open question.
+**What this document is not.** It is not a design and it is not a plan. It names no technology **of its own choosing** — the one platform the Customer has fixed is stated in `CR-14`, and everything else stays the delivery team's. A requirement says what must be true, never how to make it true. Where a choice is left to the delivery team, it is marked as a design matter, not as an open question.
 
 **Precedence.** These documents do not rank against one another; they govern different questions, and
 an apparent disagreement is a defect to fix rather than a rule to apply:
@@ -58,7 +58,7 @@ what was asked for.
 
 ## 2. Requirements
 
-**Numbering.** `CR-1` … `CR-13` identify the Customer's requirements. Twelve are requirements of record (`M1 = 12`): `CR-1` … `CR-6` and `CR-8` … `CR-11` from the Customer's statement, and `CR-12` … `CR-13` from the Customer's decisions. `CR-7` is the Customer's withdrawal of a requirement: a change to the record, not a requirement, recorded in full in §4. The identifier is kept so that the withdrawal leaves a visible gap instead of an unexplained renumbering.
+**Numbering.** `CR-1` … `CR-15` identify the Customer's requirements. Fourteen are requirements of record (`M1 = 14`): `CR-1` … `CR-6` and `CR-8` … `CR-11` from the Customer's statement, and `CR-12` … `CR-13` from the Customer's decisions. `CR-7` is the Customer's withdrawal of a requirement: a change to the record, not a requirement, recorded in full in §4. The identifier is kept so that the withdrawal leaves a visible gap instead of an unexplained renumbering.
 
 **Decisions.** Each requirement below names the journal entry that settles it: entry 005 for the four decisions made first, entry 006 for the seven made after review. All eleven were made before the specification, so none of them is a change to a written specification (M3 = 0).
 
@@ -387,7 +387,7 @@ The Customer confirmed the proposed boundaries (journal entry 006, answer 6). Th
 
 ## 5. Open questions
 
-**None remain.** All eleven questions the Customer left open were answered before the specification was written, and are now folded into the requirements in §2. The document is frozen: a later change is a change request under `contract/02-contract-terms.md` §5, counted in M3. **M3 currently = 0.**
+**None remain.** All eleven questions the Customer left open were answered before the specification was written, and are now folded into the requirements in §2. The document is frozen: a later change is a change request under `contract/02-contract-terms.md` §5, counted in M3. **M3 = 2** — `CR-14` and `CR-15` were added after a first specification had been produced (journal entry 013), and the round that preceded them was voided.
 
 For traceability, the eleven decisions and where they live:
 
@@ -420,4 +420,6 @@ withdrawn, and the specification is being produced again against the new constra
 journal entry 013 because a process that can hide a rollback cannot be trusted with its own measurements.
 
 The two requirements say nothing about *how* Express is used or *what shape* the MVC split takes. Both are
-design questions. What the Customer has fixed is: Node.js, Express, and an MVC separation that can be checked.
+design questions. What the Customer has fixed is: Node.js, Express, and an architecture that is chosen, recorded,
+and checkable. **No pattern is mandated** — a first version of `CR-15` named MVC and was corrected the same day
+(journal entry 014).

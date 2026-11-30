@@ -23,10 +23,10 @@
 > not be invented would be marked in square brackets; the only such facts left in the contract
 > documents are contract facts (names, dates, group data), listed in document 2.
 
-**Counts for this document.** The requirements of record are **12** (`M1 = 12`): CR-1 … CR-6,
+**Counts for this document.** The requirements of record are **14** (`M1 = 14`): CR-1 … CR-6,
 CR-8 … CR-11 from the customer's statement and CR-12 … CR-13 from the customer's decisions. All 12
 have a testable acceptance criterion (`M2 = 12`), recorded in `docs/01-requirements.md` and re-counted
-in `process/logs/ca/log.md` entry 004. **M3 = 0**: all eleven customer decisions were made before the
+in `process/logs/ca/log.md` entry 004. **M3 = 2**: the two platform requirements were added after a specification existed; the eleven earlier decisions were made before the
 specification exists, so no written specification has to be rewritten. The archive-era counts (6
 statements, 10 effective requirements, M2 = 0) are superseded and must not be quoted.
 
@@ -93,7 +93,7 @@ before the specification exists. The journal entry is given for each so the sett
 **Eleven decisions, zero left open at requirements level.** The five points the customer's own batch 2
 settled (CR-7 to CR-11) are also no longer open; they are part of the frozen statement. The count that
 matters for the contract is: **all requirement-level decisions are made before the specification
-exists**, which is what makes a specification-based fixed contract honest (M3 = 0).
+exists**, which is what makes a specification-based fixed contract honest. The two later additions (M3 = 2) are the cost of the Customer fixing the platform after a first round had been built.
 
 ---
 
