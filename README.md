@@ -1,40 +1,219 @@
 # Election System — COMP 3500SEF group project
 
-A web-based voting system, built with a **deliberate software-engineering process** by a team of
-human group members and AI agents. The repository is also the **evidence base for a research
-paper** on whether software-engineering discipline pays off in AI-collaborative development,
-compared with handing the same requirements to a single agent in one request.
+A web-based voting system: an administrator creates voting forms with options and a time window, voters sign in with a
+phone number and a code, each account may cast **one ballot per form**, the live count is the administrator's to see
+while a form is open, and the final count is any signed-in account's to see once it has closed.
+
+Built as a Node.js + Express server with a plain browser client, and developed with a **deliberate
+software-engineering process** by a team of human group members and AI agents. The repository is also the evidence base
+for a research paper on whether that discipline pays off in AI-collaborative development, compared with handing the same
+requirements to a single agent in one request.
+
+**Current version: `v0.5.0-beta.1`** — feature complete and frozen for review. See [`VERSIONS.md`](VERSIONS.md) for why
+it is not `1.0.0`.
+
+---
+
+## Quick start
+
+**You need [Node.js](https://nodejs.org/) 24 or newer.** The server uses Node's built-in SQLite (`node:sqlite`), which
+is why the requirement is 24 and not 18 or 20. Nothing else is required — no database server, no build step, no global
+tooling.
+
+Check your version first:
+
+```sh
+node --version     # must be v24.0.0 or newer
+```
+
+### 1. Install the dependency
+
+```sh
+cd src/server
+npm install
+```
+
+There is exactly one runtime dependency: Express. Everything else is Node's standard library.
+
+### 2. Create the administrator account — once per store
+
+```sh
+ELECTION_ADMINISTRATOR_SECRET='choose-your-own-secret' npm run provision-administrator
+```
+
+This writes a single administrator identity into the store, with the secret stored only as a salted verifier. Run it
+**once**; running it again replaces the identity. There is no interface for creating an administrator, by design.
+
+> **Windows PowerShell:** `npm.ps1` may be blocked by the execution policy. Either use `npm.cmd` instead of `npm`, or
+> run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in the shell first. The same applies to the
+> environment-variable syntax — in PowerShell:
+> ```powershell
+> $env:ELECTION_ADMINISTRATOR_SECRET='choose-your-own-secret'; npm.cmd run provision-administrator
+> ```
+
+### 3. Start it
+
+```sh
+npm start
+```
+
+You should see:
+
+```
+election server v0.5.0-beta.1 listening on http://127.0.0.1:3000
+browser client: http://127.0.0.1:3000/
+api: http://127.0.0.1:3000/api/voting-forms
+store: …\data\election.sqlite
+delivery: simulated; views: simulated
+```
+
+### 4. Open it
+
+**<http://127.0.0.1:3000/>** — the client and the API are served on the same address by the same process.
+
+The store starts empty. To try the whole thing in a couple of minutes:
+
+1. sign in as administrator using the secret from step 2;
+2. create a voting form with two or three options and a window that includes now;
+3. create a voter account with a name and a phone number;
+4. sign in as that voter (the code is shown on screen — delivery is simulated, see below);
+5. cast a ballot, then try to cast a second one and watch it be refused.
+
+> **One session at a time.** The browser holds one session cookie, so signing in as a voter replaces the administrator's
+> sign-in and vice versa. That is deliberate, and the screens say so.
+
+### Configuration
+
+All configuration is environment variables. The defaults run a local prototype with no setup.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ELECTION_PORT` | `3000` | Listener port. `0` picks a free port and prints it. |
+| `ELECTION_HOST` | `127.0.0.1` | Listener host. |
+| `ELECTION_STORE_PATH` | `data/election.sqlite` | The one SQLite file. Created on first start. |
+| `ELECTION_DELIVERY_MODE` | `simulated` | `simulated` shows the sign-in code on screen; `release` sends it by text message. |
+| `ELECTION_ADMINISTRATOR_SECRET` | — | Used only by `provision-administrator`. |
+| `ELECTION_SMS_ACCOUNT_SID`, `ELECTION_SMS_AUTH_TOKEN`, `ELECTION_SMS_FROM`, `ELECTION_SMS_MESSAGE_TEMPLATE`, `ELECTION_SMS_ENDPOINT` | — | Release delivery only. Never needed for the prototype. |
+
+**No secret is ever stored in the repository.** Release delivery settings come only from the environment.
+
+---
+
+## Running the tests
+
+From the **repository root** (not from `src/server`):
+
+```sh
+node --test
+```
+
+From `src/server`, `npm test` runs the same suite. Expect **165 tests, all passing**.
+
+---
+
+## Running the contract checks
+
+Two checks exist because a signed contract requires evidence, not assertions. Both are also part of the test suite and
+can be run directly:
+
+```sh
+node tests/checks/check-a-boundary.mjs                    # TST-38 Check A — the structural boundary
+node --test tests/checks/tst-37-platform.test.js          # TST-37       — the platform / Express evidence
+node --test tests/checks/tst-38-check-b.test.js           # TST-38 Check B — the behavioural boundary
+```
+
+### The evidence that they can fail
+
+A check that has never been observed to fail is not evidence. Five deliberate violations are injected into a copy of the
+build, each is caught, and each is recorded:
+
+```sh
+node tests/checks/record-negative-runs.mjs
+```
+
+It writes into `tests/checks/negative-runs/`: pass → injected violation fails with its real output → restored pass.
+
+### Reproducing the screenshots
+
+```sh
+node tests/browser/capture-screens.mjs        # 16 screenshots + manifest
+node tests/browser/measure-a11y.mjs           # the 33-check accessibility measurement
+```
+
+Both start the delivered server themselves and drive the delivered client in a real Chromium browser.
+
+---
+
+## What is in the repository
+
+```
+src/server/        the server — eight parts, fourteen operations, eight tables
+src/client/        the browser client — plain HTML/CSS/JS, no framework, no build step
+tests/             unit, acceptance, boundary checks, browser measurements
+docs/              the engineering documents
+decisions/         12 architecture decision records, each with a rejected alternative
+contract/          the specification negotiation and the contract terms
+process/           the process itself: charter, journal, prompts, logs, round reports
+process/review/    review material and the screenshot evidence packs
+```
+
+### The documents, in reading order
+
+| Document | What it is |
+|---|---|
+| [`BRIEF.md`](BRIEF.md) | the course requirements this submission answers |
+| [`docs/01-requirements.md`](docs/01-requirements.md) | the requirements of record — 14, frozen |
+| [`docs/02-specification.md`](docs/02-specification.md) | 36 functional requirements, 73 acceptance criteria, 5 non-functional, 5 constraints |
+| [`docs/03-use-cases.md`](docs/03-use-cases.md) | 13 use cases |
+| [`docs/04-architecture.md`](docs/04-architecture.md) | the settled architecture and the permitted import edges |
+| [`docs/05-data-model.md`](docs/05-data-model.md) | the eight records and what is deliberately not stored |
+| [`docs/08-api.md`](docs/08-api.md) | the fourteen operations, their shapes and their refusal codes |
+| [`docs/10-ux-design.md`](docs/10-ux-design.md) | the ten screens and the accessibility measurement |
+| [`docs/09-verification.md`](docs/09-verification.md) | what was verified, how, and with what evidence |
+| [`process/rounds/`](process/rounds/) | the round reports handed to the Group Leader |
+| [`process/01-journal.md`](process/01-journal.md) | the running record, including the mistakes |
+
+---
+
+## Known limitations
+
+Stated plainly, because a reader should not take the system to protect more than it does. The full list with its effect
+on a person is in the round report, [`process/rounds/round-02.md`](process/rounds/round-02.md) §5.
+
+- **The phone number is not verified.** The sign-in code proves the code was typed correctly, not that the number
+  belongs to the voter. The interface says so where the code is entered.
+- **There is no receipt.** After casting, the interface states that there is no confirmation number and no record the
+  voter can use to check the ballot later.
+- **There is no "you have already voted" state.** No operation exposes one, so the page cannot tell you; the
+  `already_voted` refusal is the only truth.
+- **One way to find a form** — the list, or typing the address. (Accessibility check A17 fails on this.)
+- **No mobile layout**, no sign-out, no session expiry, no migration mechanism.
+- **Text messages are simulated until release**; no real handset has received a code.
+- Two limitations were put to the Customer as named conditions and **accepted**: `T-2` (the stored records cannot be
+  joined, but raw database-file internals could still reveal same-transaction grouping) and `T-17` (`FR-22`, a closed
+  form cannot be reopened, holds only while the release clock is monotonic). Each has a reversal condition in
+  [`decisions/ADR-004.md`](decisions/ADR-004.md) and [`decisions/ADR-008.md`](decisions/ADR-008.md).
+- **The interface is not pretty.** It is plain, high contrast and keyboard-usable. The design specified structure and
+  measured accessibility, not visual polish.
+
+---
 
 ## Why the repository looks like this
 
-The process artefacts are tracked alongside the code on purpose. A paper that claims "we followed
-a process" has to be able to show the process: the prompts that were issued, the logs the agents
-kept, the decisions recorded before the code was written, and the numbers taken while it was being
-built rather than reconstructed afterwards.
+The process artefacts are tracked alongside the code on purpose. A paper that claims "we followed a process" has to be
+able to show the process: the prompts that were issued, the logs the agents kept, the decisions recorded **before** the
+code was written, and the numbers taken while it was being built rather than reconstructed afterwards.
 
-```
-process/     the process itself — charter, prompts, agent logs, journal, decisions, metrics
-docs/        the engineering documents — specification, use cases, design, UX, interfaces
-src/         the implementation
-tests/       the automated tests
-```
+Requirements come from the customer (a member of the group) and are formalised by their own technical assistant, who is
+independent of the delivery side. The design group turns each requirement into a design and, for every decision that
+matters, records **the alternatives it rejected and a checkable condition for revisiting it** — a single option, but
+never an unexamined one. The development group implements against the accepted design and writes tests alongside. A
+quality gate closes each round: the project manager checks the artefacts, the customer accepts or rejects, and the
+group's other members perform a third-party review. Every round's inputs, outputs, defects and decisions are recorded as
+they happen.
 
-## The process in one paragraph
+### Not this repository's job
 
-Requirements come from the customer (a member of the group) and are formalised by their own
-technical assistant, who is independent of the delivery side. The design group turns each
-requirement into a design and, for every decision that matters, records the **alternatives it
-rejected and a checkable condition for revisiting it** — a single option, but never an unexamined one.
-The development group implements against the accepted design and writes tests alongside. A quality gate closes each round: the project manager checks the artefacts,
-the customer accepts or rejects, and the group's other members perform a third-party review. Every
-round's inputs, outputs, defects and decisions are recorded as they happen.
-
-## Not this repository's job
-
-The paper's control condition — the same requirements handed to one agent in a single request —
-is run **last**, on a separate branch, so that it cannot contaminate the process record of the main
-build. See `process/04-control-experiment.md`.
-
-## Status
-
-See `process/01-journal.md` for the current round.
+The paper's control condition — the same requirements handed to one agent in a single request — is run **last**, on a
+separate branch, so that it cannot contaminate the process record of the main build. See
+[`process/04-control-experiment.md`](process/04-control-experiment.md).
