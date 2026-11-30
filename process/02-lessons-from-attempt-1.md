@@ -21,30 +21,52 @@ deliverable of the abandoned attempt; it is a record of measuring it.
 | Round reports | 3 |
 | Commissioned review | 20 candidate findings from a review-preparation agent |
 
-## How the archive is reused: abstraction level, not code
+## How the archive is reused: abstractions, not code
 
 The customer ruled that the first attempt may be reused as **knowledge** but not as **code**. That is
-the course's *abstraction level* of reuse (Lecture 7, p.42): "you don't reuse software directly but
-use knowledge of successful abstractions in the design of your software."
+the course's *abstraction level* of reuse (Lecture 7, p.42): "you don't reuse software directly but use
+knowledge of successful abstractions in the design of your software."
 
-| Reused | Not reused |
+Concretely, **five ideas** carry forward. Every one of them was implemented as working code in the
+archive; none of that code is copied. They are re-derived in the new design from the specification,
+and the design documents must arrive at them on their own merits.
+
+| # | Reused idea | What the archive established | What it changes in the new design |
+|---|---|---|---|
+| **1** | **Several ballot forms coexist** | A single-election system is the wrong shape; the customer asked for multiple forms from the start, and the data model had to admit that on day one | a form is a first-class entity; the right to vote is keyed **per form**, never a flag on the user |
+| **2** | **An administrator operates on forms** | Creating, editing and deleting forms — and their options — is a separate activity from voting, with a separate role and its own screens | an administrator role, with create/read/update/delete over forms **and** their options, is a requirement rather than an afterthought |
+| **3** | **A window with a start and an end governs voting** | "Open" is not a sufficient condition; the clock decides as well, and the two can disagree | the voting window is a property of the form, and the **server** decides at the instant, not the client |
+| **4** | **A ballot is recorded without identifying its voter** | Storing the voter on the ballot makes the receipt a proof of how someone voted | the ballot carries no user id; the link to the voter is a one-way, per-form derived value |
+| **5** | **One vote per voter per form** | The rule has to survive two requests arriving together, not just a polite sequence | a single atomic step consumes the right, with a second guard at the data layer |
+
+### What is explicitly not reused
+
+| Not reused | Why |
 |---|---|
-| which invariants are load-bearing, and why | any source file |
-| which data-model decisions are expensive to reverse | the database schema |
-| which failure modes actually occur | any document text |
-| the shape of the problem (forms, options, a window, a per-form right) | any test |
-| the measurement approach, and its earlier failures | any UI |
+| any source file | the customer's instruction, and the point of the restart |
+| the database schema | a schema is a design decision; the new design must reach its own |
+| any test | the tests were tied to the old interfaces and would launder the old design back in |
+| any document text | the documents described the old system, and drift is what got the first attempt discarded |
+| any UI | the client is designed from the interaction, not from an earlier layout |
 
-Every claim in this file is checkable against tag `attempt-1-baseline`:
+### The claim the paper can make
+
+Not "we started from nothing", which would be false: we started from **five abstractions that had
+already been proven to matter**. Not "we reused the code", which would also be false: nothing was
+copied.
+
+The accurate claim is that the archive functioned as **domain knowledge**, and that the second build
+spent its design effort on *how* to satisfy the abstractions rather than on *discovering* them. That
+is precisely what reuse at the abstraction level means, and it is why the archive is cited as evidence
+rather than deleted.
+
+Every claim above is checkable:
 
 ```
-git show attempt-1-baseline:docs/01-requirements.md
-git checkout attempt-1-baseline -- .
+git show attempt-1-baseline:docs/01-requirements.md      # forms, options, admin CRUD
+git show attempt-1-baseline:docs/05-data-model.md        # per-form right, anonymous ballot
+git grep -n "voter_roll" attempt-1-baseline               # the per-form right
 ```
-
-The point of recording it this way is that "we started from nothing" would be false, and "we reused
-the code" would also be false. Abstraction-level reuse is the accurate middle, and it is the version
-the paper can defend.
 
 ## Why it was abandoned
 

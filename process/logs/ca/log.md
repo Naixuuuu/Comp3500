@@ -46,3 +46,33 @@ the open points are answered at signature; otherwise the time-boxed incremental 
    conditions must receive the same input text.
 3. The contract record cannot be signed until the open decisions are answered or explicitly
    defaulted by the customer.
+
+---
+
+## 002 — 30 November 2026 — both contract documents revised against the frozen statement
+
+**Context.** Round 0 froze the customer's statement in `docs/00-customer-statement.md` (two batches;
+hash in `process/logs/pm/log.md`) and amended charter section 8 to single-option design. This entry
+records the revision of both contract documents against that frozen input.
+
+**Produced (revised in place).**
+
+- `contract/01-specification-negotiation.md` — records batch 1 (CR-1…CR-6) and batch 2 (CR-7…CR-11),
+  marks CR-7 as the customer's withdrawal, and classifies the open points: **5 settled by the
+  customer's batch-2 decisions, 11 remaining team defaults**. The archive-era count of one customer
+  decision and twelve team defaults is superseded and is flagged as not quotable.
+- `contract/02-contract-terms.md` — scope per requirement from the frozen statement, acceptance
+  against the charter gate and the fixed metrics, change procedure, obligations, carried risks,
+  the 11 open decisions, termination and sign-off. The archive is recorded as out-of-contract and
+  reusable as design knowledge only (journal entry 004).
+
+**Measured for the record.** M1 = 6 statements in batch 1 + 5 in batch 2 (one a withdrawal) = 10
+effective requirements of record. M2 = 0 at the time of writing, because `docs/01-requirements.md`
+does not exist yet.
+
+**Could not decide (escalated).** The 11 open decisions in document 1 section 9 / document 2
+section 8. The five batch-2 decisions are the customer's and are not re-opened.
+
+**Asked of the customer.** Decide the 11 defaults by `[[CUSTOMER DECISION DEADLINE]]`; confirm the
+out-of-scope boundaries; confirm the contract model (specification-based fixed scope if the defaults
+are answered at signature, otherwise the time-boxed incremental fallback).

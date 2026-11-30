@@ -6,22 +6,15 @@
 | Status | **DRAFT, unratified.** Not in force until signed at section 10. |
 | Version | `[[CONTRACT VERSION]]` |
 | Parties | **Customer** (a member of the student group; single point of contact) and the **delivery team** (Project Manager `pm`, design group `dg-req` / `dg-design` / `dg-ux`, development group `dv-impl` / `dv-verify`, presentation `dv-deck`) |
-| Customer's technical assistant | `ca`. On the customer's side; not a party; owns the requirements of record and this contract record; checks evidence; makes no decisions. |
+| Customer's technical assistant | `ca`. On the customer's side; not a party; owns the requirements record and this contract; checks evidence; makes no decisions. |
+| Requirements input | `docs/00-customer-statement.md` — **frozen**, both batches, hash recorded in `process/logs/pm/log.md`. This contract does not add requirements; it binds the parties to what is in the frozen statement plus the customer's recorded decisions. |
 | Date prepared | 30 November 2026 |
-| Governing process record | `process/00-charter.md` (process, roles, gate, traceability, Definition of Done), `process/01-journal.md` (append-only decisions), `process/03-metrics.md` (fixed measurement plan), `process/02-lessons-from-attempt-1.md` (what the abandoned attempt can and cannot support) |
 
 > **Plain-language promise.** This document says who decides what, what counts as proof, what
 > happens if something changes, and what happens if one side stops. Where a decision belongs to the
-> customer and is not made, it is written `[[CUSTOMER TO DECIDE: ...]]`. Where a date, cost or name
-> is unknown, it is `[[...]]` and must be filled in, never guessed. This is a course project: no
-> money changes hands, and the "cost" of a change is work, schedule and evidence, not currency.
-
-**Why this contract is being written now.** The new process was started from an empty repository on
-30 November 2026 (journal entry 000) precisely so that the requirements and the specification come
-before the code. That order is what makes a contract meaningful: the customer can be told what will
-be built before it is built. The previous attempt (`git tag attempt-1-baseline`) is archived as a
-prototype and is **not** part of the deliverable; it is used only as evidence about the process and
-as a list of risks to decide before they are repeated.
+> customer and has not been made, it is `[[CUSTOMER TO DECIDE: ...]]`. Where a date, cost or name is
+> unknown, it is `[[...]]` and must be filled in, never guessed. This is a course project: no money
+> changes hands, and the "cost" of a change is work, schedule and evidence, not currency.
 
 ---
 
@@ -29,20 +22,21 @@ as a list of risks to decide before they are repeated.
 
 | Term | Meaning here |
 |---|---|
-| **requirement of record** (`CR-n`) | The customer's statement, recorded verbatim and restated to be testable in `docs/01-requirements.md`. |
-| **derived requirement** (`FR-n`) | A testable functional requirement the design group derives from a CR; it may not add customer-visible scope without a change request. |
-| **use case** (`UC-n`) | A realisation of an FR, recorded in the delivered specification and use-case documents. |
-| **design decision** (`ADR-n`) | A recorded design decision, including its alternatives and trade-off. |
+| **customer statement** | The frozen text in `docs/00-customer-statement.md`. Both measurement conditions receive it byte-identically. It is evidence and may not be edited. |
+| **requirement of record** (`CR-n`) | A requirement recorded in the customer statement. Batch 1 has CR-1…CR-6; batch 2 has CR-7…CR-11, of which CR-7 withdraws an earlier requirement. |
+| **derived requirement** (`FR-n`) | A testable functional requirement derived from a CR in the specification. It may not add customer-visible scope without a change request. |
+| **use case** (`UC-n`) | A realisation of an FR. |
+| **design decision** (`ADR-n`) | A recorded decision with alternatives, trade-off, accepted risk and a checkable reversal condition (charter section 8, amended). |
 | **test** (`TST-n`) | An automated test that demonstrates a requirement. |
 | **increment** | One round's working, validated, demonstrable slice of `src/`. |
 | **evidence** | A named test from `tests/`, a screenshot that shows the claimed state, or a recorded command transcript. A claim without evidence is a finding, not a fact. |
 | **gate** | The per-artefact pass/fail check in `process/00-charter.md` section 4. |
 
-**Precedence if documents disagree:** (1) this contract; (2) the customer's verbatim requirement
-statement once recorded in `docs/01-requirements.md`; (3) decisions recorded in
-`process/01-journal.md`; (4) the delivered specification; (5) round reports and the report chapters.
-The report is a record, not a source of obligations; a report claim that is not true of the code is
-a defect to correct, never a promise to keep.
+**Precedence if documents disagree:** (1) this contract; (2) the frozen customer statement
+(`docs/00-customer-statement.md`); (3) decisions recorded in `process/01-journal.md`; (4) the
+requirements of record (`docs/01-requirements.md`) and the specification; (5) round reports and the
+report chapters. The report is a record, not a source of obligations; a report claim that is not true
+of the code is a defect to correct, never a promise to keep.
 
 ---
 
@@ -51,46 +45,43 @@ a defect to correct, never a promise to keep.
 The course is explicit that a **specification-based fixed contract** — a contract that sets out in
 advance the functionality to be implemented — **precludes interleaving specification and
 development**, which is the normal behaviour of incremental and agile work. For interleaved work the
-course pairs the project with a different contract form, one that pays for developer time rather
-than guaranteed functionality, at the risk that what will be delivered cannot be guaranteed
-(Lecture 3, page 48, "Contractual issues").
+course pairs the project with a different contract form, one that pays for developer time rather than
+guaranteed functionality, at the risk that what will be delivered cannot be guaranteed (Lecture 3,
+page 48, "Contractual issues").
 
-**The model this project intends to operate: a specification-based fixed-scope contract.** The
-restart put the project in the one state where that model is honest: the customer's requirements
-exist, and the specification is written and accepted **before** design and code. The process is
-still incremental — design, implementation and validation repeat per round, and a rejected round
-returns to design — but the *specification* is settled once, so specification and development are
-not interleaved. The scope ceiling is CR-1 to CR-6; the delivered increments are slices of that
-specified system, not exploration.
+**The model this project operates: a specification-based fixed-scope contract.** The restart put the
+project in the one state where that model is honest: the customer's requirements are frozen
+(`docs/00-customer-statement.md`), the requirements will be formalised into testable acceptance
+criteria before design, and design precedes code. The process is still incremental — design,
+implementation and validation repeat per round, and a rejected round returns to design — but the
+*specification is settled once*, so specification and development are not interleaved. The scope
+ceiling is the frozen statement: CR-1 to CR-6 and CR-8 to CR-11 (CR-7 is a withdrawal).
 
-**The one barrier to that model is the open points.** Thirteen points in the customer's requirements
-are ambiguous (document 1, section 3); the customer has decided one of them, by withdrawing CR-7;
-twelve are currently team defaults. A contract cannot be "fixed" around silent defaults. Therefore
-the route to a clean signature is:
+**The barrier to a clean signature is the remaining defaulted points.** Eleven points in document 1
+section 3 are still team defaults: the customer's statement does not settle them. A fixed contract
+cannot be built on silent defaults. The route is:
 
-1. the customer answers the open decisions in document 1 section 9 (or explicitly accepts the
-   recorded defaults), and
-2. `docs/01-requirements.md` and the derived specification carry the answers as acceptance criteria,
-   and
+1. the customer answers the eleven decisions (document 1 section 9), or explicitly accepts the
+   recorded defaults;
+2. `docs/01-requirements.md` records the answers as testable acceptance criteria (M2 rises from 0);
 3. the customer accepts those criteria at the gate before design starts.
 
-If that route is not taken, the fallback is the model the previous attempt actually ran: a
-time-boxed incremental engagement in which the specification is refined as work proceeds. That
-fallback is workable, but the course's point then applies — the customer's guarantee is reduced to
-"an increment at a time", and the report must say so rather than claim a fixed specification that
-did not exist.
+If that route is not taken, the fallback is the model the previous attempt ran: a time-boxed
+incremental engagement in which the specification is refined as work proceeds. That fallback is
+workable, but the course's warning then applies — the customer's guarantee is reduced to "an increment
+at a time", and the report must say so rather than claim a fixed specification that did not exist.
 
-**Consequences that follow from the contract model.**
+**Consequences of the model.**
 
 - The delivery team cannot be held to behaviour that was never specified or accepted; the customer
-  cannot be held to accept behaviour it never saw evidenced.
-- A request outside CR-1 to CR-6 is a change, not an expectation (section 5).
-- The archived attempt is an **out-of-contract artefact**: it may be cited as process evidence and
-  as a worked example, but no requirement is satisfied by pointing at it.
-- The customer's answers become part of the baseline, so a late answer is a change and is measured
-  as M3 (requirements changed after first specification) in `process/03-metrics.md`.
+  cannot be held to accept behaviour that was never evidenced.
+- A request outside the frozen statement is a change, not an expectation (section 5).
+- The archived attempt is an **out-of-contract artefact**: it is reused at the abstraction level only
+  (knowledge, not code; journal entry 004), and no requirement is satisfied by pointing at it.
+- The customer's later answers and changes are measured as M3 (requirements changed after first
+  specification) in `process/03-metrics.md`; they are not silent edits to the frozen text.
 
-`[[CUSTOMER TO DECIDE: confirm the specification-based fixed-scope model above (with the open
+`[[CUSTOMER TO DECIDE: confirm the specification-based fixed-scope model above (with the eleven open
 decisions answered at signature), or choose the time-boxed incremental model for the remaining
 work]]`
 
@@ -100,42 +91,43 @@ work]]`
 
 The deliverable is a working system in `src/` (with `tests/`), specified by the artefacts in
 `process/00-charter.md` section 4 and accepted through the gate in section 4 of this contract. The
-archive of the previous attempt is not part of the deliverable.
+archived first attempt is **not** part of the deliverable; it is reused as design knowledge only.
 
-| Requirement (customer's words) | What delivery must make true and evidenced | Status at the time of writing |
+| Requirement (from the frozen statement) | What delivery must make true and evidenced | Status at the time of writing |
 |---|---|---|
-| **CR-1** Several ballot forms at a time | Several forms can exist; each is created, listed and opened under the administrator's control; a signed-in voter can see them. Acceptance evidence must show more than one form coexisting and being voted on independently. | **Not built.** No code, no `docs/01-requirements.md`, no specification yet. |
-| **CR-2** Each form has options; one is chosen | Each form presents its own options; one ballot records exactly one option; an option from another form cannot be recorded. Acceptance evidence must include a refusal of an invalid choice. | **Not built.** |
-| **CR-3** Every ballot is recorded | An accepted ballot is persisted and cannot be edited or deleted; the voter receives a receipt that confirms recording without revealing the choice; turns out in the published result. Acceptance evidence must include storage inspection and a receipt check. | **Not built.** |
-| **CR-4** Administrator login and form management | An administrator can sign in and create, read, update and delete forms (with the record-protecting limits the customer accepts); non-administrators cannot. Acceptance evidence must include both the allowed and the refused operations. | **Not built.** |
-| **CR-5** A live countdown | A form shows a live countdown that reflects the form's real state; what happens at zero is the customer's accepted decision (document 1, decision 2). Acceptance evidence must show the countdown changing and the zero behaviour. | **Not built.** |
-| **CR-6** One vote per user, verified by phone or similar | One ballot per voter per form, enforced by the system and not only by the screen; sign-in includes the phone-based second factor the customer accepts; refused attempts are visible for audit. Acceptance evidence must include a duplicate-vote refusal and a second-factor refusal. | **Not built.** |
+| **CR-1** Several ballot forms at a time | Several forms can exist; each is created, listed and opened under the administrator's control; a signed-in voter can see them. Evidence must show more than one form coexisting and being voted on independently. | **Not built** (0 lines of implementation). |
+| **CR-2** Each form has options; one is chosen | Each form presents its own options; one ballot records exactly one option; an option from another form cannot be recorded. Evidence must include a refusal of an invalid choice. | **Not built.** |
+| **CR-3** Every ballot is recorded | An accepted ballot is persisted and cannot be edited or deleted; the voter receives a receipt that confirms recording without revealing the choice; the tally shows the recorded ballots. Evidence must include storage inspection and a receipt check. | **Not built.** |
+| **CR-4** Administrator login and form management | An administrator can sign in and create, read, update and delete forms, within the record-protecting limits the customer accepts; non-administrators cannot. Evidence must include both allowed and refused operations. | **Not built.** |
+| **CR-5** A live countdown | A form shows a live countdown; the customer has additionally decided that the administrator may change it (CR-8) and that no balloting is possible at zero (CR-9). Evidence must show the countdown changing, the administrator changing it, and the zero behaviour. | **Not built.** |
+| **CR-6** One vote per user, verified by phone or similar | One ballot per voter per form, enforced by the system and not only by the screen; sign-in includes a phone-based second factor delivered through a documented SMS provider, with a test script for development and the paid API at release (CR-10). Evidence must include a duplicate-vote refusal and a second-factor refusal. | **Not built.** |
+| **CR-7** Interface simplicity | **Withdrawn by the customer.** Not a requirement; recorded so the withdrawal is visible. | Withdrawn. |
+| **CR-8** Administrator may change the countdown on the form | The administrator can change a form's countdown/window; the guard rules are to be recorded as acceptance criteria once the customer confirms the limits (document 1, decision 3). Evidence must show a permitted change and a refused change. | **Not built; depends on decision.** |
+| **CR-9** No voting at zero | At the countdown's zero the server refuses ballots; the client cannot present a stale button that still votes. Evidence must include a boundary test exactly at zero. | **Not built.** |
+| **CR-10** Phone verification with a documented provider and a test script | The team selects an SMS provider, follows its documentation, provides a test script that does not spend credit during development, and uses the paid API only at release. Evidence must include the provider contract and the test script, and a statement of what a real delivery still needs. | **Not built; the provider and cost are open (document 1, decision 11).** |
+| **CR-11** Live counting visible only to the administrator | Any live/running count is admin-only; no other role can read it while a form is live. Evidence must include an administrator read and a non-administrator refusal. | **Not built; the published-results rule is open (document 1, decision 2).** |
 
-**What this section deliberately does not do:** it does not name a design. It says *what must be
-true*, not how. The derived requirements (`FR-n`), use cases, two-option design decisions (`ADR-n`)
-and tests (`TST-n`) are the delivery team's job; the customer agrees the observable outcome and the
-evidence, not the implementation.
+**What this section deliberately does not do:** it does not name a design. It says what must be true,
+not how. The derived requirements (`FR-n`), use cases, design decisions (`ADR-n`) and tests (`TST-n`)
+are the delivery team's job; the customer agrees the observable outcome and the evidence.
 
 **Derived and supporting scope.** The specification may need requirements the customer did not state
-(single-vote enforcement, ballot confidentiality, administrator-only operations and so on). The
-design group derives them from CR-1 to CR-6 and records them as `FR-n`; the customer accepts any
-derived requirement that has a visible consequence (privacy, what the system will not do, cost) and
-may refuse the rest. Derived requirements that add customer-visible capability are a change under
-section 5.
+(single-vote enforcement, ballot confidentiality, administrator-only operations and so on). The design
+group derives them from the CRs and records them as `FR-n`; the customer accepts any derived
+requirement with a visible consequence (privacy, what the system will not do, cost) and may refuse the
+rest. Derived requirements that add customer-visible capability are a change under section 5.
 
 **Explicitly excluded unless a change is approved:**
 
-- CR-7 (interface simplicity) — withdrawn by the customer; not a requirement.
+- CR-7 (interface simplicity) — withdrawn by the customer.
 - No self-registration, no identity proofing, no form-level roll management.
-- No mobile-specific layout, no accessibility conformance claim, no usability study with real
-  voters.
+- No mobile-specific layout, no accessibility conformance claim, no usability study with real voters.
 - No tamper-evident audit trail, retention policy or export.
-- No cryptographic verifiability; no public bulletin board; a receipt proves recording, not
-  counting.
+- No cryptographic verifiability; no public bulletin board; a receipt proves recording, not counting.
 - No paper-ballot path, presiding-officer role or auditor role.
 - No account lifecycle (password change, reset, unlock, deletion, role change).
 - No multi-process or high-availability guarantee; no load or availability figure.
-- No migration of data from the archived attempt; no multi-tenancy; no localisation.
+- No reuse of archived code, schema or document text; no migration; no multi-tenancy; no localisation.
 - No operational hardening in the delivered code (TLS, rate limiting, monitoring, backups).
 
 ---
@@ -146,56 +138,57 @@ section 5.
 
 - **The Customer** accepts or rejects each round and the final delivery. The Customer is the only
   person who accepts under this contract.
-- **The Customer's technical assistant (`ca`)** prepares the customer-facing evidence summary, checks
-  claims against files, tests and commands, and reports what is not evidenced. It does not decide.
+- **The Customer's technical assistant (`ca`)** owns the requirements of record and the
+  customer-facing evidence summary; it checks claims against files, tests and commands and reports
+  what is not evidenced. It does not decide.
 - **The Project Manager (`pm`)** presents each round's artefacts and evidence and runs the gate. The
   Project Manager does not accept its own work.
 - **The Group Leader** gives the group's accept/reject verdict on each round report, on the evidence
   presented, and never deals with the Project Manager directly (`process/00-charter.md` section 3).
-  The round report and verdict travel through the Customer. The Group Leader's verdict is the
-  group's process gate; the Customer's acceptance is the contract gate. Neither substitutes for the
-  other.
+  The round report and verdict travel through the Customer. The Group Leader's verdict is the group's
+  process gate; the Customer's acceptance is the contract gate. Neither substitutes for the other.
 - **The other group members** perform the third-party review: they read the round cold and report
   findings to the Group Leader. Reviewers are people; agents prepare material for them and do not
   issue the review verdict.
 
 ### 4.2 What is accepted, and against what
 
-Each round is accepted or rejected as **one increment**, covering the artefacts the gate defines:
+Each round is accepted or rejected as **one increment**, covering the gate artefacts:
 
-1. the requirements of record (`docs/01-requirements.md`) — unchanged from the customer's words
-   unless a change is recorded;
-2. the specification, use cases and acceptance criteria derived from them;
-3. the design decision records, including the alternatives considered for architecturally
-   significant decisions;
-4. the working build in `src/` and its automated tests in `tests/`;
-5. the UX design with its stated conformance evidence;
+1. `docs/01-requirements.md` — the requirements of record, unchanged from the frozen statement
+   except for recorded changes;
+2. the specification and use cases derived from them, each requirement traced to a use case and an
+   acceptance criterion;
+3. the design decision records, each with alternatives, trade-off, accepted risk and a checkable
+   reversal condition (charter section 8, amended);
+4. the UX design with its stated conformance evidence;
+5. the working build in `src/` and its automated tests in `tests/`;
 6. the module and interface documentation;
 7. the round report to the Group Leader;
-8. the metrics that the round must report (`process/03-metrics.md`), in particular:
+8. the round's measurements from the fixed plan (`process/03-metrics.md`), in particular:
    - **M9** contradictions between documents and code = 0 for the round;
    - **M10** unresolved placeholders = 0;
-   - **M13** acceptance criteria with no test, listed explicitly (not hidden in a percentage);
+   - **M13** acceptance criteria with no test, listed explicitly (never hidden in a percentage);
    - **M4** requirements traced to a test, reported as a count;
    - **M1** and **M2** as recorded in `docs/01-requirements.md`.
 
-**The evidence rule.** Every acceptance criterion claimed for the round must name a test, a
-screenshot that shows the claimed state, or a recorded command transcript. Numbers are quoted only
-from a command run in that round, with the command recorded beside them. A round cannot be accepted
-on a report alone; "the tests pass" is not evidence that a requirement is met, only that named tests
-passed. A screenshot that does not show the state it is named for is not evidence — the archive of
-the previous attempt demonstrates exactly how that failure looks (`process/02-lessons-from-attempt-1.md`).
+**The evidence rule.** Every acceptance criterion claimed for the round must name a test, a screenshot
+that shows the claimed state, or a recorded command transcript. Numbers are quoted only from a command
+run in that round, with the command recorded beside them. A round cannot be accepted on a report
+alone; "the tests pass" is not evidence that a requirement is met, only that named tests passed. A
+screenshot that does not show the state it is named for is not evidence — the archive of the previous
+attempt demonstrates exactly how that failure looks (`process/02-lessons-from-attempt-1.md`).
 
-**The honesty rule.** A requirement with no test is listed under "not evidenced" rather than
-omitted. A claim that cannot be traced to a file, a test or a command is a finding, and the delivered
-document must correct it before acceptance.
+**The honesty rule.** A requirement with no test is listed under "not evidenced", not omitted. A
+claim that cannot be traced to a file, a test or a command is a finding, and the delivered document
+must correct it before acceptance.
 
 ### 4.3 Outcomes
 
 | Outcome | When it applies | Effect |
 |---|---|---|
-| **ACCEPTED** | Every claimed item is evidenced; every must-have behaviour in the round is delivered; gate artifacts pass; M9 and M10 are zero; no open customer decision was silently defaulted. | The increment joins the delivered baseline. The next round may start. |
-| **ACCEPTED WITH RECORDED DEFECTS** | The increment works but named non-breaking defects or evidence gaps remain. | The increment enters the baseline; the defects are listed with an owner and a target round, and become acceptance items later. |
+| **ACCEPTED** | Every claimed item is evidenced; every must-have behaviour in the round is delivered; gate artefacts pass; M9 and M10 are zero; no open customer decision was silently defaulted. | The increment joins the delivered baseline. The next round may start. |
+| **ACCEPTED WITH RECORDED DEFECTS** | The increment works but named non-breaking defects or evidence gaps remain. | The increment enters the baseline; the defects are listed with an owner and a target round and become acceptance items later. |
 | **REJECTED** | A must-have behaviour fails; a claimed behaviour is not true of the code; evidence is missing or false; the gate fails; or the round report misstates the state of the system. | Reasons return to the **design group** (not directly to the developers) and the work returns as a new increment. A rejected increment is not delivered. |
 
 The customer may accept a round conditionally on a customer decision, and the condition is recorded
@@ -210,15 +203,15 @@ part of the delivered baseline.
   customer-owned record `[[CUSTOMER TO DECIDE: where verdicts are recorded]]`, using ACCEPTED,
   ACCEPTED WITH RECORDED DEFECTS or REJECTED, with reasons.
 - A rejection states, for each reason, what would make the item acceptable.
-- The round report is the artefact the Group Leader receives; the Customer forwards it and relays
-  the verdict and third-party review findings to the delivery team.
+- The round report is the artefact the Group Leader receives; the Customer forwards it and relays the
+  verdict and third-party review findings to the delivery team.
 
 ### 4.5 Final acceptance
 
 Final acceptance requires all of:
 
-1. CR-1 to CR-6 delivered and evidenced to the standard in section 4.2, or a recorded customer
-   waiver;
+1. every requirement of record delivered and evidenced to the standard in section 4.2, or a recorded
+   customer waiver;
 2. every open decision in section 8 answered, or explicitly accepted as a default by the Customer at
    signature;
 3. the known limitations in section 7 acknowledged in the Customer's verdict;
@@ -241,18 +234,18 @@ final sign-off is a failure of the engagement, not a change.
 
 A change is any:
 
-- addition, removal or alteration of a CR-n or of a scope item in section 3;
-- alteration of an accepted open-point settlement (including turning a team default into different
-  behaviour);
+- addition, removal or alteration of a CR, including any change to the frozen statement's meaning
+  (the frozen file itself is never edited; the change is recorded in the journal and applied in
+  `docs/01-requirements.md`);
+- alteration of an accepted open-point settlement;
 - addition or alteration of a customer-visible derived requirement;
 - alteration of an acceptance criterion or of the evidence standard;
 - addition of an external dependency (for example a real SMS provider account).
 
-**Not a change:** internal implementation detail that does not alter observable behaviour; a fix
-that makes the built system match the specification or this contract; an evidence repair (for
-example regenerating a screenshot that does not show the claimed state). The Project Manager
-decides those and records them; they are counted as defects/rework (M6, M8), not as requirements
-changes.
+**Not a change:** internal implementation detail that does not alter observable behaviour; a fix that
+makes the built system match the specification or this contract; an evidence repair (for example
+regenerating a screenshot that does not show the claimed state). The Project Manager decides those
+and records them; they are counted as defects/rework (M6, M8), not as requirements changes.
 
 ### 5.2 How a change is proposed
 
@@ -271,9 +264,9 @@ There is no money in this contract. The Project Manager must state the cost of a
 - the evidence that must be produced or re-produced;
 - the schedule risk against the 8 December 2026 deadline.
 
-The assessment is due within `[[CHANGE ASSESSMENT WINDOW]]`. If the change endangers the deadline,
-the customer's options are stated plainly: accept the schedule risk, defer the change to after
-submission (recorded as future work), or narrow another in-scope item to make room.
+The assessment is due within `[[CHANGE ASSESSMENT WINDOW]]`. If the change endangers the deadline, the
+customer's options are stated plainly: accept the schedule risk, defer the change to after submission
+(recorded as future work), or narrow another in-scope item to make room.
 
 ### 5.4 How it is decided and recorded
 
@@ -288,8 +281,8 @@ specification) counts it.
 If the customer does not answer an open decision by `[[CUSTOMER DECISION DEADLINE]]`, the recorded
 team default continues and is carried as an **assumption** in the round evidence pack. Work already
 accepted under that default stands; the customer may overturn it later only through this change
-procedure. Silence is not acceptance, and it is not a way to stop delivery: the team continues on
-the recorded default rather than inventing a new behaviour.
+procedure. Silence is not acceptance, and it is not a way to stop delivery: the team continues on the
+recorded default rather than inventing a new behaviour.
 
 ### 5.6 No retroactive changes
 
@@ -305,16 +298,16 @@ acceptance criteria that applied when it was delivered.
 
 | # | Deliverable | When | Evidence or format |
 |---|---|---|---|
-| 1 | The requirements of record, restated testably | Before design starts | `docs/01-requirements.md`; owned by `ca` with the customer's approval |
+| 1 | The requirements of record, restated testably | Before design starts | `docs/01-requirements.md`; owned by `ca`, approved by the customer |
 | 2 | Specification and use cases | Before implementation | `docs/02-…`; every requirement traced to a use case and acceptance criterion |
-| 3 | Two-option design records for architecturally significant decisions | Before implementation of that decision | `decisions/ADR-n.md`; two options, a named quality attribute, and what would make the other option win |
-| 4 | The working build and its tests | Each round | `src/`, `tests/`; server/client test suites passing by recorded command |
+| 3 | Design decision records | Before implementation of each decision | `decisions/ADR-n.md`; **one** option plus mandatory alternatives, trade-off, accepted risk and a checkable reversal condition (charter section 8, amended) |
+| 4 | The working build and its tests | Each round | `src/`, `tests/`; server and client test suites passing by recorded command |
 | 5 | Browser evidence for client behaviours | Each round with client changes | Screenshots that show the claimed state, produced by a script that asserts the effect happened |
-| 6 | Module and interface documentation, UX design with stated conformance evidence | Each round as it changes | `docs/` |
+| 6 | Module and interface documentation; UX design with stated conformance evidence | Each round as it changes | `docs/` |
 | 7 | The round report to the Group Leader | `[[ROUND REPORT WINDOW]]` after each round | What works, what changed, what does not work, verified numbers, decisions needed, review findings |
-| 8 | The metrics required by the fixed measurement plan | Each round and at the gate | `process/03-metrics.md`; aggregation in `logs/pm/round-NN.md` |
+| 8 | The round's measurements | Each round and at the gate | Fixed plan `process/03-metrics.md`; aggregation in `logs/pm/round-NN.md` |
 | 9 | The report, presentation and logbook material | By the course deadline | `BRIEF.md` deliverables; English only; no unresolved placeholders |
-| 10 | Run instructions for the delivered system | Before final acceptance | A README that describes the delivered system, not the archived prototype |
+| 10 | Run instructions for the delivered system | Before final acceptance | A README that describes the delivered system, not the archived attempt |
 | 11 | Honest statement of limitations, evidence gaps and undecided points | Every round and in the final acceptance pack | Mirrors sections 7 and 8 of this document |
 | 12 | Response to a rejection or recorded defect | `[[DEFECT RESPONSE WINDOW]]` | A new increment with the reason addressed or the evidence supplied |
 | 13 | No invented facts | Always | Every claim cites a file, a test or a command (`process/00-charter.md` section 6) |
@@ -323,7 +316,7 @@ acceptance criteria that applied when it was delivered.
 
 | # | Item | When | Notes |
 |---|---|---|---|
-| 1 | The requirements in writing | Done — frozen in the archive's requirement record; to be re-recorded verbatim in `docs/01-requirements.md` | The requirements are the input to both measurement conditions (`process/03-metrics.md`) and must not differ |
+| 1 | The requirements statement | Done — frozen in `docs/00-customer-statement.md` | The same text is the input to both measurement conditions |
 | 2 | Decisions on the open points in section 8 | `[[CUSTOMER DECISION DEADLINE]]` | Unanswered points continue on the recorded default |
 | 3 | An acceptance verdict for each round | `[[ACCEPTANCE WINDOW]]` after the evidence pack | ACCEPTED / ACCEPTED WITH RECORDED DEFECTS / REJECTED, with reasons |
 | 4 | Final sign-off of the whole delivery | Before 8 December 2026, 23:59 | Section 4.5 gate |
@@ -346,49 +339,46 @@ acceptance criteria that applied when it was delivered.
 
 ## 7. Known limitations carried as accepted risk
 
-These are the limitations the archived attempt demonstrated and the process risks the new process
-must avoid. They are listed here so the customer sees them before they are repeated: **they are
-carried risks, not accepted limitations of the new build.** Each row states what the customer must
-decide when the new design reaches that point.
+These are the limitations the archived attempt demonstrated and the process risks the new process must
+avoid. They are **carried risks, not accepted limitations of the new build**: each row states what the
+customer must decide when the design reaches that point.
 
 | # | Risk demonstrated by the archive | Plain consequence if repeated | Status for the new build |
 |---|---|---|---|
 | 1 | Deterministic per-form voter fingerprint under one application key | Whoever holds the key **and** the database can link a ballot to a voter. | `[[CUSTOMER TO DECIDE: accept, or require a random per-ballot fingerprint and a code-level duplicate guard]]` |
-| 2 | Simulated phone delivery (mock transport; the code was shown on screen) | The demo proves the flow, not the phone; a real deployment needs a provider account and credit `[[SMS COST]]`. | `[[CUSTOMER TO DECIDE: accept demo evidence, or require a real-delivery test]]` |
+| 2 | No real phone delivery exercised; development used a mock | The flow is proven, the phone is not. The customer has directed a documented provider and a test script (CR-10), but which provider and who pays `[[SMS COST]]` are open, and the first real delivery is untested. | `[[CUSTOMER TO DECIDE: provider and payer; real-delivery test before acceptance, or accept test-mode evidence]]` |
 | 3 | Entitlement per account rather than per person; no identity proofing | One person with two phone numbers can hold two accounts and vote twice. | `[[CUSTOMER TO DECIDE: accept, or add identity proofing and roll management]]` |
 | 4 | Permanent account lock; no password change or reset | Five wrong passwords lock an account permanently, and anyone who knows the username can do it; there is no recovery route. | `[[CUSTOMER TO DECIDE: accept, or require an account lifecycle]]` |
 | 5 | Audit trail append-only by software convention only | Anyone with write access to the database can alter history; window changes recorded only the field name; a refusal logged after a crash could be lost. | `[[CUSTOMER TO DECIDE: accept, or require tamper-evident records and old/new values]]` |
-| 6 | Single process, one writer; no load or availability evidence | No throughput or availability figure can be claimed; a multi-process deployment is untested. | Carried risk; customer should be told when deployment shape is discussed |
+| 6 | Single process, one writer; no load or availability evidence | No throughput or availability figure can be claimed; a multi-process deployment is untested. | Carried risk; customer to be told when deployment shape is discussed |
 | 7 | No cryptographic verifiability; receipt proves recording, not counting | Trust is placed in the server and the key holder; a voter cannot verify the tally. | `[[CUSTOMER TO DECIDE: accept, or extend scope with a verifiable tally]]` |
-| 8 | Partial test evidence in the archive (6 of 21 requirements fully covered; client untested by automation) | Acceptance must rest on named evidence, not on "the tests pass"; some criteria will be accepted on screenshots rather than tests. | Carried risk; M13 at each gate makes the gap visible |
-| 9 | No mobile-specific layout; accessibility non-conformance admitted in the archive; no usability testing | The interface may be unusable on a phone and unproven with assistive technology. | `[[CUSTOMER TO DECIDE: accept, or add a mobile/accessibility requirement]]` |
-| 10 | No self-registration and API-only account creation in the archive | A non-technical administrator may have no screen for creating voters. | `[[CUSTOMER TO DECIDE: confirm how accounts are created and managed]]` |
-| 11 | No operational hardening in the archive (no TLS, rate limiting, monitoring, backups) | One compromise or bad deployment can affect a ballot's integrity. | Carried risk; deployment is outside the delivered code |
-| 12 | **Process risks** (these caused the restart): retrospective round reports; screenshots that did not show the claimed action; the Project Manager writing most of the code; documentation drift | The process evidence would be worthless and the paper's comparison invalid. | Mitigated by the charter: journal entries written as work happens, prompts and logs committed, evidence must assert the effect, gate checks M9/M10, tests must be falsifiable |
+| 8 | Partial test evidence in the archive (6 of 21 requirements fully covered; client untested by automation) | Acceptance rests on named evidence; some criteria may be accepted on screenshots rather than tests. | Carried risk; M13 at each gate makes the gap visible |
+| 9 | No mobile-specific layout; accessibility non-conformance admitted; no usability testing | The interface may be unusable on a phone and unproven with assistive technology. | `[[CUSTOMER TO DECIDE: accept, or add a mobile/accessibility requirement]]` |
+| 10 | No self-registration and API-only account creation | A non-technical administrator may have no screen for creating voters. | `[[CUSTOMER TO DECIDE: confirm how accounts are created and managed]]` |
+| 11 | No operational hardening (no TLS, rate limiting, monitoring, backups) | One compromise or bad deployment can affect a ballot's integrity. | Carried risk; deployment is outside the delivered code |
+| 12 | **Process risks** (the reason for the restart): retrospective round reports; screenshots that did not show the claimed action; the Project Manager writing most of the code; documentation drift | The process evidence would be worthless and the paper's comparison invalid. | Mitigated by the charter: journal entries written as the work happens, prompts and logs committed, evidence must assert the effect, gate checks M9/M10, tests must be falsifiable |
 
 ---
 
 ## 8. Open decisions that block a clean signature
 
-If a row is not answered by `[[CUSTOMER DECISION DEADLINE]]`, the "default if unanswered" applies
-and is carried as an assumption. Signing this contract means accepting that mechanism; it does not
-mean the underlying trade-off was explained (document 1 does that).
+These are the eleven team defaults in document 1 section 3. If a row is not answered by
+`[[CUSTOMER DECISION DEADLINE]]`, its default applies and is carried as an assumption. The five
+batch-2 decisions are **not** in this list: they are already the customer's (document 1 section 2).
 
 | # | Decision (full wording in document 1, section 9) | Default if unanswered | Why it matters |
 |---|---|---|---|
-| 1 | Accept deterministic voter fingerprints, or require a random per-ballot fingerprint | Deterministic fingerprints | Ballot secrecy against the key holder; strength of the duplicate guard |
-| 2 | Confirm the two-phase countdown and refusal at the closing instant | Current archive behaviour | The customer asked for a countdown but never said what it counts to |
-| 3 | Confirm administrator-only live counts and closed-only results | Current archive behaviour | A partial count is an influence channel while voting is open |
-| 4 | Confirm the live-window editing rules and audit content | Current archive behaviour | Earlier ballots could be cast under a different window than the one in the record |
-| 5 | Confirm "administrator login" may be a role on the shared sign-in | Shared sign-in with role | The customer's words could mean a separate login |
-| 6 | Confirm the record-protecting limits on forms and options | Current archive behaviour | Deletion and late edits could destroy the record of a vote |
-| 7 | Confirm how accounts are created and whether administration must be possible in the client | Administrator-only, API-only in the archive | A non-technical administrator may have no screen for account creation |
-| 8 | Accept entitlement per account per form, or extend scope | Per account per form | One person could vote twice with two phones |
-| 9 | Accept simulated phone delivery, and who owns the provider account and cost | Mock delivery for the demo; production unspecified | The demo proves the flow, not the phone |
-| 10 | Accept permanent lockout with no unlock, or require an account lifecycle | Lockout continues | A voter can be locked out by anyone who knows the username |
-| 11 | Accept the audit trail's software-level limit, or require stronger evidence | Current archive behaviour | Disputes cannot be settled against a tamper-proof record |
-| 12 | Confirm the out-of-scope list in section 3, adding or removing items | Documented boundaries | The boundaries must be known, not assumed |
-| 13 | Confirm the contract model in section 2 | Specification-based fixed scope if the open decisions are answered at signature; otherwise time-boxed incremental | A fixed contract requires the open points to be closed before design |
+| 1 | What the countdown counts to | Two-phase countdown (to opening, then closing) | The customer decided a countdown exists and zero stops voting, but not its shape |
+| 2 | Whether published results are closed-only | Closed-only for every role | CR-11 settles live counts; the published tally is unstated |
+| 3 | Limits on changing a live form's countdown/window | Refuse changes that would stop voting; audit field name only | Earlier ballots could be cast under a different window than the record shows |
+| 4 | "Administrator login" as a role on the shared sign-in | Shared sign-in with role | The customer's words could mean a separate login |
+| 5 | Record-protecting limits on forms and options | Delete refused with ballots; closed form frozen; options freeze at opening; at least two options to open | Deletion and late edits could destroy the record of a vote |
+| 6 | How accounts are created; client versus API | Administrator-only, API-only | A non-technical administrator may have no screen for account creation |
+| 7 | Entitlement per account or per person | Per account per form | One person could vote twice with two phones |
+| 8 | Deterministic voter fingerprints or random per-ballot | Deterministic fingerprints | Ballot secrecy against the key holder; strength of the duplicate guard |
+| 9 | Audit trail strength | Software-level append-only | Disputes cannot be settled against a tamper-proof record |
+| 10 | Permanent lockout or account lifecycle | Lockout continues | A voter can be locked out by anyone who knows the username |
+| 11 | SMS provider and payer; out-of-scope boundaries | Provider unspecified; recorded boundaries | The customer decided the approach (CR-10) but not the cost or the boundaries |
 
 ---
 
@@ -405,10 +395,10 @@ over:
 - a list of every requirement in section 3 that is incomplete, with its last known evidence state.
 
 The last **accepted** increment stands. Work not accepted is not delivered. The report and
-presentation must not claim undelivered capability (`BRIEF.md`); incomplete items are recorded as
-not delivered or as future work. The group remains responsible for the course's submission
-obligations; a stopped delivery team does not remove the students' obligation to submit what exists,
-honestly described. Ownership of the repository and the produced materials after termination is
+presentation must not claim undelivered capability (`BRIEF.md`); incomplete items are recorded as not
+delivered or as future work. The group remains responsible for the course's submission obligations; a
+stopped delivery team does not remove the students' obligation to submit what exists, honestly
+described. Ownership of the repository and the produced materials after termination is
 `[[CUSTOMER TO DECIDE]]`.
 
 **Precedent.** The previous attempt was stopped in exactly this way: the working tree was archived as
@@ -420,17 +410,17 @@ inspect what was delivered and what was not.
 
 Delivery continues on the defaults in section 8. Decisions are recorded as assumptions; the team may
 not claim the customer accepted anything it never answered. When the silence reaches
-`[[CUSTOMER DECISION DEADLINE]]`, the assumptions become the baseline and can be changed only
-through section 5. Schedule risk caused by unanswered decisions is reported by the Project Manager
-and is shared, not borne by the team alone.
+`[[CUSTOMER DECISION DEADLINE]]`, the assumptions become the baseline and can be changed only through
+section 5. Schedule risk caused by unanswered decisions is reported by the Project Manager and is
+shared, not borne by the team alone.
 
 ### 9.3 If the deadline cannot be met
 
-The Project Manager reports the risk at the earliest round, not at the end. The Customer then
-chooses between narrowing scope through section 5, submitting an honest incomplete delivery
-(recorded in the report), or stopping the engagement under 9.1. The course rules are fixed:
-submission due 8 December 2026, 23:59, one file, multiple submission not allowed, Turnitin enabled
-(`BRIEF.md`). This contract cannot extend those rules.
+The Project Manager reports the risk at the earliest round, not at the end. The Customer then chooses
+between narrowing scope through section 5, submitting an honest incomplete delivery (recorded in the
+report), or stopping the engagement under 9.1. The course rules are fixed: submission due 8 December
+2026, 23:59, one file, multiple submission not allowed, Turnitin enabled (`BRIEF.md`). This contract
+cannot extend those rules.
 
 ### 9.4 Effect of termination
 
@@ -459,17 +449,18 @@ This contract takes effect when the Customer signs it. Until then the project fo
 
 ## Appendix A — Scope baseline
 
-**A.1 Functional scope ceiling.** CR-1 to CR-6, as recorded verbatim in `docs/01-requirements.md`
-once written. Nothing else is promised.
+**A.1 Functional scope ceiling.** The frozen customer statement `docs/00-customer-statement.md`:
+CR-1 to CR-6 and CR-8 to CR-11 (CR-7 withdrawn). Nothing else is promised.
 
-**A.2 Recorded settlements.** The 13 open points in document 1 section 3. One is settled by a
-customer decision (CR-7 withdrawn); twelve are team defaults until the customer decides otherwise.
-They are part of the baseline only to the extent the customer accepts them in section 8.
+**A.2 Recorded settlements.** The 16 open points in document 1: 5 settled by the customer's batch-2
+decisions (CR-7 to CR-11) and 11 team defaults. The defaults are part of the baseline only to the
+extent the customer accepts them in section 8.
 
 **A.3 Excluded scope.** Section 3.
 
-**A.4 Out-of-contract artefact.** The archived attempt (`attempt-1-baseline`): usable as process
-evidence and as a worked example, not as a delivered system.
+**A.4 Out-of-contract artefact.** The archived attempt (`attempt-1-baseline`): reusable as design
+knowledge only (journal entry 004); not a delivered system, and no code, schema or document text is
+reused.
 
 ## Appendix B — Evidence register
 
@@ -486,11 +477,14 @@ in that round; metrics M9, M10, M13 and M4 are the gate checks.
 
 ## Appendix C — Records incorporated
 
-- `process/00-charter.md` — process, roles, artefact gate, traceability, Definition of Done.
-- `process/01-journal.md` — append-only decisions, including the restart (entry 000).
+- `docs/00-customer-statement.md` — the frozen requirement input (both batches; hash in the pm log).
+- `process/00-charter.md` — process, roles, artefact gate, traceability, Definition of Done; section 8
+  amended to single-option design with mandatory alternatives and a reversal condition.
+- `process/01-journal.md` — append-only decisions, including the restart (entry 000) and the
+  single-option / abstraction-level-reuse / frozen-input decisions (entry 004).
 - `process/02-lessons-from-attempt-1.md` — what the archive supports and what it does not.
 - `process/03-metrics.md` — the fixed measurement plan (M1–M13, D1–D6).
 - `process/04-control-experiment.md` — the frozen input for the comparison condition.
-- `attempt-1-baseline` (git tag) — the archived first attempt: `final_project/rounds/round-01.md`
-  for the customer's requirements, and the code, tests, documents and screenshots cited above.
+- `attempt-1-baseline` (git tag) — the archived first attempt; used as design knowledge and evidence
+  in document 1 only.
 - `BRIEF.md` — the course's submission rules (deadline, one file, no multiple submission).
