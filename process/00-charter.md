@@ -80,7 +80,7 @@ Each round produces these, in this order. An artefact that does not exist is not
 | A1 | Requirements (`docs/01-requirements.md`) | customer, formalised by `ca` | every requirement testable; no solution pre-defined |
 | A2 | Specification + use cases (`docs/02-…`) | `dg-req` | every requirement traces to a use case and an acceptance criterion |
 | A3 | Design + alternatives (`docs/03-…`, `decisions/`) | `dg-design` | at least one decision recorded with **two** options and a named trade-off |
-| A4 | UX design (`docs/04-ux.md`) | `dg-ux` | states conformance against a named standard, with computed evidence |
+| A4 | UX design (`docs/04-ux.md`) | `dg-ux` | **measures** against a named standard and reports what it does and does not meet, with computed evidence; **no conformance claim** is made without evidence (journal entry 006, answer 6) |
 | A5 | Implementation (`src/`) | `dv-impl` | builds; no untested entry point added |
 | A6 | Tests (`tests/`) | `dv-verify` | every acceptance criterion has a test, or is recorded as untested |
 | A7 | Module and interface docs (`docs/05-…`) | `dv-impl` | every module has purpose, rationale, implementation, interface |

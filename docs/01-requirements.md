@@ -38,7 +38,21 @@ The Customer is a member of the student group and is not a software engineer. Th
 
 **What this document is not.** It is not a design and it is not a plan. It names no technology: a requirement says what must be true, never how to make it true. Where a choice is left to the delivery team, it is marked as a design matter, not as an open question.
 
-**If this document and the frozen statement or a journal record ever disagree**, the frozen statement and the journal govern: this document would be wrong.
+**Precedence.** These documents do not rank against one another; they govern different questions, and
+an apparent disagreement is a defect to fix rather than a rule to apply:
+
+- **what the Customer asked for** is governed by the frozen statement (`docs/00-customer-statement.md`),
+  which is evidence and is never edited;
+- **what counts as done** is governed by the requirements of record (`docs/01-requirements.md`), which
+  express the frozen statement together with every Customer decision recorded in the journal;
+- **how work is accepted, changed and bounded** is governed by the contract
+  (`contract/02-contract-terms.md`);
+- **the report and the round reports** are records, never sources of obligation: a report claim that is
+  not true of the code is a defect to correct, not a promise to keep.
+
+If two of these appear to conflict, the conflict is recorded in `process/01-journal.md` and resolved at a
+gate. No document silently overrides another, and none of them outranks the Customer's own words about
+what was asked for.
 
 ---
 

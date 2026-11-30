@@ -267,4 +267,15 @@ and the group's own facts remain the humans' to execute.
 
 **Not done / blocked.** None. The requirements and the contract are final; the design group can start.
 
+**Correction, same session.** The line counts in entries 004 and 005 were taken with
+`(Get-Content $f | Measure-Object -Line).Lines`, which counts **non-blank** lines only. Total lines,
+counted from the raw text, are: `docs/01-requirements.md` 343 (202 non-blank), `docs/00-glossary.md`
+112 (93), `contract/01-specification-negotiation.md` 286 (230), `contract/02-contract-terms.md` 544
+(437). The word counts and byte sizes in entry 005 stand (6,647 / 3,816 / 3,860 / 7,236 words;
+39,889 / 22,958 / 23,732 / 45,476 bytes). Also noted, outside my artefacts: `BRIEF.md` was restored
+this session (untracked) and still carries 5 group-fact placeholder tokens — group number, member
+number, member names, group leader and video URL. Those are the Customer's facts to supply, as the
+file itself says and `contract/02` §6.2 item 6 records; they are outside `contract/` and `docs/`, both
+of which contain zero placeholder tokens.
+
 

@@ -35,11 +35,21 @@
 | **evidence** | A named test from `tests/`, a screenshot that shows the claimed state, or a recorded command transcript. A claim without evidence is a finding, not a fact. |
 | **gate** | The per-artefact pass/fail check in `process/00-charter.md` section 4. |
 
-**Precedence if documents disagree:** (1) this contract; (2) the frozen customer statement
-(`docs/00-customer-statement.md`); (3) decisions recorded in `process/01-journal.md`; (4) the
-requirements of record (`docs/01-requirements.md`) and the specification; (5) round reports and the
-report chapters. The report is a record, not a source of obligations; a report claim that is not true
-of the code is a defect to correct, never a promise to keep.
+**Precedence.** These documents do not rank against one another; they govern different questions, and
+an apparent disagreement is a defect to fix rather than a rule to apply:
+
+- **what the Customer asked for** is governed by the frozen statement (`docs/00-customer-statement.md`),
+  which is evidence and is never edited;
+- **what counts as done** is governed by the requirements of record (`docs/01-requirements.md`), which
+  express the frozen statement together with every Customer decision recorded in the journal;
+- **how work is accepted, changed and bounded** is governed by the contract
+  (`contract/02-contract-terms.md`);
+- **the report and the round reports** are records, never sources of obligation: a report claim that is
+  not true of the code is a defect to correct, not a promise to keep.
+
+If two of these appear to conflict, the conflict is recorded in `process/01-journal.md` and resolved at a
+gate. No document silently overrides another, and none of them outranks the Customer's own words about
+what was asked for.
 
 ---
 

@@ -29,7 +29,7 @@ afterwards.
 | M2 | Requirements with at least one acceptance criterion | count | `ca` | testability of the input |
 | M3 | Requirements changed after first specification | count + which | `pm` | how much the input moved |
 | M4 | Requirements traced to a test | count | `dv-verify` | traceability, the central SE claim |
-| M5 | Design decisions recorded, with alternatives | count | `dg-design` | whether the two-option rule was applied |
+| M5 | Design decisions recorded with a rejected alternative and a checkable reversal condition | count | `dg-design` | whether the amended single-option rule (charter §8) was actually applied |
 | M6 | Defects found, by **phase found** | count per phase | whoever finds it | the shift-left claim |
 | M7 | Defects found, by **agent that found it** | count per agent | whoever finds it | division of labour |
 | M8 | Rework events (an artefact returned to an earlier phase) | count + cause | `pm` | cost of getting it wrong |

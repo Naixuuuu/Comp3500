@@ -252,3 +252,43 @@ customer. That is not generosity; it is the only way a 24-hour customer window i
 cannot ask the customer to answer in a day while taking three days to present the evidence.
 
 **Measured impact.** None yet on M3: this is a contract term being settled, not a requirement changing.
+
+---
+
+## 008 — 30 November 2026 — contract final, and three cross-document contradictions closed
+
+**Context.** The requirements and contract are final: zero placeholders in `contract/` and `docs/`, the
+contract model settled, every procedural window filled. The requirements agent reported three
+contradictions between documents rather than editing through them — the right behaviour, and the reason
+they are recorded here.
+
+**FIXED — F-8, the charter contradicted a frozen decision.** Charter §4 still required the UX gate item
+to "state conformance against a named standard". Journal entry 006 decided the opposite: accessibility is
+excluded as a **claim**, not as a **measurement**. The charter now requires the UX design to *measure*
+and report what it does and does not meet, and forbids a conformance claim without evidence.
+
+**FIXED — F-9, a stale metric description.** M5 still described the withdrawn two-option rule. It now
+measures whether the amended single-option rule was applied: a rejected alternative plus a checkable
+reversal condition.
+
+**FIXED — F-10, a real conflict of precedence.** The contract ranked itself above the customer's frozen
+statement; the requirements document said the statement and the journal govern. Both were wrong in the
+same way: they tried to order documents linearly.
+
+The resolution is not a ranking but a **split of authority by subject**:
+
+| Question | Governed by |
+|---|---|
+| what the Customer asked for | the frozen statement — evidence, never edited |
+| what counts as done | the requirements of record, which express the statement plus every journaled decision |
+| how work is accepted, changed and bounded | the contract |
+| what the documents say happened | the reports — records, never sources of obligation |
+
+**The identical paragraph is now in both documents**, so they cannot drift apart again. If they
+disagree in future, the disagreement is a defect recorded in the journal and resolved at a gate — not a
+rule to apply.
+
+**Why this matters more than it looks.** A contract that outranks the customer's own words would let the
+delivery team satisfy the letter of an agreement while missing what was asked for. That is precisely the
+failure the archived attempt displayed: work that answered questions nobody had asked, justified after
+the fact by a gap analysis.
