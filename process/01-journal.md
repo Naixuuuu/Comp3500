@@ -870,3 +870,36 @@ sentence with a filename.**
 
 **M3 stays 2.** Implementation changes no requirement, and if it needs to, that is a finding to report rather than a
 change to make.
+
+---
+
+## 023 — 1 December 2026 — dv-impl stopped part-way; the work was recovered, not restarted
+
+**What happened.** `dv-impl` stopped after installing Express and writing the three pure domain modules. Nothing was
+corrupt and nothing was half-written — it simply stopped. `dv-verify` was further along and had **committed** `TST-38`
+Check A with its structural checker, its failing self-tests and the negative-run recorder.
+
+**DECISION — the partial work is kept and committed, and the agent continues from it rather than restarting.** A
+restart would discard three well-made modules for no reason, and worse, it would be a decision made out of discomfort
+rather than evidence. The modules are sound: `phase.js` is the one definition of the phase and reads no clock,
+`refusals.js` owns the minting capability with a closed sixteen-code vocabulary, and `masked-phone.js` exports a value
+that only its own factory can build and that cannot be converted back. Each cites the requirement and the decision
+record it implements.
+
+**DECISION — the remaining work is split into two messages.** The first asks for the bottom half only: persistence,
+ports and adapters, identity. The second will ask for services, views, the edge and the composition root. A smaller
+unit is easier to finish and easier to verify; the failure mode of an unbounded "build the server" instruction is
+exactly the one that just occurred.
+
+**A defect in the working tree that had to be fixed before committing anything.** `npm install` had produced
+`node_modules/` — roughly eight hundred files — and nothing excluded it. A `.gitignore` now excludes the vendor
+directory, the store file and `data/`. The lock file is committed and the vendor directory is not: that is what the
+lock file is for, and a repository that commits its dependencies cannot be read by the person trying to see what was
+actually written.
+
+**One thing worth recording about the timing.** The failure arrived with a closing message that was a plan — "building
+bottom-up now: domain → persistence → …" — which is the least useful possible last message, because it describes
+intent rather than state. The recovery did not depend on it: the working tree, the git log and the files themselves
+said what they were. **A summary of intent is not evidence; the tree is.**
+
+**M3 stays 2.**
