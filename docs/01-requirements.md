@@ -3,46 +3,50 @@
 | | |
 |---|---|
 | Document | A1 — the requirements of record |
-| Version | 2 — the Customer's four answers from the journal (entry 005) are folded in |
+| Version | 3 — the eleven Customer decisions from `process/01-journal.md` entries 005 and 006 are folded in |
+| Status | **FROZEN.** These are the requirements of record. A later change is made only by a change request under the contract's change procedure (`contract/02-contract-terms.md` §5) and is counted in M3. **M3 currently = 0**: all eleven decisions were made before the specification exists. |
 | Prepared by | `ca`, the Customer's Technical Assistant, on the Customer's side. The requirements are the Customer's; this document formalises them and decides none of them except the one the Customer delegated. |
-| Prepared for | The Customer (to read and confirm before freezing) and the delivery team (to work from) |
-| Status | **For the Customer to read and confirm. Not frozen until the Customer agrees.** |
-| Source | `docs/00-customer-statement.md` — **FROZEN**, both batches, verbatim — and the Customer's decisions recorded in `process/01-journal.md` entry 005. The frozen statement is the only source of the first ten requirements and is never edited. |
+| Prepared for | The Customer (who approved it) and the delivery team (who work from it) |
+| Source | `docs/00-customer-statement.md` — **FROZEN**, both batches, verbatim — and the Customer's decisions recorded in `process/01-journal.md` entries 005 and 006. The frozen statement is never edited. |
 | Date | 30 November 2026 |
-| **M1 — requirements of record** | **12** — `CR-1` … `CR-6`, `CR-8` … `CR-11` (from the Customer's statement) and `CR-12` … `CR-13` (from the Customer's decisions and the one decision the Customer delegated). One further requirement — interface simplicity — was withdrawn; it is recorded under the withdrawal identifier `CR-7` in §4 and is not counted. |
-| **M2 — requirements with a testable acceptance criterion** | **12 of 12**. |
+| **M1 — requirements of record** | **12** — `CR-1` … `CR-6`, `CR-8` … `CR-11`, `CR-12`, `CR-13`. One further requirement, interface simplicity, was withdrawn; it is recorded under the withdrawal identifier `CR-7` in §4 and is not counted. |
+| **M2 — requirements with a testable acceptance criterion** | **12 of 12** |
+| **Open questions** | **0** |
+| **Placeholders** | **0** |
 | Vocabulary | `docs/00-glossary.md`. A product term used here and not defined there is a defect in this document. |
 
-`M1` and `M2` are the fixed measures defined in `process/03-metrics.md`. They are counted from this document, not estimated. The Customer has answered four of the open questions since the first draft; those answers are now requirements here, not open questions.
+`M1`, `M2` and `M3` are the fixed measures defined in `process/03-metrics.md`. They are counted from this document, not estimated. M1 and M2 were re-counted after this version was written; the count is recorded in `process/logs/ca/log.md` entry 004.
 
 **How to read this document.** Each requirement is laid out the same way:
 
-1. **What the Customer said** — their own words, quoted once.
+1. **What the Customer said** — their own words, quoted once; or, where the requirement comes from a later decision, the decision as the journal records it.
 2. **What it means** — the same meaning in plain English, precise enough to test.
 3. **How we will check it works** — an acceptance criterion: something a person can observe and judge pass or fail, without reading code.
-4. **What is not decided yet** — anything the Customer has not settled, with the open-question number in §5. It is never filled in here.
+4. **What the Customer has decided** — the decisions that settle the requirement, each with its journal entry, so the settlement is checkable rather than asserted.
 
-**The one delegated decision.** For one open point the Customer said they did not understand the trade-off and asked the Customer's technical assistant to decide it. That decision is `CR-13`. It is written out with its reason, what it costs the Customer, and what would make it be revisited. It is the only requirement in this document that the Customer did not decide.
+**The one delegated decision.** For one of the questions the Customer left open, they said they did not understand the trade-off and asked the Customer's technical assistant to decide it. That decision is `CR-13`. It is written out with its reason, what it costs the Customer, and what would make it be revisited. It is the only requirement in this document that the Customer did not decide.
 
 ---
 
 ## 1. Context and purpose
 
-The Customer is a member of the student group and is not a software engineer. They stated what the voting system must do in two batches: six original requirements, then five later statements, one of which withdraws an earlier requirement. They have since answered four of the open questions. The frozen statement and those answers together are the input to the whole project; the frozen statement is evidence and is never edited.
+The Customer is a member of the student group and is not a software engineer. They stated what the voting system must do in two batches: six original requirements, then five later statements, one of which withdraws an earlier requirement. They then answered eleven of the questions the statement left open — four in journal entry 005, seven in journal entry 006 — all of them before this document existed and before any specification was written.
 
-**The system the Customer describes, in one paragraph.** It holds several voting forms at once. Each voting form presents options, and a voter signs in to their account and casts a ballot for an option; every ballot is recorded. Each voting form has an opening time and a closing time, and shows a countdown to the closing time while it is open; when the countdown reaches zero, no more ballots are accepted on that form. An administrator signs in and can create, view, change and delete voting forms and change their countdowns. A voter's phone number is confirmed by a code, but in this project the code is shown on screen rather than sent to a phone, so the phone itself is not proven. One phone number belongs to exactly one account. An account can cast at most one ballot on a given voting form. Live counts are visible only to the administrator. A recorded ballot cannot be tied to the account that cast it.
+**The system the Customer describes, in one paragraph.** It holds several voting forms at once. Each voting form presents options, and a voter signs in to their account and casts a ballot for exactly one option; every ballot is recorded. Each voting form has an opening time and a closing time, and shows a countdown to the closing time while it is open; when the countdown reaches zero, no more ballots are accepted on that form and it cannot be reopened for voting. An administrator signs in and can create, view, change and delete voting forms and change their countdowns, subject to protections on forms that hold ballots. A voter's phone number is confirmed by a code, but in this project the code is shown on screen rather than sent to a phone, so the phone itself is not proven. One phone number belongs to exactly one account, and the only personal data the system holds about a voter is a name and one phone number, shown masked. An account can cast at most one ballot on a given voting form. Live counts are visible only to the administrator; the final count is visible to any signed-in account once voting has stopped. A recorded ballot cannot be tied to the account that cast it.
 
-**Purpose of this document.** It states the requirements of record: the Customer's own words, quoted once, and beside each one the plain-English meaning and a way to check it. It records the one requirement that was withdrawn, and the limitations the Customer has accepted. And it records every point still open as the Customer's to decide, not the team's.
+**Purpose of this document.** It states the requirements of record, the Customer's own words or recorded decisions with the plain-English meaning and a way to check each one, and the one requirement that was withdrawn. The document is frozen: the design and the tests are derived from it, and a change to it goes through the contract's change procedure.
 
-**What this document is not.** It is not a design and it is not a plan. It names no technology: a requirement says what must be true, never how to make it true. The delivery team derives its own requirements, use cases, design decisions and tests from this document.
+**What this document is not.** It is not a design and it is not a plan. It names no technology: a requirement says what must be true, never how to make it true. Where a choice is left to the delivery team, it is marked as a design matter, not as an open question.
 
-**If this document and the frozen statement ever disagree**, the frozen statement governs: this document would be wrong, not the Customer's words. A later Customer decision is recorded in the journal and applied here; it never rewrites the frozen statement.
+**If this document and the frozen statement or a journal record ever disagree**, the frozen statement and the journal govern: this document would be wrong.
 
 ---
 
 ## 2. Requirements
 
 **Numbering.** `CR-1` … `CR-13` identify the Customer's requirements. Twelve are requirements of record (`M1 = 12`): `CR-1` … `CR-6` and `CR-8` … `CR-11` from the Customer's statement, and `CR-12` … `CR-13` from the Customer's decisions. `CR-7` is the Customer's withdrawal of a requirement: a change to the record, not a requirement, recorded in full in §4. The identifier is kept so that the withdrawal leaves a visible gap instead of an unexplained renumbering.
+
+**Decisions.** Each requirement below names the journal entry that settles it: entry 005 for the four decisions made first, entry 006 for the seven made after review. All eleven were made before the specification, so none of them is a change to a written specification (M3 = 0).
 
 ### CR-1 — Several voting forms
 
@@ -56,71 +60,83 @@ The Customer is a member of the student group and is not a software engineer. Th
 
 **How we will check it works.** When the administrator has created two voting forms, both exist at the same time and each can be viewed on its own; the second form does not replace, hide or change the first.
 
-**What is not decided yet.** The Customer does not say whether two voting forms must be able to accept ballots at the same moment, only that several exist at a time. That is a matter for the design as long as "at least two at a time" holds.
+**Design matter, not an open question.** The Customer does not constrain whether two voting forms accept ballots at the same moment, only that several exist at a time.
 
-### CR-2 — Options, and a ballot for an option
+### CR-2 — Options, and a ballot for exactly one option
 
-*The Customer's first statement, item 2 of 6.*
+*The Customer's first statement, item 2 of 6, as refined by the Customer's decision of 30 November 2026 (journal entry 006, answer 3).*
 
 **What the Customer said:**
 
 > 每个表单都可以为对项投票
 
-**What it means.** Each voting form presents its own options, and a voter can cast a ballot on a voting form for an option that belongs to that form. A ballot cannot name an option that does not belong to the form it is cast on; such a ballot is refused.
+**What it means.** Each voting form presents its own options, and a voter casts a ballot on a voting form for an option that belongs to that form. A ballot names **exactly one** option. A ballot cannot name an option that does not belong to the form it is cast on; such a ballot is refused.
 
 **A note on the wording.** The frozen text reads 对项, which is not a word in common use. The sentence is only meaningful with 选项 ("option"), and the archived record of the first attempt records the same sentence with 选项. It is read as "option". This reads an obvious typographical error; it does not change the Customer's meaning.
 
-**How we will check it works.** On a voting form with at least two options, a voter casts a ballot for one of the form's options; the system accepts it, records it against that voting form and that option, and the number of recorded ballots on the form goes up by one. A ballot that names an option belonging to a different voting form is refused and nothing is recorded.
+**How we will check it works.** (a) On a voting form with at least two options, a voter casts a ballot naming one of the form's options; the system accepts it, records it against that voting form and that option, and the number of recorded ballots on the form goes up by one. (b) A ballot that names an option belonging to a different voting form is refused and nothing is recorded. (c) A ballot that names more than one option is refused and nothing is recorded.
 
-**What is not decided yet.** Whether a ballot may name more than one option is not stated: OQ-3. The Customer does not say how many options a voting form must have; a form with one option is not forbidden, and no minimum is invented.
+**What the Customer has decided.** Exactly one option per ballot (journal entry 006, answer 3).
+
+**Design matter, not an open question.** The Customer does not say how many options a voting form must have; a form with one option is not forbidden, and no minimum is invented.
 
 ### CR-3 — Ballots are recorded
 
-*The Customer's first statement, item 3 of 6.*
+*The Customer's first statement, item 3 of 6, as protected by the Customer's decision of 30 November 2026 (journal entry 006, answer 4).*
 
 **What the Customer said:**
 
 > 选票需要记录
 
-**What it means.** Every ballot the system accepts is recorded. The ballot itself is kept as a record on its voting form, not just added to a running total; the recorded ballots are what any count of a voting form is made from. An accepted ballot is not lost when the system stops and starts again.
+**What it means.** Every ballot the system accepts is recorded. The ballot itself is kept as a record on its voting form, not just added to a running total; the recorded ballots are what any count of a voting form is made from. An accepted ballot is not lost when the system stops and starts again. The record of a vote is protected: a voting form that holds recorded ballots can never be deleted, and its options cannot change once it has opened (CR-4).
 
-**How we will check it works.** After a voter's ballot is accepted, the form's recorded ballots include it — the number of recorded ballots on the form is one more than before the ballot was cast — and the ballot is still recorded when the same form is looked at later, including after the system has been stopped and started again.
+**How we will check it works.** After a voter's ballot is accepted, the form's recorded ballots include it — the number of recorded ballots on the form is one more than before the ballot was cast — and the ballot is still recorded when the same form is looked at later, including after the system has been stopped and started again, and after the form has closed.
 
-**What is not decided yet.** The Customer does not say whether a recorded ballot may later be changed or removed; nothing in the statement requires such an operation. Whether a voting form that holds recorded ballots may be deleted or changed is OQ-4. (The secrecy of the ballot is decided: see `CR-13`.)
+**What the Customer has decided.** A ballot is the record of a vote; a form holding ballots is never deleted and its options freeze when it opens (journal entry 006, answer 4).
+
+**Design matter, not an open question.** The Customer does not ask for any operation that changes or removes an individual recorded ballot, and no such operation is required. The routes that could destroy the record — deleting the form or rewriting its options — are closed by CR-4.
 
 ### CR-4 — Administrator sign-in and management of voting forms
 
-*The Customer's first statement, item 4 of 6.*
+*The Customer's first statement, item 4 of 6, as refined by the Customer's decisions of 30 November 2026 (journal entry 006, answers 1 and 4).*
 
 **What the Customer said:**
 
 > 需要有管理员登陆界面 允许管理员对表单进行 CRUD 操作
 
-**What it means.** The system lets an administrator sign in as administrator. An administrator can create a voting form, view a voting form, change a voting form and delete a voting form. A person who is not signed in as administrator cannot create, change or delete a voting form.
+**What it means.** The system lets an administrator sign in as administrator. An administrator can create a voting form, view a voting form, change a voting form and delete a voting form, subject to the Customer's protections:
 
-**How we will check it works.** (a) An administrator signs in as administrator and creates a voting form; the form exists and can be viewed. (b) The administrator changes the form; the change is shown on the form. (c) The administrator deletes a voting form that holds no recorded ballots; the form no longer exists. (d) A person who is not signed in as administrator tries to create, change or delete a voting form; the system refuses and no voting form changes.
+1. A voting form that holds recorded ballots is **never deleted**.
+2. A voting form **cannot be changed once it has closed** — including its countdown, so a closed form cannot be reopened for voting (CR-8, CR-9).
+3. A voting form's **options cannot be changed once the form has opened**; they are free to change before the form opens.
 
-**What is not decided yet.** The Customer writes 登陆界面 ("sign-in interface"). What is required is that an administrator can sign in as administrator; whether that is a separate administrator-only sign-in or one sign-in that recognises administrators is a design proposal for the delivery team, and the Customer accepts or rejects it. Whether the administrator may change or delete a form that holds recorded ballots is OQ-4. The Customer does not say how the first administrator's identity is created; that is a setup detail for the delivery team, not a requirement decision. Whether there is one administrator or several is not stated.
+A person who is not signed in as administrator cannot create, change or delete a voting form.
+
+**How we will check it works.** (a) An administrator signs in as administrator and creates a voting form; the form exists and can be viewed. (b) The administrator changes the form while it has not closed — for example its countdown (CR-8) — and the change is shown on the form. (c) The administrator changes the form's options before the form opens; the change is shown. (d) The administrator deletes a voting form that holds no recorded ballots; the form no longer exists. (e) The administrator tries to delete a voting form that holds recorded ballots; the system refuses and every recorded ballot is still there. (f) The administrator tries to change a voting form after its closing time; the system refuses and the form does not change. (g) The administrator tries to change a voting form's options after it has opened; the system refuses and the options do not change. (h) A person who is not signed in as administrator tries to create, change or delete a voting form; the system refuses and no voting form changes.
+
+**What the Customer has decided.** No deletion of a form holding ballots; no change to a form once closed; options freeze when the form opens (journal entry 006, answer 4); a closed form cannot be reopened for voting (journal entry 006, answer 1).
+
+**Design matter, not an open question.** The Customer writes 登陆界面 ("sign-in interface"). What is required is that an administrator can sign in as administrator; whether that is a separate administrator-only sign-in or one sign-in that recognises administrators is a design proposal for the delivery team. The Customer does not say how the first administrator's identity is created, or whether there is one administrator or several; those are design and setup matters.
 
 ### CR-5 — A countdown on each voting form
 
-*The Customer's first statement, item 5 of 6, as refined by the Customer's decision of 30 November 2026 (journal entry 005).*
+*The Customer's first statement, item 5 of 6, as refined by the Customer's decision of 30 November 2026 (journal entry 005, D-COUNTDOWN).*
 
 **What the Customer said:**
 
 > 表单需要有倒计时功能
 
-**What it means.** Each voting form has an opening time and a closing time. **Before the opening time**, the interface tells the voter that the form is not yet open for voting and shows no countdown. **While the form is open for voting**, it shows a countdown: the time remaining until the closing time, which changes as time passes rather than showing a fixed date or time. **At the closing time** the countdown reads zero and the system stops accepting ballots (CR-9). The administrator can change the countdown — that is, the closing time (CR-8).
-
-**The Customer's decision on the countdown (journal entry 005).** The countdown has a single target: the closing time. There is no two-phase countdown, and the earlier idea of counting down to an opening moment is withdrawn. Before the form opens there is nothing to count down to, so the interface states the phase instead of running a timer.
+**What it means.** Each voting form has an opening time and a closing time. **Before the opening time**, the interface tells the voter that the form is not yet open for voting and shows no countdown. **While the form is open for voting**, it shows a countdown: the time remaining until the closing time, which changes as time passes rather than showing a fixed date or time. **At the closing time** the countdown reads zero and the system stops accepting ballots (CR-9). The administrator can change the countdown — that is, the closing time — until the form closes (CR-8), but a closed form cannot be reopened for voting (CR-9).
 
 **How we will check it works.** (a) Before the opening time, the form says it is not yet open and shows no countdown value. (b) While the form is open, the countdown shown later is less than the countdown shown earlier by the time that passed between the two observations. (c) At the closing time the countdown reads zero and no ballot is accepted on the form (CR-9).
 
-**What is not decided yet.** The Customer does not say how the opening time is set or changed; that is for the design to propose. Who is meant to see the countdown is not stated; it is shown on the form, which voters see.
+**What the Customer has decided.** One countdown with a single target, the closing time; before the opening time the interface states the phase and runs no timer (journal entry 005, D-COUNTDOWN). A closed form cannot be reopened for voting (journal entry 006, answer 1).
+
+**Design matter, not an open question.** The Customer does not say how the opening time is set or changed; that is for the design to propose.
 
 ### CR-6 — One ballot per account on a voting form
 
-*The Customer's first statement, item 6 of 6, as refined by the Customer's decisions of 30 November 2026 (journal entry 005).*
+*The Customer's first statement, item 6 of 6, as refined by the Customer's decisions of 30 November 2026 (journal entries 005 and 006).*
 
 **What the Customer said:**
 
@@ -132,86 +148,95 @@ The Customer is a member of the student group and is not a software engineer. Th
 
 **How we will check it works.** (a) An account casts a ballot on a form; a second attempt from the same account on the same form is refused, and the number of recorded ballots on the form does not go up. (b) The same account casts a ballot on a different voting form; that ballot is accepted.
 
-**What is not decided yet.** Whether the once-only rule applies to a whole form or has any other scope is settled as "one ballot per account per voting form" by the Customer's decision. Whether every account must sign in with the code before casting a ballot is settled by CR-10. How the message is delivered, and who pays for paid delivery at release, is OQ-2.
+**What the Customer has decided.** One phone number, one account (journal entry 005, D-IDENTITY); the phone-number sign-in step is required before a ballot can be cast (journal entries 005, D-SMS, and 006, answer 2).
 
 > **CR-7 — withdrawn, not a requirement.** The Customer's fifth statement of batch 2 withdraws the requirement that the interface be as simple as possible. It is recorded in full in §4.1, where the withdrawn requirement and the Customer's reason are kept rather than deleted. `CR-7` is not counted in M1 and has no acceptance criterion.
 
 ### CR-8 — The administrator can change a voting form's countdown
 
-*The Customer's second statement, item 1 of 5, as refined by the Customer's decision of 30 November 2026 (journal entry 005).*
+*The Customer's second statement, item 1 of 5, as refined by the Customer's decisions of 30 November 2026 (journal entries 005 and 006).*
 
 **What the Customer said:**
 
 > 倒计时允许网站管理员在表单上修改
 
-**What it means.** The administrator can change the countdown on a voting form — that is, the time it counts down to, which is the form's closing time. The change takes effect on that form: the countdown shown on the form, and the moment it reaches zero, follow the administrator's change. Because the countdown has a single target (CR-5), changing it changes when the form closes and does not start a second phase.
+**What it means.** The administrator can change the countdown on a voting form — that is, the time it counts down to, which is the form's closing time. The change takes effect on that form: the countdown shown on the form, and the moment it reaches zero, follow the administrator's change. The change is possible only while the form has not closed: a closed form cannot be changed and cannot be reopened for voting (CR-4, CR-9).
 
-**How we will check it works.** The administrator changes a voting form's countdown to a different remaining time; the form then shows the changed remaining time, and the form stops accepting ballots when the changed countdown reaches zero (CR-9).
+**How we will check it works.** (a) While a voting form has not closed, the administrator changes its countdown to a different remaining time; the form then shows the changed remaining time, and the form stops accepting ballots when the changed countdown reaches zero (CR-9). (b) After the form's closing time, the administrator tries to change its countdown; the system refuses, and the form still accepts no ballots.
 
-**What is not decided yet.** The Customer does not say whether the countdown may be changed after it has already reached zero, or whether such a change could make a voting form accept ballots again: OQ-1. The Customer states no limit on when a change may be made; no limit is invented here. The Customer does not ask for a record of countdown changes, and nothing in the statement requires one.
+**What the Customer has decided.** The countdown has a single target, the closing time (journal entry 005, D-COUNTDOWN); a form is not editable once it closes and cannot be reopened for voting (journal entry 006, answers 1 and 4).
 
-### CR-9 — No ballots once the countdown reaches zero
+**Design matter, not an open question.** The Customer does not ask for a record of countdown changes; nothing in the statement requires one.
 
-*The Customer's second statement, item 2 of 5.*
+### CR-9 — No ballots once the countdown reaches zero, and no reopening
+
+*The Customer's second statement, item 2 of 5, as refined by the Customer's decision of 30 November 2026 (journal entry 006, answer 1).*
 
 **What the Customer said:**
 
 > 归零时不允许再投票
 
-**What it means.** When a voting form's countdown reaches zero — its closing time — the system accepts no more ballots on that form. The refusal does not depend on the administrator doing anything else: at the closing time, a ballot is refused.
+**What it means.** When a voting form's countdown reaches zero — its closing time — the system accepts no more ballots on that form. The refusal does not depend on the administrator doing anything else: at the closing time, a ballot is refused. Once the closing time has passed, the form cannot be reopened for voting: no later change to it can make it accept ballots again.
 
-**How we will check it works.** At the moment a voting form's countdown reaches zero, an attempt to cast a ballot on that form is refused and no ballot is recorded, without the administrator doing anything; attempts made after that moment are refused in the same way.
+**How we will check it works.** (a) At the moment a voting form's countdown reaches zero, an attempt to cast a ballot on that form is refused and no ballot is recorded, without the administrator doing anything; attempts made after that moment are refused in the same way. (b) After the closing time, an attempt to make the form accept ballots again — by changing it or by any other action — does not succeed; the form accepts no ballots.
 
-**What is not decided yet.** Whether the administrator may later change the countdown so that the form accepts ballots again is OQ-1. How exactly the system decides "the moment" is a matter for the design.
+**What the Customer has decided.** No resumption: once the closing time has passed the form accepts no further ballot and cannot be reopened for voting (journal entry 006, answer 1).
+
+**Design matter, not an open question.** How exactly the system decides "the moment" is for the design to propose.
 
 ### CR-10 — The phone-number step at sign-in, with simulated delivery
 
-*The Customer's second statement, item 3 of 5, as refined by the Customer's decision of 30 November 2026 (journal entry 005).*
+*The Customer's second statement, item 3 of 5, as refined by the Customer's decisions of 30 November 2026 (journal entries 005 and 006).*
 
 **What the Customer said:**
 
 > 手机验证功能做出来发短信的api你自己找一个按照他们的文档做一个test脚本等release时再使用付费api
 
-**What it means.** The system includes a phone-number step at sign-in. When a voter signs in, a code is generated for the phone number of their account, handed to the delivery mechanism, and must be typed back in to complete sign-in; a wrong code does not complete sign-in. In the same statement the Customer imposes four conditions on how the delivery is built:
+**What it means.** The system includes a phone-number step at sign-in. When a voter signs in, a code is generated for the phone number of their account, handed to the delivery mechanism, and must be typed back in to complete sign-in; a wrong code does not complete sign-in. The Customer imposes these conditions on the delivery:
 
 1. The service that would send the text messages is chosen by the delivery team; the Customer does not choose it.
 2. The delivery team follows that service's own documentation.
 3. A test script is produced that demonstrates delivery before release.
 4. The paid service is used at release, and not before release.
+5. **The project pays** for the paid delivery service at release (journal entry 006, answer 2).
 
-**The Customer's decision on delivery (journal entry 005).** Until release, no real message is sent to a phone. The delivery is simulated: the code is shown on the screen and recorded by the system, so the demonstration can continue without a real handset. **The phone is not verified.** The step confirms that the correct code was presented; it does not prove that the phone number belongs to the person signing in, and the system must not present or describe the phone as verified. Anyone who can see the screen can complete the step.
+Until release, no real message is sent to a phone. The delivery is simulated: the code is shown on the screen and recorded by the system, so the demonstration can continue without a real handset. **The phone is not verified.** The step confirms that the correct code was presented; it does not prove that the phone number belongs to the person signing in, and the system must not present or describe the phone as verified.
 
-**How we will check it works.** (a) Signing in generates a code and shows it on the screen. (b) Sign-in completes only when the correct code is typed back in. (c) A wrong code does not complete sign-in. (d) Sign-in is required before a ballot can be cast. (e) A test script demonstrates delivery against the chosen service's documentation before release. (f) At release, the paid service is used and the code is no longer shown on screen.
+At release, real delivery is used, and a failed delivery is handled openly: it is an error the system reports, the event is recorded, and the administrator can re-issue the code. A delivery failure must never silently block a voter.
 
-**What is not decided yet.** Who holds the paid delivery service account, who pays for the messages at release, and what happens at release if a real message cannot reach a voter is OQ-2. What the system may keep of voters' phone numbers is OQ-7.
+**How we will check it works.** (a) Signing in generates a code and shows it on the screen. (b) Sign-in completes only when the correct code is typed back in. (c) A wrong code does not complete sign-in. (d) A ballot can be cast only after sign-in is complete. (e) A test script demonstrates delivery against the chosen service's documentation before release. (f) At release, the paid service is used and the code is no longer shown on screen. (g) When delivery fails at release, the system reports an error, records the event, and the administrator can re-issue the code; the voter is not silently blocked.
 
-### CR-11 — Live counts are visible only to the administrator
+**What the Customer has decided.** Delivery is simulated until release; the phone is not verified (journal entry 005, D-SMS). The project pays for real delivery; a failure is reported, recorded and can be re-issued; a failure never silently blocks a voter (journal entry 006, answer 2). The phone number is used only to deliver the sign-in code (journal entry 006, answer 7; CR-12).
 
-*The Customer's second statement, item 4 of 5.*
+### CR-11 — Live counts administrator-only; final count for signed-in accounts
+
+*The Customer's second statement, item 4 of 5, as refined by the Customer's decision of 30 November 2026 (journal entry 006, answer 5).*
 
 **What the Customer said:**
 
 > 实时计票只允许管理员查看
 
-**What it means.** The system counts ballots as they are recorded on a voting form — the live count is the current number of recorded ballots per option. That live count is shown only to the administrator: no person other than the administrator can see the live count of a voting form.
+**What it means.** The system counts ballots as they are recorded on a voting form — the live count is the current number of recorded ballots per option. While voting on a form is in progress, that live count is shown **only to the administrator**: no person other than the administrator can see it. Once voting on the form has stopped — its closing time has passed — the **final count** is shown to any signed-in account.
 
-**How we will check it works.** While a voting form holds at least one recorded ballot, the administrator can see the form's live count; a person who is not signed in as administrator is not shown the live count and the system refuses to give it to them.
+**How we will check it works.** (a) While a voting form is open and holds at least one recorded ballot, the administrator can see the form's live count. (b) While the form is open, a voter is not shown the live count and the system refuses to give it to them. (c) After the form's closing time, a signed-in voter can see the form's final count of recorded ballots. (d) A person who is not signed in cannot see the final count.
 
-**What is not decided yet.** The Customer says 实时计票 ("real-time vote counting") and does not define whether the live count is per option or only a total; this document reads it as the per-option count of recorded ballots, because counting ballots for options is what the system does (CR-2). Whether a count other than the live one — for example a count after voting has stopped — may be seen by anyone other than the administrator is not stated: OQ-5. The Customer does not say whether the administrator may see more than counts; no such entitlement is required by the statement.
+**What the Customer has decided.** Any signed-in account may see the final count once voting has stopped (journal entry 006, answer 5).
 
-### CR-12 — One phone number belongs to one account
+**Design matter, not an open question.** The Customer says 实时计票 ("real-time vote counting") and does not define whether the live count is per option or only a total; this document reads it, and the final count, as the per-option count of recorded ballots, because counting ballots for options is what the system does (CR-2).
 
-*Customer decision, journal entry 005 (D-IDENTITY). This requirement was not in the original statement; the Customer added it as a decision.*
+### CR-12 — One phone number per account, and no other personal data beyond a name and the number
 
-**The Customer's decision, as recorded:** "One phone number, one account. A number belongs to exactly one account, and the system enforces it."
+*Customer decisions, journal entries 005 (D-IDENTITY) and 006 (answers 2 and 7). This requirement was not in the original statement; the Customer added it as a decision.*
 
-**What it means.** A phone number and an account match each other one to one: each phone number belongs to exactly one account, and each account has exactly one phone number. When the administrator tries to give an account a phone number that already belongs to another account, the system refuses and no account changes. Accounts are created by an administrator; a voter does not create their own account.
+**The Customer's decisions, as recorded:** "One phone number, one account. A number belongs to exactly one account, and the system enforces it." (journal entry 005, D-IDENTITY.) "The number only, used only to deliver the sign-in code, shown masked in every interface. No other personal data beyond name and number." (journal entry 006, answer 7.)
+
+**What it means.** A phone number and an account match each other one to one: each phone number belongs to exactly one account, and each account has exactly one phone number. When the administrator tries to give an account a phone number that already belongs to another account, the system refuses and no account changes. Accounts are created by an administrator; a voter does not create their own account. The only personal data the system holds about a voter is a **name** and that **phone number**. The phone number is used only to deliver the sign-in code, and every interface that shows it shows it **masked** — never the full number.
 
 **What this does and does not guarantee.** It guarantees one account per phone number. It does **not** guarantee one account per person: a person who controls two phone numbers can hold two accounts, and — with CR-6 — cast one ballot with each on the same voting form. It also does not prove that the phone number belongs to the person the account names, because delivery is simulated (CR-10, §4.2).
 
-**How we will check it works.** (a) The administrator creates an account with a phone number; the account exists and that number belongs to it. (b) A second account is offered the same phone number; the system refuses and the second account does not get that number. (c) No account holds more than one phone number.
+**How we will check it works.** (a) The administrator creates an account with a name and a phone number; the account exists and that number belongs to it. (b) A second account is offered the same phone number; the system refuses and the second account does not get that number. (c) No account holds more than one phone number. (d) An inspection of the account record finds a name and one phone number and no other personal data. (e) Every interface that shows the phone number shows it masked; no interface shows the full number. (f) A check of every use the system makes of the phone number finds that it is used only to deliver the sign-in code.
 
-**What is not decided yet.** How the first administrator's identity is created is a setup detail for the delivery team. What the system may keep of voters' phone numbers is OQ-7.
+**What the Customer has decided.** One phone number per account (journal entry 005, D-IDENTITY); the number only, used only for the sign-in code, masked in every interface, and no other personal data beyond a name and the number (journal entry 006, answer 7).
 
 ### CR-13 — A recorded ballot cannot be tied to the account that cast it
 
@@ -235,12 +260,14 @@ The Customer is a member of the student group and is not a software engineer. Th
 
 Two actors appear in the Customer's statement. No other actor is stated; the delivery team may not invent one.
 
-| Actor | Who the Customer means | What the statement and decisions entitle them to do | What is not stated |
-|---|---|---|---|
-| **Administrator** | 网站管理员 / 管理员 — the site administrator | Sign in as administrator (CR-4); create, view, change and delete voting forms (CR-4); change a voting form's countdown (CR-8); see live counts (CR-11); create voter accounts and give each account one phone number (CR-12) | Whether a form holding recorded ballots may be changed or deleted (OQ-4); whether voting can be made possible again after the closing time (OQ-1); whether any count after voting stops may be seen (OQ-5); how the first administrator's identity is created (a setup detail for the delivery team) |
-| **Voter** | The Customer's 用户 — the person who casts a ballot, through an account | Sign in to their account with the phone number and the code (CR-10, CR-12); see a voting form's options and countdown (CR-2, CR-5); cast one ballot per voting form (CR-6); see no live count (CR-11) | Whether a voter may name one option or several (OQ-3); whether a voter sees any count of the form, at any time (OQ-5); what the system may keep of their phone number (OQ-7) |
+| Actor | Who the Customer means | What the statement and decisions entitle them to do |
+|---|---|---|
+| **Administrator** | 网站管理员 / 管理员 — the site administrator | Sign in as administrator (CR-4); create, view, change and delete voting forms, within the protections on recorded ballots and closed or open forms (CR-4); change a voting form's countdown until it closes (CR-8); see live counts while a form is open (CR-11); see a form's final count after it closes (CR-11); create voter accounts and give each account one name and one phone number (CR-12) |
+| **Voter** | The Customer's 用户 — the person who casts a ballot, through an account | Sign in to their account with the phone number and the sign-in code (CR-10, CR-12); see a voting form's options and countdown (CR-2, CR-5); cast one ballot for exactly one option on each voting form (CR-2, CR-6); not see a live count while a form is open (CR-11); see a form's final count once it has closed (CR-11) |
 
-**No other actor.** The Customer's statement creates no auditor, no presiding officer, no observer and no audience for a count. A use case or a design that needs one of these is a scope addition and needs the Customer's change request (`contract/02-contract-terms.md` §5). It is not a requirement merely because the delivery team finds it natural.
+**No other actor.** The Customer's statement creates no auditor, no presiding officer, no observer and no audience for a live count. A use case or a design that needs one of these is a scope addition and needs the Customer's change request (`contract/02-contract-terms.md` §5). It is not a requirement merely because the delivery team finds it natural.
+
+**Design matters, not open questions.** Whether the administrator signs in through a separate administrator-only sign-in or a shared sign-in that recognises administrators (CR-4); how the first administrator's identity is created; whether the administrator creates voter accounts through the client or by another route.
 
 ---
 
@@ -262,70 +289,59 @@ The record of the withdrawal, kept rather than deleted:
 
 ### 4.2 Limitations the Customer has accepted
 
-The Customer's decisions of 30 November 2026 (journal entry 005) accept these limitations. They are stated here as bluntly as the requirements, because a reader must not take the system to protect something it does not.
+The Customer's decisions accept these limitations. They are stated as bluntly as the requirements, because a reader must not take the system to protect something it does not.
 
-- **The phone is not verified.** The sign-in code is shown on the screen, not sent to a handset, until release. The system confirms that the correct code was typed back; it does **not** confirm that the voter owns, holds or has access to the phone number. Anyone who can see the screen can complete the step, and a number that belongs to no working phone can still be entered on an account.
+- **The phone is not verified.** The sign-in code is shown on the screen, not sent to a handset, until release. The system confirms that the correct code was typed back; it does **not** confirm that the voter owns, holds or has access to the phone number. Anyone who can see the screen can complete the step, and a phone number that belongs to someone else, or to no working phone, can still be entered on an account.
 - **The system does not guarantee one person, one vote.** It guarantees one ballot per **account** per voting form (CR-6), and one account per phone number (CR-12). A person who controls two phone numbers can hold two accounts and cast one ballot with each on the same form. The system does not check identity documents and cannot tell that two accounts belong to the same person.
-- **Real delivery is not shown before release.** The test script demonstrates delivery against the chosen service's documentation; the demonstration itself uses the simulated delivery. Real text-message delivery is exercised only at release (CR-10), and who pays for it is still open (OQ-2).
+- **Real delivery is not shown before release.** The test script demonstrates delivery against the chosen service's documentation; the demonstration itself uses the simulated delivery. Real text-message delivery is exercised only at release (CR-10), where the project pays for it and a failed delivery is reported, recorded and can be re-issued (journal entry 006, answer 2).
 
 These are not omissions the team chose; the Customer decided them. If the Customer later wants the stronger guarantees, that is a change request under the contract's change procedure.
 
-### 4.3 Nothing else is out of scope
+### 4.3 The confirmed out-of-scope list
 
-No other exclusion has been agreed by the Customer. The delivery team's contract record proposes a list of exclusions (`contract/02-contract-terms.md` §3, "Explicitly excluded unless a change is approved"); those are proposals, not agreed scope, until the Customer confirms them: OQ-6.
+The Customer confirmed the proposed boundaries (journal entry 006, answer 6). The system is not required to provide:
 
-In particular, the Customer's statement does **not** require, and the Customer has **not** agreed to exclude: a published count visible to voters, a receipt for the voter, a tamper-evident record of events, voter self-registration, accessibility or mobile conformance, any performance or availability figure, more than one organisation per installation, or localisation. Each of these is either a scope addition that needs a change request before it may be built as a requirement, or one of the open questions below. None of them may be reported to the Customer as "out of scope" until the Customer says so.
+| Boundary | What it means for the Customer |
+|---|---|
+| **No self-registration** | A voter cannot create an account; an administrator creates it (CR-12). |
+| **No identity proofing** | The system cannot prove an account belongs to the person it names; one ballot is per account, not per person (§4.2). |
+| **No mobile-specific layout** | The system makes no claim that it is designed for a particular screen size or device. |
+| **No formal accessibility conformance claim** | The system may not say it conforms to an accessibility standard. **This exclusion is of a claim, not of a measurement — see below.** |
+| **No tamper-evident record of events** | The system's record of events is not proof against someone with write access to the system changing it. |
+| **No cryptographic verifiability** | No voter can cryptographically verify that the published count is correct; trust is placed in the system's operator. |
+| **No paper-ballot path, presiding officer or auditor** | The system is the only route to a ballot, and no independent auditor exists. |
+| **No account lifecycle** | No password change, reset, unlock, deletion or permission change for accounts. |
+| **No multi-process or high-availability guarantee** | No claim that the system keeps working across processes, failures or load; no load or availability figure may be claimed. |
+| **No multi-tenancy** | One installation serves one voting context. |
+| **No localisation** | The interface is in English only. |
+| **No operational hardening in the delivered code** | No security deployment work (for example transport security, rate limiting, monitoring or backups) is part of the delivered system. |
+
+**The accessibility exception, stated explicitly.** Accessibility is **not** excluded from *measurement*. The project may not make a formal conformance claim — it may not say the interface "meets WCAG" or any other standard — but the design **must measure** which accessibility checks it does and does not meet, and **must report** the result, including the failures. The exclusion is of a claim, not of a measurement. This obligation is carried into the design's accessibility report, which is part of the UX artefact required by the charter.
+
+**No other exclusion has been agreed.** Nothing outside the table above and §4.1 is out of scope. The Customer's statement does not require, and the Customer has not agreed to exclude, anything else; a scope addition needs a change request under the contract's change procedure.
 
 ---
 
 ## 5. Open questions
 
-Each question below is a decision the Customer has not made. Each is marked **CUSTOMER TO DECIDE** in square brackets: no answer is filled in here, and the delivery team may not choose one on the Customer's behalf. When the Customer answers, the answer is applied to this document as a recorded decision; the frozen statement is never edited.
+**None remain.** All eleven questions the Customer left open were answered before the specification was written, and are now folded into the requirements in §2. The document is frozen: a later change is a change request under `contract/02-contract-terms.md` §5, counted in M3. **M3 currently = 0.**
 
-Seven questions remain open. The four the Customer answered are no longer here: they are requirements in §2 (`CR-5`, `CR-6`, `CR-10`, `CR-12`) and, for the delegated one, `CR-13`.
+For traceability, the eleven decisions and where they live:
 
-### OQ-1 — May voting be made possible again after the countdown has reached zero?
-
-CR-9 says no ballots are accepted once a voting form's countdown reaches zero. CR-8 says the administrator may change the countdown, and does not say "only while it is above zero". If the administrator sets a new future countdown after zero, does the form accept ballots again, or does zero end voting permanently for that form?
-
-`[[CUSTOMER TO DECIDE: after a voting form's countdown has reached zero, may the administrator set a new countdown and have the form accept ballots again, or is the form finished for voting once it reaches zero?]]`
-
-### OQ-2 — Who pays for paid delivery at release, and what happens when a real message cannot be delivered?
-
-The Customer has decided that delivery is simulated until release and the paid service is used at release (CR-10, §4.2). Two points remain. First, who holds the paid service account and pays for the messages. Second, what the system should do at release when a voter cannot receive the message: refuse the sign-in for that voter, or provide some other route. The second point decides whether a voter without a working phone can vote at all once real delivery is switched on.
-
-`[[CUSTOMER TO DECIDE: who holds the paid delivery account and pays for the messages at release; and when a real message cannot reach a voter, what should happen — should the voter be unable to sign in, or is there another route?]]`
-
-### OQ-3 — May a ballot name more than one option?
-
-The Customer says a voting form presents options and a voter casts a ballot for an option, but does not say whether a ballot selects exactly one option or more than one. The difference changes what a ballot means and what the live count counts.
-
-`[[CUSTOMER TO DECIDE: does one ballot select exactly one option on a voting form, or may it select more than one?]]`
-
-### OQ-4 — May the administrator change or delete a voting form that already holds recorded ballots?
-
-CR-4 gives the administrator create, view, change and delete on voting forms; CR-3 requires ballots to be recorded. When a form already holds recorded ballots, the two requirements meet: deleting the form, or changing its options, would destroy or alter ballots that the Customer also asked to be recorded. The Customer must decide which protection applies.
-
-`[[CUSTOMER TO DECIDE: may the administrator delete a voting form after ballots have been recorded on it, and may the administrator change a form's options once ballots have been recorded on it?]]`
-
-### OQ-5 — Who may see a count after voting stops?
-
-CR-11 makes the live count administrator-only. The Customer does not say whether a count after voting has stopped — the final count — may be seen by anyone other than the administrator, or by anyone at all. This decides whether the system publishes anything after voting has stopped.
-
-`[[CUSTOMER TO DECIDE: after voting on a voting form has stopped, who, if anyone other than the administrator, may see the form's final count of recorded ballots?]]`
-
-### OQ-6 — What will the system not do?
-
-The Customer has agreed the withdrawal of one requirement (CR-7) and the limitations in §4.2. The delivery team proposes a wider list of exclusions in `contract/02-contract-terms.md` §3 (no self-registration, no identity proofing, no mobile-specific layout, no accessibility conformance claim, no tamper-evident record of events, no cryptographic verifiability, no paper-ballot or officer path, no auditor, no account lifecycle, no multi-process or availability guarantee, no multi-tenancy, no localisation, no operational hardening). The contract for this project fixes the scope before design starts, so these boundaries must be agreed, not assumed.
-
-`[[CUSTOMER TO DECIDE: confirm the proposed list of things the system will not do, adding or removing items; anything not confirmed is not out of scope.]]`
-
-### OQ-7 — What may the system keep of voters' phone numbers?
-
-The system holds each account's phone number (CR-12), and the sign-in code is generated for it (CR-10). The Customer has not said whether the number may be kept after the account exists, how long it may be kept, or who may see it. Keeping it is how the account and the sign-in step are recognised; keeping it is also holding personal data about each voter. This is a visible privacy consequence, so it is the Customer's decision, not the team's.
-
-`[[CUSTOMER TO DECIDE: may the system keep voters' phone numbers, for how long, and who may see them; or must a phone number be used only for the sign-in step and not kept?]]`
+| # | Question the Customer answered | Answer | Journal entry | Requirement |
+|---|---|---|---|---|
+| 1 | How the sign-in code reaches the voter | Simulated until release: shown on screen; the phone is not verified | 005, D-SMS | CR-10 |
+| 2 | What "the same user" means; phone numbers and accounts | The account is the unit; one phone number, one account | 005, D-IDENTITY | CR-6, CR-12 |
+| 3 | Ballot linkability | Delegated to the technical assistant; recorded ballots must not be linkable to the account | 005, D-SECRECY | CR-13 |
+| 4 | What the countdown counts down to | One target: the closing time; before opening, the phase is stated and there is no timer | 005, D-COUNTDOWN | CR-5 |
+| 5 | May voting resume after the closing time? | No; the closed form cannot be reopened for voting | 006, answer 1 | CR-4, CR-8, CR-9 |
+| 6 | Who pays for real delivery at release; what if a message fails? | The project pays; failures are reported, recorded and can be re-issued; a failure must never silently block a voter | 006, answer 2 | CR-10 |
+| 7 | One option or several per ballot? | Exactly one | 006, answer 3 | CR-2 |
+| 8 | May a form holding ballots be changed or deleted? | Never deleted; not editable once closed; options freeze when it opens | 006, answer 4 | CR-3, CR-4, CR-8 |
+| 9 | Who may see the final count after voting stops? | Any signed-in account | 006, answer 5 | CR-11 |
+| 10 | Confirm the out-of-scope list | Confirmed, with accessibility excluded as a claim but not as a measurement | 006, answer 6 | §4.3 |
+| 11 | What may be kept of voters' phone numbers? | The number only, used only for the sign-in code, masked in every interface; no other personal data beyond name and number | 006, answer 7 | CR-12 |
 
 ---
 
-**End of the requirements of record.** Decisions already made by the Customer — including the four answers folded into version 2 — are in this document's requirements and in the journal. Decisions still to be made are the seven open questions above; none of them is decided by the delivery team, by the project manager, or by the Customer's assistant.
+**End of the requirements of record.** This document is frozen. The Customer's decisions are recorded in the journal (entries 005 and 006) and folded into the requirements above. Nothing in this document is decided by the delivery team, the project manager or the Customer's assistant, except the one decision the Customer delegated (`CR-13`).

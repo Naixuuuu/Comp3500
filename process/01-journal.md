@@ -206,3 +206,49 @@ specification exists, so no document has to be rewritten. The previous attempt d
 round, and its gap analysis had to justify work already done instead of directing work not started.
 
 **Next.** The contract record is aligned to these decisions, then the design group starts.
+
+---
+
+## 007 — 30 November 2026 — the contract model confirmed, and every procedural window set
+
+**Context.** The contract record had one undecided term — which contract model applies — and nine
+unfilled procedural windows. A contract full of `[[…]]` cannot be signed, and an unsigned contract
+means the scope has never been agreed.
+
+**DECISION — the contract model is specification-based, fixed scope.** The alternative, a time-boxed
+incremental engagement, was rejected because the deadline is fixed at 8 December 2026 and a
+time-boxed model guarantees only "an increment at a time". With eight days left, the customer needs a
+scope ceiling, not an open-ended engagement.
+
+The honest consequence is recorded in `contract/02` §2: a fixed-scope contract *precludes interleaving
+specification and development* (Lecture 3, p.48), which is why the project's incremental behaviour is
+confined to **implementation rounds** — the specification is settled once, before design, and it is not
+re-opened mid-build except through the change procedure.
+
+**DECISION — the change procedure is clarified, not narrowed.** Added to §5.6:
+
+> "An accepted round does not close the scope. The Customer may propose a change at any time, including
+> after acceptance of the first round. What acceptance protects is the evidence already produced, not the
+> customer's ability to ask for something different in later work."
+
+This was added because §5.6's "no retroactive changes" could be misread as "the scope locks at first
+acceptance". It does not. The customer may always propose; the procedure prices and records the change;
+only the *evidence already produced* is protected from being rewritten.
+
+**DECISION — the procedural windows.** Eight days leaves no room for slow bureaucracy, so every window
+is short and equal in both directions:
+
+| Window | Value | Why this value |
+|---|---|---|
+| Change assessment | same working day | a change unassessed for a day is a day of the deadline gone |
+| Round report to the customer | same working day after the gate | the customer cannot accept what they have not seen |
+| Acceptance decision | 24 hours | short enough to keep the rounds moving, long enough to read |
+| Defect response | 24 hours | a defect found late is expensive; a day is the most we can afford |
+| Notice period before termination | 24 hours | termination at eight days out is a decision, not a negotiation |
+| Signature date | 30 November 2026 | the day the terms are agreed, not the day the work ends |
+
+**What is deliberately not symmetrical.** The windows bind the delivery team as tightly as the
+customer. That is not generosity; it is the only way a 24-hour customer window is fair — the team
+cannot ask the customer to answer in a day while taking three days to present the evidence.
+
+**Measured impact.** None yet on M3: this is a contract term being settled, not a requirement changing.
