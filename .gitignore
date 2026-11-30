@@ -1,31 +1,29 @@
-﻿# dependencies
+# .gitignore — keep the repository to source and process evidence
+
+# dependencies and build output
 node_modules/
+dist/
+*.tsbuildinfo
 
-# build output
-web/dist/
+# runtime data: the SQLite file is state, not source
+*.db
+*.db-wal
+*.db-shm
+data/
 
-# runtime data (SQLite file, WAL and shared-memory files)
-server/data/
+# local environment
+.env
+.env.*
+!.env.example
 
-# generated figure working files (the PNGs are committed)
-docs/diagrams/_tmp/
+# generated reports, previews and scratch
+_build/
+_preview/
+*.tmp
+*.log
+!process/logs/**/*.log
 
 # OS noise
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# logs
-*.log
-npm-debug.log*
-
-# generated report build artefacts
-final_project/build/_pv/
-final_project/build/*.html
-
-# rebuilt app runtime data
-app/server/data/
-
-# rebuilt client build output
-app/web/dist/
-app/web/node_modules/
