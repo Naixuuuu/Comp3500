@@ -34,6 +34,19 @@ def rect(x, y, w, h, fill="#fff", stroke=NAVY, sw=1.8, rx=9, dash=""):
             f'stroke="{stroke}" stroke-width="{sw}"{d}/>')
 
 
+def two_way(pts, color=LINE, sw=1.6, dash=""):
+    """A working channel: information flows in both directions.
+
+    Authority is one-directional, communication almost never is. Drawing only the authority
+    direction would say that a group never reports back, which is false and would make a bad
+    process look deliberate.
+    """
+    p = " ".join(f"{a},{b}" for a, b in pts)
+    d = f' stroke-dasharray="{dash}"' if dash else ""
+    return (f'<polyline points="{p}" fill="none" stroke="{color}" stroke-width="{sw}"{d} '
+            f'marker-start="url(#arrS)" marker-end="url(#arr)" stroke-linejoin="round"/>')
+
+
 def path(pts, color=LINE, sw=1.6, dash="", marker="arr"):
     p = " ".join(f"{a},{b}" for a, b in pts)
     d = f' stroke-dasharray="{dash}"' if dash else ""
@@ -80,6 +93,8 @@ def chart():
          f'<path d="M0,0 L9,4.5 L0,9 z" fill="{RED}"/></marker>'
          f'<marker id="grn" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">'
          f'<path d="M0,0 L9,4.5 L0,9 z" fill="{GREEN}"/></marker>'
+         f'<marker id="arrS" markerWidth="9" markerHeight="9" refX="1" refY="4.5" orient="auto-start-reverse">'
+         f'<path d="M0,0 L9,4.5 L0,9 z" fill="{LINE}"/></marker>'
          '</defs>']
 
     # ---------------------------------------------------------------- band labels
@@ -92,10 +107,10 @@ def chart():
                     ["receives the round report", "gives the verdict on the round"],
                     stroke=NAVY, fill="#ffffff"))
 
-    s.append(path([(700, 130), (700, 152)]))
+    s.append(two_way([(700, 130), (700, 152)]))
     s.append(f'<line x1="240" y1="152" x2="1130" y2="152" stroke="{LINE}" stroke-width="1.6"/>')
-    s.append(path([(240, 152), (240, 178)]))
-    s.append(path([(1130, 152), (1130, 178)]))
+    s.append(two_way([(240, 152), (240, 178)]))
+    s.append(two_way([(1130, 152), (1130, 178)]))
 
     # ---------------------------------------------------------------- customer
     s.append(person(60, 178, 360, 132, "CUSTOMER", "human · a member of the group",
@@ -129,13 +144,17 @@ def chart():
     s.append(t(1010, 56, "findings", 8.4, "start", "400", GREEN, 'font-style="italic"'))
 
     # ---------------------------------------------------------------- project manager
-    s.append(path([(240, 310), (240, 344)]))
+    s.append(two_way([(240, 310), (240, 344)]))
     s.append(agent_box(60, 344, 360, 118, "PROJECT MANAGER", "agent · reports to the customer",
                        ["plans the rounds · assigns work",
                         "runs the GATE on every artefact",
                         "assembles the submission",
                         "A8  round report"]))
     s.append(t(240, 476, "cannot overrule the customer on scope", 8.4, "middle", "700", RED))
+    # the one relationship that is deliberately one-directional to the point of not existing
+    s.append(t(444, 396, "✕", 15, "middle", "700", RED))
+    s.append(t(462, 392, "no channel to the Group Leader:", 8.6, "start", "700", RED))
+    s.append(t(462, 405, "the customer is the only route between them", 8.6, "start", "400", RED))
 
     # ---------------------------------------------------------------- band 2 label
     s.append(t(20, 512, "THE DELIVERY TEAM — agents. They design, build and verify, and decide nothing about what should be built.",
@@ -143,10 +162,10 @@ def chart():
     s.append(f'<line x1="20" y1="520" x2="{W-20}" y2="520" stroke="#e8dcc0" stroke-width="1"/>')
 
     # ---------------------------------------------------------------- groups
-    s.append(path([(240, 462), (240, 540)]))
+    s.append(two_way([(240, 462), (240, 540)]))
     s.append(f'<line x1="240" y1="540" x2="1070" y2="540" stroke="{LINE}" stroke-width="1.6"/>')
-    s.append(path([(240, 540), (240, 560)]))
-    s.append(path([(1070, 540), (1070, 560)]))
+    s.append(two_way([(240, 540), (240, 560)]))
+    s.append(two_way([(1070, 540), (1070, 560)]))
 
     s.append(rect(60, 560, 500, 300, fill="#f7f9fc", stroke=NAVY, sw=1.9, dash="9,5", rx=12))
     s.append(t(310, 584, "DESIGN GROUP", 12.5, "middle", "700", NAVY))
@@ -173,6 +192,8 @@ def chart():
     # ---------------------------------------------------------------- the round strip
     s.append(rect(60, 878, 1280, 114, fill="#ffffff", stroke=LINE, sw=1.3, rx=10))
     s.append(t(84, 900, "ONE ROUND", 9.5, "start", "700", NAVY))
+    s.append(t(1330, 900, "double-headed lines are working channels: information flows both ways",
+               8.2, "end", "400", GREY))
     steps = [
         ("1", "customer states or judges"),
         ("2", "assistant formalises"),
@@ -220,7 +241,7 @@ DOC = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 and which artefact each role hands over (A1–A8)</div>
 <div class="chart">{chart()}</div>
 <div class="foot">Solid boxes are people; dashed boxes are agents. People own the requirements and the verdict; agents own the engineering.
-&nbsp;&nbsp;<b style="color:#a03030">The Group Leader and the Project Manager never communicate directly — everything passes through the Customer.</b></div>
+&nbsp;&nbsp;<b style="color:#a03030">The hierarchy shows <b>who is accountable for what</b>, not who may speak to whom, which is why every joining line is two-way. <b style="color:#a03030">The one exception is the Group Leader and the Project Manager: between them there is no channel at all.</b></div>
 </body></html>"""
 
 if __name__ == "__main__":
