@@ -989,3 +989,50 @@ address a failed sign-in, and nothing in the documents noticed until something h
 
 **Also in flight.** `dv-impl` is building the top half: services, views, the Express edge and the composition root, with
 `docs/07-modules.md` and `docs/08-api.md` still to come.
+
+---
+
+## 026 — 1 December 2026 — the server runs, Check A passes, and the two checks the contract needs are still missing
+
+**What is delivered.** `bb04aed`, `e6b4461`, `f45ff6d`: 2,969 lines of `src/`, 2,870 lines of tests, the fourteen
+operations each registered once through one binder, one emitter that verifies refusal provenance before the view maps
+a code, the composition root, `main.js`, the provisioning script, and **`docs/07-modules.md` (50.5 KB) and
+`docs/08-api.md` (26.8 KB)**.
+
+**Verified by the project manager rather than accepted from the report.** Three things, each run here:
+
+| Check | Result |
+|---|---|
+| full suite, `node --test` at the repository root | **81 tests, 81 pass, 0 fail** |
+| `tests/checks/check-a-boundary.mjs` | **PASS — 35 files classified, no boundary violation**, emitter `web/emit-result.js` |
+| the server as an operator starts it | listens on the configured port, `GET /api/voting-forms` → `200 {"forms":[]}`, wrong secret → **401**, right secret → **200 `{"signed_in":true,"subject":"administrator"}`**, unknown form → **404** |
+
+**A note on how that last one was verified.** The first attempt used `ELECTION_HTTP_PORT`, which does not exist — the
+documented name is `ELECTION_PORT` — and the server silently started on 3000. That is not a server defect; it is what
+happens when configuration is read from the environment and an unknown variable is not an error. It is worth recording
+because the same failure mode in a deployment would look like "the port setting is ignored", and the configuration
+document is where a reader finds out.
+
+**THE CONTRACT'S EVIDENCE IS NOT YET PRODUCED.** `TST-37` and `TST-38` Check B **do not exist in the tree**.
+`tests/checks/` holds Check A and its self-tests only. The verification role is re-tasked to deliver both, with their
+**recorded negative runs**, and an honest partial acceptance suite.
+
+**This is the second time the verification role has stopped short of the deliverable the contract names**, and the
+pattern is worth stating: the parts that got built are the parts with a **single concrete artefact** (a checker, a
+document, a module), and the parts that slipped are the ones described as "then also do the acceptance suite". A brief
+that names three artefacts and grades them as one lets the hardest one disappear. The re-tasking splits them and
+requires each to be reported separately.
+
+**`dv-impl` reported five document defects rather than working around them**, and two are real design gaps now
+documented: `G-9` (the live count outside the open phase) had no settled answer beyond "not settled here" and is
+implemented as the ordered refusal list implies — success with the phase and `count: null`, inventing no refusal; and
+the provisional module locations in `docs/07` §7 sit one level above the delivered tree, because the deliverable is a
+self-contained package with its own `package.json` and lock file. Part boundaries and permitted edges are unchanged.
+
+**One real finding about the check itself.** Check A's response-write pattern matched `.json(` inside
+`express.json()` — counting the body parser as a second response writer, and matching a mention of the pattern inside
+a comment. The implementation avoided it by taking the parser as a value; the check itself should match a response
+receiver instead, and that is with the verification role now. **A check that can be fooled by a comment is a check
+that will eventually be fooled by a comment.**
+
+**M3 stays 2.**
