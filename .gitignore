@@ -1,29 +1,15 @@
-# .gitignore — keep the repository to source and process evidence
-
-# dependencies and build output
+# Dependencies are installed, never committed. The platform requirement CR-14 makes Express a declared
+# runtime dependency, and `package-lock.json` records the exact tree, so the build is reproducible from
+# the lock file alone.
 node_modules/
-dist/
-*.tsbuildinfo
 
-# runtime data: the SQLite file is state, not source
-*.db
-*.db-wal
-*.db-shm
+# The store is created at run time, never committed. Every table is created by the schema on start, and
+# a committed store would be a second source of truth for the records.
 data/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
 
-# local environment
-.env
-.env.*
-!.env.example
-
-# generated reports, previews and scratch
-_build/
-_preview/
-*.tmp
+# Local run artefacts
 *.log
-!process/logs/**/*.log
-
-# OS noise
-.DS_Store
-Thumbs.db
-desktop.ini
+_build/

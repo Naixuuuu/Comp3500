@@ -1,0 +1,18 @@
+﻿{
+  "name": "election-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Server for the COMP 3500SEF voting system: Node.js with Express (CR-14).",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node main.js",
+    "provision-administrator": "node provision-administrator.js",
+    "test": "node --test ../../tests"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
