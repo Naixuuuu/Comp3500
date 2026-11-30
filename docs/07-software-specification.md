@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Document | The **software specification** — the technical annex to the contract, part B |
-| Version | 1.0 — produced by the design phase's three passes and settled on 30 November 2026 |
-| Status | **Settled.** It states how the system that `docs/06-system-specification.md` describes is built. A change to it is a change request. |
+| Version | 1.1 — first draft by the project manager; reviewed and corrected by the design group on 30 November 2026 |
+| Status | **Settled after design-group review.** It states how the system that `docs/06-system-specification.md` describes is built. It supersedes the 1.0 draft, which had not been through the design group. A change to it is a change request. |
 | Reads with | `docs/06-system-specification.md` (part A), `docs/04-architecture.md` (the architecture in full), `docs/05-data-model.md` (the data model in full), `decisions/ADR-001.md` … `ADR-012.md` |
-| Prepared by | The design group; gated by the project manager |
+| Prepared by | First draft: the project manager. Design-group review and corrections: `dg-design`. Gated by the project manager. |
 | Authority | Where this document and `docs/04`/`docs/05` could be read differently, those documents govern. This one is the **index and the interface contract**; they are the reasoning. |
 
 ---
@@ -42,13 +42,13 @@ operation that could not is a defect.
 | 4 | Re-issue sign-in code after a delivery failure | Administrator | `FR-27`; UC-13 |
 | 5 | List voting forms and select one | Anyone | `FR-1`; UC-3 step 1, UC-9 step 1 |
 | 6 | View a voting form: options, phase, countdown | Anyone | `FR-2`, `FR-15`, `FR-16`; UC-9 |
-| 7 | View the live count | Administrator, while open | `FR-29`; UC-11 |
-| 8 | View the final count | Any completed sign-in, once closed | `FR-30`; UC-12 |
+| 7 | View the live count | Administrator while open | `FR-29`; UC-11 |
+| 8 | View the final count | Any completed sign-in once closed | `FR-30`; UC-12 |
 | 9 | Create a voting form | Administrator | `FR-9`; UC-2 |
 | 10 | Change a voting form's options | Administrator, before opening | `FR-10`, `FR-11`; UC-4 |
 | 11 | Change a voting form's closing time | Administrator, while not closed | `FR-20`, `FR-12`; UC-5 |
 | 12 | Delete a voting form | Administrator | `FR-13`; UC-6 |
-| 13 | Cast a ballot | A completed voter sign-in on an account | `FR-3`, `FR-4`, `FR-17`, `FR-18`, `FR-19`, `FR-21`, `FR-25`; UC-10 |
+| 13 | Cast a ballot | Completed voter sign-in on an account | `FR-3`, `FR-4`, `FR-17`, `FR-18`, `FR-19`, `FR-21`, `FR-25`; UC-10 |
 | 14 | Create a voter account | Administrator | `FR-31`; UC-7 |
 
 **Refusals are values, not exceptions.** Every operation returns a typed result: either a safe view model or a
@@ -67,11 +67,11 @@ authoritative: an operation that returns the right set of refusals in the wrong 
 | **Transport** | HTTP over one Express application. One route table; one route per operation. |
 | **Envelope** | JSON request and response bodies. |
 | **Authentication** | An opaque sign-in reference carried in a cookie. The reference is opaque: it identifies a sign-in record, never an account. |
-| **Authorisation** | Decided by the **identity part**, once per operation, at the start. The first refusal condition of every operation is entitlement. |
+| **Authorisation** | The requester's sign-in state is resolved by the **identity part** from the opaque reference, once at the start of the operation, and the snapshot binds the operation. Where an operation has an entitlement condition, that condition is first in its ordered refusal list; where it does not, the operation's own first condition is first (`docs/04-architecture.md` §3.6). The state-to-code mapping is shared, not repeated per operation (`ADR-002`). |
 | **Success** | The operation's safe view model. |
 | **Refusal** | A typed refusal with a code from the specification's register, and a status the view maps from that code. |
 | **Fabrication** | A refusal that the domain did not mint is a **fault, not a refusal**. The emitter verifies provenance before the view maps it (`ADR-006`). |
-| **The response boundary** | **Views** are the only place a typed result becomes a status and a body. No handler writes a response directly; this is checked. |
+| **The response boundary** | **Views** map a typed result to an HTTP status and a body; a single terminal emitter is the only response writer. No handler writes a response directly, and the emitter verifies any refusal's provenance before the view maps it (`ADR-006`). |
 
 **The safe view model is the privacy boundary.** A view model is built by the rule parts and carries only what
 the operation is allowed to reveal. A phone number appears only as the domain's masked-phone value, which can
@@ -83,14 +83,14 @@ only be constructed by the domain's masking function and cannot be converted bac
 
 | Part | Provisional location | Responsibility | Forbidden |
 |---|---|---|---|
-| **HTTP edge** | `src/web/` | owning Express: the application, the route table, transport middleware, the terminal non-failure error handler; running the per-operation handler | holding any business rule |
-| **Views** | `src/views/` | the one place a typed result becomes an HTTP status and a body | deciding a refusal code |
-| **Identity** | `src/identity/` | sign-in state, both subjects, code generation and delivery, re-issue | owning a form or ballot rule |
-| **Application services** | `src/services/` | one operation per command; resolve the requester first, apply the ordered rules, write in one transaction | importing Express |
-| **Domain** | `src/model/domain/` | pure rules and values: phase, ballot predicates, refusal minting, masked phone | knowing the store or HTTP |
-| **Persistence** | `src/model/persistence/` | stored records, constraints, repository reads and writes, transaction boundaries | knowing HTTP or a business rule |
-| **Ports and adapters** | `src/ports/`, `src/adapters/` | clock, random source, code delivery, credential verifier | being selectable through the delivered interface |
-| **Composition root** | `src/main.js`, `src/composition/` | building and binding everything; distributing the minting capability; choosing release or test | appearing below any other part |
+| **HTTP edge** | `src/web/` | owning Express: the application, the route table, transport middleware, the terminal not-found handler and the error-handling middleware for unexpected faults; running the per-operation handler (request-shape validation, one operation call, provenance verification, view call, response emission); static files for a later browser client | no business rule, refusal decision, phase or entitlement check; no data access or transaction; no import of domain, persistence, ports or adapters; no second routing or dispatch mechanism; no interface wording invented here |
+| **Views** | `src/views/` | the response representation: field whitelist, status mapping, serialisation of safe values, and the mode-gated sign-in-code field; server-rendered pages later, if the UX design asks, from the same safe view models | no business rule; no data access; no import of services, identity, domain, persistence, ports or adapters; no full phone number; no sign-in code in the release composition |
+| **Identity and sign-in state** | `src/identity/` | administrator sign-in, voter sign-in start/complete, re-issue, the sign-in records, and resolving the requester's sign-in state for every operation; it owns the refusal order of the sign-in operations themselves | no voting-form, ballot, count or account-CRUD rule; no HTTP or Express; no rendering or response writing; no call back into the application services |
+| **Application services** | `src/services/` | one operation per command: resolve the requester through identity first, apply the ordered rules, sample the clock once, open one transaction where it writes, call domain rules and persistence, return a typed result | no HTTP or Express objects; no storage-driver import or SQL; no rendering or response writing; no interface wording; no adapter implementation (port definitions only) |
+| **Domain** | `src/model/domain/` | pure rules and values: phase, ballot-validation predicates and their order, count availability, the refusal-code vocabulary and minting capability, the masked-phone value, instant and nonce value types | no I/O at all: no store, clock read, randomness, delivery, Express, environment or logging; no text a person reads |
+| **Persistence** | `src/model/persistence/` | the stored records and schema, constraints that always hold, repository reads and writes, the transaction runner, durability; the only part that imports the storage driver | no business rule, refusal decision or entitlement check; no HTTP or Express; reports facts and does not decide what they mean |
+| **Ports and adapters** | `src/ports/`, `src/adapters/` | clock, random source, sign-in-code delivery and credential-verifier definitions and implementations, including the controllable clock, failing delivery adapter and the test adapters bound only by the test composition | no business rule; no HTTP or Express; no import of services, identity, views, edge or persistence; no customer-visible control |
+| **Composition root** | `src/main.js`, `src/composition/` | building and binding the store, adapters, identity, services, views and edge; distributing the minting and verification functions; provisioning the administrator identity; starting the server | no business rule; no Express import; no adapter logic beyond construction and binding; not reachable through the delivered interface; a test-only binding never in the release configuration |
 
 **Provisional location is provisional.** The dependency rule is the contract; the directory names are a
 convention the implementation may adjust, provided `TST-38` still classifies every file into exactly one part.
@@ -101,9 +101,9 @@ convention the implementation may adjust, provided `TST-38` still classifies eve
 
 | Check | Proves | Must be able to fail by |
 |---|---|---|
-| **`TST-37`** | the platform evidence for `C-3` | removing one documented operation's Express route registration and observing the check fail |
-| **`TST-38` Check A** | `B-1a` and `B-2` — the structural rules | an edge importing persistence; a service importing Express; a handler containing a response-writing call; an unclassified file; a cycle |
-| **`TST-38` Check B** | `B-1b` — refusal provenance | a handler returning a hand-built refusal without provenance, which the emitter must reject and the check must classify as a **fault** |
+| **`TST-37`** | the platform evidence for `C-3`: (a) the documented start command runs on Node.js, (b) Express is a declared runtime dependency, (c) every documented operation is registered on an Express route and answered through the Express application with no hand-rolled dispatch layer answering it instead, and (d) every documented operation is exercised | removing one documented operation's Express route registration and observing the check fail |
+| **`TST-38` Check A** | `B-1a` and `B-2`, plus the static half of `B-1b` — the structural rules, including that only the emitter module contains response-writing calls | an edge importing persistence; a service importing Express; a handler containing a response-writing call; an unclassified file; a cycle |
+| **`TST-38` Check B** | `B-1b` — refusal provenance and the single emission path, with the route manifest equal to the catalogue | a handler returning a hand-built refusal without provenance, which the emitter must reject and the check must classify as a **fault**; a catalogued operation missing from the manifest or answered outside the binder; a response built outside the one emitter |
 
 **Each failing output is recorded, and the build restored.** This is not a formality: `C-4` is satisfied only
 when those recorded negative runs exist. A check never observed to fail is a sentence with a filename.
@@ -116,16 +116,18 @@ The implementation must, and the verification group will check:
 
 1. **Express is used, not merely permitted** — every operation is registered on an Express route and answered
    through the Express application. No hand-rolled dispatcher beneath it (`C-3`).
-2. **One transaction per operation** — no operation writes across two transactions; `BEGIN IMMEDIATE` before
-   the first read.
+2. **One transaction per writing operation** — a read-only operation opens none; no writing operation writes
+   across two transactions, and `BEGIN IMMEDIATE` precedes the first read inside its transaction.
 3. **The single-ballot rule is decided by the constraint** — no pre-read; the insert's uniqueness rejection is
    the `already_voted` path (`ADR-003`).
-4. **No stored phase, no stored count, no stored "has voted" display** — derived, always.
-5. **Every table `WITHOUT ROWID`** for the two privacy-critical records; no time, sequence, counter or
-   transaction identifier on either.
+4. **No stored phase and no stored count**; no voter-visible "has voted" state. The who-voted fact is the
+   `FR-36` record's row, inserted once and never updated or deleted — it is not a display value and not derived.
+5. **The two privacy-critical tables** (`recorded_ballot`, `account_right`) are `WITHOUT ROWID`; neither carries
+   a time, sequence, counter or transaction identifier.
 6. **No test-only control reachable through the delivered interface** — test arrangements are bound at
    composition (`ADR-009`).
-7. **The five refusal orders are the specification's orders** — for all fourteen operations.
+7. **The ordered refusal lists** of all fourteen operations are `docs/04-architecture.md` §3.6 and are
+   authoritative; the specification's seven precedence lists are preserved in them.
 
 ---
 
@@ -140,7 +142,8 @@ mistaken for gaps.
 | the Express major version and middleware set | transport-only middleware; no business rule in the pipeline |
 | the exact operation paths and body shapes | the fourteen operations and their audiences are fixed; the paths are not |
 | module file names | the dependency rule is the contract, not the directory names |
-| how a transport-level input error is represented | it settles to a specification refusal where the specification names one |
+| the migration mechanism | a migration that adds an account value, time, sequence or row identifier to either privacy-critical record is not routine; it needs a new decision (ADR-004, ADR-008; `docs/05-data-model.md` §5.4) |
+| how a transport-level input error is represented | it is **not** a specification refusal and changes nothing; it is a transport error only where the specification names no refusal, and it must never be used in place of an ordered refusal |
 
 ---
 

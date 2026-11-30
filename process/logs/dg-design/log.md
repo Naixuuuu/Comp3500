@@ -191,3 +191,110 @@ Append-only. One entry per working session, in the format of `../README.md`.
 - **No design question is left open.** The settled architecture and data model record every decision the three passes had to make; the implementation choices delegated in architecture §9 are delivery choices, not design open questions. Pass 3 has no next pass.
 - Not this role's work: the implementation (`src/`), the tests (`tests/`), the UX artefact, the interface reference (`docs/08-api.md`), the module documentation, and the round report. No code was written and no test was run; the TST-37/TST-38 definitions are for the verification group to implement and record.
 - The pass-1, pass-2 and critique documents remain in the tree as the process record of the three iterations; they are superseded by this settlement and are not to be read as the design of record.
+
+---
+
+## 2026-11-30 — one review iteration on the PM's modelling artefacts
+
+**Scope.** Read and checked `docs/06-system-specification.md`, `docs/07-software-specification.md`, `docs/diagrams/fig1…fig8`, `process/build/build_diagrams.py` and `process/design-phase/00…03` against `docs/01`–`docs/05`, `decisions/ADR-001…012`, `docs/03 §5–§6`, and `contract/02-contract-terms.md §4.2, §4.5, §7`. Fixed `docs/06`, `docs/07` and the generator; regenerated all eight PNGs. Did **not** touch `docs/01`–`docs/05`, `decisions/`, the contract or `process/design-phase/*`; the bilingual discrepancies are reported, not rewritten, as instructed.
+
+### Defects found — system specification (`docs/06`)
+
+| # | Pointer | What it asserted | What is true | Fixed |
+|---|---|---|---|---|
+| S-01 | Header table, Version/Prepared by | v1.0 was "produced by the design phase's three passes" and "prepared by the design group" | It was a PM first draft written outside the design group and never in the passes; the design group reviewed it now | Yes — v1.1, provenance rewritten |
+| S-02 | §1 opening paragraph | Voters "cast one ballot per form" | One ballot per **account** per form; a person with two accounts can cast twice (CR-6, CR-12) | Yes |
+| S-03 | §1 out-of-scope row | "identity verification", "tamper-proof event logs", "returning-officer" | The sources say **identity proofing**, **tamper-evident** records, **presiding officer** (spec §6.2) | Yes |
+| S-04 | §3 figure paragraph | The figure is drawn to the coordinate brief and the Administrator–UC-12 association is routed around the boundary | The generator had abandoned the coordinate grid and drew UC-12 straight through the voter use cases; the docs/03 §6.3 routing note was not met | Yes — figure route fixed; text now says layout is adapted and the association is routed along the top inside edge |
+| S-05 | §5 first paragraph | "Two records" and "every table is declared `WITHOUT ROWID`" | Eight record types; only `recorded_ballot` and `account_right` are `WITHOUT ROWID` | Yes |
+| S-06 | §6 table, ballot-right row | The ballot right is a stored `available` → `consumed` state | It is the existence of an insert-only FR-36 row; there is no `available`/`consumed` column (docs/05 §3.4) | Yes — table and figure now say row existence, insert-only |
+| S-07 | §7 first paragraph | "The separation exists to serve two checkable boundaries" | Three boundaries: B-1a, B-1b, B-2 | Yes |
+| S-08 | §9 acceptance | The system is accepted by four conditions, the first being the 73 criteria "by a test or, for the one that cannot be tested, by inspection (`FR-34`, `INS-1`)"; TST-37 omitted the no-hand-rolled-dispatch clause and the "every operation exercised" leg; T-2 was "accepted by the Customer in writing" | Acceptance is the contract's: each round is one increment over **all** gate artefacts under §4.2, with the §4.2 evidence rule, M4/M9/M10/M13/M1–M3, and final acceptance under §4.5. `INS-1` does not exist; the NE-1…NE-5 evidence limits and M13 are not one inspection item | Yes — §9 rewritten against §4.2/§4.5, with (a)–(d) and the NE/M13 distinction |
+| S-09 | §9 item 4 | The design limitations T-2 and NE-1…NE-5 are acknowledged under contract §4.5.3 / §7 | Contract §7 lists archive/process risks; it does not contain T-2 or the NE list; the design limitation must be put to the Customer at the gate, not silently added to §7 | Yes — wording corrected; T-2 put to the Customer for acceptance or change |
+| S-10 | §1 in-scope row | "append-only records" | Only the ballot, who-voted and audit records are append-only; forms, options and accounts are ordinary records | Yes |
+| S-11 | §8 requirements-of-record row | `CR-1 … CR-15, CR-7 withdrawn` as a 14-item list | The 14 are `CR-1`…`CR-6` and `CR-8`…`CR-15`; the notation invited a 15-item reading | Yes — explicit ranges |
+| S-12 | §6 / fig6 | "A closed form cannot be reopened" as an unconditional state-machine fact | The phase is derived from the server clock (ADR-008); no source states the release clock is monotonic or guards the phase against a backwards adjustment. If the clock is set back after `closes_at`, the same phase function returns `open` again, which FR-22 forbids | **No — docs/04 and ADR-008 are out of scope for this review; recorded as the weakest claim below and escalated to the lead** |
+
+### Defects found — software specification (`docs/07`)
+
+| # | Pointer | What it asserted | What is true | Fixed |
+|---|---|---|---|---|
+| W-01 | Header table | v1.0 "produced by the design phase's three passes"; prepared by the design group | PM first draft, not through the group | Yes — v1.1 provenance |
+| W-02 | §3 Authorisation row | "The first refusal condition of every operation is entitlement" | Several operations start with a non-entitlement condition: voter sign-in start `account_not_found`, completion `code_delivery_failed`, form view `form_not_found`, ballot `not_signed_in`, administrator sign-in `wrong_credentials`; the identity state is resolved first, but entitlement is first only where the ordered list says so | Yes |
+| W-03 | §3 response-boundary row | Views are "the only place a typed result becomes a status and a body. No handler writes a response directly" | Views map to status/body; one terminal emitter is the only response writer (ADR-006) | Yes |
+| W-04 | §4 module table | It named a "terminal non-failure error handler"; "Identity" responsible for "both subjects"; services "write in one transaction"; composition root forbidden from "appearing below any other part"; most prohibitions missing | `docs/04` §2.2 says terminal not-found handler plus error middleware; identity owns sign-in state and resolution; one transaction only where it writes; composition root is wiring, not a request path, and must not import Express; the part-specific prohibitions are longer | Yes — table rewritten to the architecture's responsibilities/prohibitions |
+| W-05 | §5 checks table | Check A proved only B-1a/B-2; Check B proved only "refusal provenance" and could fail only on a forged refusal | Check A also holds the static half of B-1b (only the emitter module writes responses); Check B also asserts the route manifest/single emission path and fails on a missing/extra route or a response built outside the emitter (docs/04 §4.3–§4.4) | Yes |
+| W-06 | §6 item 2 | "One transaction per operation" | One transaction per **writing** operation; read-only operations open none (ADR-008) | Yes |
+| W-07 | §6 item 4 | "No stored … 'has voted' display — derived, always" | The who-voted fact is the FR-36 record's stored insert-only row; it is not derived and not a display value | Yes |
+| W-08 | §6 item 5 | "Every table `WITHOUT ROWID` for the two privacy-critical records" | Only the two privacy-critical tables are `WITHOUT ROWID`; the sentence contradicted itself | Yes |
+| W-09 | §6 item 7 | "The five refusal orders are the specification's orders" | The specification has seven precedence lists; the design writes ordered lists for all fourteen operations | Yes |
+| W-10 | §7 transport-level row | A transport-level input error "settles to a specification refusal where the specification names one" | It is not a specification refusal, changes nothing, and must never replace an ordered refusal (docs/04 §3.6; docs/05) | Yes |
+| W-11 | §7 delegated choices | The migration mechanism was missing | docs/04 §9 delegates it, with the docs/05 §5.4 no-order-bearing-migration rule | Yes |
+| W-12 | §2 catalogue | Several audiences differed from `docs/04` §2.5 by articles/commas ("A completed", "Administrator, while", "once closed") | The catalogue must be identical in name, audience and requirements; the names/audiences are now exact | Yes |
+
+### Defects found — figures (`docs/diagrams/*.png`, `process/build/build_diagrams.py`)
+
+| # | Pointer | What it asserted | What is true | Fixed |
+|---|---|---|---|---|
+| F-01 | fig2 | The Administrator–UC-12 association was a straight line through the voter use cases; docs/06 claimed it was routed | docs/03 §6.3 requires a polyline along the top inside edge so the voter use cases are not crossed | Yes — routed polyline |
+| F-02 | fig3 | The sequence inserted the recorded ballot **before** inserting the FR-36 record | docs/04 §3.2 inserts the FR-36 record first; the unique rejection is the deciding step, and the ballot insert follows only on acceptance | Yes |
+| F-03 | fig3 | The phase check happened before `BEGIN` and before any form read | docs/04 §3.2 samples the clock, opens the transaction, reads the form, then decides the phase inside the transaction | Yes |
+| F-04 | fig3 | Every refusal was a `409` response | No requirement or interface decision defines a single refusal status; docs/07 delegates status mapping to the view | Yes — generic "refusal code" |
+| F-05 | fig4 | An **Application service** lifeline received no messages | The sign-in operations belong to the identity part; an application-service lifeline implied a part the flow never uses (docs/04 §2.2, operation catalogue) | Yes — lifeline removed |
+| F-06 | fig4 | `{masked_phone, sign_in_code?}` suggested the code field could exist in either composition | ADR-007: the code field exists only in the simulated response; the release response has no field for it | Yes — response labelled simulated vs release, footer states the release absence |
+| F-07 | fig5 | `audit_event` showed only four columns | docs/05 §3.8 also has `delivery_route` and `code_value` (simulated only) | Yes |
+| F-08 | fig5 footer | "Every table is WITHOUT ROWID" | Only `recorded_ballot` and `account_right` are `WITHOUT ROWID` | Yes |
+| F-09 | fig5 | All drawn/table multiplicities were `1..*` | A form may have zero options/ballots, an account zero rights/sign-ins, a sign-in zero audit events; the child side is `0..*` | Yes |
+| F-10 | fig6 | The ballot right was a stored `available` → `consumed` state | It is the FR-36 row's existence; the row is inserted once and cannot be updated or deleted (docs/05 §3.4, ADR-003) | Yes — row-existence model |
+| F-11 | fig6 footer | The phase produced `voting_not_started`/`voting_ended` refusals | The specification's codes are `form_not_open` and `form_closed` | Yes |
+| F-12 | fig6 | Only two forbidden transitions were shown, and the sign-in's completed→started transition was not marked | ADR-010 makes completed terminal; the FR-36 row cannot be updated/deleted; the figure now marks the three explicitly forbidden transitions and explains the derived phase's direct not_open→closed case | Yes |
+| F-13 | fig6 | The re-issue self-transition loop overlapped the band title | Visual only; the loop was moved below `started` | Yes |
+| F-14 | fig7 | A diamond asked "the account already holds a ballot right?" before the transaction | ADR-003 forbids a pre-read on the cast path; the deciding step is the FR-36 insert's unique rejection | Yes — pre-read diamond removed |
+| F-15 | fig7 | The refusal branches used `voting_not_started`/`voting_ended` and omitted `not_signed_in`, `form_not_found`, `invalid_option` and `multiple_options` | docs/04 §3.6 order: `not_signed_in → form_not_found → form_not_open → form_closed → invalid_option → multiple_options → already_voted` | Yes — seven diamonds in that order with the spec codes |
+| F-16 | fig7 | The transaction inserted "the ballot, the right" | docs/04 §3.2 inserts the FR-36 right first; the ballot follows only on acceptance | Yes |
+| F-17 | fig8 | A solid arrow ran **Views → Domain** | Views import nothing project-specific (docs/04 §2.3) | Yes — removed |
+| F-18 | fig8 | A solid arrow ran **Domain → Ports and adapters** | The permitted direction is Ports/adapters → Domain (value types); Domain has no outgoing edge | Yes — reversed |
+| F-19 | fig8 | The permitted dependency set was incomplete — edge→identity, services→persistence, services→ports, identity→domain/persistence/ports, persistence→domain and ports→domain were missing | docs/04 §2.3 lists them | Yes — all permitted arrows drawn |
+| F-20 | fig8 | The composition root had no dependency arrows, although the caption said it may see every part | docs/04 §2.3: composition root → every part (wiring only; no Express) | Yes — dashed root→part arrows |
+| F-21 | fig8 caption | "A part may depend only on a part below it" | The rule is the explicit permitted-edge list, not vertical position: ports→domain and root→every part are permitted, while views/domain have no outgoing edges | Yes — caption states the permitted-edge rule |
+
+### Defects found — bilingual reading editions (`process/design-phase/*`, not modified)
+
+| # | Pointer | What it asserted | What is true | Fixed |
+|---|---|---|---|---|
+| B-01 | 00-RECORD §3 | "Ten checks … all passing" | The table has nine rows; the row count is not ten | No — reported |
+| B-02 | 01-architecture line 29 and line 65 | Express may be imported by the HTTP edge **and the composition root** | docs/04 §2.3/§2.4 and ADR-005: the composition root must **not** import Express; line 68 of the same file says "Express only in the edge", so it also contradicts itself | No — reported |
+| B-03 | 01-architecture line 43 | "The first condition of every refusal order (entitlement)" | Same overbroad claim as W-02 | No — reported |
+| B-04 | 01-architecture line 45 | "One transaction per operation" | One per writing operation; read-only operations open none | No — reported |
+| B-05 | 01-architecture line 106 | T-2 is "the one requirement-level question left" | The settled design records no open requirement-level question; T-2 is a disclosed limitation with the Customer's gate decision | No — reported |
+| B-06 | 01-architecture line 20 | "terminal non-failure error handler" | docs/04 §2.2: terminal not-found handler plus error-handling middleware for unexpected faults | No — reported |
+| B-07 | 01-architecture §4 | The rejected-alternatives table is malformed: a row has an extra trailing pipe, and the middleware row's Chinese translation is placed in a second row with an empty first cell | A bilingual table should have one row per alternative with the same three columns | No — reported |
+| B-08 | 02-data-model lines 34/44 | "Every table is declared `WITHOUT ROWID`" | Only the two privacy-critical tables are | No — reported |
+| B-09 | 02-data-model line 82 | A schema invariant `CHECK (code_value IS NULL OR route = 'simulated')` | docs/05 does not declare that check; the data model says `code_value` is present only for the two simulated code-recording events, which is not the same SQL constraint | No — reported |
+| B-10 | 02-data-model line 91 | "One transaction per operation" | One per writing operation | No — reported |
+| B-11 | 02-data-model line 92 | "`BEGIN IMMEDIATE` takes the write lock before the first read, so two attempts cannot both observe 'not yet voted'" | ADR-003 removed the pre-read; no attempt observes "not yet voted"; the insert's unique rejection decides. The sentence reintroduces the pre-read model in prose | No — reported |
+| B-12 | 02-data-model line 93 | "no migration step" in the delivered code | docs/05 §5.4 records a migration rule and what a migration may not add; "no migration step" is too strong | No — reported |
+| B-13 | 03-decisions line 11 | The twelve records were "verified at the gate" | No gate record exists for this review round; the design-group self-check is not the gate | No — reported |
+| B-14 | 03-decisions ADR-004 row | "every table is `WITHOUT ROWID`" | Only the two privacy-critical tables | No — reported |
+| B-15 | 03-decisions ADR-004 rejected D2 | The per-form derived token "was the first attempt's design" | Pass 1's design was the value-only rule (D3), not the token; ADR-004 rejects the token as D2 | No — reported |
+| B-16 | 03-decisions ADR-010 rejected J3 | In-memory sign-in state "fails FR-6's spirit and the durability evidence" | FR-6 is about recorded ballots, not sign-in sessions; the reason J3 loses is that restart clears sign-ins and the re-issue target is lost, not FR-6 | No — reported |
+| B-17 | 03-decisions ADR-002 rejected row | "the first refusal condition is acceptance-tested and must have exactly one owner" | Same overbroad entitlement claim; some first conditions are not entitlement | No — reported |
+| B-18 | 01/02/03 structure | The files are described as bilingual reading **editions** of the settled design | They are thematic digests: 01 has six sections against the architecture's nine and omits the operation catalogue, the ordered refusal table and the test arrangements; 02 has five sections against the data model's nine and reduces the record definitions to one-line summaries; 03 gives only chosen/rejected rows and omits the matrices, trade-offs, risks and reversal conditions it says the originals contain. All three do state that English governs (verified), but their structure does not mirror the originals | No — reported |
+
+### Figures changed
+
+All eight PNGs were regenerated from `process/build/build_diagrams.py`; no PNG was hand-edited. Changes: **fig1** — "accounts and voting rights" → "accounts and who-voted records" (clarity only); **fig2** — Administrator–UC-12 association rerouted along the top inside edge (F-01); **fig3** — transaction starts before the form read, phase/option checks inside it, FR-36 insert before the ballot insert, duplicate branch labelled and no invented 409 (F-02–F-04); **fig4** — dead Application-service lifeline removed, simulated/release response labelled (F-05–F-06); **fig5** — `audit_event.delivery_route`/`code_value` added, multiplicities corrected to `0..*`, footer corrected (F-07–F-09); **fig6** — ballot-right model replaced by insert-only row existence, refusal codes corrected, three explicitly forbidden transitions marked, loop moved (F-10–F-13); **fig7** — rewritten as the seven ordered cast decisions with no pre-read and the right-then-ballot write order (F-14–F-16); **fig8** — dependency arrows corrected and completed, root wiring arrows added, caption corrected (F-17–F-21).
+
+### Anything I could not check, and why
+
+- **Chinese translation accuracy and terminology** in `process/design-phase/*`: checked only the English-governs statements, the section structure and the substantive claims; a line-by-line Chinese editorial check needs a Chinese source/terminology standard that this review does not have, and the task says to report, not rewrite, those files.
+- **The actual TST-37/TST-38 runs and recorded negative runs**: neither check is implemented; `tests/` does not exist yet. `docs/06`/`docs/07` speak of them as specified evidence, which is why `docs/06` §9 now states the contract's evidence rule rather than claiming the evidence exists.
+- **The Customer's verdict on T-2, and whether the Customer would add it to contract §7**: no verdict is available; `docs/06` §9 now puts T-2 to the Customer explicitly instead of claiming it is already acknowledged under §4.5.3.
+- **FR-34 inspection, FR-26's real-handset leg and the delivered evidence pack**: no delivered system or evidence pack exists in this tree, so the inspection claims and the real-delivery claim cannot be checked here; they remain evidence requirements.
+- **`process/01-journal.md`** was already modified by another agent while this review ran; it is not this role's file and was not edited.
+- **Rendering of the PNGs under fonts other than the local Segoe UI/Edge**: the generated images were inspected on this workstation only; text clipping on a different renderer is not proven absent.
+- **`docs/09-verification.md`**: referenced by `docs/06` §10 and `docs/07` §8 but not present; the test design cannot be checked.
+
+### The one claim in the whole set I consider still weakest
+
+**`docs/06` §6 / fig6: "a closed form cannot be reopened" as a state-machine fact (S-12).** The phase is derived from the server clock (ADR-008), and no source states that the release clock is monotonic or guards the phase against a backwards clock adjustment. If an operator sets the clock back after `closes_at`, the same phase function returns `open` again, which FR-22 forbids. The figure and the system specification now present the forbidden transition as a property of the model, while the settled architecture does not record the assumption that makes it true. This is **not fixed here** because `docs/04` and `ADR-008` are out of scope for this review; the artefact fix stops at an accurate figure and the direct `not_open`→`closed` note. What would settle it: a recorded decision that the release clock is monotonic for phase evaluation, or a guarded closing fact (which would be a stored phase/closed flag and would change ADR-008), plus a test arrangement that moves the controllable clock backwards; and `ca`'s acceptance if the operating model allows operator clock changes.

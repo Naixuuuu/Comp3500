@@ -2,14 +2,14 @@
 # 决策记录：中英对照阅读版 —— 十二份
 
 **Authoritative documents** | **权威文档**: `decisions/ADR-001.md` … `ADR-012.md` (142 KB, English).
-Each record contains the full context, the alternatives at depth, a weighted decision matrix, a trade-off, an
+This file is a **thematic digest**, not a section-for-section edition: per record it gives the question, the chosen option and the rejected alternatives, and it omits the decision matrices, the named trade-offs, the accepted risks and the reversal conditions, which exist only in the English originals. Each record contains the full context, the alternatives at depth, a weighted decision matrix, a trade-off, an
 accepted risk and a checkable reversal condition. This file gives, for each record, **the question, the chosen
 option, the alternatives rejected and why**. The English governs.
 每份记录都含完整背景、有深度的备选、加权决策矩阵、权衡、接受的代价与可检验的翻盘条件。本文件对每份只给**问题、
 选定方案、被否备选及理由**。以英文为准。
 
-**Twelve of twelve carry both a rejected alternative and a checkable reversal condition**, verified at the gate.
-**十二份全部载有被否备选与可检验翻盘条件**，已在门禁核对。
+**Twelve of twelve carry both a rejected alternative and a checkable reversal condition**, checked by reading the twelve records against that rule.
+**十二份全部载有被否备选与可检验翻盘条件**，核对方法是逐份对照该规则阅读十二份记录。
 
 ---
 
@@ -30,7 +30,7 @@ option, the alternatives rejected and why**. The English governs.
 | | English | 中文 |
 |---|---|---|
 | **Chosen** | **One declared identity part, one shared first-code mapping, a start-of-operation snapshot.** Every operation resolves the requester once at its start; a shared policy maps that state to the first refusal code; the snapshot binds the operation, so a concurrent sign-in replacement affects only future operations. | **一个声明的身份部分、一份共享的首个拒绝码映射、一次操作开始的快照。** 每个操作在开始时解析请求者一次；共享策略把该状态映射为第一个拒绝码；快照绑定该操作，因此并发的登录替换只影响之后的操作。 |
-| **Rejected B1 / B2 / B3** | Each service resolving the session itself; the edge resolving and passing the subject down; a single global resolver without a declared part. Rejected because the first refusal condition is acceptance-tested and must have exactly one owner. | 各服务自行解析会话；边缘解析后把主体往下传；一个没有声明部分的全局解析器。之所以被否，是因为第一个拒绝条件是被验收测试的，必须**恰好有一个所有者**。 |
+| **Rejected B1 / B2 / B3** | Each service resolving the session itself; the edge resolving and passing the subject down; a single global resolver without a declared part. Rejected because **where an operation leads with entitlement, that first refusal condition is acceptance-tested and must have exactly one owner**. | 各服务自行解析会话；边缘解析后把主体往下传；一个没有声明部分的全局解析器。之所以被否，是因为第一个拒绝条件是被验收测试的，必须**恰好有一个所有者**。 |
 
 ---
 
@@ -51,10 +51,10 @@ option, the alternatives rejected and why**. The English governs.
 
 | | English | 中文 |
 |---|---|---|
-| **Chosen** | **Two records with no pairing value and no order-bearing value; keys, not insertion, determine stored order; one engine limitation stated.** The ballot holds form + option + a random nonce; the `FR-36` record holds form + account; every table is `WITHOUT ROWID`; no time, sequence, counter or transaction identifier anywhere on either record. | **两条互不携带配对值、也不携带顺序值的记录；存储顺序由键决定而非插入；声明一处引擎限制。** 选票只含表单 + 选项 + 随机 nonce；`FR-36` 记录含表单 + 账户；每张表都是 `WITHOUT ROWID`；两条记录上都没有时间、序号、计数器或事务标识。 |
+| **Chosen** | **Two records with no pairing value and no order-bearing value; keys, not insertion, determine stored order; one engine limitation stated.** The ballot holds form + option + a random nonce; the `FR-36` record holds form + account; **`recorded_ballot` and `account_right` are `WITHOUT ROWID`**; no time, sequence, counter or transaction identifier appears on either record. | **两条互不携带配对值、也不携带顺序值的记录；存储顺序由键决定而非插入；声明一处引擎限制。** 选票只含表单 + 选项 + 随机 nonce；`FR-36` 记录含表单 + 账户；**`recorded_ballot` 与 `account_right` 是 `WITHOUT ROWID`**；两条记录上都没有时间、序号、计数器或事务标识。 |
 | **The stated limit (`T-2`)** | The record surface meets the strict reading; **raw database-file internals** could still reveal same-transaction grouping. That is a machine-level gap and it is disclosed, not hidden. `ADR-004`'s reversal condition covers it. | 记录表面满足严格读法；**原始数据库文件内部**仍可能显示同一事务的分组。这是机器层空隙，已披露而非隐藏。`ADR-004` 的翻盘条件覆盖了它。 |
 | **Rejected D1** | Put the account reference on the ballot and enforce uniqueness there — gives the cleanest single-vote guarantee and breaks `FR-35` outright. | 把账户引用放到选票上并在那里强制唯一 —— 单票保证最干净，但直接破坏 `FR-35`。 |
-| **Rejected D2** | A deterministic per-form token derived one-way from the account — was the first attempt's design; it is linkable by whoever holds the key and the database. | 从账户单向推导的、每表单确定的令牌 —— 是第一次尝试的设计；**同时持有密钥与数据库的人可以反查**。 |
+| **Rejected D2** | A deterministic per-form token derived one-way from the account — rejected because it is linkable by whoever holds the key and the database. This was **not** the pass-1 design; pass 1's design is `D3` below. | 从账户单向推导的、每表单确定的令牌 —— 因为**同时持有密钥与数据库的人可以反查**而被否。这**不是**第 1 轮的设计；第 1 轮的设计是下面的 `D3`。 |
 | **Rejected D3** | The value-only rule (pass 1) — no value column, but order and timing unaddressed; this is the fault `P2-03` found. | 只处理"值"的规则（第 1 轮）—— 没有值列，但顺序与时间未处理；这是 `P2-03` 发现的错。 |
 
 ---
@@ -127,7 +127,7 @@ option, the alternatives rejected and why**. The English governs.
 |---|---|---|
 | **Chosen** | **No timers: a code is single-use until replaced; a sign-in lasts for the browser session.** One code is current at a time; a correct code completes and is consumed; a wrong code does not consume it; a re-issue replaces it. | **不用计时器：验证码在被替换前单次可用；登录持续到浏览器会话结束。** 同时只有一个有效码；正确码完成并消耗；错误码不消耗；重发替换它。 |
 | **Rejected J1 / J2** | Time-limited code and/or time-limited sign-in — every expiry needs a refusal code the specification does not define, which is new customer-visible behaviour. | 限时验证码 / 限时登录 —— 每个过期都需要一个规格未定义的拒绝码，那是新的客户可见行为。 |
-| **Rejected J3** | In-memory sign-in state — a restart loses every sign-in, failing `FR-6`'s spirit and the durability evidence. | 内存中的登录态 —— 重启丢失所有登录。 |
+| **Rejected J3** | In-memory sign-in state — a restart loses every sign-in. `FR-6` covers recorded ballots rather than sign-ins, so this is not a requirement failure; it lost because the system would then keep two durability models. | 内存中的登录态 —— 重启丢失所有登录。`FR-6` 管的是已记录选票而非登录，所以这不是违反需求；之所以被否，是因为那样系统里会有两套持久性模型。 |
 
 ---
 

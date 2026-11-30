@@ -1,5 +1,5 @@
-# Design phase record — three internal iterations
-# 设计阶段记录 —— 三次内部迭代
+# Design phase record — three internal iterations, and a fourth on the descriptions
+# 设计阶段记录 —— 三次内部迭代，以及对描述产物的第四次
 
 | | |
 |---|---|
@@ -8,6 +8,8 @@
 | **Authoritative language** | **English.** The full documents are `docs/04-architecture.md`, `docs/05-data-model.md` and `decisions/ADR-001…012`. The Chinese in this directory is a reading aid, not a second source of truth. Where the two could be read as different, the English governs. |
 | **权威语言** | **英文。** 完整文档是 `docs/04-architecture.md`、`docs/05-data-model.md` 和 `decisions/ADR-001…012`。本目录的中文是阅读辅助，不是第二真相源；若两处读来不一致，以英文为准。 |
 | **Date** | 30 November 2026 |
+| **A fourth iteration was added later** | The three passes settled the design. They did not produce the models a contract is signed against — no context model, no use case diagram, no sequences, no class model, no state machine, no activity model, no system or software specification. Those were written afterwards by the project manager and then reviewed by the design group, which found **63 defects in them: 44 fixed, 19 reported**. See journal entry 018. |
+| **后来加了第四次迭代** | 三轮把设计定了下来，但**没有产出签合同要用的模型** —— 没有上下文模型、用例图、时序图、类图、状态机、活动图，也没有系统规格和软件规格。这些是之后由项目经理补写、再交设计组评审的，评审**共找出 63 处缺陷：修掉 44 处，上报 19 处**。见 journal 第 018 条。 |
 
 ---
 
@@ -52,7 +54,7 @@
 ## 3. Gate result
 ## 三、门禁结果
 
-Ten checks against the specification, all passing. | 对照规格的十项检查，全部通过。
+Nine checks against the specification, all passing. | 对照规格的十项检查，全部通过。
 
 | Check | 检查 | Result |
 |---|---|---|

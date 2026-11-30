@@ -675,3 +675,81 @@ the verification group's next work, and `C-4` is satisfied only when their recor
 check that has never been observed to fail is a sentence with a filename.
 
 **M3 stays 2.** The design phase changed no requirement.
+
+---
+
+## 018 — 30 November 2026 — a fourth iteration, on artefacts the design group did not write
+
+**Context.** The design phase was closed after three passes. It then became clear that the phase had produced
+**reasoning** but not the **models** a contract is signed against: no context model, no use case diagram, no
+sequence diagrams, no class model, no state machine, no activity model, and no consolidated system or software
+specification. Those were produced afterwards, by the project manager, in one sitting.
+
+**DECISION — the artefacts go back to the design group for a fourth iteration.** They are mine, and that is the
+reason. An artefact written by the person who will present it, and never reviewed by the group that owns the
+design, has exactly the weakness every earlier round had: it was accepted because it was finished.
+
+**Why this is not a breach of the three-pass floor.** The floor governs how a *design* is settled. This is a
+different object — the *description* of a settled design — and it arrived after the settlement rather than
+replacing it. Applying the same rule to it is not extra process; it is the same rule applied to a second kind of
+artefact that had escaped it.
+
+**The brief is explicitly hostile.** The design group is told the artefacts are a first draft by someone else,
+told not to polish, and told that **a clean report is a suspicious report** — these were written in one sitting,
+so a review that finds nothing has not read them. It is also told to fix what it finds rather than to send back a
+list, because a review that ends in a list has moved the work rather than done it.
+
+**One expectation is recorded in advance.** The figures break one of the project's own rules twice over: a diagram
+that draws an arrow for a relationship that does not exist is asserting something false. The class model had that
+defect and it was fixed before this iteration opened, which is precisely the sort of thing a second reader finds
+that the author did not.
+
+**M3 stays 2.**
+
+---
+
+## 019 — 30 November 2026 — the fourth iteration closes: 63 defects, 44 fixed, and the figure that put the bug back
+
+**Result.** The design group reviewed the model set and the two specifications against `docs/01`–`docs/05`, the
+twelve decision records, the use case figure brief and the contract. It found **63 defects, fixed 44, and reported
+19**: twelve in the system specification, twelve in the software specification, twenty-one in the figures, and
+eighteen in the bilingual reading editions.
+
+**The finding that matters most, and it is against the project manager.** The activity model the project manager
+drew contained a decision diamond — "the account already holds a ballot right?" — **before** the transaction. That
+is a **pre-read of the FR-36 record**, which is precisely the defect the independent critic found in design pass 1
+and which pass 2 removed. The three-pass floor was built to catch exactly this, and it caught it again one round
+later, this time in a diagram rather than in code — drawn by the person who had written the journal entry explaining
+why it was wrong.
+
+That is the strongest evidence in the project so far for the claim the paper is about: **a process that makes one
+person check another person's work finds things that no amount of care by the author finds.** The author had the
+rule in memory and still drew the wrong diagram.
+
+**Other defects worth recording, because they are the same shapes as before.**
+
+| Defect | The shape |
+|---|---|
+| the class model drew an association from `sign_in` to `recorded_ballot`, which does not exist | a diagram asserting something false about the thing it exists to prove cannot be joined |
+| the state machine drew three forbidden transitions as arrows with arrowheads | a prohibition drawn as a permission |
+| the state machine invented a stored `available`/`consumed` ballot-right state | a design detail invented to make a diagram simpler |
+| the activity model used `voting_not_started`/`voting_ended`; the specification's codes are `form_not_open`/`form_closed` | invented vocabulary in a normative artefact |
+| both specifications claimed provenance they did not have — "produced by the design phase's three passes" | a document claiming a review it had not received |
+| the specification said "every table is `WITHOUT ROWID`"; two are | a precise claim made loosely, which is worse than a vague one |
+
+**The bilingual editions had 18 defects**, all reported rather than edited by the design group, and all fixed here.
+The worst three: the architecture digest said the composition root may import Express, which `ADR-005` forbids; the
+data-model digest **invented a `CHECK` constraint** that `docs/05` does not declare; and the digest reintroduced the
+pre-read model in its description of `BEGIN IMMEDIATE`. All four files also now say plainly that they are
+**thematic digests** and not section-for-section editions, because a reading aid that does not say what it omits is
+mistaken for a translation.
+
+**One finding is not a documentation fix and is open.** `S-12`: `FR-22` forbids reopening a closed form, the phase
+is derived from the server clock, and nothing states the clock is monotonic. If an operator sets the clock back
+after `closes_at`, the phase function returns `open` and the form accepts ballots again. The specification and the
+state diagram present it as a model property; the architecture does not record the assumption that makes it true.
+**This is the project's worst failure class — a claim true in the document and not enforced in the system** — and it
+is with the design group to decide: a stated monotonicity assumption, a stored closing fact, or a disclosed
+limitation. Two of those three change `ADR-008`.
+
+**M3 stays 2.** No requirement changed; one claim about the system was found to rest on an unstated assumption.
