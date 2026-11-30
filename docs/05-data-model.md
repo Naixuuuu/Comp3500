@@ -153,6 +153,8 @@ This is the security-relevant record. Its definition is deliberately short: thre
 
 **Indexes.** Primary key `event_ref`; secondary index `sign_in_ref` (an inspection may look at the events of one sign-in) and `event_kind` (the FR-34 inspection enumerates event kinds, and the delivery-failure inspection looks at failures). No index on `account_ref` alone: no operation lists events per account.
 
+**The simulated pending code is not a second stored value.** The sign-in-state read's `pending_code` member (ADR-13, ADR-14) is served from the simulated delivery adapter's transient copy of the code it delivered for that started sign-in; it is not stored in `sign_in` (which holds only a digest of the current code) and it is not a second copy of `audit_event.code_value`. It is absent from the release composition entirely: no plaintext code exists after delivery there (FR-26), and no release response member can carry one.
+
 ---
 
 ## 4. The invariants the schema itself enforces
@@ -227,6 +229,7 @@ The records above are the complete set of stored record types. For the inspectio
 - **FR-34 (NE-1 inspection):** the inspector enumerates every use of the phone number against the list in `docs/04-architecture.md` §6; the schema shows the number's single home in `account` and the delivery record's account reference.
 - **FR-32 (NE-3 inspection):** the inspector lists every stored record type and finds personal data only in `account` — a name and one phone number. No other record type holds a name, a phone number, an address or any other value about a person; the `sign_in` and `audit_event` records reference the account without copying its data.
 - **AC-23.2:** the inspector reads the delivery event, follows its account reference to `account.phone_number`, and confirms that the target of the delivery attempt was that account's number. The record stores the reference, not a second copy (XD-3).
+- **The sign-in-state read (ADR-13, ADR-14):** it reads `sign_in` (subject kind, started/completed state, delivery outcome) and `account` (the masked phone number of the caller's own account) only. It never reads `recorded_ballot`, `ballot_right` or a count; the pending simulated code it may return is the simulated adapter's transient copy, not a stored value (§3.8). This is the reason the read cannot pair a ballot with an account: it carries no ballot and touches neither ballot-bearing record.
 
 Any additional record type that stores voter data, or any column added to `recorded_ballot` or `ballot_right`, changes this inspection surface and is a design change under ADR-1 and CR-13.
 
