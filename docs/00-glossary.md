@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document | A0 — glossary and canonical vocabulary |
-| Version | 4 — aligned with the frozen requirements (`docs/01-requirements.md` v3) and with `process/01-journal.md` entries 005, 006 and 007 |
+| Version | 5 — aligned with the frozen requirements (`docs/01-requirements.md` v4) and with `process/01-journal.md` entries 005, 006 and 007 |
 | Prepared by | `ca`, the Customer's Technical Assistant |
 | Status | **In force for all text written after 30 November 2026.** |
 | Date | 30 November 2026 |
@@ -55,6 +55,8 @@
 | **Ballot linkability** | Whether a recorded ballot can be connected to the account that cast it. **Decided: it must not be possible** (CR-13; the Customer delegated the decision, journal entry 005). The system keeps a separate record of which accounts voted, but that record must not show which ballot an account cast. | traceability (reserved: it means the requirement chain, not ballots) · attribution · anonymity · voter-ballot mapping. |
 | **Audit trail** | The record of events the system keeps for later inspection. The Customer's decisions require the demonstration sign-in code and every delivery failure to be recorded (CR-10, journal entries 005 and 006); the audit trail is the record kept for that purpose. It is not required to be tamper-evident (out of scope, journal entry 006, answer 6), and it does not prove who owns a phone. | log (as a general word for the ballot record) · proof · black box. |
 | **Accessibility measurement** | The design's recorded findings against named accessibility checks, reporting what the interface meets and what it does not. Required even though no formal conformance claim may be made (`docs/01-requirements.md` §4.3; journal entry 006, answer 6). | accessibility conformance · "WCAG compliant" · "fully accessible" · accessibility excluded. (A conformance claim is out of scope; a measurement is not.) |
+| **Platform constraint** | A technology the Customer has fixed as a requirement rather than left to the design: currently Node.js and Express (`CR-14`, constraint `C-3`). It is a constraint, not a design choice, and it is the one exception to the rule that requirements name no technology. | technology requirement, stack, tech stack |
+| **Enforceable boundary** | A division between parts of the system that a check can exercise and fail on (`CR-15`, constraint `C-4`), as distinct from a convention that decays. The check must be shown to fail when the boundary is broken. | layering convention, guideline, rule of thumb |
 
 ---
 

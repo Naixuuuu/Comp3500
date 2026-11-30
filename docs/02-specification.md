@@ -25,7 +25,7 @@
 
 ### 1.1 What this document is
 
-This document turns the 12 frozen requirements into requirements that can be **built against and verified**: each functional requirement states what must be true, the frozen requirement it derives from, acceptance criteria observable from outside the system, and the test that will demonstrate it. It also states the non-functional requirements that can be evidenced, the constraints imposed from outside the team, what is out of scope, and the traceability from every requirement of record to a test.
+This document turns the 14 frozen requirements into requirements that can be **built against and verified**: each functional requirement states what must be true, the frozen requirement it derives from, acceptance criteria observable from outside the system, and the test that will demonstrate it. It also states the non-functional requirements that can be evidenced, the constraints imposed from outside the team, what is out of scope, and the traceability from every requirement of record to a test.
 
 It is the document `dg-design` designs against, `dv-impl` implements against, and `dv-verify` tests against. The 36 functional requirements state *what* must be true, never *how* to make it true. The customer has also fixed two constraints on how the system is built — Node.js with Express (`CR-14`) and an architecture chosen, recorded and checkable (`CR-15`). Those are **constraints imposed from outside** (§5, C-3 and C-4), not functional requirements; this document records them there rather than turning them into behaviour. Where the customer left a choice open, §1.4 lists it as a design matter and this document does not decide it.
 

@@ -58,7 +58,7 @@ what was asked for.
 
 ## 2. Requirements
 
-**Numbering.** `CR-1` … `CR-15` identify the Customer's requirements. Fourteen are requirements of record (`M1 = 14`): `CR-1` … `CR-6` and `CR-8` … `CR-11` from the Customer's statement, and `CR-12` … `CR-13` from the Customer's decisions. `CR-7` is the Customer's withdrawal of a requirement: a change to the record, not a requirement, recorded in full in §4. The identifier is kept so that the withdrawal leaves a visible gap instead of an unexplained renumbering.
+**Numbering.** `CR-1` … `CR-15` identify the Customer's requirements. `CR-1` … `CR-6` come from the first statement, `CR-8` … `CR-11` from the second, and `CR-12` and `CR-13` from decisions the Customer took in journal entries 005 and 006. `CR-14` and `CR-15` come from a **third statement made on 30 November 2026** (journal entries 013 and 014) and are the reason M3 reads 2 rather than zero. Fourteen are requirements of record (`M1 = 14`): `CR-1` … `CR-6` and `CR-8` … `CR-11` from the Customer's statement, and `CR-12` … `CR-13` from the Customer's decisions. `CR-7` is the Customer's withdrawal of a requirement: a change to the record, not a requirement, recorded in full in §4. The identifier is kept so that the withdrawal leaves a visible gap instead of an unexplained renumbering.
 
 **Decisions.** Each requirement below names the journal entry that settles it: entry 005 for the four decisions made first, entry 006 for the seven made after review. All eleven were made before the specification, so none of them is a change to a written specification (M3 = 0).
 

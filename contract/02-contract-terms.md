@@ -24,7 +24,7 @@
 | Term | Meaning here |
 |---|---|
 | **customer statement** | The frozen text in `docs/00-customer-statement.md`. Both measurement conditions receive it byte-identically. It is evidence and may not be edited. |
-| **requirement of record** (`CR-n`) | A requirement that is current and binding after all Customer changes. The requirements of record are CR-1 … CR-6, CR-8 … CR-11 (statement) and CR-12 … CR-13 (Customer decisions); they are frozen in `docs/01-requirements.md`. CR-7 is the withdrawn requirement. |
+| **requirement of record** (`CR-n`) | A requirement that is current and binding after all Customer changes. There are **fourteen**: `CR-1` … `CR-6`, `CR-8` … `CR-13` (behaviour), plus `CR-14` (the Node.js + Express platform) and `CR-15` (the architecture must be chosen, recorded and checkable), added by journal entries 013 and 014. `CR-7` is the withdrawn requirement and is not one of them. |
 | **customer decision** | A decision the Customer made after the statement, recorded in the journal entry for it and folded into the requirements of record. All eleven were made before the specification exists (journal entries 005 and 006). |
 | **delegated decision** | A decision the Customer handed to their technical assistant, recorded with the decision, its reason in plain language, its cost and its reversal condition (journal entry 005; CR-13). |
 | **derived requirement** (`FR-n`) | A testable functional requirement derived from a CR in the specification. It may not add customer-visible scope without a change request. |

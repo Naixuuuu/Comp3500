@@ -596,3 +596,39 @@ negative run — an occasion where the boundary was broken deliberately and the 
 that check would do and what would make it fail; pass 3 has to make it real.
 
 **M3 stays 2.** Starting the design phase changes no requirement.
+
+---
+
+## 016 — 30 November 2026 — the Customer delegates the three design iterations to the delivery team
+
+**Context.** The design phase has three passes. The Customer has stated that they will not participate in them:
+the pass 1 proposal, the pass 2 criticism and the pass 3 settlement are the team's to run, and the Customer will
+see the settled design.
+
+**What that means, and what it must not mean.**
+
+It is a **delegation of the iteration**, not a delegation of the acceptance. The Customer still accepts or rejects a
+round; what they have given up is the right to be consulted between the passes. That is a reasonable division: the
+three passes are engineering work, and a Customer asked to judge three successive architectures would be judging
+engineering judgement rather than what they came for.
+
+It must **not** mean that the passes become softer because nobody outside is watching. The opposite: with the
+Customer absent from the loop, the only remaining check on pass 1 is pass 2, and the only check on pass 2 is pass 3.
+So the team has to supply what the Customer would otherwise have supplied — a reason to disagree.
+
+**Measures adopted in place of Customer participation.** "Use every means" is the Customer's instruction, and it is
+taken literally:
+
+1. **Pass 2 is performed by an agent that did not write pass 1.** A person asked to find the flaws in their own
+   proposal finds the flaws they already know about. An independent critic with no memory of the argument has no
+   such loyalty — and the requirement that pass 2 find at least one genuine fault is only meaningful if the finder
+   had nothing invested in pass 1.
+2. **The proposer answers every criticism in writing**, and may refuse one only by saying why the criticism does not
+   apply. A silent refusal is not allowed.
+3. **Pass 3 must survive the boundary check failing on purpose.** The specification's `C-4` already requires a
+   recorded negative run; the design phase will not close without it.
+4. **The project manager gates each pass** against the specification's own obligations rather than against taste.
+
+**Recorded because the paper is about exactly this.** The interesting question in a multi-agent build is not whether
+agents can produce work; it is whether a process can make them disagree productively with nobody human in the room.
+This delegation is the cleanest test of it the project will get.
