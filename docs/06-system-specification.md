@@ -204,7 +204,7 @@ round:
    > "FR-22 (a voting form that has closed cannot be reopened for voting) is met only while the server clock used
    > for phase decisions does not move backwards. If an operator sets that clock back after a form's closing
    > time, the form can accept ballots again. The delivered design stores no closing fact and does not guard the
-   > phase against a backwards clock. The Customer is asked to accept this limitation at the gate, or to require
+   > phase against a backwards clock. The Customer **accepted this limitation on 30 November 2026**, or to require
    > the stored-closing-fact solution (ADR-008, Option B) as a change before implementation."
    The TST-22 clock-reversal limitation run must show the reopening and record the failing FR-22 assertion; a run
    that does not show reopening is not limitation evidence and must be investigated. The normal TST-22 run (with

@@ -170,6 +170,22 @@ a contract that hides a rollback cannot be used to judge the next round.
 
 ---
 
+### Limitations the Customer has accepted
+
+Two requirement-level limitations were put to the Customer and **accepted on 30 November 2026**. They are conditions
+of the acceptance, not footnotes to it: the system is accepted with them, and each carries a reversal condition that
+changes the storage representation if it is ever violated.
+
+| Limitation | The condition accepted | Record |
+|---|---|---|
+| **`T-2`** | the strict unlinkability reading holds for the **record surface** and not for raw database-file internals; a ballot cannot be tied to an account through the stored records, but the file's internal layout is not claimed to hide same-transaction grouping | `decisions/ADR-004.md` |
+| **`T-17`** | `FR-22` — a closed form cannot be reopened — holds **only while the release clock used for phase decisions is monotonic**; a backwards clock adjustment can make a closed form accept ballots again | `decisions/ADR-008.md` |
+
+**What acceptance does not do.** It does not convert either into a met requirement, and no document may describe them
+as met unconditionally. It records that the Customer, having seen the condition, chose to proceed with it.
+
+---
+
 ## 4. Acceptance procedure
 
 ### 4.1 Who decides

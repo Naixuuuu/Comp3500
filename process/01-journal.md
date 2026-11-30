@@ -796,3 +796,41 @@ worded so that the Customer is accepting a named condition rather than a vague a
 items between this project and a signable contract.
 
 **M3 stays 2.**
+
+---
+
+## 021 — 30 November 2026 — the Customer accepts T-2 and T-17, and the project is signable
+
+**The Customer's words, verbatim:** `这两个都可以接受 问题不大` — "both are acceptable, not a problem."
+
+**DECISION — `T-2` and `T-17` are accepted limitations, and the acceptance is of record.** Both were put to the
+Customer as **named conditions** rather than as assurances, and both were accepted with the condition visible. The
+record is in `decisions/ADR-004.md`, `decisions/ADR-008.md`, `docs/04` §6, `docs/06` §9 and now in the contract's
+acceptance procedure.
+
+**What the acceptance means, and what it does not.** It means the system is accepted **with** two stated conditions.
+It does **not** convert either limitation into a met requirement, and no document may now describe them as met
+unconditionally. If either reversal condition ever fires — a ballot tied to an account, or a reopened form — the
+storage representation changes; that is written into both decision records before the acceptance, so the acceptance
+cannot be used later to argue that the design was fine.
+
+**Why this is worth a journal entry at all.** A limitation accepted in a conversation is an unfalsifiable claim; a
+limitation accepted in the record, with its condition, its consequence and its reversal condition written **before**
+the acceptance, is a decision someone can be held to. The difference is the whole reason this project keeps a record.
+
+**The state of the project, recorded plainly.**
+
+| | |
+|---|---|
+| Requirements | 14 of record, frozen, `M3 = 2` |
+| Specification | 36 functional, 73 acceptance criteria, 5 non-functional, 5 constraints |
+| Design | settled in three passes plus a fourth on its descriptions; **12 decision records** |
+| Models | 8 figures, every one reviewed against the document it summarises |
+| Specifications | system and software, annex parts A and B |
+| **Accepted limitations** | **2, both accepted with their conditions visible** |
+| **Blocking the contract** | only the group's own facts: group number, who may sign, member names |
+
+**What comes next is implementation, and it is the first phase where the project's own evidence can be produced and
+not merely specified.** `TST-37` and `TST-38` are still **specified, not run**: the platform evidence and the boundary
+check with its recorded failing runs. Until those runs exist, `C-3` and `C-4` are unmet, and no amount of design
+review changes that.
