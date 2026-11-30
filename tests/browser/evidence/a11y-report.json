@@ -1,23 +1,16 @@
 {
-  "generatedAt": "2026-11-30T17:56:47.021Z",
+  "generatedAt": "2026-11-30T18:03:21.181Z",
   "interfaceFindings": [
-    {
-      "id": "IF-1",
-      "where": "S2 voting form, not-yet-open phase",
-      "observed": "the phase paragraph renders the raw phase token: \"Phase: not_open\"",
-      "expected": "the phase words of docs/10 §4.2 and §7.3 (\"not yet open\")",
-      "why": "a person reads the machine token not_open; the M.PHASE table keys are NOT_OPEN/OPEN/CLOSED, so phaseWord falls back to the raw value"
-    },
     {
       "id": "IF-2",
       "where": "S3 voter sign-in, both steps",
       "observed": "the phone and code inputs are outside their form element: {\"voterPhoneInsideForm\":null,\"signInCodeInsideForm\":null}",
       "expected": "form fields inside the form they submit, so Enter in the field submits and the fields participate in the form",
-      "why": "the form element contains only the action buttons; measured by pressing Enter in the phone field: it did not submit"
+      "why": "the form element contains only the action buttons; measured by pressing Enter in the phone field: it submitted"
     }
   ],
   "browser": "Edg/158.0.4370.45",
-  "baseUrl": "http://127.0.0.1:52323",
+  "baseUrl": "http://127.0.0.1:62255",
   "screenCount": 12,
   "counts": {
     "pass": 29,
@@ -57,7 +50,7 @@
       "check": "Colour is not the only means of information",
       "clause": "1.4.1, A",
       "status": "pass",
-      "evidence": "phase is carried as text (\"Phase: open\"); refusal/success messages carry text; messages without text: 0; no images or icons are used (see A7)",
+      "evidence": "phase is carried as text (\"Phase: Open for voting\"); refusal/success messages carry text; messages without text: 0; no images or icons are used (see A7)",
       "detail": "",
       "screenshots": []
     },
@@ -229,7 +222,7 @@
       "clause": "2.4.1, A",
       "status": "pass",
       "evidence": "3 screens tested: first Tab reaches the skip link and Enter moves focus to #main; 3 passed",
-      "detail": "[{\"hash\":\"#/\",\"first\":{\"tag\":\"a\",\"text\":\"Skip to main content\",\"className\":\"skip-link\"},\"landed\":{\"id\":\"main\",\"tag\":\"main\"},\"ok\":true},{\"hash\":\"#/form/6e61f86835f612f6848ebcb1586926df\",\"first\":{\"tag\":\"a\",\"text\":\"Skip to main content\",\"className\":\"skip-link\"},\"landed\":{\"id\":\"main\",\"tag\":\"main\"},\"ok\":true},{\"hash\":\"#/voter-sign-in\",\"first\":{\"tag\":\"a\",\"text\":\"Skip to main content\",\"className\":\"skip-link\"},\"landed\":{\"id\":\"main\",\"tag\":\"main\"},\"ok\":true}]",
+      "detail": "[{\"hash\":\"#/\",\"first\":{\"tag\":\"a\",\"text\":\"Skip to main content\",\"className\":\"skip-link\"},\"landed\":{\"id\":\"main\",\"tag\":\"main\"},\"ok\":true},{\"hash\":\"#/form/28a7b128e53d1959f6c7134d2e0bab9e\",\"first\":{\"tag\":\"a\",\"text\":\"Skip to main content\",\"className\":\"skip-link\"},\"landed\":{\"id\":\"main\",\"tag\":\"main\"},\"ok\":true},{\"hash\":\"#/voter-sign-in\",\"first\":{\"tag\":\"a\",\"text\":\"Skip to main content\",\"className\":\"skip-link\"},\"landed\":{\"id\":\"main\",\"tag\":\"main\"},\"ok\":true}]",
       "screenshots": []
     },
     {
@@ -274,7 +267,7 @@
       "clause": "3.3.1, A",
       "status": "pass",
       "evidence": "refusals measured: wrong_credentials, account_not_found, wrong_sign_in_code, already_voted; messages carry role=alert and text in the design's words; focused on the message in 4/4 cases; the administrator secret is cleared after wrong_credentials (value now \"[object Object]\")",
-      "detail": "{\"wrongCredentials\":[{\"role\":\"alert\",\"text\":\"That administrator secret is not correct. Nothing was signed in.\",\"focused\":true},{\"role\":\"status\",\"text\":\"\",\"focused\":false}],\"wrongCredentialsFocused\":true,\"wrongCredentialsSecretValue\":{},\"accountNotFound\":[{\"role\":\"status\",\"text\":\"You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\",\"focused\":false},{\"role\":\"alert\",\"text\":\"No account has that exact phone number. Check the number and type it exactly as it was entered for your account.\",\"focused\":true},{\"role\":\"status\",\"text\":\"You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\",\"focused\":false}],\"wrongSignInCode\":[{\"role\":\"alert\",\"text\":\"That sign-in code is not correct. If you have not started the sign-in in this browser, start it again.\",\"focused\":true},{\"role\":\"status\",\"text\":\"You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\",\"focused\":false}],\"alreadyVoted\":[{\"role\":\"alert\",\"text\":\"This account has already cast a ballot on this voting form. Only one ballot per account is allowed on each voting form. No second ballot was recorded.\",\"focused\":true},{\"role\":\"status\",\"text\":\"Your ballot was recorded.\",\"focused\":false}]}",
+      "detail": "{\"wrongCredentials\":[{\"role\":\"alert\",\"text\":\"That administrator secret is not correct. Nothing was signed in.\",\"focused\":true},{\"role\":\"status\",\"text\":\"\",\"focused\":false}],\"wrongCredentialsFocused\":true,\"wrongCredentialsSecretValue\":{},\"accountNotFound\":[{\"role\":\"status\",\"text\":\"You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\",\"focused\":false},{\"role\":\"alert\",\"text\":\"No account has that exact phone number. Check the number and type it exactly as it was entered for your account.\",\"focused\":false},{\"role\":\"alert\",\"text\":\"No account has that exact phone number. Check the number and type it exactly as it was entered for your account.\",\"focused\":true},{\"role\":\"status\",\"text\":\"You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\",\"focused\":false}],\"wrongSignInCode\":[{\"role\":\"alert\",\"text\":\"That sign-in code is not correct. If you have not started the sign-in in this browser, start it again.\",\"focused\":true},{\"role\":\"status\",\"text\":\"You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\",\"focused\":false}],\"alreadyVoted\":[{\"role\":\"alert\",\"text\":\"This account has already cast a ballot on this voting form. Only one ballot per account is allowed on each voting form. No second ballot was recorded.\",\"focused\":true},{\"role\":\"status\",\"text\":\"Your ballot was recorded.\",\"focused\":false}]}",
       "screenshots": []
     },
     {
@@ -356,7 +349,7 @@
     {
       "step": "voter sign-in start with unknown phone (keyboard) refused in words",
       "ok": true,
-      "detail": "You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in. | No account has that exact phone number. Check the number and type it exactly as it was entered for your account. | You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in."
+      "detail": "You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in. | No account has that exact phone number. Check the number and type it exactly as it was entered for your account. | No account has that exact phone number. Check the number and type it exactly as it was entered for your account. | You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in."
     },
     {
       "step": "voter sign-in complete with wrong code (keyboard) refused in words",
@@ -700,15 +693,15 @@
         },
         {
           "text": "Accessibility closed form",
-          "href": "#/form/2499dba00ab64bcede4010ccc75bed3f"
+          "href": "#/form/94c518a782b4bd2866fd732e00e45078"
         },
         {
           "text": "Accessibility not-yet-open form",
-          "href": "#/form/a094fa0d46f8f3163c18a6e54af3b0c9"
+          "href": "#/form/4bdc6c76547883834360d81f9c5ba685"
         },
         {
           "text": "Accessibility open form",
-          "href": "#/form/6e61f86835f612f6848ebcb1586926df"
+          "href": "#/form/28a7b128e53d1959f6c7134d2e0bab9e"
         }
       ]
     },
@@ -727,7 +720,7 @@
         "ok": true
       },
       {
-        "hash": "#/form/6e61f86835f612f6848ebcb1586926df",
+        "hash": "#/form/28a7b128e53d1959f6c7134d2e0bab9e",
         "first": {
           "tag": "a",
           "text": "Skip to main content",
@@ -801,8 +794,8 @@
         "clipped": []
       },
       "snapshot": {
-        "url": "http://127.0.0.1:52323/#/form/6e61f86835f612f6848ebcb1586926df",
-        "hash": "#/form/6e61f86835f612f6848ebcb1586926df",
+        "url": "http://127.0.0.1:62255/#/form/28a7b128e53d1959f6c7134d2e0bab9e",
+        "hash": "#/form/28a7b128e53d1959f6c7134d2e0bab9e",
         "title": "Voting form: Accessibility open form — Voting system",
         "lang": "en",
         "h1": [
@@ -957,7 +950,7 @@
           }
         ],
         "notes": [],
-        "phase": "Phase: open",
+        "phase": "Phase: Open for voting",
         "countdown": "00:57:45",
         "countdownStyle": {
           "color": "rgb(26, 29, 33)",
@@ -983,7 +976,7 @@
           {
             "tag": "section",
             "top": 245,
-            "text": "PhasePhase: openVoting on this form is open.Opening time2026"
+            "text": "PhasePhase: Open for votingVoting on this form is open.Openi"
           },
           {
             "tag": "section",
@@ -1017,8 +1010,8 @@
           "descriptor": "h1",
           "role": null
         },
-        "screenText": "Voting form: Accessibility open form\nPhase\n\nPhase: open\n\nVoting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining: 00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nVoter sign-in\n\nRefresh this voting form",
-        "bodyText": "Skip to main content\n\nVoting system\n\nVoter sign-in Administrator sign-in\n\nVoting form: Accessibility open form\nPhase\n\nPhase: open\n\nVoting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining: 00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nVoter sign-in\n\nRefresh this voting form\n\nPrototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt.\n\nVoting system 0.5.0-alpha.1",
+        "screenText": "Voting form: Accessibility open form\nPhase\n\nPhase: Open for voting\n\nVoting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining: 00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nVoter sign-in\n\nRefresh this voting form",
+        "bodyText": "Skip to main content\n\nVoting system\n\nVoter sign-in Administrator sign-in\n\nVoting form: Accessibility open form\nPhase\n\nPhase: Open for voting\n\nVoting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining: 00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nVoter sign-in\n\nRefresh this voting form\n\nPrototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt.\n\nVoting system 0.5.0-alpha.1",
         "skipLink": "Skip to main content"
       }
     },
@@ -1040,7 +1033,7 @@
         "checked": "false"
       }
     ],
-    "simulationCodeShown": "Sign-in code: 613064",
+    "simulationCodeShown": "Sign-in code: 977727",
     "announcementAfterCast": "Your ballot was recorded.",
     "pageScreenshots": [
       "s1-home.png",

@@ -202,7 +202,10 @@ function formatRemaining(milliseconds) {
 const PHASE_WORD_LOWER = { not_open: 'not yet open', open: 'open', closed: 'closed' };
 
 function phaseWord(phase) {
-  return M.PHASE[phase] ?? phase;
+  // The API reports the phase in lower case (`not_open`); the message table keys it in upper case.
+  // Looking the lower-case value up directly missed every time and the screen fell back to the raw
+  // token, so a person read "Phase: not_open" where the design says "Not yet open".
+  return M.PHASE[String(phase).toUpperCase()] ?? phase;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -892,14 +895,16 @@ function renderVoterSignInStepOne(token) {
   });
   phone.input.setAttribute('autocomplete', 'tel');
   screenRoot.append(
-    phone.wrapper,
     note(M.PHONE_NOT_VERIFIED),
     paragraph('If you reload or open a new tab, you may need to start the sign-in again.'),
     paragraph('Administrator sign-in and voter sign-in are separate. Signing in here replaces any sign-in in this browser.'),
   );
+  // The field belongs inside the form, not beside it: a form submission is what Enter in a field
+  // triggers, and a field outside the form cannot submit it.
   const form = el('form', {});
   const submit = el('button', { type: 'submit', class: 'primary', text: 'Start sign-in' });
-  form.append(el('div', { class: 'actions' }, submit));
+  form.append(phone.wrapper, el('div', { class: 'actions' }, submit));
+  screenRoot.append(form);
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const value = phone.input.value;
@@ -949,7 +954,6 @@ function renderVoterSignInStepTwo(token) {
   const code = textField({ id: 'sign-in-code', label: 'Sign-in code', required: true, autocomplete: 'one-time-code' });
   code.input.setAttribute('autocomplete', 'one-time-code');
   screenRoot.append(
-    code.wrapper,
     note(M.PHONE_NOT_VERIFIED),
     note(M.NO_SIGN_OUT),
   );
@@ -958,9 +962,11 @@ function renderVoterSignInStepTwo(token) {
     state.startedSignIn = null;
     void render();
   });
+  // Same rule as step one: the field goes inside the form so Enter submits it.
   const form = el('form', {});
   const submit = el('button', { type: 'submit', class: 'primary', text: 'Complete sign-in' });
-  form.append(el('div', { class: 'actions' }, submit, startAgain));
+  form.append(code.wrapper, el('div', { class: 'actions' }, submit, startAgain));
+  screenRoot.append(form);
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const value = code.input.value;
