@@ -51,6 +51,8 @@ operation that could not is a defect.
 | 13 | Cast a ballot | Completed voter sign-in on an account | `FR-3`, `FR-4`, `FR-17`, `FR-18`, `FR-19`, `FR-21`, `FR-25`; UC-10 |
 | 14 | Create a voter account | Administrator | `FR-31`; UC-7 |
 
+**Operation 4's address.** The re-issue is addressed by the account's **phone number** — the only addressable identifier the account record holds (a name and one number; CR-12), and the delivery address of the re-issued code. The administrator types the number; exactly one current started voter sign-in for that account with a recorded delivery failure is the target; none, or more than one such failed sign-in, is a **transport-level input error**, changes nothing, and is not one of the sixteen refusal codes. This is the use added to `decisions/ADR-011.md` by its Amendment: delivery addressing inside the sign-in/recovery step, not person identification or authorisation. It adds no fifteenth operation and no failed-sign-in listing.
+
 **Refusals are values, not exceptions.** Every operation returns a typed result: either a safe view model or a
 refusal carrying one of the specification's codes. The edge does not catch business exceptions, because there
 are none to catch — that is what makes the ordered refusal list checkable.

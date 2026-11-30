@@ -951,3 +951,41 @@ implicit.
 
 **M3 stays 2.** No requirement changed; one decision record needed an amendment because implementation is where
 enumerations get tested.
+
+---
+
+## 025 — 1 December 2026 — ADR-011 amended: the phone number's uses are enumerated, and the enumeration grew by a decision
+
+**The amendment.** `ADR-011` is amended, not replaced, and a thirteenth record was not created: this is a property of
+how an account is identified, which is what `ADR-011` already decides. It gains **use (f)**:
+
+> the administrator types the account's phone number to address the re-issue of that account's failed sign-in,
+> **because the phone number is the delivery address of the re-issued code.**
+
+**Why the argument holds, in the design group's own words.** The number is already the account's only stored delivery
+address; `FR-27` requires the re-issued code to be delivered and the failure to be recoverable, so the failed sign-in
+must be located; typing the number is the **addressing step of a delivery**, not a new purpose and not an
+identity-proof or authorisation use. It adds no new data, no new operation and no new audience. The design group also
+stated the **limit of its own judgment**: if `ca` or the `FR-34` inspection reads "used only to deliver" as forbidding
+any administrator lookup even for the addressing step, the decision stops and the use becomes a **requirement change
+under `CR-12` for the Customer** — not a design decision.
+
+**That last sentence is the most valuable thing in the amendment.** A decision record that states the reading under
+which it would be wrong is a decision someone can audit. Most do not.
+
+**The ambiguity is now in the record rather than discovered later.** Two failed sign-ins for one account are
+indistinguishable by this address, so the re-issue refuses with a **transport-level input error and changes nothing**.
+`docs/04` §2.5, §3.1 and §3.6 and `docs/07` §2 now say so. **No fifteenth operation and no failed-sign-in listing** —
+the operation table is still fourteen.
+
+**Two reversal conditions worth naming.** The amendment reverses if the `FR-34` inspection finds an administrator phone
+use that is not re-issue addressing, or if the Customer requires a failed-sign-ins list or per-sign-in addressing —
+in which case the rejected list operation is the fallback and it goes through the change procedure.
+
+**M3 stays 2.** This is a decision-record amendment that implementation forced; no requirement changed. **And that is
+the honest point of the whole exchange:** five rounds of design review did not find this, because a review reads the
+documents against each other while an implementation reads them against the *world*. The catalogue had no way to
+address a failed sign-in, and nothing in the documents noticed until something had to be built.
+
+**Also in flight.** `dv-impl` is building the top half: services, views, the Express edge and the composition root, with
+`docs/07-modules.md` and `docs/08-api.md` still to come.

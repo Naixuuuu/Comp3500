@@ -329,3 +329,27 @@ All eight PNGs were regenerated from `process/build/build_diagrams.py`; no PNG w
 > "FR-22 (a voting form that has closed cannot be reopened for voting) is met only while the server clock used for phase decisions does not move backwards. If an operator sets that clock back after a form's closing time, the form can accept ballots again. The delivered design stores no closing fact and does not guard the phase against a backwards clock. The Customer is asked to accept this limitation at the gate, or to require the stored-closing-fact solution (ADR-008, Option B) as a change before implementation."
 
 **No code was written and no test was run.** The only edits are the design and model files above; `docs/01`–`docs/03`, the contract and `process/design-phase/*` were not touched.
+
+---
+
+## 2026-12-01 — ADR-011 Amendment: addressing the re-issue by the account's phone number
+
+`dv-impl` implemented the FR-27 re-issue addressed by the account's phone number and correctly reported that this exceeds the uses enumerated in the original `ADR-011`. There is no list operation and no operation that exposes a sign-in reference to the administrator, so the account's phone number is the only addressable identifier; the account holds a name and one number and nothing else (CR-12).
+
+**Decision: the original ADR-011 is amended, not replaced, to add use (f): the administrator types the account's phone number to address the re-issue of that account's failed sign-in, because the number is the delivery address of the re-issued code.** The amendment is in `decisions/ADR-011.md`; the use is added to the enumerated list and the Decision sentence, with a full amendment section containing the argument, the rejected alternative, a 100-weighted matrix (A phone-addressed 4.70; B failed-sign-in list 3.00; C no re-issue 2.90), the accepted risk, the ambiguity clause and a checkable reversal condition.
+
+**The CR-12 argument, judged sound; this is not a requirement change — M3 remains 2.** The phone number is already the account's only stored delivery address; the re-issue is a delivery act (FR-27), and locating the failed sign-in is the addressing step of that delivery, not a new purpose. It stays inside the sign-in step (UC-13 extends UC-8) and uses no new personal data, no new audience and no new operation. The judgment could fail only if `ca` or the FR-34 inspection reads "used only to deliver" as forbidding even this addressing lookup; that condition is stated in the amendment, and if it holds the use is a requirement change under CR-12 and the decision stops. The FR-34 inspection must now enumerate use (f) alongside (a)–(e).
+
+**Rejected alternative: a fifteenth operation listing failed sign-ins to the administrator.** It would add a customer-visible operation, a new audience and response shape, and a failed-sign-in listing; it still would not distinguish two failures for one account without the phone number, and if it exposed sign-in references or account details it would add data the requirements do not ask for. It lost; it is the fallback only through the change procedure if the Customer requires per-sign-in recovery or a listing.
+
+**Ambiguity, now stated rather than discovered.** Two failed sign-ins for one account are indistinguishable by the phone number; the re-issue refuses with a **transport-level input error** rather than choosing, and no state changes. With exactly one current started voter sign-in with a recorded delivery failure, the re-issue targets it; with none, or more than one such failure, it is an input error. This is not one of the specification's refusal codes and is recorded in the interface reference; it is the honest behaviour `dv-impl` implemented.
+
+**What changed.**
+
+- `decisions/ADR-011.md` — status amended; Traces/Affects gain FR-27 and UC-13; use (f) added to the enumerated uses; Decision sentence updated; full Amendment with Context, added use, CR-12 argument, rejected list operation, matrix, accepted risk, ambiguity clause and test arrangement/reversal.
+- `docs/04-architecture.md` — §2.5 gains "Operation 4's address"; §3.1 FR-27 second line records the phone-addressed re-issue and the two-failure ambiguity run; §3.6's transport-level-error preamble and operation-4 row now say the request names the account's phone number, exactly one failed started sign-in is targeted, and none/more than one is an input error.
+- `docs/07-software-specification.md` — §2 gains the same "Operation 4's address" note; the fourteen-operation table is unchanged in name, audience and requirements.
+
+**Test evidence.** `TST-27` (FR-27): a single failed sign-in is re-issued by phone, delivered, audited and completed with the new code; a two-failure run for one account records the transport-level input error and no state change; the FR-34 inspection lists use (f) as the administrator's delivery addressing, with no other administrator lookup.
+
+**No code was written and no test was run.** `docs/01`–`docs/03`, the contract, `src/` and `tests/` were not touched.

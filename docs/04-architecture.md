@@ -131,6 +131,8 @@ The catalogue is the design's command set, derived from the 13 use cases and the
 | 13 | Cast a ballot | Completed voter sign-in on an account | FR-3, FR-4, FR-17, FR-18, FR-19, FR-21, FR-25; UC-10 |
 | 14 | Create a voter account | Administrator | FR-31; UC-7 |
 
+**Operation 4's address.** The re-issue is addressed by the account's **phone number**: the account record holds a name and one number and nothing else (CR-12), and no list operation or sign-in-reference exposure exists. The number is the delivery address of the re-issued code. With exactly one current started voter sign-in for that account that has a recorded delivery failure, the re-issue targets it; with none, or with more than one such failed sign-in, the request is a **transport-level input error** (not one of the specification's sixteen refusal codes, and no state changes) rather than choosing between failures. This is the added use enumerated in the Amendment to `decisions/ADR-011.md`; it is delivery addressing inside the sign-in/recovery step, not a person-identification or authorisation use.
+
 ### 2.6 The view boundary and the safe response
 
 The UX design is a later artefact; the customer has fixed no interface shape. The view part is therefore defined as the **response-representation boundary**, and it works under either shape the UX may choose: JSON operations now, a static browser client served by the edge later, or server-rendered pages later.
@@ -210,7 +212,7 @@ The table covers all **36 functional requirements**, all **5 non-functional requ
 | **FR-24** | Sign-in completes only on the correct code | Identity operation: digest check; sign-in state only on success | Sign-in state is the only thing entitlement reads |
 | **FR-25** | A ballot requires a completed voter sign-in on an account | Cast operation: identity resolution first | Identity comes only from the opaque sign-in reference; no request field names an account |
 | **FR-26** | At release, real delivery and no code on screen | Delivery adapter; and the view's mode-gated whitelist has no code field in the release serialiser | TST-26; release adapter returns no plaintext |
-| **FR-27** | Delivery failure reported, recorded, recoverable | Identity operation: typed outcome, audit record, administrator re-issue | Deterministic failing-adapter arrangement; audit record |
+| **FR-27** | Delivery failure reported, recorded, recoverable | Identity operation: typed outcome, audit record, administrator re-issue addressed by the account's phone number (ADR-011 Amendment) | Deterministic failing-adapter arrangement; audit record; TST-27 two-failure ambiguity run |
 | **FR-28** | The system never presents the phone as verified | Views and the UX message table; operations return codes, never claims | Message audit (TST-28) |
 | **FR-29** | Live count visible only to the administrator while open | Count operation: entitlement and phase checks before computing | One count producer; no other response carries a count |
 | **FR-30** | Final count visible to a completed sign-in after closing | Count operation: entitlement and phase checks | Same count producer |
@@ -312,14 +314,14 @@ The identity part resolves the requester's sign-in state from the opaque referen
 
 ### 3.6 The ordered refusal rules for every operation
 
-The codes are the specification's sixteen stable codes (`docs/02-specification.md` §3.0). The order is the specification's precedence where it gives one; where it does not name an operation separately, the operation's list uses the codes that apply, in the same order. **A transport-level input error** (a malformed request body, a missing field, an instant that cannot be parsed, a re-issue addressed to something that is not a current started voter sign-in) is not one of the sixteen refusal codes, changes nothing, and is recorded in the interface reference; it is listed here so it is not confused with a requirement refusal.
+The codes are the specification's sixteen stable codes (`docs/02-specification.md` §3.0). The order is the specification's precedence where it gives one; where it does not name an operation separately, the operation's list uses the codes that apply, in the same order. **A transport-level input error** (a malformed request body, a missing field, an instant that cannot be parsed, a re-issue addressed by a phone number that matches no current started voter sign-in with a recorded delivery failure or matches more than one such sign-in) is not one of the sixteen refusal codes, changes nothing, and is recorded in the interface reference; it is listed here so it is not confused with a requirement refusal.
 
 | Operation | Ordered refusals |
 |---|---|
 | 1. Administrator signs in | `wrong_credentials` (only requirement refusal; malformed request is a transport-level input error) |
 | 2. Voter sign-in start | `account_not_found` → `code_delivery_failed`. A delivery failure at start is reported with `code_delivery_failed` and recorded; the started sign-in is kept so the administrator can re-issue (FR-27) |
 | 3. Voter sign-in complete | `code_delivery_failed` → `wrong_sign_in_code`. No started voter sign-in, or a code that does not match, is `wrong_sign_in_code` (no code exists to match); the code is not consumed by a wrong presentation |
-| 4. Re-issue sign-in code | `not_administrator`. A target that is not a current started voter sign-in is a transport-level input error, not a requirement refusal; no state changes |
+| 4. Re-issue sign-in code | `not_administrator`. The request names the account's phone number: exactly one current started voter sign-in for that account with a recorded delivery failure is the target; none or more than one is a transport-level input error, not a requirement refusal, and no state changes (ADR-011 Amendment, use (f)) |
 | 5. List voting forms | None (no requirement refusal; transport malformed request only) |
 | 6. View a voting form | `form_not_found` |
 | 7. View the live count | `not_administrator` → `form_not_found` |
