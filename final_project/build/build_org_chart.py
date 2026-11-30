@@ -1,8 +1,12 @@
 # -*- coding: utf-8 -*-
 """Organisation chart for the COMP 3500SEF group project.
 
-Solid boxes are real people; dashed boxes are agents. The group's own members own the requirements
-and the review; the agents do the design, the build and the documentation.
+Solid boxes are real people; dashed boxes are agents.
+
+Two rules the chart has to make impossible to misread:
+  1. the Project Manager sits UNDER the Customer, and the Group Leader never talks to the
+     Project Manager — the Customer is the single point of contact;
+  2. the reviewers are the group's own members wearing a review hat, not separate officers.
 """
 import os
 import subprocess
@@ -20,6 +24,7 @@ if not os.path.exists(EDGE):
 NAVY = "#12386b"
 GOLD = "#b8860b"
 GREEN = "#1f6b3a"
+RED = "#a33"
 LINE = "#9fb0c7"
 GREY = "#6b7891"
 F = 'font-family="Segoe UI, Arial, sans-serif"'
@@ -30,8 +35,8 @@ def t(x, y, s, size=12, anchor="middle", w="400", c="#1b2430", extra=""):
             f'font-weight="{w}" fill="{c}" {F} {extra}>{s}</text>')
 
 
-def human(x, y, w, h, rx=10):
-    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="#ffffff" '
+def human(x, y, w, h, rx=10, fill="#ffffff"):
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" '
             f'stroke="{NAVY}" stroke-width="2.2"/>')
 
 
@@ -48,109 +53,114 @@ def line(pts, color=LINE, sw=1.8, dash=""):
 
 
 def chart():
-    W, H = 1120, 700
-    s = [f'<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}">']
+    W, H = 1120, 744
+    s = [f'<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
+         '<defs>'
+         f'<marker id="g" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">'
+         f'<path d="M0,0 L9,4.5 L0,9 z" fill="{GREEN}"/></marker>'
+         f'<marker id="r" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">'
+         f'<path d="M0,0 L9,4.5 L0,9 z" fill="{RED}"/></marker>'
+         '</defs>']
 
     # ------------------------------------------------------------------ leader
-    s.append(human(410, 18, 300, 68))
-    s.append(t(560, 44, "GROUP LEADER", 15, "middle", "700", NAVY))
-    s.append(t(560, 63, "human · a member of the group", 10.5, "middle", "400", GREY))
-    s.append(t(560, 77, "receives every round's report · gives the verdict", 9, "middle", "400", GREY))
+    s.append(human(410, 16, 300, 68))
+    s.append(t(560, 42, "GROUP LEADER", 15, "middle", "700", NAVY))
+    s.append(t(560, 61, "human · the group's elected leader", 10.5, "middle", "400", GREY))
+    s.append(t(560, 75, "receives the round reports · gives the verdict", 9, "middle", "400", GREY))
 
-    # spine down and across to the three roles below
-    s.append(line([(560, 86), (560, 106)]))
-    s.append(line([(180, 106), (920, 106)]))
-    for x in (180, 560, 920):
-        s.append(line([(x, 106), (x, 132)]))
+    s.append(line([(560, 84), (560, 104)]))
+    s.append(line([(240, 104), (890, 104)]))
+    s.append(line([(240, 104), (240, 130)]))
+    s.append(line([(890, 104), (890, 130)]))
 
     # ------------------------------------------------------------------ customer
-    s.append(human(30, 132, 300, 152))
-    s.append(t(180, 157, "CUSTOMER", 13.5, "middle", "700", NAVY))
-    s.append(t(180, 174, "human · a member of the group", 9.5, "middle", "400", GREY))
-    s.append(line([(56, 184), (304, 184)], color="#e2e8f1", sw=1))
-    s.append(t(180, 200, "states the requirements", 10.5, "middle", "400", "#22304a"))
-    s.append(t(180, 215, "judges every round", 10.5, "middle", "400", "#22304a"))
-    s.append(t(180, 230, "owns CR-1 … CR-6", 10.5, "middle", "400", "#22304a"))
-    # the analyst sits inside the customer's box: it assists, it does not decide
-    s.append(agent(48, 240, 264, 36))
-    s.append(t(180, 256, "CUSTOMER ANALYST · agent", 9.5, "middle", "700", "#7a5a00"))
-    s.append(t(180, 269, "drafts · gathers evidence · never decides", 8.5, "middle", "400", GREY))
+    s.append(human(90, 130, 300, 116, fill="#ffffff"))
+    s.append(t(240, 155, "CUSTOMER", 14, "middle", "700", NAVY))
+    s.append(t(240, 172, "human · you", 10, "middle", "700", GREEN))
+    s.append(line([(116, 182), (364, 182)], color="#e2e8f1", sw=1))
+    s.append(t(240, 200, "states the requirements · CR-1 … CR-6", 9.5, "middle", "400", "#22304a"))
+    s.append(t(240, 215, "judges every round", 9.5, "middle", "400", "#22304a"))
+    s.append(t(240, 232, "single point of contact for the team", 9, "middle", "700", GREEN))
+
+    # ------------------------------------------------------------------ technical assistant
+    s.append(agent(410, 152, 214, 76))
+    s.append(t(517, 174, "TECHNICAL ASSISTANT", 10, "middle", "700", "#7a5a00"))
+    s.append(t(517, 188, "agent · on the customer's side", 8.5, "middle", "400", GREY))
+    s.append(t(517, 203, "settles the specification", 8.5, "middle", "400", "#5a4a1a"))
+    s.append(t(517, 216, "and the contract · challenges", 8.5, "middle", "400", "#5a4a1a"))
+    # two-way link: it works for the customer, not for the supplier
+    s.append(f'<line x1="392" y1="186" x2="406" y2="186" stroke="{GREEN}" stroke-width="1.8" '
+             f'marker-end="url(#g)"/>')
+    s.append(f'<line x1="406" y1="196" x2="392" y2="196" stroke="{GREEN}" stroke-width="1.8" '
+             f'marker-end="url(#g)"/>')
+
+    # ------------------------------------------------------------------ other group members
+    s.append(human(730, 130, 320, 116))
+    s.append(t(890, 155, "OTHER GROUP MEMBERS", 13, "middle", "700", NAVY))
+    s.append(t(890, 172, "humans · the same people who form the group", 9, "middle", "400", GREY))
+    s.append(line([(756, 182), (1024, 182)], color="#e2e8f1", sw=1))
+    s.append(t(890, 200, "take on the third-party review role", 9.5, "middle", "400", "#22304a"))
+    s.append(t(890, 215, "a role, not a separate post", 9.5, "middle", "700", "#22304a"))
+    s.append(t(890, 232, "findings go to the Group Leader", 9, "middle", "400", GREEN))
 
     # ------------------------------------------------------------------ project manager
-    s.append(agent(440, 132, 240, 78))
-    s.append(t(560, 157, "PROJECT MANAGER", 13, "middle", "700", "#7a5a00"))
-    s.append(t(560, 173, "agent", 9.5, "middle", "400", GREY))
-    s.append(t(560, 190, "plans rounds · assigns work", 9.5, "middle", "400", "#5a4a1a"))
-    s.append(t(560, 203, "assembles the submission", 9.5, "middle", "400", "#5a4a1a"))
+    s.append(line([(240, 246), (240, 300)]))
+    s.append(agent(95, 300, 290, 86))
+    s.append(t(240, 326, "PROJECT MANAGER", 13.5, "middle", "700", "#7a5a00"))
+    s.append(t(240, 342, "agent · reports to the Customer", 9.5, "middle", "400", GREY))
+    s.append(line([(116, 352), (364, 352)], color="#efe6cf", sw=1))
+    s.append(t(240, 368, "plans the rounds · assigns work", 9.5, "middle", "400", "#5a4a1a"))
+    s.append(t(240, 381, "assembles the submission", 9.5, "middle", "400", "#5a4a1a"))
 
-    # ------------------------------------------------------------------ other group leaders
-    s.append(human(760, 132, 330, 152))
-    s.append(t(925, 157, "OTHER GROUP LEADERS", 13.5, "middle", "700", NAVY))
-    s.append(t(925, 174, "humans · other members of this group", 9.5, "middle", "400", GREY))
-    s.append(line([(786, 184), (1064, 184)], color="#e2e8f1", sw=1))
-    s.append(t(925, 200, "third-party review of every round", 10.5, "middle", "400", "#22304a"))
-    s.append(t(925, 215, "their findings go to the Group Leader", 10.5, "middle", "400", "#22304a"))
-    s.append(t(925, 236, "never to the Project Manager", 10, "middle", "700", GREEN))
-    s.append(t(925, 262, "the review verdict is theirs", 9, "middle", "400", GREEN))
 
     # ------------------------------------------------------------------ groups
-    s.append(line([(560, 210), (560, 300)]))
-    s.append(line([(255, 300), (865, 300)]))
-    s.append(line([(255, 300), (255, 320)]))
-    s.append(line([(865, 300), (865, 320)]))
+    s.append(line([(240, 386), (240, 408)]))
+    s.append(line([(225, 408), (885, 408)]))
+    s.append(line([(225, 408), (225, 428)]))
+    s.append(line([(885, 408), (885, 428)]))
 
-    s.append(f'<rect x="60" y="320" width="390" height="204" rx="12" fill="#f7f9fc" '
+    s.append(f'<rect x="40" y="428" width="370" height="198" rx="12" fill="#f7f9fc" '
              f'stroke="{NAVY}" stroke-width="1.9" stroke-dasharray="8,5"/>')
-    s.append(t(255, 344, "DESIGN GROUP", 12.5, "middle", "700", NAVY))
-    s.append(t(255, 359, "agents", 9, "middle", "400", GREY))
+    s.append(t(225, 452, "DESIGN GROUP", 12.5, "middle", "700", NAVY))
+    s.append(t(225, 466, "agents", 9, "middle", "400", GREY))
     for i, (name, job) in enumerate([
         ("dev-req", "specification · use cases · §1–§3"),
         ("dev-design", "module design · interfaces · §4–§5"),
         ("dev-evo", "evolution · conclusion · §6–§7"),
         ("dev-ux", "UX design · standards compliance"),
     ]):
-        y = 383 + i * 33
-        s.append(f'<rect x="86" y="{y - 16}" width="338" height="26" rx="7" fill="#fffdf6" '
+        y = 490 + i * 32
+        s.append(f'<rect x="64" y="{y - 15}" width="322" height="25" rx="7" fill="#fffdf6" '
                  f'stroke="{GOLD}" stroke-width="1.2" stroke-dasharray="5,4"/>')
-        s.append(t(100, y, name, 10.5, "start", "700", "#7a5a00"))
-        s.append(t(410, y, job, 9.5, "end", "400", GREY))
+        s.append(t(78, y, name, 10.5, "start", "700", "#7a5a00"))
+        s.append(t(372, y, job, 9, "end", "400", GREY))
 
-    s.append(f'<rect x="670" y="320" width="390" height="204" rx="12" fill="#f7f9fc" '
+    s.append(f'<rect x="700" y="428" width="370" height="198" rx="12" fill="#f7f9fc" '
              f'stroke="{NAVY}" stroke-width="1.9" stroke-dasharray="8,5"/>')
-    s.append(t(865, 344, "DEVELOPMENT GROUP", 12.5, "middle", "700", NAVY))
-    s.append(t(865, 359, "agents", 9, "middle", "400", GREY))
+    s.append(t(885, 452, "DEVELOPMENT GROUP", 12.5, "middle", "700", NAVY))
+    s.append(t(885, 466, "agents", 9, "middle", "400", GREY))
     for i, (name, job) in enumerate([
         ("dev-impl", "implementation · testing · §6–§7"),
         ("dev-deck", "slides · 15–25 minute script"),
         ("lead", "builds the PDF · owns the repository"),
     ]):
-        y = 383 + i * 33
-        s.append(f'<rect x="696" y="{y - 16}" width="338" height="26" rx="7" fill="#fffdf6" '
+        y = 490 + i * 32
+        s.append(f'<rect x="724" y="{y - 15}" width="322" height="25" rx="7" fill="#fffdf6" '
                  f'stroke="{GOLD}" stroke-width="1.2" stroke-dasharray="5,4"/>')
-        s.append(t(710, y, name, 10.5, "start", "700", "#7a5a00"))
-        s.append(t(1020, y, job, 9.5, "end", "400", GREY))
+        s.append(t(738, y, name, 10.5, "start", "700", "#7a5a00"))
+        s.append(t(1032, y, job, 9, "end", "400", GREY))
 
     # ------------------------------------------------------------------ legend
-    s.append(f'<rect x="60" y="548" width="1000" height="132" rx="10" fill="#ffffff" '
+    s.append(f'<rect x="40" y="644" width="1030" height="86" rx="10" fill="#ffffff" '
              f'stroke="{LINE}" stroke-width="1.3"/>')
-    s.append(t(84, 574, "HOW TO READ THIS", 10, "start", "700", NAVY))
+    s.append(human(62, 661, 24, 17, rx=4))
+    s.append(t(96, 674, "a real person", 10, "start", "400", "#22304a"))
+    s.append(agent(62, 688, 24, 17, rx=4))
+    s.append(t(96, 701, "an agent", 10, "start", "400", "#22304a"))
 
-    s.append(human(84, 586, 26, 20, rx=5))
-    s.append(t(120, 601, "a real person — a member of the group", 10.5, "start", "400", "#22304a"))
-    s.append(agent(84, 614, 26, 20, rx=5))
-    s.append(t(120, 629, "an agent — does the work, decides nothing about what should be built", 10.5, "start", "400", "#22304a"))
-    s.append(t(84, 655, "A reviewer who can be reassigned by the person they are reviewing is not a reviewer —", 10, "start", "400", GREEN))
-    s.append(t(84, 669, "which is why the Other Group Leaders sit under the Group Leader, not under the Project Manager.", 10, "start", "400", GREEN))
-
-    s.append(t(620, 574, "ONE ROUND", 10, "middle", "700", NAVY))
-    for i, step in enumerate([
-        "customer states or judges",
-        "design group designs",
-        "development group builds and validates",
-        "prototype report to the Group Leader",
-        "Other Group Leaders review → verdict",
-    ]):
-        s.append(t(620, 592 + i * 15, step, 9.5, "middle", "400", "#22304a"))
+    s.append(t(300, 674, "The Group Leader never deals with the Project Manager.", 10, "start", "700", RED))
+    s.append(t(300, 691, "Everything passes through the Customer, who is the team's only point of contact.", 10, "start", "400", "#22304a"))
+    s.append(t(300, 708, "Reviewers are group members wearing a review hat — the role, not the person, is third-party.", 10, "start", "400", GREEN))
 
     s.append('</svg>')
     return "".join(s)
@@ -163,14 +173,14 @@ body { font-family:'Segoe UI',Arial,sans-serif; color:#1b2430; }
 h1 { font-size:14pt; color:#12386b; margin-bottom:0.5mm; }
 .sub { font-size:8.5pt; color:#5a6b85; margin-bottom:2mm; }
 .chart { text-align:center; }
-svg { height:170mm; width:auto; }
+svg { height:168mm; width:auto; }
 .foot { margin-top:1mm; font-size:7.5pt; color:#7c8aa2; text-align:center; }
 """
 
 DOC = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <title>Organisation Chart</title><style>{CSS}</style></head><body>
 <h1>Organisation of the Project Team</h1>
-<div class="sub">COMP 3500SEF · software engineering group project · who owns what, and who reports to whom</div>
+<div class="sub">COMP 3500SEF · software engineering group project · who owns what, and who may talk to whom</div>
 <div class="chart">{chart()}</div>
 <div class="foot">Solid boxes are real people and dashed boxes are agents. The group's members own the
 requirements and the review; the agents carry out the design, the build and the documentation.</div>

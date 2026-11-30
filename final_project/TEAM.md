@@ -44,36 +44,42 @@ parts rather than discarded.
 
 ## 2. The organisation
 
-The student group is not a flat team, and this project's reporting line is part of what the
-report describes. Four layers, top to bottom:
+The chart is `final_project/Org-Chart.pdf`. Solid boxes are people; dashed boxes are agents.
 
 ```
-                         GROUP LEADER
-                    (the student group's leader)
-                     ╱                        ╲
-      CUSTOMER (human student)          OTHER GROUP LEADER
-        ⇄ CUSTOMER ANALYST (agent)      (third-party reviewer)
-                     ╲                        ╱
-                      PROJECT MANAGER (lead)
-                     ╱                        ╲
-          DESIGN GROUP                   DEVELOPMENT GROUP
+                         GROUP LEADER  (human)
+                        ╱                      ╲
+          CUSTOMER (human, you)          OTHER GROUP MEMBERS (humans)
+            │        ⇄                     third-party review — a role,
+            │  TECHNICAL ASSISTANT (agent) not a post
+            │  specification · contract
+            ▼
+        PROJECT MANAGER (agent)  — reports to the Customer
+            │
+    ┌───────┴────────┐
+ DESIGN GROUP   DEVELOPMENT GROUP
 ```
 
 | Role | Who | Responsibility |
 |---|---|---|
-| **Group Leader** | the group's elected leader (human) | Receives the prototype report at the end of **every** round. Owns the verdict on a round. Escalation point for anything that cannot be settled inside the group. |
-| **Customer** | the human student | States the requirements, judges each round, owns CR-1…CR-6. |
-| **Customer Analyst** | `customer` (agent) | Drafts stories and gathers evidence for the customer. Never decides. |
-| **Other Group Leaders** | **other real members of this same group** (humans) | Conduct the third-party review of each round: they read the artefact cold and report findings to the Group Leader. They are **not** on the project manager's reporting line, and the verdict is theirs. |
-| *(review preparation)* | `peer-reviewer` (agent) | Not a reviewer. Prepares the review pack — candidate findings with pointers, claims worth challenging, and the commands that would settle each one — so the human reviewers can work quickly and cannot be handed a tidy story. |
-| **Project Manager** | `lead` (root) | Plans the rounds, assigns work, accepts the consolidated increment, builds the PDF, owns the repository. Reports to the Group Leader. |
+| **Group Leader** | human, the group's elected leader | Receives each round's report and gives the verdict. **Does not deal with the Project Manager.** |
+| **Customer** | human, you | States the requirements (CR-1…CR-6), judges each round, and is the **single point of contact** between the group and the delivery team. |
+| **Customer's Technical Assistant** | `customer` (agent) | On the customer's side, not the supplier's. Helps settle the **software specification and the contract**: checks the team's technical proposals, translates them into consequences the customer can judge, and argues for the customer. Never decides. |
+| **Other Group Members** | humans, **the same people who form the group** | Take on the **third-party review role** — a hat, not a separate office. They read each round cold and report findings to the Group Leader. |
+| *(review preparation)* | `peer-reviewer` (agent) | Not a reviewer. Prepares candidate findings with pointers and the commands that settle each one, so the human reviewers work fast and are not handed a tidy story. |
+| **Project Manager** | `lead` (agent) | Plans the rounds, assigns work, assembles the submission, builds the PDF, owns the repository. **Reports to the Customer.** |
 
-The reviewing role belongs to **people in the group**, not to an agent: the point of a third-party
-review is that it is independent of the work's author, and here the authors are the agents. The
-agent's role is deliberately limited to preparation, so that the judgement stays with the members.
+### Three rules the organisation exists to enforce
 
-The Other Group Leaders sit under the Group Leader rather than under the Project Manager for the
-same reason: **a reviewer who can be reassigned by the person they are reviewing is not a reviewer.**
+1. **The Group Leader and the Project Manager never communicate.** Everything passes through the
+   Customer. This is deliberate: it keeps a single accountable interface, and it is what stops the
+   delivery team from negotiating scope directly with the group.
+2. **The reviewers are group members, not agents.** The authors of the work are the agents, so an
+   agent reviewing them would not be independent. The review is a role that the group's own members
+   take on — the *role* is third-party, not the person.
+3. **The customer's technical assistant is on the customer's side.** If the same side both proposes
+   a technology and approves it, the approval is worth nothing. The assistant's job is to make the
+   team justify its choices, not to endorse them.
 
 ### The two groups
 
