@@ -1,0 +1,561 @@
+# 07 — Module documentation: the delivered implementation
+
+| | |
+|---|---|
+| Document | A5 — the module documentation: every module of the delivered implementation, its purpose, its interface and the boundary it sits behind |
+| Version | 1.0 — delivered with prototype `v0.1.0` |
+| Status | **Delivered.** Describes the tree under `src/server/src/`; `TST-38` Check A classifies every file in it into exactly one of the eight parts. |
+| Prepared by | `dv-impl`, implementation (development group) |
+| Prepared for | `ca`, `dv-verify`, the module review, and the report |
+| Input | `docs/07-software-specification.md` §4 (the eight parts and their forbidden behaviour); `docs/04-architecture.md` §2.2–§2.3 (the permitted-edge table); `ADR-001` … `ADR-012` |
+| Date | 1 December 2026 |
+
+The four deliverable questions this document answers, per `process/prompts/dv-impl.md`: what each module
+is for, why it is separate, what its interface is, and what it must never do.
+
+---
+
+## 1. The delivered layout
+
+The eight parts of `docs/04-architecture.md` §2.2 are realised under the server package root:
+
+| Part | Delivered location | Files |
+|---|---|---|
+| HTTP edge | `src/server/src/web/` | `catalogue.js`, `request-shapes.js`, `request-context.js`, `bind-operation.js`, `emit-result.js`, `create-app.js` |
+| Views | `src/server/src/views/` | `views.js` |
+| Identity and sign-in state | `src/server/src/identity/` | `operations.js`, `requester.js`, `identity.js` |
+| Application services | `src/server/src/services/` | `result.js`, `requester-policy.js`, `forms.js`, `balloting.js`, `counts.js`, `accounts.js` |
+| Domain | `src/server/src/model/domain/` | `refusals.js`, `phase.js`, `masked-phone.js`, `ballot.js` |
+| Persistence | `src/server/src/model/persistence/` | `schema.js`, `database.js`, `repositories.js`, `sqlite-errors.js`, `retry.js` |
+| Ports and adapters | `src/server/src/ports/`, `src/server/src/adapters/` | `ports.js`; `clock.js`, `random.js`, `delivery.js`, `credential-verifier.js` |
+| Composition root | `src/server/src/composition/`, `src/server/src/main.js` | `config.js`, `create-system.js`, `provision.js`, `provision-administrator.js`; `main.js` |
+
+**One deviation from `docs/07` §4's provisional locations, with the reason.** The document wrote the
+part locations as `src/web/`, `src/views/` and so on. The delivered root is one level deeper —
+`src/server/src/web/`, … — because the deliverable is a self-contained server package (`CR-14` makes
+Express a declared runtime dependency, so the package root holds `package.json`, `package-lock.json`
+and the installed dependencies) and the source tree is inside it. The part boundaries, their names and
+their permitted edges are unchanged; `TST-38` Check A's part map recognises exactly this layout, and
+the checked root is `src/server/src`.
+
+**`package.json` (at `src/server/`)**: `"type": "module"`, `engines.node >= 24`, one declared runtime
+dependency (`express`, pinned exactly to `5.3.0`), and three scripts: `start` (`node src/main.js`),
+`provision-administrator` (`node src/composition/provision-administrator.js`), `test`
+(`node --test ../../tests`).
+
+---
+
+## 2. The module map
+
+`Depends on` lists the project modules a module imports; same-part imports are included so a reader can
+see each part's internal shape. The permitted cross-part edges are `docs/04-architecture.md` §2.3 and are
+checked by `TST-38` Check A.
+
+| Module (delivered path) | Layer | Depends on |
+|---|---|---|
+| `model/domain/refusals.js` | domain | — |
+| `model/domain/phase.js` | domain | — |
+| `model/domain/masked-phone.js` | domain | — |
+| `model/domain/ballot.js` | domain | — |
+| `model/persistence/schema.js` | persistence | — |
+| `model/persistence/sqlite-errors.js` | persistence | — |
+| `model/persistence/repositories.js` | persistence | `sqlite-errors.js` |
+| `model/persistence/database.js` | persistence | `schema.js`, `repositories.js`, `sqlite-errors.js` |
+| `model/persistence/retry.js` | persistence | `sqlite-errors.js` |
+| `identity/operations.js` | identity | — |
+| `identity/requester.js` | identity | — |
+| `identity/identity.js` | identity | `operations.js`, `requester.js`, domain (`masked-phone.js`), persistence (`retry.js`) |
+| `services/result.js` | services | — |
+| `services/requester-policy.js` | services | identity (`requester.js`) |
+| `services/forms.js` | services | identity (`operations.js`), domain (`phase.js`), persistence (`retry.js`), same-part (`result.js`, `requester-policy.js`) |
+| `services/balloting.js` | services | identity (`operations.js`), domain (`ballot.js`, `phase.js`), persistence (`retry.js`), same-part |
+| `services/counts.js` | services | identity (`operations.js`), domain (`phase.js`), same-part |
+| `services/accounts.js` | services | identity (`operations.js`), domain (`masked-phone.js`), persistence (`retry.js`), same-part |
+| `views/views.js` | views | — |
+| `web/catalogue.js` | edge | identity (`operations.js`), Express is not imported here |
+| `web/request-shapes.js` | edge | — |
+| `web/request-context.js` | edge | — |
+| `web/bind-operation.js` | edge | `request-shapes.js` |
+| `web/emit-result.js` | edge | `request-context.js`, `request-shapes.js` |
+| `web/create-app.js` | edge | `express`; same-part (`catalogue.js`, `bind-operation.js`, `emit-result.js`, `request-context.js`) |
+| `ports/ports.js` | ports-adapters | — |
+| `adapters/clock.js` | ports-adapters | `ports.js` |
+| `adapters/random.js` | ports-adapters | `ports.js` |
+| `adapters/delivery.js` | ports-adapters | `ports.js` |
+| `adapters/credential-verifier.js` | ports-adapters | — |
+| `composition/config.js` | composition | `ports.js` |
+| `composition/create-system.js` | composition | every other part |
+| `composition/provision.js` | composition | persistence, `adapters/credential-verifier.js` |
+| `composition/provision-administrator.js` | composition | same-part (`config.js`, `provision.js`) |
+| `main.js` | composition | `composition/create-system.js` |
+
+---
+
+## 3. Domain (`src/server/src/model/domain/`)
+
+### `refusals.js`
+
+| | |
+|---|---|
+| Purpose | The refusal-code vocabulary and the one mint/verify capability (ADR-006). |
+| Design rationale | Refusals are values, not exceptions; the only way to create one is to mint it, and the mint is distributed only to the rule parts. A separate module because the vocabulary and the provenance token are one asset: a second home for either would let a part invent a code or forge a refusal. |
+| Implementation | The sixteen codes of `docs/02-specification.md` §3.0, frozen. `createRefusalCapability()` returns `{mint, verify}` closed over a private `WeakSet`: a minted refusal is frozen and remembered; `verify` reports membership; a copy or rebuild loses provenance. `mint` throws on an unknown code or a missing operation identity, so no seventeenth code can reach a response. A refusal may additionally carry the opaque `sessionRef` of a started sign-in whose delivery failed (operation 2 keeps the session so the administrator can re-issue). |
+| Interface | `REFUSAL_CODES`, `isRefusalCode(value)`, `createRefusalCapability() → {mint({code, operation, sessionRef?}), verify(value)}`. |
+| Depends on / must never do | Imports nothing. Must never create a code not in the register, accept a value as a refusal without provenance, or expose the mint through the capability object it hands the edge. |
+| Tests | `tests/unit/domain.test.js` (vocabulary, mint/verify, forged copy rejected, two capabilities independent, session-carrying refusal). The fabricated-refusal fault is exercised over HTTP in `tests/unit/http-boundary.test.js`. |
+
+### `phase.js`
+
+| | |
+|---|---|
+| Purpose | The one phase function: not-yet-open, open, closed (FR-15/16/17/21). |
+| Design rationale | The phase depends on the sampled instant, so it cannot be a stored value or a schema constraint (ADR-008). One pure function used by every operation that decides a phase means the cast, the view, the option change and the closing-time change cannot disagree. |
+| Implementation | `phaseOf(opensAt, closesAt, now)` compares the two stored instants with the operation's one sampled instant: before opening `not_open`; at or after closing `closed`; otherwise `open`. The comparison order makes a closing instant at or before the opening instant a form that never opens (G-6, no rule invented). `remainingInterval` clamps at zero, which is the only value satisfying both AC-16.3 and AC-16.4. |
+| Interface | `PHASE`, `phaseOf(opensAt, closesAt, now)`, `remainingInterval(closesAt, now)`. |
+| Depends on / must never do | Imports nothing; never reads a clock; never stores or caches a phase. |
+| Tests | `tests/unit/domain.test.js`; phases at the boundaries over HTTP in `tests/unit/http-interface.test.js`. |
+
+### `masked-phone.js`
+
+| | |
+|---|---|
+| Purpose | The masked-phone value type — the only phone representation a rule part may return (FR-33, ADR-007). |
+| Design rationale | Masking must have one home. Putting it in the view would let a second operation build a view model with the full number; a domain value type that cannot be constructed outside the module and cannot be converted back makes the safe return the only return. |
+| Implementation | A private-field class not exported; `maskPhoneNumber(text)` is the only constructor. The mask keeps the last two characters visible when the text is at least six characters, and masks shorter text entirely; `toString()` yields the masked text. No phone-number format is assumed (G-11). |
+| Interface | `maskPhoneNumber(phoneNumber) → masked value` (serialisable only through `String()`). |
+| Depends on / must never do | Imports nothing; never stores the full text on the value; never offers a method that recovers it. |
+| Tests | `tests/unit/domain.test.js`; the interface assertion that no full number crosses is in `tests/unit/http-interface.test.js` and the release test in `tests/unit/http-boundary.test.js`. |
+
+### `ballot.js`
+
+| | |
+|---|---|
+| Purpose | The ballot validation rule and its order: `invalid_option` before `multiple_options` (FR-3/4). |
+| Design rationale | The two refusals come from one rule and must keep the specification's order; a separate pure decision keeps the cast operation's transaction free of validation logic and makes the order unit-testable. |
+| Implementation | `decideBallot(optionRefs, formOptions)`: no option or any option not of the form → `invalid_option`; more than one distinct option → `multiple_options`; otherwise accepted with the one option reference to store. The same option named twice is one option (no requirement defines the duplicate case; this reading refuses nothing a voter could intend). |
+| Interface | `BALLOT_DECISION`, `decideBallot(optionRefs, formOptions) → {decision, optionRef?}`. |
+| Depends on / must never do | Imports nothing; never writes, never reads the store, never decides the phase or the account. |
+| Tests | `tests/unit/http-interface.test.js` (invalid, foreign, multiple, accepted over HTTP); the decision has no direct unit test — recorded as not covered directly. |
+
+---
+
+## 4. Persistence (`src/server/src/model/persistence/`)
+
+### `schema.js`
+
+| | |
+|---|---|
+| Purpose | The database schema, exactly as `docs/05-data-model.md` §3 defines it. |
+| Design rationale | The schema is the second line of defence: the FR-36 unique key decides the single-ballot rule, the composite foreign key makes a cross-form option unrepresentable, the restrict rules keep a ballot-bearing form immortal, and the triggers make three record types permanent. As data, not application logic, those rules survive every later query. |
+| Implementation | Eight tables. `recorded_ballot` and `account_right` are `WITHOUT ROWID` (no implicit insertion-order ordinal); the other six are ordinary tables. Append-only triggers on the ballot, the FR-36 record and the audit event refuse `UPDATE` and `DELETE` with a named message. `sign_in` carries the S-14 `CHECK`; `audit_event` carries the closed event-kind set and the rule that `code_value` exists only for the two simulated code-recording events. No time, sequence, count, phase or rowid on the two privacy-critical records. |
+| Interface | `SCHEMA_STATEMENTS` (one ordered list, executed at open). |
+| Depends on / must never do | Imports nothing. Must never add a column the data model forbids; a migration that would is a decision change (data model §5.4), not a routine change. |
+| Tests | `tests/unit/persistence-schema.test.js` (records, `WITHOUT ROWID` set, column lists, no rowid, no forbidden columns, triggers, constraints); `tests/unit/persistence-transactions.test.js` (restrict rule fact, durability). |
+
+### `sqlite-errors.js`
+
+| | |
+|---|---|
+| Purpose | Translate the SQLite driver's failures into the three facts the layers may act on: contention, a unique rejection, a foreign-key rejection — and everything else is a defect. |
+| Design rationale | The store may not decide what an error *means*. A shared classification keeps every repository mapping the same fact the same way, and keeps a driver quirk in one place (the immediate-FK rejection arrives as the constraint-trigger extended code, distinguished by its message). |
+| Implementation | `StoreContentionError`; `isContention`, `isUniqueRejection`, `isForeignKeyRejection`, `classifyStoreError`. Errors whose shape is not the driver's are left untouched. |
+| Interface | The four exported functions and the error class. |
+| Depends on / must never do | Imports nothing; never maps an error to a refusal code. |
+| Tests | `tests/unit/persistence-transactions.test.js` (contention class, typed outcomes), `tests/unit/persistence-schema.test.js` (unique/foreign-key facts). |
+
+### `repositories.js`
+
+| | |
+|---|---|
+| Purpose | Every SQL statement the delivered system executes, in one place. |
+| Design rationale | One module for all statements makes the data model's absences reviewable: a reader can see there is no read of the FR-36 record on the cast path, no stored phase and no count table. It reports facts, never meanings, so the mapping to refusal codes stays in the rule parts. |
+| Implementation | Repository groups for forms/options, accounts, ballots, the FR-36 record, sign-ins and audit events. Typed outcomes: `accountRight.insert` → `inserted`/`duplicate`/`reference_missing` (the duplicate is the deciding step of the single-ballot rule, ADR-003); `account.insert` → `phone_taken` on the unique rejection; `form.delete` → `form_has_ballots` on the restrict rule; `ballot.insert` → `reference_missing`; `option.countByOption` is the aggregate every count is made from (no stored count exists). Also the administrator-identity read and the out-of-band provisioning write. |
+| Interface | `createRepositories(connection) → {form, option, account, ballot, accountRight, signIn, auditEvent}`; `APPEND_ONLY_TABLES`. |
+| Depends on / must never do | Driver access is confined to this part (`B-1a`); must never decide a rule, map to a refusal code, or expose a way to update/delete an append-only record. |
+| Tests | `tests/unit/persistence-schema.test.js`, `tests/unit/persistence-transactions.test.js`, and every identity/HTTP test exercises the delivered read/write paths. |
+
+### `database.js`
+
+| | |
+|---|---|
+| Purpose | The store: one synchronous connection, the pragmas ADR-008 fixes, the schema at open, and the one transaction boundary. |
+| Design rationale | One owner for the connection, the durability settings and `BEGIN IMMEDIATE` is what makes the transaction claims true rather than conventional. The callback-is-synchronous guard is the runtime expression of "no asynchronous suspension inside a transaction": the single-ballot guard depends on it. |
+| Implementation | `node:sqlite`'s `DatabaseSync` on one file; `PRAGMA journal_mode = DELETE`, `synchronous = FULL`, `foreign_keys = ON`, `busy_timeout = 0`; schema statements applied at open (`IF NOT EXISTS`, so a restart reopens the same records). `runTransaction(callback)`: `BEGIN IMMEDIATE`, synchronous callback over the repository bundle, `COMMIT`; a throw rolls back and is classified; a thenable result is rejected as a defect. |
+| Interface | `createStore({path}) → {path, repositories, runTransaction, close}`. |
+| Depends on / must never do | Imports `node:sqlite` (the only part allowed to). Must never use the store clock, generate an identifier, open a second connection, or migrate a schema. |
+| Tests | `tests/unit/persistence-transactions.test.js` (rollback, promise rejection, nested begin, journal mode, reopen durability); `tests/unit/http-boundary.test.js` (stop/start against the same file). |
+
+### `retry.js`
+
+| | |
+|---|---|
+| Purpose | The contention rule: restart the whole operation from its start (ADR-008). |
+| Design rationale | A retry around only the transaction would resume with stale reads; the callback is the whole operation (identity resolution, clock sample, reads, transaction), so a retry re-decides everything. In the delivered single-process store contention cannot occur, so this exists because the decision requires the handling, and it is unit-tested directly. |
+| Implementation | `runWithContentionRetry(attempt, {maxAttempts = 3})`: awaits the attempt; retries only on `StoreContentionError`; rethrows everything else immediately; throws the last contention after the bound. |
+| Interface | `runWithContentionRetry(attempt, options?) → Promise<result>`. |
+| Depends on / must never do | Imports `sqlite-errors.js`. Must never catch a non-contention failure. |
+| Tests | `tests/unit/persistence-transactions.test.js`. |
+
+---
+
+## 5. Identity and sign-in state (`src/server/src/identity/`)
+
+### `operations.js`
+
+| | |
+|---|---|
+| Purpose | The fourteen operation identities, defined once. |
+| Design rationale | A refusal carries its operation identity (ADR-006) and the edge's route catalogue needs the same names; defining them twice would let a refusal name an operation the route table does not have. It lives here because every rule part and the edge may import identity, while the edge may not import the domain, persistence or ports. |
+| Implementation | One frozen object of fourteen string constants (kebab-case), used by identity, the services, the views' renderer keys and the edge catalogue. They are identifiers, not interface wording, and never shown to a person. |
+| Interface | `OPERATION`. |
+| Depends on / must never do | Imports nothing; must never carry wording or paths (paths belong to the edge catalogue). |
+| Tests | Indirectly every HTTP test (an operation identity reaches the refusal/rendering path). |
+
+### `requester.js`
+
+| | |
+|---|---|
+| Purpose | The requester value: the resolved sign-in state of one request (ADR-002). |
+| Design rationale | Every ordered refusal list begins with the entitlement state; a small four-value snapshot with no personal data is the shared vocabulary between identity and the services, and it keeps the account reference out of the request. |
+| Implementation | `REQUESTER` kinds (`none`, `administrator`, `startedVoter`, `completedVoter`); `requesterFromSignIn(row)` maps one stored row, treating a started voter sign-in as not signed in for any operation that requires a completed one. |
+| Interface | `REQUESTER`, `ANONYMOUS_REQUESTER`, `requesterFromSignIn(row)`. |
+| Depends on / must never do | Imports nothing; must never read the store itself, and must never carry a name, phone number or credential. |
+| Tests | `tests/unit/identity.test.js` (resolution of each kind). |
+
+### `identity.js`
+
+| | |
+|---|---|
+| Purpose | The four sign-in operations and the one read every other operation uses: `resolveRequester`. |
+| Design rationale | The first condition of every refusal order and the mutable sign-in state need one owner; the one read means services never see a raw sign-in row. The identity part owns its operations' refusal orders because the specification's voter-sign-in lists begin with a condition only it can decide (`account_not_found`, the code checks). |
+| Implementation | Administrator sign-in verifies the provisioned salted verifier and creates a completed administrator sign-in. Voter sign-in start looks the account up by exact phone text, generates a code, stores only its SHA-256 digest, delivers through the port, and writes the started sign-in plus its audit event in one transaction; a failed delivery keeps the started sign-in and returns `code_delivery_failed` carrying the session reference. Completion compares the digest in constant time, reports a recorded delivery failure first, consumes the code on success, and is an idempotent success on an already-completed sign-in. Re-issue is administrator-first, resolves the target account's single failed started sign-in, delivers, and writes the new digest plus the reissued/failed audit event. |
+| Interface | `createIdentityService({store, random, delivery, mint, verifyCredential}) → {resolveRequester, signInAdministrator, startVoterSignIn, completeVoterSignIn, reissueSignInCode}`; results are the typed result shapes of `services/result.js`. |
+| Depends on / must never do | Imports `node:crypto`, the domain masked-phone value, the persistence retry helper, and its own sibling modules. Must never import an adapter implementation or an application service; must never store a plaintext code; must never read a clock for expiry (there is none). |
+| Tests | `tests/unit/identity.test.js` (all four operations, delivery failure, re-issue, idempotent completion, input-error targets); over HTTP in `tests/unit/http-interface.test.js` and `tests/unit/http-boundary.test.js`. |
+
+---
+
+## 6. Application services (`src/server/src/services/`)
+
+Every service operation follows the same order — resolve the requester (snapshot binds the operation),
+apply the specified ordered refusal list, sample the clock once where a phase is decided, one transaction
+for a writing operation — and maps store facts to refusal codes. The cast path maps the FR-36 insert's
+`duplicate` to `already_voted`; there is no read of that record anywhere.
+
+### `result.js`
+
+| | |
+|---|---|
+| Purpose | The operation result shapes: success, refusal (domain-minted), transport-level input error. |
+| Design rationale | One shape agreed by the rule parts, the edge and the views; the emitter's provenance rule is written against `kind: 'refusal'`, so every producer must use it. |
+| Implementation | `success(operation, view, sessionRef?)`; `inputError(operation, detail)`. A refusal is not built here: it comes from the mint capability. |
+| Interface | the two functions. |
+| Depends on / must never do | Imports nothing; must never mint a refusal. |
+| Tests | Covered indirectly by every operation test. |
+
+### `requester-policy.js`
+
+| | |
+|---|---|
+| Purpose | The shared first-refusal mapping (ADR-002 choice 2): requester value + required subject kind → `not_administrator`, `not_signed_in` or null. |
+| Design rationale | The first condition is identical across seven lists; one helper means a new operation supplies its requirement, not its own mapping. |
+| Implementation | `REQUIRED` kinds `any`, `administrator`, `completedVoter`, `completedSignIn`; `firstRefusalFor` mints the first code through the injected mint. |
+| Interface | `REQUIRED`, `firstRefusalFor({requester, required, operation, mint})`. |
+| Depends on / must never do | Imports identity (`requester.js`). Must never decide any later condition. |
+| Tests | Every ordered-refusal test in `tests/unit/http-interface.test.js`. |
+
+### `forms.js`
+
+| | |
+|---|---|
+| Purpose | Operations 5, 6, 9, 10, 11, 12: list, view, create, change options, change closing time, delete. |
+| Design rationale | The form operations share the phase rule, the option-set replacement and the refusal order; one service per command keeps each order in one place and one transaction per writing command. |
+| Implementation | Read operations sample one instant and read forms/options; writing operations open one `BEGIN IMMEDIATE` transaction, read the form inside it, apply the phase rule, write, and build the safe view from the same transaction's reads. Option references are minted fresh for a replacement; positions follow the request's order. A form at or past closing refuses both changes (`form_closed`); a form that has opened refuses an option change (`options_frozen`); delete counts ballots inside its transaction and maps the restrict rule's rejection to `form_has_ballots`. |
+| Interface | `createFormService({store, clock, identity, mint, random}) → {listVotingForms, viewVotingForm, createVotingForm, changeVotingFormOptions, changeVotingFormClosingTime, deleteVotingForm}`. |
+| Depends on / must never do | Imports identity, domain phase, persistence retry and same-part helpers. Must never write a response, read the requester's cookie, or store a phase. |
+| Tests | `tests/unit/http-interface.test.js` (every operation, every refusal order), `tests/unit/persistence-*` (store side). |
+
+### `balloting.js`
+
+| | |
+|---|---|
+| Purpose | Operation 13: cast a ballot. |
+| Design rationale | The single most rule-heavy writing operation: one observable order, one transaction, and the single-ballot decision by insert rejection (ADR-003). A separate module makes the cast order reviewable and keeps its no-pre-read property explicit. |
+| Implementation | Resolves a completed voter sign-in first, samples the clock once, opens the transaction, reads the form and options, applies the phase, the ballot decision, then inserts the FR-36 record (mapping `duplicate` → `already_voted`, and rolling back with no ballot) and the ballot with a fresh random nonce. No read of the FR-36 record exists on the path. |
+| Interface | `createBallotService({store, clock, identity, mint, random}) → {castBallot}`. |
+| Depends on / must never do | Identity, domain ballot/phase, persistence retry, same-part helpers. Must never read the FR-36 record, take an account value from the request, store a time or order-bearing value on the ballot, or write only part of the cast. |
+| Tests | `tests/unit/http-interface.test.js` (accepted, duplicate, order); `tests/unit/persistence-transactions.test.js` (typed duplicate, atomicity); `tests/unit/identity.test.js` for the sign-in precondition. |
+
+### `counts.js`
+
+| | |
+|---|---|
+| Purpose | Operations 7 and 8: live count and final count. |
+| Design rationale | Both counts are one aggregate read; keeping them together guarantees they are the same producer and no view computes a count. |
+| Implementation | Entitlement first (administrator, or any completed sign-in), then form existence, then the phase: live count outside the open phase succeeds with the phase and `count: null` (the G-9 reading — no refusal is invented); final count before closing is refused `final_count_not_available`; both then read the per-option aggregate from the recorded ballots. |
+| Interface | `createCountService({store, clock, identity, mint}) → {viewLiveCount, viewFinalCount}`. |
+| Depends on / must never do | Identity, domain phase, same-part helpers. Must never store a count or compute one in the view. |
+| Tests | `tests/unit/http-interface.test.js` (live counts, final count before/after closing, audiences). |
+
+### `accounts.js`
+
+| | |
+|---|---|
+| Purpose | Operation 14: create a voter account (FR-31/32/33). |
+| Design rationale | Account creation is the one write that touches personal data; one module keeps the name/one-phone shape and the masked return in one place. |
+| Implementation | Administrator first, then one transaction inserts the account with a fresh opaque reference and one phone number; the unique rejection is mapped to `phone_taken`; the response carries the masked-phone value, never the stored text. |
+| Interface | `createAccountService({store, identity, mint, random}) → {createVoterAccount}`. |
+| Depends on / must never do | Identity, domain masked-phone, persistence retry, same-part helpers. Must never return the full phone number, store a second personal value, or expose an account reference. |
+| Tests | `tests/unit/http-interface.test.js` (creation, masked value, `phone_taken`), `tests/unit/persistence-schema.test.js` (exact-text uniqueness). |
+
+---
+
+## 7. Views (`src/server/src/views/`)
+
+### `views.js`
+
+| | |
+|---|---|
+| Purpose | The one place a typed result becomes an HTTP status and a body: status map, per-operation field whitelists, the mode-gated sign-in-code field. |
+| Design rationale | Representation belongs to one part: putting a status or a field in a handler or a service would repeat the rule per operation. The release and simulated serialisers are two explicit tables, so the release one has no sign-in-code member to forget to omit (ADR-007). |
+| Implementation | `STATUS_BY_REFUSAL` maps the sixteen codes to their statuses; success is 200, or 201 for the three creating operations. Each success renderer names its wire fields explicitly (a whitelist, never a spread of an internal object); instants are serialised to ISO-8601 UTC; a phone number is serialised only from the masked value with `String()`. Refusals render as `{refusal: code}`; transport input errors as `{error: {kind: "input_error", detail}}`. An unknown result kind or operation renders nothing, which the emitter turns into a fault. |
+| Interface | `createSimulatedViews()`, `createReleaseViews()` → `{render(result) → {status, body, sessionRef?} | undefined}`; `statusForRefusal(code)`. |
+| Depends on / must never do | Imports nothing project-specific (nor a Node built-in). Must never decide who may see a count or whether a ballot is accepted, read the store, receive a full phone number, or serialise the sign-in code in the release composition. |
+| Tests | `tests/unit/http-interface.test.js` (shapes, masked numbers, statuses), `tests/unit/http-boundary.test.js` (release composition has no code field; no full phone number crosses). |
+
+---
+
+## 8. HTTP edge (`src/server/src/web/`)
+
+The edge is transport only: no business rule, no refusal decision, no phase or entitlement check, no data
+access, no transaction, no second routing mechanism. It is the only part that imports Express.
+
+### `catalogue.js`
+
+| | |
+|---|---|
+| Purpose | The one route table: one descriptor per documented operation. |
+| Design rationale | One data table is the contract between `docs/08-api.md`, the binder and the route manifest; a route cannot exist outside it. |
+| Implementation | Fourteen frozen descriptors: operation identity, HTTP method, path, request-shape key and the `{part, action}` the binder calls. |
+| Interface | `OPERATION_CATALOGUE`. |
+| Depends on / must never do | Imports identity's `OPERATION` (an edge→identity edge is permitted). Must never contain a rule, a handler or a second route. |
+| Tests | `tests/unit/http-boundary.test.js` (manifest equals catalogue; Express routes equal catalogue). |
+
+### `request-shapes.js`
+
+| | |
+|---|---|
+| Purpose | Validate the documented request shape and produce the typed operation input; report a transport input error for anything else. |
+| Design rationale | Request-shape validation is transport work and must not become a refusal. One parser table per catalogue request means the documented shape and the validated shape are the same list. |
+| Implementation | One parser per request key; required JSON object bodies; text validated (non-empty, bounded) but never normalised; instants accepted only as ISO-8601 UTC text and converted to epoch milliseconds; arrays validated element by element. `TransportInputError` carries a field token. |
+| Interface | `parseRequest(requestKey, context)`, `TransportInputError`. |
+| Depends on / must never do | Imports nothing. Must never apply entitlement, phase, business validation or the ordered refusals. |
+| Tests | `tests/unit/http-interface.test.js` (input errors are 400, not refusals; malformed body; bad instant). |
+
+### `request-context.js`
+
+| | |
+|---|---|
+| Purpose | Read the one opaque sign-in reference from the cookie and build the plain per-request context. |
+| Design rationale | The edge must pass the opaque reference and never a subject (ADR-002). Cookie rules are transport, so the parser and the cookie value live here; the header itself is written only by the emitter. |
+| Implementation | `parseCookies`, `readSessionReference`; a request-context middleware sets `request.election = {sessionRef}`. The `Set-Cookie` value is `election_session=<ref>; HttpOnly; SameSite=Lax; Path=/`, a session cookie with no expiry (ADR-010). |
+| Interface | `SESSION_COOKIE_NAME`, `parseCookies`, `readSessionReference`, `requestContext` middleware, `sessionCookieHeader`. |
+| Depends on / must never do | Imports nothing. Must never interpret the reference, resolve a subject, or write a response. |
+| Tests | `tests/unit/http-interface.test.js` (cookie attributes, session continuity across operations). |
+
+### `bind-operation.js`
+
+| | |
+|---|---|
+| Purpose | The MVC controller role: one Express handler per catalogue entry, and the route manifest. |
+| Design rationale | A single binder means the controller work exists once and every route is registered the same way; the manifest is the evidence the route table and the catalogue are one list. The handler writes no response, so the emitter is the only writer (ADR-006). |
+| Implementation | `bindOperation(descriptor)` resolves the target operation at build time (a missing operation throws), returns an async handler that parses the request shape, calls exactly one operation, places the result on the request context and calls `next()`. Each binding appends `{operation, method, path}` to the manifest. |
+| Interface | `createBinder({operations}) → {bindOperation(descriptor), manifest}`. |
+| Depends on / must never do | Same-part `request-shapes.js`. Must never write a response, choose a status, or call more than one operation. |
+| Tests | `tests/unit/http-boundary.test.js` (manifest, one route per operation). |
+
+### `emit-result.js`
+
+| | |
+|---|---|
+| Purpose | The single terminal emitter: the only module that writes a response, and the only place a refusal's provenance is verified. |
+| Design rationale | One emission path plus a verify-only capability is what makes B-1b behavioural rather than structural: the edge cannot fabricate a refusal, because an unminted one becomes a fault instead of a body (ADR-006). |
+| Implementation | `createResultEmitter({views, verifyRefusal})` reads the result from the request context; a `kind: 'refusal'` result must verify or it becomes a 500 fault; the views render the result; the emitter sets the session cookie if the result carries one, then writes status and JSON. Also provides the terminal not-found handler (404 transport) and the error-handling middleware: transport input errors and body-parser errors become 400 `input_error`, anything else a generic 500 `fault` (never a refusal path). |
+| Interface | `createResultEmitter`, `createNotFoundHandler`, `createErrorHandler`. |
+| Depends on / must never do | Same-part `request-context.js`, `request-shapes.js`. Must never be reached to produce a specified refusal, and no other module may write a header or a body. |
+| Tests | `tests/unit/http-boundary.test.js` (fabricated refusal → fault; minted refusal verified; unknown render → fault), every HTTP test (emission). |
+
+### `create-app.js`
+
+| | |
+|---|---|
+| Purpose | The Express application factory: one application, transport middleware, the binder's routes, the terminal handlers. |
+| Design rationale | Owning Express in one factory is B-2: the composition root never imports Express, no layer below knows HTTP, and there is no second HTTP surface. Taking operations/views/verify as arguments keeps the edge importing no service, view or adapter module. |
+| Implementation | Creates the application, disables `x-powered-by`, installs the JSON body parser and request-context middleware, registers one route per catalogue descriptor through the binder, then the emitter, not-found and error handlers. Returns `{app, manifest, catalogue}`: the manifest serves the structural check and the catalogue serves the platform check; the live Express 5 router is enumerable as `app.router.stack`. |
+| Interface | `createApp({operations, views, verifyRefusal}) → {app, manifest, catalogue}`. |
+| Depends on / must never do | `express` and same-part modules. Must never decide a rule, import a lower part, or register a route outside the binder. |
+| Tests | `tests/unit/http-boundary.test.js` (manifest, Express route enumeration, fabricated-refusal fault), `tests/unit/http-interface.test.js` (all operations answered over HTTP). |
+
+---
+
+## 9. Ports and adapters (`src/server/src/ports/`, `src/server/src/adapters/`)
+
+### `ports.js`
+
+| | |
+|---|---|
+| Purpose | The four port contracts (clock, random source, delivery, credential verifier) and the delivery-mode/outcome enums. |
+| Design rationale | The test arrangements of ADR-009 exist because the rule parts receive an object behind a port: a controllable clock or a failing delivery adapter is bound at composition and never reachable through the interface. |
+| Implementation | The contracts are documented in the module header; the exported data is the delivery mode and outcome enums (the audit record and the response boundary both name the route) and the binding names. |
+| Interface | `DELIVERY_MODE`, `DELIVERY_OUTCOME`, `CLOCK_BINDING`, `RANDOM_BINDING`. |
+| Depends on / must never do | Imports nothing. Must never implement a port or name a test control in an interface form. |
+| Tests | Covered through the adapters' tests. |
+
+### `adapters/clock.js`
+
+| | |
+|---|---|
+| Purpose | The system clock (release) and the controllable clock (test). |
+| Design rationale | The only source of "now"; the domain never reads a clock and the store's time is never used (ADR-008). The controllable adapter is the ADR-009 arrangement 1 binding. |
+| Implementation | `createSystemClock()` → `{kind: 'system', now()}`; `createControllableClock(initial)` → `{kind: 'controllable', now, set, advance, read}` with integer-instant validation. |
+| Interface | the two factories. |
+| Depends on / must never do | `ports.js`. Must never be selectable through an operation. |
+| Tests | `tests/unit/adapters.test.js`; clock control in `tests/unit/http-interface.test.js` / `http-boundary.test.js`. |
+
+### `adapters/random.js`
+
+| | |
+|---|---|
+| Purpose | The random source: opaque references, ballot nonces and sign-in codes. |
+| Design rationale | Every identifier is 128 random bits from the platform generator, and the ballot nonce must not be derived from anything (ADR-004); the adapter asserts its own output shape so a broken source fails loudly. |
+| Implementation | `crypto.randomBytes(16)` → 32 lower-case hex for references/nonces; six decimal digits per code; shape assertion. |
+| Interface | `createRandomSource() → {kind, opaqueRef, ballotNonce, signInCode}`. |
+| Depends on / must never do | `node:crypto`, `ports.js`. Must never use a counter, a time or a derived value. |
+| Tests | `tests/unit/adapters.test.js`. |
+
+### `adapters/delivery.js`
+
+| | |
+|---|---|
+| Purpose | The delivery bindings: simulated, deterministic-failure (test), release (with injectable transport), and the transports. |
+| Design rationale | The simulated/release split is the FR-23/FR-26 boundary; the release adapter returns no plaintext code, so no release response can carry one (ADR-007). The failing adapter is the ADR-009 arrangement 3 and is never in the release configuration. The transport injection makes the release request checkable offline (AC-26.2) and keeps the network effect out of the rule parts. |
+| Implementation | Simulated: succeeds, returns the code as `displayCode`, route `simulated`. Failing: attempts counter, configurable failing attempts, optional delegate (fails, then succeeds); route `simulated` (the test composition is pre-release). Release: builds the service's documented message-creation request (form-encoded `To`/`From`/`Body`, HTTP Basic), returns only the outcome and route; provider/transport failures are `failed` outcomes. Recording transport (`{status}`) and HTTP transport (`fetch`), the latter with no retries. |
+| Interface | `createSimulatedDelivery()`, `createFailingDelivery({failAttempts, delegate, mode})`, `createReleaseDelivery({transport, accountSid, authToken, fromNumber, messageTemplate, endpoint})`, `createRecordingTransport({status})`, `createHttpTransport()`. |
+| Depends on / must never do | `ports.js`. Must never name a test control in an interface form, never return a code from the release binding, and never leak the phone number into a record beyond the delivery target. |
+| Tests | `tests/unit/adapters.test.js` (all bindings and the documented request), `tests/unit/http-boundary.test.js` (release composition over HTTP, failing/re-issue recovery over HTTP). |
+
+### `adapters/credential-verifier.js`
+
+| | |
+|---|---|
+| Purpose | The salted, slow credential verifier for the administrator secret (ADR-012). |
+| Design rationale | The plaintext secret is never stored; a fast hash of a person-chosen secret would be a store of a guessable value. The verifier's construction is the adapter's choice inside the port. |
+| Implementation | scrypt (`N=16384, r=8, p=1`, 16-byte salt, 64-byte key), stored as `scrypt$<saltHex>$<keyHex>`; constant-time comparison; malformed/absent verifier verifies nothing. |
+| Interface | `createCredentialVerifier(secret) → stored verifier`; `verifyCredential(secret, stored) → boolean`. |
+| Depends on / must never do | `node:crypto`. Must never store or log the secret. |
+| Tests | `tests/unit/adapters.test.js`; the full sign-in path in `tests/unit/identity.test.js` and over HTTP. |
+
+---
+
+## 10. Composition root (`src/server/src/composition/`, `main.js`)
+
+### `config.js`
+
+| | |
+|---|---|
+| Purpose | Load the environment configuration with development defaults that are obviously not production. |
+| Design rationale | No secret or credential in source; the release composition must fail at start if its settings are missing rather than silently using simulated delivery. |
+| Implementation | Development defaults `data/election.sqlite`, `127.0.0.1`, port 3000, simulated delivery; release requires the four text-message settings and a message template containing `{code}`; invalid delivery mode or port is a start-time error. |
+| Interface | `loadConfig(environment?) → frozen config`; `DEVELOPMENT_DEFAULTS`. |
+| Depends on / must never do | `ports.js`. Must never contain a secret, a default secret or a fallback from release to simulated. |
+| Tests | Covered indirectly by every HTTP test (config passed directly) and by the start-command check recorded in the implementation log. |
+
+### `create-system.js`
+
+| | |
+|---|---|
+| Purpose | The composition root: build the store, adapters, identity, services, views and edge, distribute the refusal capability, choose release or test, and start/stop the server. |
+| Design rationale | This is where the one mint/verify pair is created and split (mint to the rule parts, verify to the edge) and where the adapters are chosen — the test arrangements are bindings here and nowhere else (ADR-009). The root does not import Express; it calls the edge factory and `app.listen` (ADR-005). |
+| Implementation | Optional bindings for store, clock, random, delivery and credential verification; otherwise the release adapters are selected from the configuration. Returns the app, the route manifest and catalogue, the operations, the store, the binding record (`clock`, `random`, `delivery`, `views`) and `start`/`stop`; `stop` closes the listener and the store it owns. |
+| Interface | `createSystem(bindings?) → {app, manifest, catalogue, operations, store, config, bindings, start, stop}`. |
+| Depends on / must never do | Every other part (the root is allowed to). Must never decide an operation, write a response, or import Express. |
+| Tests | `tests/unit/http-boundary.test.js` (bindings, start/stop, stop/start durability); every HTTP test builds through it. |
+
+### `provision.js`
+
+| | |
+|---|---|
+| Purpose | The out-of-band administrator provisioning step: write the salted verifier of the chosen secret into the one administrator identity row (ADR-012). |
+| Design rationale | Provisioning is an operator action, not an interface operation; keeping it a function in the composition root means no route can reach it. |
+| Implementation | Opens the store if the caller did not supply one, creates the verifier, writes it in one transaction, closes the store it opened; returns the store path. Re-running replaces the verifier. |
+| Interface | `provisionAdministrator({storePath, secret, store?}) → {storePath, administratorKey}`. |
+| Depends on / must never do | Persistence, credential-verifier adapter. Must never be reachable through the interface or print the secret. |
+| Tests | Every HTTP test provisions through it; the delivered command is checked in the implementation log. |
+
+### `provision-administrator.js`
+
+| | |
+|---|---|
+| Purpose | The `npm run provision-administrator` entry. |
+| Design rationale | The operator's setup step needs a documented command; a separate entry keeps it out of the server start path. |
+| Implementation | Reads `ELECTION_ADMINISTRATOR_SECRET` and the configuration, provisions, prints the store path (never the secret), exits non-zero on failure. |
+| Interface | process entry; no exports. |
+| Depends on / must never do | `config.js`, `provision.js`. Must never print or store the secret. |
+| Tests | The delivered command was run in the implementation-log check; not covered by the automated suite. |
+
+### `main.js`
+
+| | |
+|---|---|
+| Purpose | The documented start command: build the system from the environment, serve it, handle termination. |
+| Design rationale | The process lifecycle is composition-root work; it adds nothing to the rules. It prints the release operating condition (FR-22 under a monotonic clock, T-17) so a release operator cannot start the system without seeing the limitation. |
+| Implementation | `createSystem()`, `start()`, logs address/store/delivery; under the release composition prints the monotonic-clock condition; `SIGINT`/`SIGTERM` stop the system and exit. |
+| Interface | process entry; no exports. |
+| Depends on / must never do | `composition/create-system.js`. Must never import Express or any lower part. |
+| Tests | The documented command was run and answered requests in the implementation-log check; `TST-37` (verifier) is the platform check for it. |
+
+---
+
+## 11. Delegated choices resolved (the decisions the design left to the implementation)
+
+| Choice delegated by `docs/07` §7 / `docs/04` §9 | Resolved as | Why |
+|---|---|---|
+| The concrete SQLite driver | The built-in `node:sqlite` `DatabaseSync` | A synchronous connection with real transactions, `WITHOUT ROWID`, foreign keys and unique constraints, with no native build or extra dependency; it satisfies ADR-008's required properties. Recorded here as the driver choice. |
+| Express major and minimum middleware | Express `5.3.0` (pinned exactly), JSON body parser plus one request-context middleware; no cookie-parser (the one cookie is parsed by the edge itself); `x-powered-by` disabled | The minimum middleware above the transport needs; fewer dependencies, fewer places for a rule to hide. |
+| Operation paths, request and response shapes | Fixed in `docs/08-api.md` | It is the interface reference the platform check reads. |
+| Module/file names within the declared parts | As in §1–§10 | The part boundaries are unchanged; `TST-38` Check A classifies this layout. |
+| Transport-level input-error representation | HTTP 400, `{"error":{"kind":"input_error","detail":"<field>"}}`; never a refusal code | It must be distinguishable from, and never replace, a specified refusal. |
+| Migration mechanism | **None delivered** | The prototype runs against a freshly created store; a schema change is a decision change (data model §5.4). Stated as a limitation in the prototype report. |
+| Sign-in code generation and digest | Six decimal digits from the random port; SHA-256 digest stored | No requirement fixes a length; only a digest is stored (ADR-010). |
+| Mask shape | Last two characters visible for text of at least six characters; shorter text fully masked | FR-33 leaves the shape to design; no phone-number format is assumed. |
+| Credential verifier construction | scrypt with a random per-provisioning salt and constant-time comparison | ADR-012 says "salted, deliberately slow verifier"; the parameters are the adapter's choice. |
+| The re-issue request's target | The account's exact phone text | The design assigns the re-issue to the administrator but the catalogue has no operation that lists sign-ins or accounts; the phone number is the only account identifier the system stores. Recorded as a design gap with the lead's ruling that `ADR-011`'s enumerated phone-number uses are amended in parallel. |
+| Duplicate option references in one ballot | Treated as naming one option | No requirement defines the duplicate case; this reading refuses nothing a voter could intend. |
+
+**Known limitations carried into the prototype report.** No migration mechanism; the re-issue target
+ambiguity when one account has more than one recorded failure; the FR-22 monotonic-clock condition
+(T-17); the raw-store-page correlation limitation (T-2) inherited from ADR-004; and the FR-34
+inspection is inspection-only, not automated.
+
+---
+
+## 12. Where the boundary checks attach
+
+- **`TST-38` Check A** (structural): scans every `.js` file under `src/server/src`, classifies it into
+  the eight parts by the locations in §1, resolves every import, enforces the permitted-edge table,
+  the Express-only-in-the-edge rule, the storage-driver confinement, the ports/adapters rules and the
+  single response-writing module. Delivered status: **PASS** (35 files, emitter `web/emit-result.js`).
+- **`TST-38` Check B** (behavioural): the substance it checks is built and self-tested here —
+  `createApp` returns the binder's `manifest`, which equals `OPERATION_CATALOGUE`; the live Express 5
+  application carries exactly one route per operation (`app.router.stack`); `emit-result.js` verifies a
+  refusal's provenance before the views see it; a hand-built refusal becomes a 500 fault; and every
+  response is written only by `emit-result.js`. Delivered status: the verifier's Check B file was not
+  present when this increment was reported; the equivalent failing/ passing cases are recorded in
+  `tests/unit/http-boundary.test.js`.
+- **`TST-37`** (platform): reads the operation list from `docs/08-api.md`, checks Express is a declared
+  and installed runtime dependency, runs the documented start command on Node.js and matches every
+  documented operation to one route and one answer. The seams it needs are the `package.json` scripts
+  and dependency record, `docs/08-api.md` §3, `createSystem`/`createApp`, and `app.router.stack`.
+  Delivered status: the start command, route set and all fourteen answers were verified by hand (the
+  implementation-log check); the verifier's test file was not present when this increment was
+  reported.

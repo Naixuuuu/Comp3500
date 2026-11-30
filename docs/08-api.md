@@ -1,0 +1,661 @@
+# 08 — Interface reference: the delivered HTTP API
+
+| | |
+|---|---|
+| Document | A6 — the interface reference: how to run the system, and the request and response of every delivered operation |
+| Version | 1.0 — delivered with prototype `v0.1.0` |
+| Status | **Delivered.** This document is the delivered interface: `TST-37` reads the operation list below and matches it against the Express route table. |
+| Prepared by | `dv-impl`, implementation (development group) |
+| Prepared for | `dv-verify` (TST-37, the platform check), `ca`, the Customer, and any later browser client |
+| Input | `docs/07-software-specification.md` (the fourteen operations and the interface contract); `docs/04-architecture.md` §3.6 (the ordered refusal lists); `docs/05-data-model.md`; `ADR-001` … `ADR-012` |
+| Date | 1 December 2026 |
+
+---
+
+## 1. Running the delivered system
+
+The delivered system is the server package in `src/server/`. It is Node.js with Express (`CR-14`):
+**one Express application serves the whole interface**, every operation in this document is registered
+on one Express route, and every response is answered through the Express application. There is no
+second HTTP surface and no hand-rolled dispatcher beneath Express.
+
+### 1.1 Commands
+
+Run from `src/server/`:
+
+```sh
+npm install                 # installs the declared runtime dependency (Express) from the lock file
+npm run provision-administrator   # the one out-of-band setup step, once per store (ADR-012)
+npm start                   # the documented start command: node src/main.js
+npm test                    # runs the repository's automated test tree
+```
+
+`npm start` prints `election server listening on http://<host>:<port>`, the store path and the bound
+delivery mode. The default address is `http://127.0.0.1:3000`.
+
+### 1.2 Environment
+
+| Variable | Default (development — obviously not production) | Meaning |
+|---|---|---|
+| `ELECTION_STORE_PATH` | `data/election.sqlite` | The one SQLite database file. Created on first start. |
+| `ELECTION_HOST` | `127.0.0.1` | Listener host. |
+| `ELECTION_PORT` | `3000` | Listener port; `0` selects an ephemeral port (printed at start). |
+| `ELECTION_DELIVERY_MODE` | `simulated` | `simulated` (code shown on screen, nothing sent) or `release` (real text message). |
+| `ELECTION_ADMINISTRATOR_SECRET` | — | Required by `provision-administrator` only; never stored in plaintext and never printed. |
+| `ELECTION_SMS_ACCOUNT_SID`, `ELECTION_SMS_AUTH_TOKEN`, `ELECTION_SMS_FROM`, `ELECTION_SMS_MESSAGE_TEMPLATE` | — | Required by the release composition; the message template must contain `{code}`. |
+| `ELECTION_SMS_ENDPOINT` | `https://api.twilio.com` | The text-message service endpoint. |
+
+The chosen text-message service is the delivery team's choice (`CR-10`; `docs/00-glossary.md`). Its
+documented message-creation request is what the release adapter builds: an HTTP `POST` to
+`/2010-04-01/Accounts/{AccountSid}/Messages.json`, HTTP Basic authentication, and the form-encoded
+fields `To`, `From` and `Body`.
+
+### 1.3 Operating conditions stated by the design
+
+- **One process, one database file.** A second process must not open the store file (`ADR-008`;
+  `docs/05-data-model.md` §5.3). No availability, backup or multi-process claim is made.
+- **FR-22 holds while the release host clock is monotonic.** The design stores no closing fact, so a
+  backwards clock adjustment can make a closed voting form return to the open phase. This is accepted
+  limitation `T-17` (`ADR-008` amendment); it is not claimed away.
+- **Simulated vs release composition.** In the simulated composition the sign-in code is shown on
+  screen and recorded (`FR-23`); in the release composition it is not shown and never stored. The
+  response of operation 2 below therefore has two shapes; the field exists only in the simulated
+  composition (`ADR-007`).
+- No browser client is delivered with this prototype: the interface is JSON, and the views part is the
+  response boundary a client reads.
+
+---
+
+## 2. Conventions
+
+### 2.1 Requests and responses
+
+- Request and response bodies are JSON (`Content-Type: application/json`). A JSON body is required
+  where a body is documented; an absent or non-object body is a transport input error.
+- **Instants** are ISO-8601 UTC strings ending in `Z`, e.g. `2026-12-01T09:00:00.000Z`. They are
+  stored as integer milliseconds since the Unix epoch; the string form is the interface form.
+- **Opaque references** (`form_ref`, `option_ref`) are strings the system minted from its random
+  source. They are not sequences, not derived from personal data, and carry no meaning.
+- **No account reference is ever exposed.** An account is reached only by the identity operations.
+- The phone number is shown only masked (e.g. `************78`), never in full (`FR-33`).
+
+### 2.2 The session cookie
+
+A successful administrator sign-in and a voter sign-in start establish one opaque sign-in reference in
+the session cookie:
+
+```
+Set-Cookie: election_session=<opaque-reference>; HttpOnly; SameSite=Lax; Path=/
+```
+
+The cookie is a session cookie (no expiry); the server resolves the reference on every request. The
+cookie value is never an account or administrator identifier (`ADR-002`). Starting a new sign-in
+replaces the previous one for that browser session. A voter sign-in start whose delivery failed still
+sets the cookie, because the started sign-in is kept so the administrator can re-issue the code
+(`FR-27`).
+
+### 2.3 Refusals
+
+A specified refusal is a value, not an exception. It changes nothing and is returned as:
+
+```json
+{ "refusal": "form_closed" }
+```
+
+with the status from the map below. The codes are the closed set of
+`docs/02-specification.md` §3.0; the order in which an operation returns them is
+`docs/04-architecture.md` §3.6 and is observable behaviour. Response bodies carry codes, not interface
+wording: the wording a person reads is the UX design's.
+
+| Refusal code | HTTP status | Condition |
+|---|---|---|
+| `not_administrator` | 403 | The operation requires a completed administrator sign-in and the requester lacks one. |
+| `wrong_credentials` | 401 | The administrator sign-in secret does not match the provisioned verifier. |
+| `not_signed_in` | 401 | The operation requires a completed voter sign-in and the requester lacks one. |
+| `wrong_sign_in_code` | 401 | The presented code does not match the current code of that sign-in. |
+| `code_delivery_failed` | 502 | The sign-in code could not be delivered; reported, recorded and re-issuable. |
+| `account_not_found` | 404 | No account holds the exact phone text presented. |
+| `form_not_found` | 404 | The referenced voting form does not exist. |
+| `form_not_open` | 409 | The ballot is attempted before the form's opening instant. |
+| `form_closed` | 409 | The form is at or past its closing instant: no ballot, no change. |
+| `invalid_option` | 422 | The ballot names no option, or an option not of that form. |
+| `multiple_options` | 422 | The ballot names more than one distinct option. |
+| `already_voted` | 409 | The account already cast a ballot on that form, or lost the simultaneous attempt. |
+| `form_has_ballots` | 409 | The form holds at least one recorded ballot and cannot be deleted. |
+| `options_frozen` | 409 | The form has opened, so its options cannot change. |
+| `phone_taken` | 409 | The phone number already belongs to another account. |
+| `final_count_not_available` | 409 | The final count was requested before the form closed. |
+
+### 2.4 Transport-level input errors
+
+An input error is **not** a specified refusal, changes nothing, and is never used in place of an
+ordered refusal. It is returned as:
+
+```json
+{ "error": { "kind": "input_error", "detail": "body.opens_at" } }
+```
+
+with HTTP 400. `detail` names the request field (or a machine token for a semantic target problem).
+The implementation validates, not normalises: values are passed on exactly as sent, and the only
+conversion is the documented instant text.
+
+Bounds of the transport validation: text fields are limited to 200 characters (references, phone
+numbers) or 500 characters (names and option labels); the administrator secret and the sign-in code are
+limited to 1000 characters; the request body is limited to the Express JSON default of 100 kB.
+
+### 2.5 Unmatched routes and unexpected faults
+
+```json
+{ "error": { "kind": "not_found" } }   // 404: no documented operation matches the method and path
+{ "error": { "kind": "fault" } }       // 500: unexpected fault, including a refusal without minted provenance
+```
+
+A refusal that the domain did not mint is a fault, not a refusal (`ADR-006`): it must not become a
+response that looks like a decision.
+
+---
+
+## 3. The operation list
+
+Fourteen operations (`docs/07-software-specification.md` §2), one Express route each. This table is the
+operation list the platform check reads.
+
+| # | Operation | Method | Path | Audience | Refusals |
+|---|---|---|---|---|---|
+| 1 | Administrator signs in | `POST` | `/api/administrator/sign-in` | Anyone | `wrong_credentials` |
+| 2 | Voter sign-in start (phone number) | `POST` | `/api/voter/sign-in/start` | Anyone | `account_not_found`, `code_delivery_failed` |
+| 3 | Voter sign-in complete (sign-in code) | `POST` | `/api/voter/sign-in/complete` | A started voter sign-in | `code_delivery_failed`, `wrong_sign_in_code` |
+| 4 | Re-issue a sign-in code after a delivery failure | `POST` | `/api/administrator/sign-in-codes/reissue` | Administrator | `not_administrator` |
+| 5 | List voting forms and select one | `GET` | `/api/voting-forms` | Anyone | — |
+| 6 | View a voting form: options, phase, countdown | `GET` | `/api/voting-forms/:form_ref` | Anyone | `form_not_found` |
+| 7 | View the live count | `GET` | `/api/voting-forms/:form_ref/live-count` | Administrator, while open | `not_administrator`, `form_not_found` |
+| 8 | View the final count | `GET` | `/api/voting-forms/:form_ref/final-count` | Any completed sign-in, once closed | `not_signed_in`, `form_not_found`, `final_count_not_available` |
+| 9 | Create a voting form | `POST` | `/api/voting-forms` | Administrator | `not_administrator` |
+| 10 | Change a voting form's options | `PUT` | `/api/voting-forms/:form_ref/options` | Administrator, before opening | `not_administrator`, `form_not_found`, `form_closed`, `options_frozen` |
+| 11 | Change a voting form's closing time | `PUT` | `/api/voting-forms/:form_ref/closing-time` | Administrator, while not closed | `not_administrator`, `form_not_found`, `form_closed` |
+| 12 | Delete a voting form | `DELETE` | `/api/voting-forms/:form_ref` | Administrator | `not_administrator`, `form_not_found`, `form_has_ballots` |
+| 13 | Cast a ballot | `POST` | `/api/voting-forms/:form_ref/ballots` | Completed voter sign-in on an account | `not_signed_in`, `form_not_found`, `form_not_open`, `form_closed`, `invalid_option`, `multiple_options`, `already_voted` |
+| 14 | Create a voter account | `POST` | `/api/accounts` | Administrator | `not_administrator`, `phone_taken` |
+
+Each operation's refusal list in §4 is in the order the system returns them; the first applicable code
+wins (`docs/04-architecture.md` §3.6).
+
+---
+
+## 4. The operations
+
+### 4.1 Administrator signs in
+
+`POST /api/administrator/sign-in` — `FR-8`, `UC-1`. Anyone may attempt it. This is a separate sign-in
+from voter sign-in; a completed administrator sign-in is what entitles the requester to the
+administrator-only operations.
+
+**Request**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `secret` | string | yes | The administrator secret chosen at provisioning. |
+
+**Success — 200**
+
+```json
+{ "signed_in": true, "subject": "administrator" }
+```
+
+Sets the session cookie. A person who was signed in has their previous sign-in replaced.
+
+**Refusals**
+
+| Code | Status | Condition |
+|---|---|---|
+| `wrong_credentials` | 401 | The secret does not match the provisioned verifier, or no administrator identity is provisioned. Nothing is signed in. |
+
+**Transport input errors** — `body.secret`.
+
+---
+
+### 4.2 Voter sign-in start
+
+`POST /api/voter/sign-in/start` — `FR-23`, `FR-33`, `FR-27`, `UC-8`. Anyone may attempt it. The voter
+types the phone number of their account; it is matched **exactly** as text — no trimming,
+normalisation, case folding or format rule (`ADR-011`).
+
+**Request**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `phone_number` | string | yes | The account's stored phone number, exactly as stored. |
+
+**Success — 200, simulated composition**
+
+```json
+{
+  "signed_in": false,
+  "subject": "account",
+  "masked_phone": "************78",
+  "sign_in_code": "123456"
+}
+```
+
+**Success — 200, release composition**
+
+```json
+{ "signed_in": false, "subject": "account", "masked_phone": "************78" }
+```
+
+The `sign_in_code` field exists only while the simulated delivery route is bound (`FR-23`/`FR-26`;
+`ADR-007`): in the release composition it is absent from the serialiser, and the real text message is
+sent instead. Starting a voter sign-in is **not** a completed sign-in: a ballot still requires
+operation 3.
+
+Sets the session cookie. The sign-in is `started` and has a current code (stored only as a digest)
+until it is completed or re-issued.
+
+**Refusals**
+
+| Code | Status | Condition |
+|---|---|---|
+| `account_not_found` | 404 | No account holds that exact phone text. No code is generated and no record is written. |
+| `code_delivery_failed` | 502 | The sign-in code could not be delivered. The started sign-in and its audit event exist and the session cookie is set, so the administrator can re-issue (operation 4) and the voter can then complete. |
+
+Order: `account_not_found` before `code_delivery_failed`.
+
+**Transport input errors** — `body.phone_number`.
+
+---
+
+### 4.3 Voter sign-in complete
+
+`POST /api/voter/sign-in/complete` — `FR-24`, `FR-25`, `UC-8`. Requires the session cookie of a started
+voter sign-in.
+
+**Request**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `code` | string | yes | The sign-in code the voter received. |
+
+**Success — 200**
+
+```json
+{ "signed_in": true, "subject": "account" }
+```
+
+A correct code completes the sign-in once and is consumed. A second completion on the same completed
+sign-in is an idempotent success (there is no second step to perform). The cookie is unchanged.
+
+**Refusals**
+
+| Code | Status | Condition |
+|---|---|---|
+| `code_delivery_failed` | 502 | The current sign-in carries a recorded delivery failure; the code the voter has cannot have arrived. Nothing is consumed. |
+| `wrong_sign_in_code` | 401 | The code does not match the current code of that sign-in, or no started voter sign-in is presented. The sign-in stays started, so a correct code can still be presented. |
+
+Order: `code_delivery_failed` before `wrong_sign_in_code`.
+
+**Transport input errors** — `body.code`.
+
+---
+
+### 4.4 Re-issue a sign-in code after a delivery failure
+
+`POST /api/administrator/sign-in-codes/reissue` — `FR-27`, `UC-13`. Administrator only. Recovery from a
+recorded delivery failure: a new code is generated, delivered, and recorded; the previous code stops
+matching.
+
+The request addresses the failed sign-in by the **account's phone number** — the only account
+identifier the system stores, and the value the administrator supplied when creating the account. The
+identity part resolves that account's recorded failure. `ADR-011` is being amended to enumerate this
+delivery-related use of the phone number explicitly; this document records the delivered behaviour.
+
+**Request**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `phone_number` | string | yes | The account's stored phone number, exactly as stored. |
+
+**Success — 200**
+
+```json
+{ "reissued": true, "delivery_state": "delivered" }
+```
+
+`delivery_state` is `delivered` or `failed`: a re-issued delivery that fails is reported in this view
+field, audited and still re-issuable, and is **not** a refusal — the ordered refusal list of this
+operation contains only `not_administrator`, and the specification's closed sixteen codes are not
+extended for a case it never wrote.
+
+**Refusals**
+
+| Code | Status | Condition |
+|---|---|---|
+| `not_administrator` | 403 | The requester is not a signed-in administrator. First, always. |
+
+**Transport input errors — 400, nothing changed**
+
+| `detail` | Condition |
+|---|---|
+| `reissue_target_account_not_found` | No account holds that exact phone text. |
+| `reissue_target_not_found` | The account has no current started voter sign-in with a recorded delivery failure. |
+| `reissue_target_ambiguous` | The account has more than one such sign-in. The design stores no time or sequence to order them, so the system does not choose. |
+| `reissue_target_no_longer_started` | The target stopped being a started voter sign-in before the re-issue committed. |
+
+---
+
+### 4.5 List voting forms
+
+`GET /api/voting-forms` — `FR-1`, `UC-3`. Anyone. The list is in form-key order; the phase of each form
+is computed at the operation's one sampled instant.
+
+**Success — 200**
+
+```json
+{
+  "forms": [
+    {
+      "form_ref": "3f2a…",
+      "name": "Best option",
+      "opens_at": "2026-12-01T08:59:00.000Z",
+      "closes_at": "2026-12-01T09:01:00.000Z",
+      "phase": "open"
+    }
+  ]
+}
+```
+
+`phase` is `not_open`, `open` or `closed`. No refusal exists for this operation.
+
+---
+
+### 4.6 View a voting form
+
+`GET /api/voting-forms/:form_ref` — `FR-2`, `FR-15`, `FR-16`, `UC-9`. Anyone.
+
+**Success — 200**
+
+```json
+{
+  "form": {
+    "form_ref": "3f2a…",
+    "name": "Best option",
+    "opens_at": "2026-12-01T08:59:00.000Z",
+    "closes_at": "2026-12-01T09:01:00.000Z",
+    "phase": "open",
+    "remaining_ms": 42000,
+    "options": [
+      { "option_ref": "a1b2…", "label": "Yes", "position": 0 },
+      { "option_ref": "c3d4…", "label": "No", "position": 1 }
+    ]
+  }
+}
+```
+
+`remaining_ms` is the interval to the closing instant, sampled once: `null` before opening (there is no
+countdown value then, `FR-15`), `0` at or after the closing instant (the countdown reads zero at that
+instant and never positive afterwards, `FR-16`), and the positive remaining interval while open.
+
+**Refusals**
+
+| Code | Status | Condition |
+|---|---|---|
+| `form_not_found` | 404 | No voting form has that reference. |
+
+---
+
+### 4.7 View the live count
+
+`GET /api/voting-forms/:form_ref/live-count` — `FR-5`, `FR-29`, `UC-11`. Administrator only.
+
+The counts are made from the recorded ballots (`FR-5`); no stored count exists. The live count exists
+while the form is open. Outside the open phase there is no live count — the requirements define no
+refusal for this case (specification gap `G-9`, UC-11 alternate flow A1), so the operation succeeds
+with the phase and a null count rather than inventing a refusal.
+
+**Success — 200, while open**
+
+```json
+{
+  "form_ref": "3f2a…",
+  "phase": "open",
+  "count": {
+    "options": [
+      { "option_ref": "a1b2…", "label": "Yes", "count": 3 },
+      { "option_ref": "c3d4…", "label": "No", "count": 1 }
+    ]
+  }
+}
+```
+
+**Success — 200, not open or closed**
+
+```json
+{ "form_ref": "3f2a…", "phase": "not_open", "count": null }
+```
+
+**Refusals**
+
+| Code | Status | Condition |
+|---|---|---|
+| `not_administrator` | 403 | The requester is not a signed-in administrator. First, always. |
+| `form_not_found` | 404 | No voting form has that reference. |
+
+---
+
+### 4.8 View the final count
+
+`GET /api/voting-forms/:form_ref/final-count` — `FR-5`, `FR-30`, `UC-12`. Any completed sign-in (a
+voter, or an administrator — the administrator is a signed-in account for this purpose), once the form
+has closed.
+
+**Success — 200**
+
+```json
+{
+  "form_ref": "3f2a…",
+  "phase": "closed",
+  "count": {
+    "options": [
+      { "option_ref": "a1b2…", "label": "Yes", "count": 3 },
+      { "option_ref": "c3d4…", "label": "No", "count": 1 }
+    ]
+  }
+}
+```
+
+**Refusals**
+
+| Code | Status | Condition |
+|---|---|---|
+| `not_signed_in` | 401 | The requester has no completed sign-in (a started voter sign-in does not count). First, always. |
+| `form_not_found` | 404 | No voting form has that reference. |
+| `final_count_not_available` | 409 | The closing instant has not arrived. |
+
+---
+
+### 4.9 Create a voting form
+
+`POST /api/voting-forms` — `FR-9`, `UC-2`. Administrator only.
+
+**Request**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | string | yes | The form's label; not unique (no requirement states a uniqueness rule). |
+| `opens_at` | instant | yes | The opening instant. No operation changes it afterwards. |
+| `closes_at` | instant | yes | The closing instant. A value at or before `opens_at` is accepted and produces a form that never opens (`G-6`; the requirements fix no rule). |
+| `options` | string[] | no | Option labels in presentation order; defaults to an empty list. Positions are assigned from the array order. |
+
+**Success — 201**
+
+The created form in the same shape as §4.6's `form` object, including its options and computed phase.
+
+**Refusals**
+
+| Code | Status | Condition |
+|---|---|---|
+| `not_administrator` | 403 | The requester is not a signed-in administrator. |
+
+**Transport input errors** — `body.name`, `body.opens_at`, `body.closes_at`, `body.options`.
+
+---
+
+### 4.10 Change a voting form's options
+
+`PUT /api/voting-forms/:form_ref/options` — `FR-10`, `FR-11`, `FR-12`, `UC-4`. Administrator only. The
+option set is replaced as a whole; positions are reassigned from the array order.
+
+**Request**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `options` | string[] | yes | The complete new option set, in presentation order. An empty array is valid: a form with no options does not accept a ballot (`invalid_option`). |
+
+**Success — 200** — the form in the same shape as §4.6's `form` object.
+
+**Refusals, in this order**
+
+| Code | Status | Condition |
+|---|---|---|
+| `not_administrator` | 403 | The requester is not a signed-in administrator. |
+| `form_not_found` | 404 | No voting form has that reference. |
+| `form_closed` | 409 | The closing instant has arrived or passed: no change. |
+| `options_frozen` | 409 | The form has opened and has not closed: its options cannot change. |
+
+**Transport input errors** — `params.form_ref`, `body.options`.
+
+---
+
+### 4.11 Change a voting form's closing time
+
+`PUT /api/voting-forms/:form_ref/closing-time` — `FR-20`, `FR-12`, `UC-5`. Administrator only.
+
+**Request**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `closes_at` | instant | yes | The new closing instant. It may be any instant; no constraint connects it to the opening instant. |
+
+**Success — 200** — the form in the same shape as §4.6's `form` object, with the new closing instant,
+phase and remaining interval.
+
+**Refusals, in this order**
+
+| Code | Status | Condition |
+|---|---|---|
+| `not_administrator` | 403 | The requester is not a signed-in administrator. |
+| `form_not_found` | 404 | No voting form has that reference. |
+| `form_closed` | 409 | The form is at or past its current closing instant: no change. |
+
+**Transport input errors** — `params.form_ref`, `body.closes_at`.
+
+---
+
+### 4.12 Delete a voting form
+
+`DELETE /api/voting-forms/:form_ref` — `FR-13`, `FR-7`, `UC-6`. Administrator only. The specification's
+no-change-after-closing rule names the two change operations and not the delete, so a form with no
+recorded ballots remains deletable after closing.
+
+**Success — 200**
+
+```json
+{ "deleted": true }
+```
+
+**Refusals, in this order**
+
+| Code | Status | Condition |
+|---|---|---|
+| `not_administrator` | 403 | The requester is not a signed-in administrator. |
+| `form_not_found` | 404 | No voting form has that reference. |
+| `form_has_ballots` | 409 | The form holds at least one recorded ballot; it is never deleted. |
+
+---
+
+### 4.13 Cast a ballot
+
+`POST /api/voting-forms/:form_ref/ballots` — `FR-3`, `FR-4`, `FR-17`, `FR-18`, `FR-19`, `FR-21`,
+`FR-25`, `UC-10`. Requires a completed voter sign-in on an account; the account comes from the resolved
+sign-in, never from the request.
+
+**Request**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `option_refs` | string[] | yes | The option reference(s) the ballot names. An empty array names no option. Naming the same option twice is treated as naming one option. |
+
+**Success — 201**
+
+```json
+{ "recorded": true }
+```
+
+The ballot is recorded and the account is marked as having cast on that form in the same transaction;
+the account cannot cast a second accepted ballot on that form (`FR-18`).
+
+**Refusals, in this order**
+
+| Code | Status | Condition |
+|---|---|---|
+| `not_signed_in` | 401 | No completed voter sign-in on an account (an administrator is not a voter; a started sign-in does not count). |
+| `form_not_found` | 404 | No voting form has that reference. |
+| `form_not_open` | 409 | The opening instant has not arrived. |
+| `form_closed` | 409 | The closing instant has arrived or passed. |
+| `invalid_option` | 422 | The ballot names no option, or an option that is not of that form (including an option of another form). |
+| `multiple_options` | 422 | The ballot names more than one distinct option. |
+| `already_voted` | 409 | The account already cast an accepted ballot on that form, or lost a simultaneous attempt to the one accepted ballot. |
+
+**Transport input errors** — `params.form_ref`, `body.option_refs`.
+
+---
+
+### 4.14 Create a voter account
+
+`POST /api/accounts` — `FR-31`, `FR-32`, `FR-33`, `UC-7`. Administrator only. An account holds a name
+and exactly one phone number; no other personal data is held (`FR-32`). No account reference is
+exposed.
+
+**Request**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | string | yes | The voter's name. Names are not unique (no requirement states a rule). |
+| `phone_number` | string | yes | The account's one phone number. Uniqueness is exact text: no format rule is invented (`G-11`). |
+
+**Success — 201**
+
+```json
+{ "account": { "name": "Ada", "masked_phone": "************78" } }
+```
+
+The phone number is returned only as the domain's masked value (`FR-33`); the full number is never
+returned by any operation.
+
+**Refusals, in this order**
+
+| Code | Status | Condition |
+|---|---|---|
+| `not_administrator` | 403 | The requester is not a signed-in administrator. |
+| `phone_taken` | 409 | Another account already holds that exact phone text. |
+
+**Transport input errors** — `body.name`, `body.phone_number`.
+
+---
+
+## 5. What this interface deliberately does not have
+
+- No operation to read the requester's sign-in state: a later browser client remembers what it was
+  told; the design's operation catalogue is exactly the fourteen above.
+- No operation exposing the clock, the delivery mode, the delivery adapter, the store, the transaction
+  boundary or the refusal capability: those are composition bindings and process operations, never
+  routes (`ADR-009`). There is no sign-out, no lockout and no rate limiting (ADR-010).
+- No server-rendered pages and no static client are delivered with this prototype; the views part is
+  the only response representation.
+- No migration mechanism is delivered for the store: the schema is created at first open, and a store
+  created by a different schema is not detected at open (`docs/05-data-model.md` §5.4 governs any
+  later migration).
+
+---
+
+**End of the interface reference.** It is read with `docs/07-software-specification.md` and
+`docs/07-modules.md`.

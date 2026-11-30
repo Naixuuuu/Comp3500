@@ -1,0 +1,142 @@
+/**
+ * The edge's request-shape validation.
+ *
+ * This is transport work, not a rule: it decides whether a request is *shaped* like the documented
+ * request, and it produces the typed input the operation consumes. It decides no entitlement, no
+ * phase, no order of refusals and no business outcome. A request that does not have the documented
+ * shape is a **transport-level input error** — it changes nothing, it is not one of the sixteen
+ * refusal codes, and it is never used in place of an ordered refusal (`docs/07` §7).
+ *
+ * Values are validated, not normalised: a phone number is passed through exactly as typed (ADR-011
+ * fixes exact-text matching), a name is not trimmed, and the only conversion is the documented
+ * ISO-8601 UTC instant text into the epoch-millisecond instant the rule parts use.
+ */
+
+const MAXIMUM_SHORT_TEXT = 200;
+const MAXIMUM_LONG_TEXT = 500;
+const MAXIMUM_SECRET_TEXT = 1000;
+const ISO_8601_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+
+/** A request whose shape is not the documented shape. Not a refusal: no code from the register. */
+export class TransportInputError extends Error {
+  constructor(detail) {
+    super(`transport-level input error: ${detail}`);
+    this.name = 'TransportInputError';
+    this.detail = detail;
+  }
+}
+
+function requireBody(context) {
+  const body = context.body;
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+    throw new TransportInputError('body');
+  }
+  return body;
+}
+
+function requireText(value, detail, maximumLength = MAXIMUM_LONG_TEXT) {
+  if (typeof value !== 'string' || value.length === 0) throw new TransportInputError(detail);
+  if (value.length > maximumLength) throw new TransportInputError(`${detail}.length`);
+  return value;
+}
+
+function requireOptionalTextArray(value, detail) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new TransportInputError(detail);
+  return value.map((item, index) => requireText(item, `${detail}[${index}]`, MAXIMUM_LONG_TEXT));
+}
+
+function requireTextArray(value, detail) {
+  if (!Array.isArray(value)) throw new TransportInputError(detail);
+  return value.map((item, index) => requireText(item, `${detail}[${index}]`, MAXIMUM_LONG_TEXT));
+}
+
+function requireInstant(value, detail) {
+  if (typeof value !== 'string' || !ISO_8601_UTC.test(value)) throw new TransportInputError(detail);
+  const instant = Date.parse(value);
+  if (!Number.isSafeInteger(instant)) throw new TransportInputError(detail);
+  return instant;
+}
+
+function requirePathReference(context, detail) {
+  return requireText(context.params?.['form_ref'], detail, MAXIMUM_SHORT_TEXT);
+}
+
+/**
+ * The parser table. A parser receives the plain request context and returns the operation's typed
+ * input; a missing or misshapen value throws `TransportInputError`.
+ */
+const PARSERS = Object.freeze({
+  administratorSignIn: (context) => {
+    const body = requireBody(context);
+    return { secret: requireText(body.secret, 'body.secret', MAXIMUM_SECRET_TEXT) };
+  },
+  voterSignInStart: (context) => {
+    const body = requireBody(context);
+    return { phoneNumber: requireText(body.phone_number, 'body.phone_number', MAXIMUM_SHORT_TEXT) };
+  },
+  voterSignInComplete: (context) => {
+    const body = requireBody(context);
+    return { code: requireText(body.code, 'body.code', MAXIMUM_SECRET_TEXT) };
+  },
+  reissueSignInCode: (context) => {
+    const body = requireBody(context);
+    return { phoneNumber: requireText(body.phone_number, 'body.phone_number', MAXIMUM_SHORT_TEXT) };
+  },
+  listVotingForms: () => ({}),
+  viewVotingForm: (context) => ({ formRef: requirePathReference(context, 'params.form_ref') }),
+  viewLiveCount: (context) => ({ formRef: requirePathReference(context, 'params.form_ref') }),
+  viewFinalCount: (context) => ({ formRef: requirePathReference(context, 'params.form_ref') }),
+  createVotingForm: (context) => {
+    const body = requireBody(context);
+    return {
+      name: requireText(body.name, 'body.name', MAXIMUM_LONG_TEXT),
+      opensAt: requireInstant(body.opens_at, 'body.opens_at'),
+      closesAt: requireInstant(body.closes_at, 'body.closes_at'),
+      optionLabels: requireOptionalTextArray(body.options, 'body.options'),
+    };
+  },
+  changeVotingFormOptions: (context) => {
+    const body = requireBody(context);
+    return {
+      formRef: requirePathReference(context, 'params.form_ref'),
+      optionLabels: requireTextArray(body.options, 'body.options'),
+    };
+  },
+  changeVotingFormClosingTime: (context) => {
+    const body = requireBody(context);
+    return {
+      formRef: requirePathReference(context, 'params.form_ref'),
+      closesAt: requireInstant(body.closes_at, 'body.closes_at'),
+    };
+  },
+  deleteVotingForm: (context) => ({ formRef: requirePathReference(context, 'params.form_ref') }),
+  castBallot: (context) => {
+    const body = requireBody(context);
+    return {
+      formRef: requirePathReference(context, 'params.form_ref'),
+      optionRefs: requireTextArray(body.option_refs, 'body.option_refs'),
+    };
+  },
+  createVoterAccount: (context) => {
+    const body = requireBody(context);
+    return {
+      name: requireText(body.name, 'body.name', MAXIMUM_LONG_TEXT),
+      phoneNumber: requireText(body.phone_number, 'body.phone_number', MAXIMUM_SHORT_TEXT),
+    };
+  },
+});
+
+/**
+ * Validate one documented request shape and return the typed input, adding the opaque session
+ * reference the edge read from the cookie. The operation identity comes from the catalogue entry.
+ */
+export function parseRequest(requestKey, context) {
+  const parser = PARSERS[requestKey];
+  if (parser === undefined) {
+    // A catalogue/parser mismatch is a programming defect, not a request problem: it must surface as
+    // a fault, never as a refusal or an input error.
+    throw new Error(`the edge has no request shape for '${String(requestKey)}'`);
+  }
+  return { sessionRef: context.sessionRef, ...parser(context) };
+}
