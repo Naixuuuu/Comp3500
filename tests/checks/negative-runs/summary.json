@@ -1,0 +1,77 @@
+{
+  "recordedAt": "2026-11-30T16:49:13.981Z",
+  "deliveredSourceRoot": "E:\\HKMU\\comp3500sef\\project_election\\src\\server\\src",
+  "runs": [
+    {
+      "name": "check-a-0-pass-on-delivered",
+      "command": "node tests/checks/check-a-boundary.mjs",
+      "exitCode": 0,
+      "expected": "0"
+    },
+    {
+      "name": "tst-37-0-pass-on-delivered",
+      "command": "node --test tests/checks/tst-37-platform.test.js",
+      "exitCode": 0,
+      "expected": "0"
+    },
+    {
+      "name": "tst-38-check-b-0-pass-on-delivered",
+      "command": "node --test tests/checks/tst-38-check-b.test.js",
+      "exitCode": 0,
+      "expected": "0"
+    },
+    {
+      "name": "check-a-1-edge-imports-persistence",
+      "command": "node tests/checks/check-a-boundary.mjs --root <copy>",
+      "exitCode": 1,
+      "expected": "1 with R-PART-EDGE",
+      "matched": true
+    },
+    {
+      "name": "check-a-2-service-imports-express",
+      "command": "node tests/checks/check-a-boundary.mjs --root <copy>",
+      "exitCode": 1,
+      "expected": "1 with R-EXPRESS",
+      "matched": true
+    },
+    {
+      "name": "check-a-3-handler-writes-response",
+      "command": "node tests/checks/check-a-boundary.mjs --root <copy>",
+      "exitCode": 1,
+      "expected": "1 with R-EMITTER",
+      "matched": true
+    },
+    {
+      "name": "tst-37-1-removed-route",
+      "command": "ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-37-platform.test.js",
+      "exitCode": 1,
+      "expected": "1 with documented/route disagreement",
+      "matched": true
+    },
+    {
+      "name": "tst-38-check-b-1-fabricated-refusal",
+      "command": "ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-38-check-b.test.js",
+      "exitCode": 1,
+      "expected": "1 with fault classification",
+      "matched": true
+    },
+    {
+      "name": "check-a-4-restored-pass",
+      "command": "node tests/checks/check-a-boundary.mjs",
+      "exitCode": 0,
+      "expected": "0"
+    },
+    {
+      "name": "tst-37-2-restored-pass",
+      "command": "node --test tests/checks/tst-37-platform.test.js",
+      "exitCode": 0,
+      "expected": "0"
+    },
+    {
+      "name": "tst-38-check-b-2-restored-pass",
+      "command": "node --test tests/checks/tst-38-check-b.test.js",
+      "exitCode": 0,
+      "expected": "0"
+    }
+  ]
+}

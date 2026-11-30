@@ -1,197 +1,286 @@
 /**
- * The recorded negative runs for TST-38 Check A (`docs/04-architecture.md` §4.3, §4.6).
+ * The recorded negative runs required by C-3 and C-4 (`docs/04-architecture.md` §4.6).
  *
- * C-4 is satisfied only when the checks have been *observed to fail*. For every run this script:
- *   1. copies the delivered source tree to a temporary directory (the delivered `src/` is never
- *      edited — the injected violation lives only in the copy);
- *   2. injects exactly one deliberate boundary violation;
- *   3. runs the real CLI `check-a-boundary.mjs --root <copy>` and captures its stdout/stderr/exit code;
- *   4. asserts the run failed for the expected rule (a run that passes is a harness failure, not a
- *      passing check);
- *   5. removes the copy.
- * It also records the check passing on the delivered tree before and after the runs, so the evidence
- * is: PASS → deliberate violation → FAIL → tree restored → PASS.
+ * A boundary check that has never been observed to fail is a sentence with a filename. This script
+ * produces the observation for every check:
+ *
+ *   1. the check passes on the delivered tree;
+ *   2. one deliberate violation is injected into a **copy** of the delivered tree (the delivered
+ *      `src/` is never edited);
+ *   3. the check runs against the copy and must fail with the expected marker in its real output;
+ *   4. the copy is removed and the check passes on the delivered tree again.
+ *
+ * Recorded artefacts (stdout + stderr, committed): `tests/checks/negative-runs/`
  *
  * Usage:
- *   node tests/checks/record-negative-runs.mjs [--root <source-root>] [--out <evidence-dir>]
- *
- * Defaults: root = src/server/src (or src), out = tests/checks/negative-runs.
+ *   node tests/checks/record-negative-runs.mjs [--out <evidence-dir>]
  */
 
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { deliveredSourceRoot, REPOSITORY_ROOT } from './support.mjs';
+import { REPOSITORY_ROOT } from './support.mjs';
 
-const CHECK = join(REPOSITORY_ROOT, 'tests', 'checks', 'check-a-boundary.mjs');
+const CHECK_A = join(REPOSITORY_ROOT, 'tests', 'checks', 'check-a-boundary.mjs');
+const TST_37_TEST = join(REPOSITORY_ROOT, 'tests', 'checks', 'tst-37-platform.test.js');
+const CHECK_B_TEST = join(REPOSITORY_ROOT, 'tests', 'checks', 'tst-38-check-b.test.js');
 const DEFAULT_OUT = join(REPOSITORY_ROOT, 'tests', 'checks', 'negative-runs');
+const REPO_SERVER = join(REPOSITORY_ROOT, 'src', 'server');
+const SOURCE_ROOT = join(REPO_SERVER, 'src');
+const SECRET = 'negative-run-administrator-secret';
 
 function parseArguments(argv) {
-  const options = { root: undefined, out: DEFAULT_OUT };
+  const options = { out: DEFAULT_OUT };
   for (let index = 0; index < argv.length; index += 1) {
-    if (argv[index] === '--root') options.root = argv[++index];
-    else if (argv[index] === '--out') options.out = argv[++index];
+    if (argv[index] === '--out') options.out = resolve(argv[++index]);
   }
-  options.root = options.root === undefined ? deliveredSourceRoot() : resolve(options.root);
-  options.out = resolve(options.out);
   return options;
 }
 
-function runCheck(root) {
-  const result = spawnSync(process.execPath, [CHECK, '--root', root], { encoding: 'utf8' });
+function runNode(args, environment = {}) {
+  const result = spawnSync(process.execPath, args, {
+    cwd: REPOSITORY_ROOT,
+    env: { ...process.env, ...environment },
+    encoding: 'utf8',
+    timeout: 180_000,
+  });
+  return {
+    status: result.status,
+    stdout: result.stdout ?? '',
+    stderr: result.stderr ?? '',
+    timedOut: result.error?.code === 'ETIMEDOUT',
+  };
+}
+
+function runCheckA(root) {
+  const result = spawnSync(process.execPath, [CHECK_A, '--root', root], { encoding: 'utf8' });
   return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
 }
 
-function toPosix(path) {
-  return path.split(sep).join('/');
-}
-
-/** Find the first file of a part in the delivered tree's classification, via a quick probe run. */
-function classifyDelivered(root) {
-  const probe = spawnSync(process.execPath, [CHECK, '--root', root, '--json'], { encoding: 'utf8' });
+/** Copy the delivered server to a scratch directory; the copy shares the installed dependencies. */
+function copyServer(destinationName) {
+  const parent = mkdtempSync(join(tmpdir(), `negative-run-${destinationName}-`));
+  const copy = join(parent, 'server');
+  cpSync(REPO_SERVER, copy, {
+    recursive: true,
+    filter(source) {
+      const isNodeModules = source.split(/[\\/]/).includes('node_modules');
+      return !isNodeModules;
+    },
+  });
   try {
-    const parsed = JSON.parse(probe.stdout);
-    return { parts: parsed.parts, emitter: parsed.emitter, ok: parsed.ok };
+    symlinkSync(join(REPO_SERVER, 'node_modules'), join(copy, 'node_modules'), 'junction');
   } catch {
-    throw new Error(`the delivered tree could not be classified for the negative-run injections: ${probe.stdout}${probe.stderr}`);
+    cpSync(join(REPO_SERVER, 'node_modules'), join(copy, 'node_modules'), { recursive: true });
   }
+  return { parent, copy };
 }
 
-function firstFileOfPart(parts, part) {
-  const files = parts[part] ?? [];
-  if (files.length === 0) throw new Error(`the delivered tree has no file in part '${part}'; the injection cannot be built`);
-  return files[0];
+function removeCopy(parent) {
+  rmSync(parent, { recursive: true, force: true, maxRetries: 20, retryDelay: 150 });
 }
 
-/**
- * The injections are *new files placed in a copied tree*, so no delivered source file is edited.
- * Each must make Check A fail on exactly the rule the contract names.
- */
-function injections(parts) {
-  const edgeDir = dirname(firstFileOfPart(parts, 'edge'));
-  const persistenceFile = firstFileOfPart(parts, 'persistence');
-  const serviceDir = dirname(firstFileOfPart(parts, 'services'));
+// ---------------------------------------------------------------------------------------------
+// Injectable violations. Each edits a *copy*; each is the exact break §4.6 names.
+// ---------------------------------------------------------------------------------------------
 
-  const fromEdgeToPersistence = toPosix(relative(edgeDir, persistenceFile));
-  return [
-    {
-      name: 'check-a-1-edge-imports-persistence',
-      rule: 'R-PART-EDGE',
-      description: 'the edge imports the persistence module — B-1a fails',
-      inject(root) {
-        writeFileSync(
-          join(root, ...edgeDir.split(sep), 'illegal-persistence-probe.js'),
-          `// Deliberate boundary violation injected by record-negative-runs.mjs (B-1a).\n` +
-            `import * as persistence from '${fromEdgeToPersistence.startsWith('.') ? fromEdgeToPersistence : `./${fromEdgeToPersistence}`}';\n` +
-            `export const probe = persistence;\n`,
-          'utf8',
-        );
-      },
-    },
-    {
-      name: 'check-a-2-service-imports-express',
-      rule: 'R-EXPRESS',
-      description: 'an application service imports Express — B-2 fails',
-      inject(root) {
-        writeFileSync(
-          join(root, ...serviceDir.split(sep), 'illegal-express-probe.js'),
-          `// Deliberate boundary violation injected by record-negative-runs.mjs (B-2).\n` +
-            `import express from 'express';\n` +
-            `export const probe = express;\n`,
-          'utf8',
-        );
-      },
-    },
-    {
-      name: 'check-a-3-handler-writes-response',
-      rule: 'R-EMITTER',
-      description: 'a handler contains a response-writing call — the single-emission rule fails',
-      inject(root) {
-        writeFileSync(
-          join(root, ...edgeDir.split(sep), 'illegal-handler-probe.js'),
-          `// Deliberate boundary violation injected by record-negative-runs.mjs (single emitter).\n` +
-            `export function illegalHandler(response) { response.json({ ok: true }); }\n`,
-          'utf8',
-        );
-      },
-    },
-  ];
+function injectEdgeImportsPersistence(copy) {
+  const persistenceDir = join(copy, 'src', 'model', 'persistence');
+  const persistenceFile = readdirFiles(persistenceDir)[0];
+  const target = `../model/persistence/${persistenceFile}`;
+  writeFileSync(
+    join(copy, 'src', 'web', 'illegal-persistence-probe.js'),
+    `// Deliberate B-1a violation injected by record-negative-runs.mjs.\nimport * as persistence from '${target.split(sep).join('/')}';\nexport const probe = persistence;\n`,
+    'utf8',
+  );
+}
+
+function injectServiceImportsExpress(copy) {
+  writeFileSync(
+    join(copy, 'src', 'services', 'illegal-express-probe.js'),
+    `// Deliberate B-2 violation injected by record-negative-runs.mjs.\nimport express from 'express';\nexport const probe = express;\n`,
+    'utf8',
+  );
+}
+
+function injectHandlerWritesResponse(copy) {
+  writeFileSync(
+    join(copy, 'src', 'web', 'illegal-handler-probe.js'),
+    `// Deliberate single-emitter violation injected by record-negative-runs.mjs.\nexport function illegalHandler(response) { response.json({ ok: true }); }\n`,
+    'utf8',
+  );
+}
+
+/** Remove one documented operation's route registration from the copy's catalogue. */
+function injectRemovedRoute(copy) {
+  const cataloguePath = join(copy, 'src', 'web', 'catalogue.js');
+  const lines = readFileSync(cataloguePath, 'utf8').split(/\r?\n/);
+  const marker = lines.findIndex((line) => line.includes('OPERATION.CREATE_VOTER_ACCOUNT'));
+  if (marker === -1) throw new Error('the catalogue does not contain the operation to remove');
+  let start = marker;
+  while (start > 0 && !/^\s*\{\s*$/.test(lines[start])) start -= 1;
+  let end = marker;
+  while (end < lines.length && !/^\s*\},\s*$/.test(lines[end])) end += 1;
+  if (start >= marker || end <= marker) throw new Error('the catalogue descriptor boundaries could not be found');
+  lines.splice(start, end - start + 1);
+  writeFileSync(cataloguePath, lines.join('\n'), 'utf8');
+  return 'removed the route registration of operation 14 (create a voter account)';
+}
+
+/** Make a delivered handler fabricate a refusal with no provenance. */
+function injectFabricatedRefusal(copy) {
+  const formsPath = join(copy, 'src', 'services', 'forms.js');
+  const source = readFileSync(formsPath, 'utf8');
+  const marker = source.indexOf('function viewVotingForm');
+  if (marker === -1) throw new Error('the delivered viewVotingForm operation was not found to patch');
+  // Skip the destructured parameter list before locating the function body's opening brace.
+  const parametersEnd = source.indexOf(')', marker);
+  const brace = parametersEnd === -1 ? -1 : source.indexOf('{', parametersEnd + 1);
+  if (brace === -1) throw new Error('the viewVotingForm body was not found');
+  const injected =
+    '{ // Deliberate B-1b violation injected by record-negative-runs.mjs: a hand-built refusal.\n' +
+    "    return { kind: 'refusal', code: 'form_closed', operation: OPERATION.VIEW_VOTING_FORM };";
+  writeFileSync(formsPath, source.slice(0, brace) + injected + source.slice(brace + 1), 'utf8');
+  return 'viewVotingForm now returns a hand-built refusal';
+}
+
+function readdirFiles(directory) {
+  return readdirSync(directory).filter((name) => name.endsWith('.js'));
+}
+
+// ---------------------------------------------------------------------------------------------
+// The runs
+// ---------------------------------------------------------------------------------------------
+
+function writeEvidence(directory, name, header, result) {
+  const text = [
+    `# ${name}`,
+    '',
+    `Command: ${header.command}`,
+    `Violation: ${header.violation}`,
+    `Expected: exit code 1 with '${header.expectedMarker}' in the output`,
+    `Observed: exit code ${result.status}${result.timedOut ? ' (timed out)' : ''}`,
+    '',
+    '--- stdout ---',
+    result.stdout.trimEnd(),
+    result.stderr.trim() === '' ? '' : '--- stderr ---',
+    result.stderr.trimEnd(),
+    '',
+  ].join('\n');
+  writeFileSync(join(directory, `${name}.txt`), text, 'utf8');
 }
 
 function main() {
   const options = parseArguments(process.argv.slice(2));
-  if (options.root === undefined || !existsSync(options.root)) {
-    console.error('record-negative-runs: the delivered source tree does not exist; nothing can be recorded');
-    process.exit(2);
-  }
   mkdirSync(options.out, { recursive: true });
-  const classification = classifyDelivered(options.root);
-  if (classification.ok !== true) {
-    console.error('record-negative-runs: Check A already fails on the delivered tree; fix the build before recording negative runs');
-    process.exit(2);
-  }
-  const runs = injections(classification.parts);
   const summary = [];
+  const record = (entry) => {
+    summary.push(entry);
+    console.log(`${entry.name}: exit ${entry.exitCode} (expected ${entry.expected})`);
+  };
 
-  // 1. The check passes on the delivered tree.
-  const passing = runCheck(options.root);
-  writeFileSync(join(options.out, 'check-a-0-pass-on-delivered.txt'), passing.stdout + passing.stderr, 'utf8');
-  summary.push({ step: 'pass-on-delivered', command: `node tests/checks/check-a-boundary.mjs --root ${options.root}`, exitCode: passing.status, expected: '0 (PASS)' });
-  if (passing.status !== 0) {
-    console.error('record-negative-runs: the check must pass on the delivered tree before negative runs');
-    process.exit(2);
-  }
+  // ---- 0. The checks pass on the delivered tree ---------------------------------------------
+  const baselineA = runCheckA(SOURCE_ROOT);
+  writeFileSync(join(options.out, 'check-a-0-pass-on-delivered.txt'), baselineA.stdout + baselineA.stderr, 'utf8');
+  record({ name: 'check-a-0-pass-on-delivered', command: 'node tests/checks/check-a-boundary.mjs', exitCode: baselineA.status, expected: '0' });
+  if (baselineA.status !== 0) throw new Error('Check A does not pass on the delivered tree; negative runs cannot be recorded');
 
-  // 2. Each deliberate violation, against a copy.
-  for (const run of runs) {
-    const copy = mkdtempSync(join(tmpdir(), `check-a-negative-${run.name}-`));
+  const baseline37 = runNode([TST_37_TEST.replace(REPOSITORY_ROOT + sep, '')]);
+  writeFileSync(join(options.out, 'tst-37-0-pass-on-delivered.txt'), baseline37.stdout + baseline37.stderr, 'utf8');
+  record({ name: 'tst-37-0-pass-on-delivered', command: 'node --test tests/checks/tst-37-platform.test.js', exitCode: baseline37.status, expected: '0' });
+  if (baseline37.status !== 0) throw new Error('TST-37 does not pass on the delivered tree; negative runs cannot be recorded');
+
+  const baselineB = runNode([CHECK_B_TEST.replace(REPOSITORY_ROOT + sep, '')]);
+  writeFileSync(join(options.out, 'tst-38-check-b-0-pass-on-delivered.txt'), baselineB.stdout + baselineB.stderr, 'utf8');
+  record({ name: 'tst-38-check-b-0-pass-on-delivered', command: 'node --test tests/checks/tst-38-check-b.test.js', exitCode: baselineB.status, expected: '0' });
+  if (baselineB.status !== 0) throw new Error('TST-38 Check B does not pass on the delivered tree; negative runs cannot be recorded');
+
+  // ---- Check A: three structural violations -------------------------------------------------
+  const checkAInjections = [
+    { name: 'check-a-1-edge-imports-persistence', rule: 'R-PART-EDGE', inject: injectEdgeImportsPersistence, violation: 'the edge imports the persistence module (B-1a)' },
+    { name: 'check-a-2-service-imports-express', rule: 'R-EXPRESS', inject: injectServiceImportsExpress, violation: 'an application service imports Express (B-2)' },
+    { name: 'check-a-3-handler-writes-response', rule: 'R-EMITTER', inject: injectHandlerWritesResponse, violation: 'a handler contains a response-writing call (single emission)' },
+  ];
+  for (const injection of checkAInjections) {
+    const copy = copyServer(injection.name);
     try {
-      cpSync(options.root, copy, { recursive: true });
-      run.inject(copy);
-      const failure = runCheck(copy);
-      const evidence = `Command: node tests/checks/check-a-boundary.mjs --root <copy of delivered tree with: ${run.description}>\n\n${failure.stdout}${failure.stderr}`;
-      writeFileSync(join(options.out, `${run.name}.txt`), evidence, 'utf8');
-      const failedAsExpected = failure.status === 1 && failure.stdout.includes(`[${run.rule}]`);
-      summary.push({
-        step: run.name,
-        command: `node tests/checks/check-a-boundary.mjs --root <copy>`,
-        exitCode: failure.status,
-        expected: `1 (FAIL on ${run.rule})`,
-        matchedExpectedRule: failedAsExpected,
-      });
-      if (!failedAsExpected) {
-        console.error(`record-negative-runs: '${run.name}' did not fail on ${run.rule}; the check is not falsifiable for this rule`);
-        console.error(failure.stdout + failure.stderr);
-        process.exit(2);
-      }
+      injection.inject(copy.copy);
+      const result = runCheckA(join(copy.copy, 'src'));
+      writeEvidence(options.out, injection.name, {
+        command: `node tests/checks/check-a-boundary.mjs --root <copy of delivered src with: ${injection.violation}>`,
+        violation: injection.violation,
+        expectedMarker: `[${injection.rule}]`,
+      }, result);
+      const failedAsExpected = result.status === 1 && result.stdout.includes(`[${injection.rule}]`);
+      record({ name: injection.name, command: 'node tests/checks/check-a-boundary.mjs --root <copy>', exitCode: result.status, expected: `1 with ${injection.rule}`, matched: failedAsExpected });
+      if (!failedAsExpected) throw new Error(`${injection.name} did not fail on ${injection.rule}: ${result.stdout}${result.stderr}`);
     } finally {
-      rmSync(copy, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+      removeCopy(copy.parent);
     }
   }
 
-  // 3. The delivered tree passes again (the violation was in the copy only).
-  const restored = runCheck(options.root);
-  writeFileSync(join(options.out, 'check-a-4-restored-pass.txt'), restored.stdout + restored.stderr, 'utf8');
-  summary.push({ step: 'restored-pass', command: `node tests/checks/check-a-boundary.mjs --root ${options.root}`, exitCode: restored.status, expected: '0 (PASS)' });
-  if (restored.status !== 0) {
-    console.error('record-negative-runs: the delivered tree does not pass after the negative runs; it was modified?');
-    process.exit(2);
+  // ---- TST-37: one documented operation's route registration removed -------------------------
+  {
+    const copy = copyServer('tst-37-removed-route');
+    try {
+      const description = injectRemovedRoute(copy.copy);
+      const result = runNode([TST_37_TEST.replace(REPOSITORY_ROOT + sep, '')], { ELECTION_CHECK_SERVER_ROOT: copy.copy });
+      writeEvidence(options.out, 'tst-37-1-removed-route', {
+        command: 'ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-37-platform.test.js',
+        violation: description,
+        expectedMarker: 'docs/08-api.md disagree',
+      }, result);
+      const failedAsExpected = result.status !== 0 && (result.stdout + result.stderr).includes('docs/08-api.md disagree');
+      record({ name: 'tst-37-1-removed-route', command: 'ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-37-platform.test.js', exitCode: result.status, expected: '1 with documented/route disagreement', matched: failedAsExpected });
+      if (!failedAsExpected) throw new Error(`tst-37-1 did not fail as expected: ${result.stdout}${result.stderr}`);
+    } finally {
+      removeCopy(copy.parent);
+    }
+  }
+
+  // ---- Check B: a fabricated refusal --------------------------------------------------------
+  {
+    const copy = copyServer('check-b-fabricated-refusal');
+    try {
+      const description = injectFabricatedRefusal(copy.copy);
+      const result = runNode([CHECK_B_TEST.replace(REPOSITORY_ROOT + sep, '')], { ELECTION_CHECK_SERVER_ROOT: copy.copy });
+      writeEvidence(options.out, 'tst-38-check-b-1-fabricated-refusal', {
+        command: 'ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-38-check-b.test.js',
+        violation: description,
+        expectedMarker: 'fault',
+      }, result);
+      const combined = result.stdout + result.stderr;
+      const failedAsExpected = result.status !== 0 && combined.includes('fault');
+      record({ name: 'tst-38-check-b-1-fabricated-refusal', command: 'ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-38-check-b.test.js', exitCode: result.status, expected: '1 with fault classification', matched: failedAsExpected });
+      if (!failedAsExpected) throw new Error(`tst-38-check-b-1 did not fail as expected: ${combined}`);
+    } finally {
+      removeCopy(copy.parent);
+    }
+  }
+
+  // ---- Restored: all three checks pass again on the delivered tree ---------------------------
+  const restoredA = runCheckA(SOURCE_ROOT);
+  writeFileSync(join(options.out, 'check-a-4-restored-pass.txt'), restoredA.stdout + restoredA.stderr, 'utf8');
+  const restored37 = runNode([TST_37_TEST.replace(REPOSITORY_ROOT + sep, '')]);
+  writeFileSync(join(options.out, 'tst-37-2-restored-pass.txt'), restored37.stdout + restored37.stderr, 'utf8');
+  const restoredB = runNode([CHECK_B_TEST.replace(REPOSITORY_ROOT + sep, '')]);
+  writeFileSync(join(options.out, 'tst-38-check-b-2-restored-pass.txt'), restoredB.stdout + restoredB.stderr, 'utf8');
+  record({ name: 'check-a-4-restored-pass', command: 'node tests/checks/check-a-boundary.mjs', exitCode: restoredA.status, expected: '0' });
+  record({ name: 'tst-37-2-restored-pass', command: 'node --test tests/checks/tst-37-platform.test.js', exitCode: restored37.status, expected: '0' });
+  record({ name: 'tst-38-check-b-2-restored-pass', command: 'node --test tests/checks/tst-38-check-b.test.js', exitCode: restoredB.status, expected: '0' });
+  if (restoredA.status !== 0 || restored37.status !== 0 || restoredB.status !== 0) {
+    throw new Error('a check does not pass again after the negative runs; the delivered tree was modified');
   }
 
   writeFileSync(
-    join(options.out, 'check-a-summary.json'),
-    JSON.stringify({ recordedAt: new Date().toISOString(), root: options.root, runs: summary }, null, 2),
+    join(options.out, 'summary.json'),
+    JSON.stringify({ recordedAt: new Date().toISOString(), deliveredSourceRoot: SOURCE_ROOT, runs: summary }, null, 2),
     'utf8',
   );
-  for (const entry of summary) {
-    console.log(`${entry.step}: exit ${entry.exitCode} (expected ${entry.expected})`);
-  }
   console.log(`recorded to ${options.out}`);
 }
 
-const invokedDirectly =
-  process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (invokedDirectly) main();
+main();

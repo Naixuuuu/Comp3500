@@ -1,0 +1,140 @@
+TST-37 PASS — {
+  "node": "v24.20.0",
+  "nodeEngineRange": ">=24.0.0",
+  "startCommand": "npm start (node src/main.js)",
+  "startOutputFirstLine": "listening on http://127.0.0.1:49728",
+  "express": {
+    "declared": "5.3.0",
+    "installed": "5.3.0",
+    "resolved": "E:\\HKMU\\comp3500sef\\project_election\\src\\server\\node_modules\\express\\index.js"
+  },
+  "documentedOperations": 14,
+  "manifestRoutes": 14,
+  "liveExpressRoutes": 14,
+  "expressImporters": [
+    "web/create-app.js"
+  ],
+  "answers": [
+    {
+      "number": 1,
+      "operation": "Administrator signs in",
+      "method": "POST",
+      "path": "/api/administrator/sign-in",
+      "status": 401,
+      "answer": "refusal:wrong_credentials"
+    },
+    {
+      "number": 2,
+      "operation": "Voter sign-in start (phone number)",
+      "method": "POST",
+      "path": "/api/voter/sign-in/start",
+      "status": 404,
+      "answer": "refusal:account_not_found"
+    },
+    {
+      "number": 3,
+      "operation": "Voter sign-in complete (sign-in code)",
+      "method": "POST",
+      "path": "/api/voter/sign-in/complete",
+      "status": 401,
+      "answer": "refusal:wrong_sign_in_code"
+    },
+    {
+      "number": 4,
+      "operation": "Re-issue a sign-in code after a delivery failure",
+      "method": "POST",
+      "path": "/api/administrator/sign-in-codes/reissue",
+      "status": 403,
+      "answer": "refusal:not_administrator"
+    },
+    {
+      "number": 5,
+      "operation": "List voting forms and select one",
+      "method": "GET",
+      "path": "/api/voting-forms",
+      "status": 200,
+      "answer": "success"
+    },
+    {
+      "number": 6,
+      "operation": "View a voting form: options, phase, countdown",
+      "method": "GET",
+      "path": "/api/voting-forms/:form_ref",
+      "status": 404,
+      "answer": "refusal:form_not_found"
+    },
+    {
+      "number": 7,
+      "operation": "View the live count",
+      "method": "GET",
+      "path": "/api/voting-forms/:form_ref/live-count",
+      "status": 403,
+      "answer": "refusal:not_administrator"
+    },
+    {
+      "number": 8,
+      "operation": "View the final count",
+      "method": "GET",
+      "path": "/api/voting-forms/:form_ref/final-count",
+      "status": 401,
+      "answer": "refusal:not_signed_in"
+    },
+    {
+      "number": 9,
+      "operation": "Create a voting form",
+      "method": "POST",
+      "path": "/api/voting-forms",
+      "status": 403,
+      "answer": "refusal:not_administrator"
+    },
+    {
+      "number": 10,
+      "operation": "Change a voting form's options",
+      "method": "PUT",
+      "path": "/api/voting-forms/:form_ref/options",
+      "status": 403,
+      "answer": "refusal:not_administrator"
+    },
+    {
+      "number": 11,
+      "operation": "Change a voting form's closing time",
+      "method": "PUT",
+      "path": "/api/voting-forms/:form_ref/closing-time",
+      "status": 403,
+      "answer": "refusal:not_administrator"
+    },
+    {
+      "number": 12,
+      "operation": "Delete a voting form",
+      "method": "DELETE",
+      "path": "/api/voting-forms/:form_ref",
+      "status": 403,
+      "answer": "refusal:not_administrator"
+    },
+    {
+      "number": 13,
+      "operation": "Cast a ballot",
+      "method": "POST",
+      "path": "/api/voting-forms/:form_ref/ballots",
+      "status": 401,
+      "answer": "refusal:not_signed_in"
+    },
+    {
+      "number": 14,
+      "operation": "Create a voter account",
+      "method": "POST",
+      "path": "/api/accounts",
+      "status": 403,
+      "answer": "refusal:not_administrator"
+    }
+  ]
+}
+✔ TST-37: the platform evidence for C-3 (Node.js + Express, every operation on Express) (1678.3411ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4967.4469

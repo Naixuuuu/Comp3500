@@ -1,0 +1,24 @@
+# check-a-2-service-imports-express
+
+Command: node tests/checks/check-a-boundary.mjs --root <copy of delivered src with: an application service imports Express (B-2)>
+Violation: an application service imports Express (B-2)
+Expected: exit code 1 with '[R-EXPRESS]' in the output
+Observed: exit code 1
+
+--- stdout ---
+TST-38 Check A — structural boundary check
+root: C:\Users\Tomor\AppData\Local\Temp\negative-run-check-a-2-service-imports-express-kQQ3uy\server\src
+files: 36
+emitter: web/emit-result.js
+  edge: 6 file(s)
+  views: 1 file(s)
+  identity: 3 file(s)
+  services: 7 file(s)
+  domain: 4 file(s)
+  persistence: 5 file(s)
+  ports-adapters: 5 file(s)
+  composition: 5 file(s)
+RESULT: FAIL — 1 violation(s)
+  [R-EXPRESS] services/illegal-express-probe.js:2 — Express may be imported only by the edge (B-2), not by services
+
+

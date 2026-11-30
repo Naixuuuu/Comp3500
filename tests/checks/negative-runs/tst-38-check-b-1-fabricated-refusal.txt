@@ -1,0 +1,39 @@
+# tst-38-check-b-1-fabricated-refusal
+
+Command: ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-38-check-b.test.js
+Violation: viewVotingForm now returns a hand-built refusal
+Expected: exit code 1 with 'fault' in the output
+Observed: exit code 1
+
+--- stdout ---
+✖ TST-38 Check B: manifest, provenance, single emission and fabricated-refusal rejection (1142.2204ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1148.2472
+
+✖ failing tests:
+
+test at tests\checks\tst-38-check-b.test.js:467:1
+✖ TST-38 Check B: manifest, provenance, single emission and fabricated-refusal rejection (1142.2204ms)
+  AssertionError [ERR_ASSERTION]: main: operation 6 answered with a fault (success): {"error":{"kind":"fault"}}
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///E:/HKMU/comp3500sef/project_election/tests/checks/tst-38-check-b.test.js:499:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+

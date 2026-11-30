@@ -1,0 +1,43 @@
+# tst-37-1-removed-route
+
+Command: ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-37-platform.test.js
+Violation: removed the route registration of operation 14 (create a voter account)
+Expected: exit code 1 with 'docs/08-api.md disagree' in the output
+Observed: exit code 1
+
+--- stdout ---
+✖ TST-37: the platform evidence for C-3 (Node.js + Express, every operation on Express) (123.6953ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.6361
+
+✖ failing tests:
+
+test at tests\checks\tst-37-platform.test.js:317:1
+✖ TST-37: the platform evidence for C-3 (Node.js + Express, every operation on Express) (123.6953ms)
+  AssertionError [ERR_ASSERTION]: the route manifest and docs/08-api.md disagree:
+  POST /api/accounts: manifest=0, documented=1
+  + actual - expected
+  
+  + [
+  +   'POST /api/accounts: manifest=0, documented=1'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///E:/HKMU/comp3500sef/project_election/tests/checks/tst-37-platform.test.js:350:10)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+

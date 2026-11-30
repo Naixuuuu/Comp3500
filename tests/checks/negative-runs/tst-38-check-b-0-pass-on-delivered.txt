@@ -1,0 +1,37 @@
+TST-38 Check B PASS — {
+  "catalogueEntries": 14,
+  "manifestEntries": 14,
+  "liveExpressRoutes": 14,
+  "documentedOperations": 14,
+  "system1": {
+    "drivenResponses": 54,
+    "refusals": 31,
+    "viewRenderCalls": 54,
+    "verifierCalls": 31
+  },
+  "system2": {
+    "drivenResponses": 5,
+    "refusals": 2,
+    "viewRenderCalls": 5,
+    "verifierCalls": 2
+  },
+  "fabricatedRefusal": {
+    "status": 500,
+    "body": {
+      "error": {
+        "kind": "fault"
+      }
+    },
+    "reachedResponseAsRefusal": false,
+    "reachedView": false
+  }
+}
+✔ TST-38 Check B: manifest, provenance, single emission and fabricated-refusal rejection (1033.2125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1039.3254
