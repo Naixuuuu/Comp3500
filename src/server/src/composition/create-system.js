@@ -27,7 +27,9 @@ import { createCountService } from '../services/counts.js';
 import { createFormService } from '../services/forms.js';
 import { createReleaseViews, createSimulatedViews } from '../views/views.js';
 import { createApp } from '../web/create-app.js';
+import { createClientAssets } from '../web/client-assets.js';
 import { loadConfig } from './config.js';
+import { readServerVersion } from './version.js';
 
 function deliveryForConfig(config) {
   if (config.deliveryMode === DELIVERY_MODE.RELEASE) {
@@ -76,7 +78,16 @@ export function createSystem(bindings = {}) {
   };
   const views =
     delivery.mode === DELIVERY_MODE.RELEASE ? createReleaseViews() : createSimulatedViews();
-  const edge = createApp({ operations, views, verifyRefusal: capability.verify });
+  const version = readServerVersion();
+  const edge = createApp({
+    operations,
+    views,
+    verifyRefusal: capability.verify,
+    // The browser client's static assets are transport-level delivery, not an operation; the edge's
+    // terminal emitter writes them. The version substituted into the served document is the same
+    // number this process prints at start-up (VERSIONS.md).
+    clientAssets: createClientAssets({ version }),
+  });
 
   let server;
   let closed = false;
@@ -108,6 +119,8 @@ export function createSystem(bindings = {}) {
     app: edge.app,
     manifest: edge.manifest,
     catalogue: edge.catalogue,
+    client: edge.client,
+    version,
     operations,
     store,
     config,

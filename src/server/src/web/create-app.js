@@ -18,15 +18,22 @@ import express from 'express';
 
 import { createBinder } from './bind-operation.js';
 import { OPERATION_CATALOGUE } from './catalogue.js';
-import { createErrorHandler, createNotFoundHandler, createResultEmitter } from './emit-result.js';
+import { createClientAssets } from './client-assets.js';
+import {
+  createClientAssetHandler,
+  createErrorHandler,
+  createNotFoundHandler,
+  createResultEmitter,
+} from './emit-result.js';
 import { requestContext } from './request-context.js';
 
 /**
  * @param {{operations: Record<string, Record<string, Function>>,
  *          views: {render: Function},
- *          verifyRefusal: (value: unknown) => boolean}} bindings
+ *          verifyRefusal: (value: unknown) => boolean,
+ *          clientAssets?: {lookup: Function, version: string}}} bindings
  */
-export function createApp({ operations, views, verifyRefusal }) {
+export function createApp({ operations, views, verifyRefusal, clientAssets }) {
   if (typeof verifyRefusal !== 'function') {
     throw new Error('the edge needs the verify-only refusal capability from the composition root');
   }
@@ -54,6 +61,13 @@ export function createApp({ operations, views, verifyRefusal }) {
   }
 
   app.use(createResultEmitter({ views, verifyRefusal }));
+
+  // The browser client is served as transport, after the operation routes and after the emitter: a
+  // request with no operation result is either a static asset or an unmatched route. It adds no route
+  // and answers no operation, so the documented operation list and the Express route table stay equal.
+  const assets = clientAssets ?? createClientAssets();
+  app.use(createClientAssetHandler({ assets }));
+
   app.use(createNotFoundHandler());
   app.use(createErrorHandler());
 
@@ -61,5 +75,6 @@ export function createApp({ operations, views, verifyRefusal }) {
     app,
     manifest: Object.freeze([...binder.manifest]),
     catalogue: OPERATION_CATALOGUE,
+    client: Object.freeze({ version: assets.version }),
   });
 }

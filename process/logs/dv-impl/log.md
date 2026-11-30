@@ -528,3 +528,92 @@ parallel and the amendment matches the delivered behaviour, including the two-fa
 **Not done / blocked.** `TST-37` and Check B (verifier's, absent at the time of writing); no migration
 mechanism (accepted limitation); no browser client and no server-rendered pages (not this round's
 deliverable); the acceptance suite (`tests/acceptance/`) is `dv-verify`'s.
+
+---
+
+# Round 3 — the browser client (v0.5.0-alpha.1)
+
+**Context.** The lead's client-round message: the requirements are not met by a server alone; build the
+client against `docs/10-ux-design.md`, with the version policy now in `VERSIONS.md`. I read
+`VERSIONS.md`, `docs/10-ux-design.md` (all 887 lines), `docs/08-api.md`, `docs/04` §2.6, the three
+delivered checks and the `docs/09` note that the browser/client half of the interface-evidenced criteria
+has no delivered client yet.
+
+**Version.** `src/server/package.json` is now `0.5.0-alpha.1` (MINOR: a usable interface is a new
+capability; alpha: features may still change); the lock file is synchronised. The start-up line is
+`election server v0.5.0-alpha.1 listening on …` and the client footer shows the same version, both read
+from the one manifest through `composition/version.js`. No tag was made and no `-beta` bump was done —
+that is the lead's call at hand-over.
+
+**Built — the client (`src/client/`, plain HTML/CSS/JS, no framework, no build step).**
+- `index.html` — shared shell: skip link, header with sign-in state, `main`, footer with the honesty
+  summary and the build version, polite announcement region.
+- `styles.css` — the design's exact colour tokens and type sizes; relative units; 44px controls; 3px
+  focus ring; error/success/warning/note panels; single-column desktop layout.
+- `api.js` — one function per documented operation and `classify()` (success / refusal / input error /
+  fault / network / transport not-found).
+- `messages.js` — the interface's only wording: §7.7's message table and the screen-local wording of §4;
+  no sentence invented.
+- `app.js` — hash router and the ten screens S1–S10, the tab's sign-in memory (§3.4), the replacement
+  warnings, the countdown display and its zero-handling, refusal mapping with the design's words,
+  focus management (refusals are alerts that take focus; successes announced politely), the no-receipt
+  confirmation, and the honesty statements in the places the design puts them.
+
+**Built — serving it without breaking the contract checks.** The design already gives the edge "static
+files for a later browser client" (`docs/04` §2.6, `docs/07` §4). The delivery is therefore terminal
+static-file middleware in the edge, not a route: `web/client-assets.js` resolves and reads the files
+(the client lives outside `src/server/src`, so Check A still classifies only the eight parts), and
+`web/emit-result.js` — the one response-writing module — emits the bytes. `create-app.js`, 
+`create-system.js` and `main.js` wire it; `composition/version.js` supplies the version. No check was
+weakened and no negative run needed regenerating because no check changed.
+
+**Evidence, recorded not claimed.**
+- `node tests/checks/check-a-boundary.mjs` → **PASS**, no boundary violation: 37 files; edge 7, views 1,
+  identity 3, services 6, domain 4, persistence 5, ports-adapters 5, composition 6; emitter
+  `web/emit-result.js`.
+- `node --test tests/checks/tst-37-platform.test.js` → **PASS** (1/1). The live Express route stack is
+  still exactly the fourteen documented routes (the client is middleware, not a route), and the
+  documented start command runs.
+- `node --test tests/checks/tst-38-check-b.test.js` → **PASS** (1/1). The recording composition's view
+  and verifier counts are unchanged; the fabricated refusal still becomes a 500 fault.
+- `npm test` from `src/server` → **155 tests, 155 pass, 0 fail** (the whole repository tree).
+- Real-browser walkthrough (Microsoft Edge/Chromium over the DevTools protocol; harness in
+  `_build/browser-walkthrough.mjs`, evidence in `_build/client-evidence/`, both local run artefacts and
+  not committed): **31/31 checks passed**. It exercised all ten screens in both roles — administrator
+  sign-in, create form with options, create account, live count, manage, delete; voter sign-in with the
+  simulated code shown, cast a ballot, the no-receipt confirmation, the same account's `already_voted`
+  refusal, the final count after closing, the problem page — and the reachable refusals with the
+  design's exact words: `wrong_credentials`, `account_not_found`, `wrong_sign_in_code`,
+  `already_voted`, `not_administrator`, `form_has_ballots`, `phone_taken`. It also measured what the
+  browser exposes: keyboard-only sign-in, skip link first, ≥3px visible focus on every tab stop,
+  200% text and text-spacing overrides with no clipping, one `h1` per screen, labelled inputs, `en`
+  language, no images, refusals as focused `role="alert"`, polite announcement region, and computed
+  contrast body 16.91:1 / links 6.57:1 / error panel 6.32:1.
+
+**Findings from the client round (reported to the owners, not worked around silently).**
+1. **No way to switch sign-in from the header while one is remembered.** The design's S1 header shows
+   only the state sentence when signed in, and S3/S4 (where the replacement warnings and the other
+   sign-in live) are not reachable from it; a person who holds both roles would have to reload (losing
+   the tab's memory) to switch, yet the design requires the warning to be reachable. Implemented a
+   small deviation: while a sign-in is remembered, the header also links to the other sign-in. Reported
+   to the design owner.
+2. **The simulated re-issue code cannot be shown to the voter through the interface** — already named
+   in `docs/10` §10.3.1. S9 uses the design's honest wording ("ask the voter to start the sign-in again
+   if no code appears"); no operation was added.
+3. **A13's "cast has a review step" is not a separate screen**: the design's S2 is select-one-option
+   then Cast, with the confirmation after; the review is the visible selection, and there is no
+   second confirmation step. Recorded, not invented.
+4. **A non-hash URL (e.g. `/foo`) gets the API's transport 404 JSON, not S10.** Client routing is
+   hash-based (the design leaves routing to the implementer), so S10's "That page does not exist"
+   covers unknown hash routes; a directly typed non-hash path is not a client route. Recorded.
+5. **Some messages are screen-local wording from §4 rather than §7.7** (the S5 and S8 input-error
+   variants); §4 states them explicitly and §7.7 carries the generic version. Used the screen-local
+   wording where the screen section gives it.
+6. The client cannot read the sign-in state (by API design), so a reload loses the remembered state and
+   the countdown-only display cannot be resumed; the client says so where the design says to say it.
+
+**Not done / left to others.** The `-beta` bump and tag are the lead's; `docs/09`'s browser/client
+halves are `dv-verify`'s to extend with this delivered client; A12 (no countdown pause), A16 (reflow
+not attempted) and A17 (no second route to a page) remain the design's recorded failures; the browser
+walkthrough harness and screenshots are local run artefacts in `_build/`, not committed; no automated
+client tests were added to `tests/` (that directory is the verifier's).

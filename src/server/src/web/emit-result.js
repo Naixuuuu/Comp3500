@@ -89,6 +89,40 @@ export function createNotFoundHandler() {
 }
 
 /**
+ * The browser client's static-file delivery — the edge's "static files for a later browser client"
+ * (`docs/04-architecture.md` §2.6), not an operation and not a second emitter.
+ *
+ * It writes through this module because the delivered rule is that *only this module writes a
+ * response*: static delivery is transport, and keeping it here means the single-emission property
+ * still holds with the client present. The lookup itself is in `client-assets.js`; this handler only
+ * decides that a GET/HEAD request with no operation result is a static asset and emits it.
+ *
+ * It is registered as terminal middleware, not as an Express route, so the documented route table —
+ * the fourteen operations — remains exactly the operation list of `docs/08-api.md` §3.
+ */
+export function createClientAssetHandler({ assets }) {
+  return function serveClientAsset(request, response, next) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      next();
+      return;
+    }
+    const asset = assets.lookup(request.url);
+    if (asset === undefined) {
+      next();
+      return;
+    }
+    response.setHeader('Content-Type', asset.contentType);
+    response.setHeader('Cache-Control', asset.cacheControl);
+    response.status(asset.status);
+    if (request.method === 'HEAD') {
+      response.end();
+      return;
+    }
+    response.end(asset.body);
+  };
+}
+
+/**
  * The Express error-handling middleware. It is reached only by a transport-level input error thrown by
  * the edge's own validation, by the JSON body parser, or by an unexpected fault. It is never the path
  * by which a specified refusal is produced.

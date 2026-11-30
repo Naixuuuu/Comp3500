@@ -38,6 +38,14 @@ and the installed dependencies) and the source tree is inside it. The part bound
 their permitted edges are unchanged; `TST-38` Check A's part map recognises exactly this layout, and
 the checked root is `src/server/src`.
 
+**The browser client is not one of the eight parts.** It is the separate artefact the UX design and
+`docs/04` §2.6 describe, delivered in `src/client/` (plain HTML, CSS and JavaScript, no framework and no
+build step). It is deliberately outside the checked server root, so `TST-38` Check A still classifies
+only the eight server parts. The edge serves it as **transport-level static file delivery**, not as an
+operation: the lookup lives in `web/client-assets.js`, the bytes are written by the one terminal
+emitter, and it is registered as terminal middleware rather than as an Express route. §13 states the
+arrangement and what it cost the checks.
+
 **`package.json` (at `src/server/`)**: `"type": "module"`, `engines.node >= 24`, one declared runtime
 dependency (`express`, pinned exactly to `5.3.0`), and three scripts: `start` (`node src/main.js`),
 `provision-administrator` (`node src/composition/provision-administrator.js`), `test`
@@ -77,7 +85,7 @@ checked by `TST-38` Check A.
 | `web/request-context.js` | edge | — |
 | `web/bind-operation.js` | edge | `request-shapes.js` |
 | `web/emit-result.js` | edge | `request-context.js`, `request-shapes.js` |
-| `web/create-app.js` | edge | `express`; same-part (`catalogue.js`, `bind-operation.js`, `emit-result.js`, `request-context.js`) |
+| `web/create-app.js` | edge | `express`; same-part (`catalogue.js`, `bind-operation.js`, `emit-result.js`, `request-context.js`, `client-assets.js`) |
 | `ports/ports.js` | ports-adapters | — |
 | `adapters/clock.js` | ports-adapters | `ports.js` |
 | `adapters/random.js` | ports-adapters | `ports.js` |
@@ -87,7 +95,8 @@ checked by `TST-38` Check A.
 | `composition/create-system.js` | composition | every other part |
 | `composition/provision.js` | composition | persistence, `adapters/credential-verifier.js` |
 | `composition/provision-administrator.js` | composition | same-part (`config.js`, `provision.js`) |
-| `main.js` | composition | `composition/create-system.js` |
+| `composition/version.js` | composition | Node built-ins only (reads `package.json`) |
+| `main.js` | composition | `composition/create-system.js`, `composition/version.js` |
 
 ---
 
@@ -391,10 +400,21 @@ access, no transaction, no second routing mechanism. It is the only part that im
 |---|---|
 | Purpose | The Express application factory: one application, transport middleware, the binder's routes, the terminal handlers. |
 | Design rationale | Owning Express in one factory is B-2: the composition root never imports Express, no layer below knows HTTP, and there is no second HTTP surface. Taking operations/views/verify as arguments keeps the edge importing no service, view or adapter module. |
-| Implementation | Creates the application, disables `x-powered-by`, installs the JSON body parser and request-context middleware, registers one route per catalogue descriptor through the binder, then the emitter, not-found and error handlers. Returns `{app, manifest, catalogue}`: the manifest serves the structural check and the catalogue serves the platform check; the live Express 5 router is enumerable as `app.router.stack`. |
-| Interface | `createApp({operations, views, verifyRefusal}) → {app, manifest, catalogue}`. `operations` is a record keyed by the catalogue's `invoke.part` (`identity`, `forms`, `balloting`, `counts`, `accounts`); each part object has the catalogue's `invoke.action` functions. `views` is `{render(result)}`; `verifyRefusal` is the verify-only half of the composition root's `createRefusalCapability()` pair. `manifest` is the binder's list of `{operation, method, path}`; `catalogue` is `OPERATION_CATALOGUE`. The live Express 5 router is enumerable as `app.router.stack` (route layers carry `route.path` and `route.methods`). |
+| Implementation | Creates the application, disables `x-powered-by`, installs the JSON body parser and request-context middleware, registers one route per catalogue descriptor through the binder, then the emitter, the client static-file middleware, the not-found handler and the error-handling middleware. Returns `{app, manifest, catalogue, client}`: the manifest serves the structural check, the catalogue serves the platform check, and `client.version` is the build version substituted into the served document. The live Express 5 router is enumerable as `app.router.stack`. |
+| Interface | `createApp({operations, views, verifyRefusal, clientAssets?}) → {app, manifest, catalogue, client}`. `operations` is a record keyed by the catalogue's `invoke.part` (`identity`, `forms`, `balloting`, `counts`, `accounts`); each part object has the catalogue's `invoke.action` functions. `views` is `{render(result)}`; `verifyRefusal` is the verify-only half of the composition root's `createRefusalCapability()` pair. `clientAssets` defaults to the delivered `src/client/` tree (see `client-assets.js`). `manifest` is the binder's list of `{operation, method, path}`; `catalogue` is `OPERATION_CATALOGUE`. The live Express 5 router is enumerable as `app.router.stack` (route layers carry `route.path` and `route.methods`). |
 | Depends on / must never do | `express` and same-part modules. Must never decide a rule, import a lower part, or register a route outside the binder. |
-| Tests | `tests/unit/http-boundary.test.js` (manifest, Express route enumeration, fabricated-refusal fault), `tests/unit/http-interface.test.js` (all operations answered over HTTP). |
+| Tests | `tests/unit/http-boundary.test.js` (manifest, Express route enumeration, fabricated-refusal fault), `tests/unit/http-interface.test.js` (all operations answered over HTTP), and the browser walkthrough recorded in the implementation log (client served, route table unchanged). |
+
+### `client-assets.js`
+
+| | |
+|---|---|
+| Purpose | Resolve a GET/HEAD request that no operation answered to the browser client's static files in `src/client/`, reading them and substituting the build version into the served document. |
+| Design rationale | `docs/04` §2.6 and `docs/07` §4 give the edge "static files for a later browser client"; this is that delivery. It is a separate module because it is transport work with no rule in it, and it deliberately does no writing: the single terminal emitter writes the bytes, so the single-emission rule (ADR-006) survives the client's arrival. The client lives outside `src/server/src`, so Check A still classifies only the eight parts. |
+| Implementation | Maps `/` to `index.html` and other paths to `.html`/`.css`/`.js` files under the resolved client root; rejects traversal, unknown extensions and missing files by returning nothing (the edge then answers its transport 404); substitutes the version placeholder in the document with the version the composition root read from the package manifest. A missing client directory is not a start-up error — the recorded negative runs copy the server tree without the client and must still start. |
+| Interface | `createClientAssets({clientRoot?, version?}) → {version, lookup(requestUrl) → undefined | {status, contentType, cacheControl, body}}`. |
+| Depends on / must never do | Node built-ins only. Must never write a response, add a route, decide a rule, or import Express. |
+| Tests | The browser walkthrough recorded in the implementation log (document, CSS, JS, MIME types, version substitution, 404 for an unknown asset); `check-a-boundary.mjs` (classification and import edges); `tst-37` (the route table stays exactly the fourteen operations). |
 
 ---
 
@@ -509,10 +529,21 @@ access, no transaction, no second routing mechanism. It is the only part that im
 |---|---|
 | Purpose | The documented start command: build the system from the environment, serve it, handle termination. |
 | Design rationale | The process lifecycle is composition-root work; it adds nothing to the rules. It prints the release operating condition (FR-22 under a monotonic clock, T-17) so a release operator cannot start the system without seeing the limitation. |
-| Implementation | `createSystem()`, `start()`, logs address/store/delivery; under the release composition prints the monotonic-clock condition; `SIGINT`/`SIGTERM` stop the system and exit. |
+| Implementation | `createSystem()`, `start()`, logs the build version, the browser client address, the API address, the store and the delivery mode; under the release composition prints the monotonic-clock condition; `SIGINT`/`SIGTERM` stop the system and exit. |
 | Interface | process entry; no exports. |
-| Depends on / must never do | `composition/create-system.js`. Must never import Express or any lower part. |
+| Depends on / must never do | `composition/create-system.js`, `composition/version.js`. Must never import Express or any lower part. |
 | Tests | The documented command was run and answered requests in the implementation-log check; `TST-37` (verifier) is the platform check for it. |
+
+### `version.js`
+
+| | |
+|---|---|
+| Purpose | Read the delivered build's version from `src/server/package.json` — one source for the start-up line and the browser footer. |
+| Design rationale | `VERSIONS.md` requires the running system to answer "which build am I looking at" and the package manifest's `version` to equal the tag. One reader means the printed version and the client footer cannot disagree. |
+| Implementation | Synchronous read of `../../package.json` relative to the module; returns `unknown` rather than throwing if the manifest is unreadable, so a broken manifest cannot stop the system from starting. |
+| Interface | `readServerVersion() → string`. |
+| Depends on / must never do | Node built-ins only. Must never hold a second copy of the version number. |
+| Tests | The browser walkthrough (footer shows `0.5.0-alpha.1`, matching the start-up line); `TST-37` (start command runs). |
 
 ---
 
@@ -531,6 +562,8 @@ access, no transaction, no second routing mechanism. It is the only part that im
 | Credential verifier construction | scrypt with a random per-provisioning salt and constant-time comparison | ADR-012 says "salted, deliberately slow verifier"; the parameters are the adapter's choice. |
 | The re-issue request's target | The account's exact phone text | The design assigns the re-issue to the administrator but the catalogue has no operation that lists sign-ins or accounts; the phone number is the only account identifier the system stores. Recorded as a design gap with the lead's ruling that `ADR-011`'s enumerated phone-number uses are amended in parallel. |
 | Duplicate option references in one ballot | Treated as naming one option | No requirement defines the duplicate case; this reading refuses nothing a voter could intend. |
+| How the browser client is served | Terminal static-file middleware in the edge, resolved by `web/client-assets.js` and written by the one emitter; client files in `src/client/`, outside the checked server root | The design already gives the edge "static files for a later browser client"; a middleware layer adds no Express route, so the documented operation list stays exactly fourteen, and the emitter stays the only response writer. |
+| Version display | `composition/version.js` reads the package manifest; `main.js` prints it and the served document substitutes it into the footer | `VERSIONS.md`: the running system and a screenshot must name the build. |
 
 **Known limitations carried into the prototype report.** No migration mechanism; the re-issue target
 ambiguity when one account has more than one recorded failure; the FR-22 monotonic-clock condition
@@ -566,7 +599,7 @@ This section supersedes any "not present" wording above it, which was written be
 
 | Check | File | Status | Evidence |
 |---|---|---|---|
-| **`TST-38` Check A** (structural, `B-1a`/`B-2`) | `tests/checks/check-a-boundary.mjs` | **PASS** | 35 files classified into the eight parts, no boundary violation, emitter `web/emit-result.js` |
+| **`TST-38` Check A** (structural, `B-1a`/`B-2`) | `tests/checks/check-a-boundary.mjs` | **PASS** | 37 files classified into the eight parts (edge 7, views 1, identity 3, services 6, domain 4, persistence 5, ports-adapters 5, composition 6), no boundary violation, emitter `web/emit-result.js`. The client is served from `src/client/`, outside the checked root. |
 | **`TST-38` Check B** (behavioural, `B-1b`) | `tests/checks/tst-38-check-b.test.js` | **PASS** | 14 catalogue entries = 14 manifest = 14 live Express routes = 14 documented; 54 driven responses; every emitted refusal verified; **a hand-built refusal is `500 {"error":{"kind":"fault"}}` and never reaches the view or the response** |
 | **`TST-37`** (platform, `C-3`) | `tests/checks/tst-37-platform.test.js` | **PASS** | Node v24.20.0 on the documented start command; Express 5.3.0 declared and resolved; **exact two-way equality** documented ↔ manifest ↔ live `app.router.stack`; one Express importer, no second server, no path matching outside the edge |
 
@@ -581,3 +614,87 @@ again. The failing outputs are quoted in `docs/09-verification.md`. Reproduce wi
 **`createApp({ operations, views, verifyRefusal })`**, and Check B assembles it from the delivered part factories. The
 behaviour is not weaker — the fabrication probe proves the delivered emitter rejects an unminted refusal — but the
 sentence in `§4.4` names an injection that is not there, and a reader should not have to discover that.
+
+---
+
+## 13. The browser client (not one of the eight parts)
+
+The client is the separate artefact `docs/04` §2.6 and `docs/10-ux-design.md` describe. It is **not** a
+ninth part: it is delivered in `src/client/` and served by the edge, and the checked server tree keeps
+exactly the eight parts.
+
+**Files.** `index.html` (the shared shell: skip link, header, main, footer with the honesty summary and
+the build version, the polite announcement region), `styles.css` (the design's exact colour and type
+values; relative sizes; 44px controls; a 3px focus ring), `app.js` (hash router, the ten screen states,
+the tab's sign-in memory, the countdown, focus and announcement handling), `api.js` (one function per
+documented operation, and `classify()` for success/refusal/input-error/fault/network), `messages.js`
+(the only source of interface wording — the §7.7 message table and the screen-local wording of §4).
+
+**The ten screens and the operations they call.**
+
+| Screen | Operations called |
+|---|---|
+| S1 Voting forms | 5 |
+| S2 Voting form | 6; 13 (cast); 7 (live count); 8 (final count) |
+| S3 Voter sign-in | 2; 3 |
+| S4 Administrator sign-in | 1 |
+| S5 Create a voting form | 9 |
+| S6 Manage a voting form | 6; 10; 11 |
+| S7 Delete a voting form | 6; 12 |
+| S8 Create a voter account | 14 |
+| S9 Re-issue a sign-in code | 4 |
+| S10 Problem page | none — it reports the failure of the operation a screen called |
+
+No operation is invented and no server route is added for the client. The client's sign-in memory is
+the tab's JavaScript memory only (`docs/10` §3.4): a reload starts with no memory, and every refusal
+corrects the memory rather than being stored as a state.
+
+**How it is served, and what that cost the checks.** The client is delivered as static files outside
+the checked server root; the edge looks them up in `web/client-assets.js` and the one terminal emitter
+writes them, registered as **terminal middleware, not as a route**. Consequences, checked rather than
+assumed:
+
+- **`TST-37` still passes unchanged.** Its route equality is over Express route layers; a middleware
+  layer is not a route, so the live stack still carries exactly the fourteen documented operations. A
+  request to `/api/...` is never intercepted by the asset middleware, and an unknown `/api` path still
+  reaches the edge's transport 404.
+- **`TST-38` Check A still passes unchanged.** The client is outside `src/server/src`, so the checked
+  root still classifies only the eight parts; the asset module is an edge module and writes nothing,
+  so `web/emit-result.js` remains the single response-writing module.
+- **`TST-38` Check B still passes unchanged.** It assembles its composition through
+  `createApp`; the asset middleware exists in that application but answers no operation and calls no
+  view, so the recording counts are unaffected. A fabricated refusal still becomes a fault.
+- **No check was weakened and no document needed amending for the serving mechanism.** `docs/04` §2.6
+  and `docs/07` §4 already give the edge static files for a later browser client. The recorded negative
+  runs did not need regenerating because no check changed; the three checks are unchanged and pass.
+  The only server-side additions are two modules (`web/client-assets.js`, `composition/version.js`) and
+  the wiring in `create-app.js`, `create-system.js` and `main.js`.
+
+**Honesty statements: where they appear.** The phone-not-verified sentence and the simulated-code
+sentence are beside the phone step and the code field on S3; the no-sign-out sentence is on S3 and S4;
+the countdown-is-a-display note is next to the countdown and the one-ballot note before the cast
+control on S2; the no-receipt statement is the cast confirmation on S2; the footer carries the summary;
+the masked phone is the only phone representation on any screen.
+
+**Verification evidence.** A real-browser walkthrough (Microsoft Edge/Chromium, driven over the DevTools
+protocol by a temporary harness in `_build/`, not committed) exercised all ten screens in both roles and
+the reachable refusals, and measured the accessibility properties the browser exposes. Its report is at
+`_build/client-evidence/report.json` and its screenshots are beside it (`s1-…` through `s10-…`,
+`a11y-…`). The implementation log records the run. Results: all 31 walkthrough checks passed, including
+`wrong_credentials`, `account_not_found`, `wrong_sign_in_code`, `already_voted`, `not_administrator`,
+`form_has_ballots` and `phone_taken` with the design's exact words; keyboard-only sign-in; the skip
+link; visible ≥3px focus rings; 200% text and text-spacing overrides without clipping; no images or
+media; English page language; one `h1` per screen; labelled inputs; `role="alert"` refusals that take
+focus and a polite announcement region; computed body/link/error contrast 16.91:1 / 6.57:1 / 6.32:1.
+
+**What the client round does not fix (recorded, not worked around).** A16 (reflow) and A17 (multiple
+ways to a page) are the design's own un-attempted checks and remain failures; the countdown has no
+pause (A12, the essential-content exception is claimed, as the design records); screen-reader
+announcement *behaviour* is not measured — the roles and live regions are, which is what the browser
+exposes without a screen reader. `code_delivery_failed`, `options_frozen`, `form_closed` on a stale
+manage page, and the four defensive cast refusals are not reachable in a correct browser session in
+the simulated composition; their wording is implemented and the HTTP acceptance suite covers the
+server side. The one deviation from the literal design: while a sign-in is remembered, the header
+carries a link to the other sign-in (so the design's own replacement warning is reachable and a
+person who holds both can switch without reloading); reported to the design owner.
+

@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Document | A6 — the interface reference: how to run the system, and the request and response of every delivered operation |
-| Version | 1.0 — delivered with prototype `v0.1.0` |
-| Status | **Delivered.** This document is the delivered interface: `TST-37` reads the operation list below and matches it against the Express route table. |
+| Version | 1.1 — delivered with prototype `v0.5.0-alpha.1` (the client round; §1.4 adds the browser client, the operation list is unchanged) |
+| Status | **Delivered.** This document is the delivered interface: `TST-37` reads the operation list below and matches it against the Express route table. The browser client (`src/client/`, served at `/`) calls these operations and none other. |
 | Prepared by | `dv-impl`, implementation (development group) |
 | Prepared for | `dv-verify` (TST-37, the platform check), `ca`, the Customer, and any later browser client |
 | Input | `docs/07-software-specification.md` (the fourteen operations and the interface contract); `docs/04-architecture.md` §3.6 (the ordered refusal lists); `docs/05-data-model.md`; `ADR-001` … `ADR-012` |
@@ -30,8 +30,18 @@ npm start                   # the documented start command: node src/main.js
 npm test                    # runs the repository's automated test tree
 ```
 
-`npm start` prints `election server listening on http://<host>:<port>`, the store path and the bound
-delivery mode. The default address is `http://127.0.0.1:3000`.
+`npm start` prints the build version and the addresses, for example:
+
+```
+election server v0.5.0-alpha.1 listening on http://127.0.0.1:3000
+browser client: http://127.0.0.1:3000/
+api: http://127.0.0.1:3000/api/voting-forms
+store: data/election.sqlite
+delivery: simulated; views: simulated
+```
+
+The default address is `http://127.0.0.1:3000`; a person opens that address for the browser client
+(§1.4) and the fourteen operations are under `/api/`.
 
 ### 1.2 Environment
 
@@ -61,8 +71,32 @@ fields `To`, `From` and `Body`.
   screen and recorded (`FR-23`); in the release composition it is not shown and never stored. The
   response of operation 2 below therefore has two shapes; the field exists only in the simulated
   composition (`ADR-007`).
-- No browser client is delivered with this prototype: the interface is JSON, and the views part is the
-  response boundary a client reads.
+- No browser client was delivered with the server round; the client round adds one (§1.4). It calls
+  the operations in this document and adds none.
+
+### 1.4 The browser client
+
+The browser client is the separate artefact of `docs/10-ux-design.md`: plain HTML, CSS and JavaScript
+in `src/client/`, with no framework and no build step. A person opens `http://<host>:<port>/`; the
+edge serves the client's static files from the same Express application and origin, and the client
+calls the fourteen operations below at `/api/…` with the session cookie of §2.2.
+
+- **The operation list is unchanged.** Serving the client adds **no route and no operation**: the
+  static files are transport-level delivery by the edge (the middleware `web/client-assets.js` plus
+  the terminal emitter), so the live Express route table is still exactly the fourteen operations in
+  §3. A request under `/api/` is never served as a static file; an unknown `/api` path stays the
+  transport `404 not_found` of §2.5.
+- **The client calls only these operations.** It has no side channel, no state operation and no
+  server-rendered page: there is no operation to read the requester's sign-in state, so the client
+  remembers what a sign-in response told it, in the tab, and corrects that memory on a refusal.
+- **Routing is the client's.** The ten screens are hash routes on the one page (`#/`,
+  `#/form/<form_ref>`, `#/voter-sign-in`, …); an unknown hash renders the client's page-not-found
+  screen. The server sees only `/` and the static asset paths.
+- **The footer shows the build version** (the same `v0.5.0-alpha.1` the server prints at start-up),
+  so a screenshot names the build it came from.
+- **The interface's wording is the UX design's.** These operations carry refusal codes, not sentences;
+  the client maps each code to the exact message of `docs/10-ux-design.md` §7.7 and shows the honesty
+  statements where that document puts them.
 
 ---
 
@@ -644,13 +678,14 @@ returned by any operation.
 
 ## 5. What this interface deliberately does not have
 
-- No operation to read the requester's sign-in state: a later browser client remembers what it was
+- **No operation to read the requester's sign-in state**: the browser client remembers what it was
   told; the design's operation catalogue is exactly the fourteen above.
 - No operation exposing the clock, the delivery mode, the delivery adapter, the store, the transaction
   boundary or the refusal capability: those are composition bindings and process operations, never
   routes (`ADR-009`). There is no sign-out, no lockout and no rate limiting (ADR-010).
-- No server-rendered pages and no static client are delivered with this prototype; the views part is
-  the only response representation.
+- **No server-rendered pages**: the browser client of §1.4 is a static single-page client, and the
+  views part remains the only server-side response representation. The client's page structure and
+  screen wording are the UX design's, not the server views'.
 - No migration mechanism is delivered for the store: the schema is created at first open, and a store
   created by a different schema is not detected at open (`docs/05-data-model.md` §5.4 governs any
   later migration).

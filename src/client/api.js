@@ -1,0 +1,122 @@
+/**
+ * The API client: one function per documented operation, and nothing else.
+ *
+ * The fourteen functions below are the whole command set of the browser client (`docs/08-api.md` §3).
+ * The client invents no operation, adds no endpoint and reads no field the interface reference does not
+ * document. A response is returned as data; classifying it as success, refusal, transport input error,
+ * fault or network failure is the caller's job, because only the caller knows which screen region the
+ * answer belongs to.
+ */
+
+async function request(method, path, body) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  try {
+    const response = await fetch(path, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: 'same-origin',
+    });
+    const text = await response.text();
+    let data;
+    try {
+      data = text.length === 0 ? undefined : JSON.parse(text);
+    } catch {
+      data = undefined;
+    }
+    return { status: response.status, ok: response.ok, data };
+  } catch {
+    return { networkError: true };
+  }
+}
+
+function formPath(formRef, suffix = '') {
+  return `/api/voting-forms/${encodeURIComponent(formRef)}${suffix}`;
+}
+
+export const operations = Object.freeze({
+  // 1 — administrator sign-in
+  signInAdministrator(secret) {
+    return request('POST', '/api/administrator/sign-in', { secret });
+  },
+  // 2 — voter sign-in start
+  startVoterSignIn(phoneNumber) {
+    return request('POST', '/api/voter/sign-in/start', { phone_number: phoneNumber });
+  },
+  // 3 — voter sign-in complete
+  completeVoterSignIn(code) {
+    return request('POST', '/api/voter/sign-in/complete', { code });
+  },
+  // 4 — re-issue a sign-in code
+  reissueSignInCode(phoneNumber) {
+    return request('POST', '/api/administrator/sign-in-codes/reissue', { phone_number: phoneNumber });
+  },
+  // 5 — list voting forms
+  listVotingForms() {
+    return request('GET', '/api/voting-forms');
+  },
+  // 6 — view a voting form
+  viewVotingForm(formRef) {
+    return request('GET', formPath(formRef));
+  },
+  // 7 — live count
+  viewLiveCount(formRef) {
+    return request('GET', formPath(formRef, '/live-count'));
+  },
+  // 8 — final count
+  viewFinalCount(formRef) {
+    return request('GET', formPath(formRef, '/final-count'));
+  },
+  // 9 — create a voting form
+  createVotingForm({ name, opensAt, closesAt, options }) {
+    return request('POST', '/api/voting-forms', {
+      name,
+      opens_at: opensAt,
+      closes_at: closesAt,
+      options,
+    });
+  },
+  // 10 — change a voting form's options
+  changeVotingFormOptions(formRef, options) {
+    return request('PUT', formPath(formRef, '/options'), { options });
+  },
+  // 11 — change a voting form's closing time
+  changeVotingFormClosingTime(formRef, closesAt) {
+    return request('PUT', formPath(formRef, '/closing-time'), { closes_at: closesAt });
+  },
+  // 12 — delete a voting form
+  deleteVotingForm(formRef) {
+    return request('DELETE', formPath(formRef));
+  },
+  // 13 — cast a ballot
+  castBallot(formRef, optionRefs) {
+    return request('POST', formPath(formRef, '/ballots'), { option_refs: optionRefs });
+  },
+  // 14 — create a voter account
+  createVoterAccount({ name, phoneNumber }) {
+    return request('POST', '/api/accounts', { name, phone_number: phoneNumber });
+  },
+});
+
+/**
+ * Classify a request result into the interface's cases:
+ * success, refusal (with its code), input error (with its detail), fault, network failure, or the
+ * unmatched-route transport not-found. The list is the API's, not the interface's invention.
+ */
+export function classify(result) {
+  if (result.networkError === true) return { kind: 'network' };
+  const data = result.data;
+  if (data !== null && typeof data === 'object') {
+    if (typeof data.refusal === 'string') return { kind: 'refusal', code: data.refusal };
+    if (data.error !== null && typeof data.error === 'object') {
+      if (data.error.kind === 'input_error') {
+        return { kind: 'input_error', detail: data.error.detail };
+      }
+      if (data.error.kind === 'not_found') return { kind: 'transport_not_found' };
+    }
+  }
+  if (result.status === 500) return { kind: 'fault' };
+  if (result.ok === true) return { kind: 'success', data };
+  return { kind: 'fault' };
+}

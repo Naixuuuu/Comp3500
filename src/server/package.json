@@ -1,6 +1,6 @@
-﻿{
+{
   "name": "election-server",
-  "version": "0.1.0-alpha.1",
+  "version": "0.5.0-alpha.1",
   "private": true,
   "description": "Server for the COMP 3500SEF voting system: Node.js with Express (CR-14).",
   "type": "module",
