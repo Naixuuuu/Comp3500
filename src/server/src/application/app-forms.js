@@ -20,7 +20,6 @@
  *   rule is the second line; it is mapped to the same refusal.
  */
 
-import { maskPhoneNumber } from '../domain/masked-phone.js';
 import { phaseOf, PHASE, remainingMilliseconds } from '../domain/phase.js';
 import {
   administratorOnlyDecision,

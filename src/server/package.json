@@ -1,0 +1,16 @@
+{
+  "name": "election-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The server for the COMP 3500SEF voting system: Node 24, ES modules, node:sqlite, zero runtime dependencies.",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "provision-admin": "node src/provision-admin.js",
+    "check-bindings": "node src/main.js --check-bindings",
+    "test": "node --test ../../tests"
+  }
+}
