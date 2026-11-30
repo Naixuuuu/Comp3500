@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
 """Generate the Sommerville model set for the voting system (8 figures).
 
+Layout rules this file follows, learned from a first pass that clipped text:
+  * every box is sized from its content, never guessed;
+  * every figure carries a title drawn inside the canvas;
+  * a label is offset from the line it labels, never on top of it;
+  * a branch that leaves a decision always ends in a terminal;
+  * a relationship that does not exist is shown as an absence, never as an arrow.
+
 fig1 context · fig2 use case · fig3 sequence cast · fig4 sequence sign-in · fig5 class
 fig6 state machine · fig7 activity · fig8 architecture
-
-The use case figure follows docs/03-use-cases.md §6. The others are derived from
-docs/03-use-cases.md, docs/04-architecture.md and docs/05-data-model.md.
 """
 import os
 import subprocess
@@ -23,15 +27,20 @@ if not os.path.exists(EDGE):
 
 NAVY, BLUE, GOLD, GREEN, RED, PURPLE, GREY = (
     "#12386b", "#3a6ea8", "#a9791a", "#1f6b3a", "#a03030", "#6b3f8f", "#5c6879")
-LINE = "#8fa0b8"
+LINE, INK = "#8fa0b8", "#1b2430"
 F = 'font-family="Segoe UI, Arial, sans-serif"'
+
+
+def tw(s, size):
+    """Rough text width: good enough to size boxes without clipping."""
+    return len(s) * size * 0.53
 
 
 def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def t(x, y, s, size=11, anchor="middle", w="400", c="#1b2430", extra=""):
+def t(x, y, s, size=11, anchor="middle", w="400", c=INK, extra=""):
     return (f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" '
             f'font-weight="{w}" fill="{c}" {F} {extra}>{esc(s)}</text>')
 
@@ -55,8 +64,8 @@ def line(pts, color=LINE, sw=1.4, dash="", head=None):
     return f'<polyline points="{p}" fill="none" stroke="{color}" stroke-width="{sw}"{d}{m} stroke-linejoin="round"/>'
 
 
-def wrap(name, width=18, maxlines=4):
-    words, lines, cur = name.split(), [], ""
+def wrap(s, width=18, maxlines=4):
+    words, lines, cur = s.split(), [], ""
     for w in words:
         if len(cur) + len(w) + 1 <= width:
             cur = (cur + " " + w).strip()
@@ -67,17 +76,23 @@ def wrap(name, width=18, maxlines=4):
     return lines[:maxlines]
 
 
-def svg_open(w, h, title):
-    return [f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg">',
-            '<defs>'
-            f'<marker id="arw" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">'
-            f'<path d="M0,0 L9,4.5 L0,9 z" fill="{LINE}"/></marker>'
-            f'<marker id="arwO" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">'
-            f'<path d="M1,1 L9,5 L1,9" fill="none" stroke="{LINE}" stroke-width="1.4"/></marker>'
-            f'<marker id="arwP" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">'
-            f'<path d="M0,0 L9,4.5 L0,9 z" fill="{PURPLE}"/></marker>'
-            '</defs>']
-    return s if False else s + [t(20, 26, title, 12, "start", "700", NAVY)]
+def head(w, h, title, sub=""):
+    """Canvas + title + rule. Every figure gets one, so no figure can lose its title."""
+    out = [f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg">',
+           '<defs>'
+           f'<marker id="arw" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">'
+           f'<path d="M0,0 L9,4.5 L0,9 z" fill="{LINE}"/></marker>'
+           f'<marker id="arwO" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">'
+           f'<path d="M1,1 L9,5 L1,9" fill="none" stroke="{PURPLE}" stroke-width="1.5"/></marker>'
+           f'<marker id="arwR" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">'
+           f'<path d="M0,0 L9,4.5 L0,9 z" fill="{RED}"/></marker>'
+           '</defs>',
+           f'<rect x="0" y="0" width="{w}" height="{h}" fill="#ffffff"/>',
+           t(30, 34, title, 14, "start", "700", NAVY)]
+    if sub:
+        out.append(t(30, 53, sub, 9.5, "start", "400", GREY))
+    out.append(f'<line x1="30" y1="64" x2="{w-30}" y2="64" stroke="#dbe3ee" stroke-width="1"/>')
+    return out
 
 
 def stick(x, y, label, sub=""):
@@ -88,144 +103,139 @@ def stick(x, y, label, sub=""):
          f'<line x1="{x}" y1="{y+34}" x2="{x+13}" y2="{y+54}" stroke="{NAVY}" stroke-width="1.8"/>',
          t(x, y + 70, label, 11, "middle", "700", NAVY)]
     if sub:
-        s.append(t(x, y + 84, sub, 9, "middle", "400", GREY))
+        s.append(t(x, y + 85, sub, 8.8, "middle", "400", GREY))
     return "".join(s)
 
 
 # ============================================================ 1 context
 def fig_context():
-    W, H = 900, 600
-    s = svg_open(W, H, "Figure 1 — Context model")
-    s.append(box(300, 130, 300, 240, fill="#f4f7fc", stroke=NAVY, sw=2.2, rx=10))
-    s.append(t(450, 162, "Voting system", 15, "middle", "700", NAVY))
-    s.append(t(450, 182, "Node.js + Express edge · one SQLite file", 9, "middle", "400", GREY))
+    W, H = 900, 610
+    s = head(W, H, "Figure 1 — Context model",
+             "the system, the people who use it, and the one external service it reaches at release only")
+    s.append(box(300, 130, 300, 230, fill="#f4f7fc", stroke=NAVY, sw=2.2, rx=10))
+    s.append(t(450, 168, "Voting system", 15, "middle", "700", NAVY))
+    s.append(t(450, 189, "Node.js + Express edge · one SQLite file", 9, "middle", "400", GREY))
     for i, ln in enumerate(["voting forms and options", "accounts and voting rights",
                             "recorded ballots", "sign-in records and audit events"]):
-        s.append(t(450, 218 + i * 20, ln, 10))
-    s.append(t(450, 322, "one command serves the API", 9, "middle", "400", GREY))
-    s.append(t(450, 338, "and the browser client", 9, "middle", "400", GREY))
+        s.append(t(450, 226 + i * 21, ln, 10))
+    s.append(t(450, 328, "one command serves the API and the client", 8.8, "middle", "400", GREY))
 
     s.append(stick(110, 190, "Administrator", "manages forms and accounts"))
     s.append(stick(790, 190, "Voter", "signs in, casts one ballot"))
-    s.append(box(330, 470, 240, 56, fill="#fffdf5", stroke=GOLD, sw=1.8, dash="6,4"))
-    s.append(t(450, 494, "Text-message service", 11, "middle", "700", "#7a5a00"))
-    s.append(t(450, 512, "release composition only", 9, "middle", "400", GREY))
+    s.append(box(330, 470, 240, 54, fill="#fffdf5", stroke=GOLD, sw=1.8, dash="6,4"))
+    s.append(t(450, 493, "Text-message service", 11, "middle", "700", "#7a5a00"))
+    s.append(t(450, 510, "release composition only", 8.8, "middle", "400", GREY))
 
-    s.append(line([(150, 240), (296, 240)], LINE, 1.6, "", "arw"))
-    s.append(t(223, 232, "administrator operations", 8.5, "middle", "400", GREY))
-    s.append(line([(750, 240), (604, 240)], LINE, 1.6, "", "arw"))
-    s.append(t(677, 232, "voter operations", 8.5, "middle", "400", GREY))
-    s.append(line([(450, 370), (450, 468)], GOLD, 1.6, "6,4", "arw"))
-    s.append(t(462, 430, "one delivery request per code", 8.5, "start", "400", "#7a5a00"))
-    s.append(t(20, 570, "Two people outside the system, and — at release only — one provider. "
-                        "The store is inside: one file written by the one process.", 9, "start", "400", GREY))
+    s.append(line([(152, 240), (296, 240)], LINE, 1.6, "", "arw"))
+    s.append(t(224, 231, "administrator operations", 8.5, "middle", "400", GREY))
+    s.append(line([(748, 240), (604, 240)], LINE, 1.6, "", "arw"))
+    s.append(t(676, 231, "voter operations", 8.5, "middle", "400", GREY))
+    s.append(line([(450, 360), (450, 468)], GOLD, 1.6, "6,4", "arw"))
+    s.append(t(462, 420, "one delivery request per code", 8.5, "start", "400", "#7a5a00"))
+
+    s.append(t(30, H - 30, "Two people outside the system, and — at release only — one provider. "
+                           "The store is inside: one file, written by the one process.", 9, "start", "400", GREY))
     s.append('</svg>')
     return "".join(s)
 
 
 # ============================================================ 2 use case
 def fig_usecase():
-    W, H = 1180, 780
-    s = svg_open(W, H, "Figure 2 — Use case model")
-    bx, by = int(0.24 * W), int(0.10 * H)
-    bw, bh = int(0.56 * W), int(0.80 * H)
+    W, H = 1320, 940
+    s = head(W, H, "Figure 2 — Use case model",
+             "thirteen use cases, two actors, four include/extend relationships — the brief of docs/03-use-cases.md §6")
+    bx, by, bw, bh = 250, 132, 740, 628
     s.append(box(bx, by, bw, bh, fill="#fbfcfe", stroke=NAVY, sw=2, rx=14))
-    s.append(t(bx + bw / 2, by + 26, "Voting system", 13, "middle", "700", NAVY))
+    s.append(t(bx + 4, by - 12, "Voting system", 12.5, "start", "700", NAVY))
 
+    cols = [360, 535, 710, 885]
+    rows = [212, 356, 500, 644]
     nodes = [
-        ("UC-1", "Administrator signs in as administrator", 30, 18),
-        ("UC-2", "Administrator creates a voting form", 42, 18),
-        ("UC-4", "Administrator changes a voting form", 54, 18),
-        ("UC-5", "Administrator changes the countdown", 66, 18),
-        ("UC-3", "Administrator views voting forms", 30, 38),
-        ("UC-11", "View the live count", 42, 38),
-        ("UC-6", "Administrator deletes a voting form", 54, 38),
-        ("UC-7", "Administrator creates a voter account", 66, 38),
-        ("UC-13", "Administrator re-issues a sign-in code after a delivery failure", 30, 60),
-        ("UC-8", "Voter signs in", 58, 60),
-        ("UC-12", "View the final count", 72, 60),
-        ("UC-9", "View a voting form's options, phase and countdown", 58, 80),
-        ("UC-10", "Cast a ballot", 72, 80),
+        ("UC-1", "Administrator signs in as administrator", cols[0], rows[0]),
+        ("UC-2", "Administrator creates a voting form", cols[1], rows[0]),
+        ("UC-4", "Administrator changes a voting form", cols[2], rows[0]),
+        ("UC-5", "Administrator changes the countdown", cols[3], rows[0]),
+        ("UC-3", "Administrator views voting forms", cols[0], rows[1]),
+        ("UC-11", "View the live count", cols[1], rows[1]),
+        ("UC-6", "Administrator deletes a voting form", cols[2], rows[1]),
+        ("UC-7", "Administrator creates a voter account", cols[3], rows[1]),
+        ("UC-13", "Administrator re-issues a sign-in code after a delivery failure", cols[0], rows[2]),
+        ("UC-8", "Voter signs in", cols[1], rows[2]),
+        ("UC-12", "View the final count", cols[2], rows[2]),
+        ("UC-9", "View a voting form's options, phase and countdown", cols[1], rows[3]),
+        ("UC-10", "Cast a ballot", cols[2], rows[3]),
     ]
+    RX, RY = 82, 50
     pos = {}
-    for uid, name, px, py in nodes:
-        cx, cy = px / 100 * W, py / 100 * H
-        long = len(name) > 26
-        rx, ry = (98, 38) if long else (76, 28)
-        pos[uid] = (cx, cy, rx, ry)
-        s.append(ell(cx, cy, rx, ry, fill="#eef3f9", stroke=BLUE, sw=1.5))
-        ls = wrap(name, 17, 4)
-        y0 = cy - (len(ls) - 1) * 5
-        s.append(t(cx, y0 - 5, uid, 8.6, "middle", "700", PURPLE))
+    for uid, name, cx, cy in nodes:
+        pos[uid] = (cx, cy)
+        s.append(ell(cx, cy, RX, RY, fill="#eef3f9", stroke=BLUE, sw=1.5))
+        ls = wrap(name, 20, 4)
+        y0 = cy - (len(ls) - 1) * 6
+        s.append(t(cx, y0 - 7, uid, 8.6, "middle", "700", PURPLE))
         for i, ln in enumerate(ls):
-            s.append(t(cx, y0 + 8 + i * 11, ln, 7.2, "middle", "400", "#1b2430"))
+            s.append(t(cx, y0 + 7 + i * 12, ln, 7.4, "middle", "400", INK))
 
-    ax, ay = int(0.07 * W), int(0.52 * H)
-    vx, vy = int(0.93 * W), int(0.52 * H)
+    ax, ay = 120, 434
+    vx, vy = 1200, 434
     s.append(stick(ax, ay - 20, "Administrator"))
     s.append(stick(vx, vy - 20, "Voter"))
 
-    for uid in ["UC-1", "UC-2", "UC-3", "UC-4", "UC-5", "UC-6", "UC-7", "UC-11", "UC-13"]:
-        cx, cy, rx, ry = pos[uid]
-        s.append(line([(ax + 18, ay), (cx - rx * 0.82, cy - ry * 0.35)], LINE, 1.2))
-
-    # Administrator -> UC-12: routed around the OUTSIDE of the boundary, so it reads as a route
-    c12 = pos["UC-12"]
-    route_y = by - 26
-    gutter = bx + bw + 22
-    s.append(line([(ax + 18, ay - 40), (ax + 18, route_y), (gutter, route_y),
-                   (gutter, c12[1]), (c12[0] + c12[2] + 2, c12[1])], LINE, 1.2))
-    # Voter -> UC-12: straight
-    s.append(line([(vx - 18, vy - 30), (c12[0] + c12[2], c12[1] + 4)], LINE, 1.2))
-
-    for uid in ["UC-8", "UC-9", "UC-10"]:
-        cx, cy, rx, ry = pos[uid]
-        s.append(line([(vx - 18, vy), (cx + rx * 0.82, cy - ry * 0.35)], LINE, 1.2))
+    for uid in ["UC-1", "UC-2", "UC-3", "UC-4", "UC-5", "UC-6", "UC-7", "UC-11", "UC-13", "UC-12"]:
+        cx, cy = pos[uid]
+        s.append(line([(ax + 18, ay), (cx - RX * 0.88, cy - RY * 0.30)], LINE, 1.15))
+    for uid in ["UC-8", "UC-9", "UC-10", "UC-12"]:
+        cx, cy = pos[uid]
+        s.append(line([(vx - 18, vy), (cx + RX * 0.88, cy - RY * 0.30)], LINE, 1.15))
 
     def stereo(a, b, label, dy=-10):
-        ax1, ay1, arx, ary = pos[a]
-        bx1, by1, brx, bry = pos[b]
-        sx = ax1 + arx if bx1 > ax1 else ax1 - arx
-        ex = bx1 - brx if bx1 > ax1 else bx1 + brx
-        s.append(line([(sx, ay1), (ex, by1)], PURPLE, 1.3, "5,4", "arwO"))
-        s.append(t((sx + ex) / 2, ay1 + dy, label, 8, "middle", "700", PURPLE))
+        ax1, ay1 = pos[a]
+        bx1, by1 = pos[b]
+        if abs(ay1 - by1) < 6:
+            sx = ax1 + RX if bx1 > ax1 else ax1 - RX
+            ex = bx1 - RX if bx1 > ax1 else bx1 + RX
+            s.append(line([(sx, ay1), (ex, by1)], PURPLE, 1.3, "5,4", "arwO"))
+            s.append(t((sx + ex) / 2, ay1 - RY - 10, label, 7.8, "middle", "700", PURPLE))
+        else:
+            s.append(line([(ax1, ay1 + RY), (bx1, by1 - RY)], PURPLE, 1.3, "5,4", "arwO"))
+            s.append(t((ax1 + bx1) / 2 + 10, (ay1 + by1) / 2, label, 7.8, "start", "700", PURPLE))
 
-    stereo("UC-10", "UC-9", "«include»", 14)
-    stereo("UC-5", "UC-4", "«extend»")
-    stereo("UC-11", "UC-3", "«extend»", 16)
-    stereo("UC-13", "UC-8", "«extend»", -12)
+    stereo("UC-10", "UC-9", "«include»", -11)
+    stereo("UC-5", "UC-4", "«extend»", -11)
+    stereo("UC-11", "UC-3", "«extend»", -11)
+    stereo("UC-13", "UC-8", "«extend»", -11)
 
-    lx, ly = 930, 560
-    s.append(box(lx, ly, 238, 168, fill="#ffffff", stroke="#c9d6e6", sw=1.2, rx=6))
-    s.append(t(lx + 10, ly + 18, "LEGEND", 9, "start", "700", NAVY))
-    for i, ln in enumerate(["stick figure — actor (two only)", "ellipse — use case",
-                            "rounded box — system boundary",
-                            "solid line, no head — association",
-                            "dashed + open head — «include» / «extend»"]):
-        s.append(t(lx + 10, ly + 36 + i * 15, ln, 8.3, "start", "400", "#33415c"))
-    s.append(t(lx + 10, ly + 128, "13 use cases · 2 actors · 4 relationships", 8.3, "start", "700", PURPLE))
-    s.append(t(lx + 10, ly + 146, "No other actor, use case or symbol.", 8.3, "start", "400", GREY))
-    s.append(t(20, H - 12, "Drawn to docs/03-use-cases.md §6.", 8.5, "start", "400", GREY))
+    ly = 800
+    s.append(box(60, ly, W - 120, 106, fill="#ffffff", stroke="#c9d6e6", sw=1.2, rx=6))
+    s.append(t(76, ly + 24, "LEGEND", 9, "start", "700", NAVY))
+    items = ["stick figure — actor (two only)", "ellipse — use case",
+             "rounded box — system boundary", "solid line, no head — association",
+             "dashed + open head — «include» / «extend»"]
+    for i, ln in enumerate(items):
+        s.append(t(76 + i * 234, ly + 50, ln, 8.2, "start", "400", "#33415c"))
+    s.append(t(76, ly + 80, "13 use cases · 2 actors · 4 relationships · no other actor, use case or symbol.",
+               8.4, "start", "700", PURPLE))
     s.append('</svg>')
     return "".join(s)
 
 
-# ============================================================ 3 sequence: cast a ballot
+# ============================================================ 3 sequence: cast
 def fig_seq_cast():
-    W, H = 1100, 720
-    s = svg_open(W, H, "Figure 3 — Sequence: cast a ballot (UC-10)")
+    W, H = 1120, 730
+    s = head(W, H, "Figure 3 — Sequence: casting a ballot (UC-10)",
+             "the sequence that decides the system: no pre-read, and the constraint is what refuses")
     parts = ["Browser\n(voter)", "HTTP edge\n(Express)", "Application\nservice", "Identity", "Domain", "Persistence\n(SQLite)"]
-    xs = [90 + i * 175 for i in range(len(parts))]
-    for i, (p, x) in enumerate(zip(parts, xs)):
-        ls = p.split("\n")
-        s.append(box(x - 72, 44, 144, 42, fill="#eef3f9", stroke=BLUE, sw=1.5))
-        for j, ln in enumerate(ls):
-            s.append(t(x, 62 + j * 13, ln, 9, "middle", "700", NAVY))
-        s.append(line([(x, 86), (x, H - 60)], "#c9d6e6", 1.2, "4,4"))
+    xs = [100 + i * 180 for i in range(len(parts))]
+    top = 96
+    for p, x in zip(parts, xs):
+        s.append(box(x - 74, top, 148, 42, fill="#eef3f9", stroke=BLUE, sw=1.5))
+        for j, ln in enumerate(p.split("\n")):
+            s.append(t(x, top + 18 + j * 13, ln, 9, "middle", "700", NAVY))
+        s.append(line([(x, top + 42), (x, H - 92)], "#c9d6e6", 1.2, "4,4"))
 
     msgs = [
         (0, 1, "POST /api/forms/{form}/ballots  {option_refs}"),
-        (1, 2, "validate shape · pass sign-in reference"),
+        (1, 2, "validate shape · pass the sign-in reference"),
         (2, 3, "resolveRequester(opaque reference)"),
         (3, 2, "requester state (one snapshot)"),
         (2, 4, "canAcceptVotes(form, clock now)"),
@@ -238,64 +248,66 @@ def fig_seq_cast():
         (2, 1, "typed result: accepted, or a minted refusal"),
         (1, 0, "200 recorded / 409 refusal code"),
     ]
-    y = 120
-    for i, (a, b, label) in enumerate(msgs):
+    y = top + 74
+    for a, b, label in msgs:
         x1, x2 = xs[a], xs[b]
         if a == b:
-            s.append(line([(x1, y), (x1 + 46, y), (x1 + 46, y + 14), (x1, y + 14)], LINE, 1.2, "", "arw"))
-            s.append(t(x1 + 60, y + 4, label, 8.2, "start", "400", "#33415c"))
+            s.append(line([(x1, y), (x1 + 46, y), (x1 + 46, y + 13), (x1, y + 13)], LINE, 1.2, "", "arw"))
+            s.append(t(x1 + 58, y + 4, label, 8.2, "start", "400", "#33415c"))
         else:
             s.append(line([(x1, y), (x2, y)], LINE, 1.3, "", "arw"))
-            s.append(t((x1 + x2) / 2, y - 4, label, 8.2, "middle", "400", "#33415c"))
-        y += 40
+            s.append(t((x1 + x2) / 2, y - 5, label, 8.2, "middle", "400", "#33415c"))
+        y += 39
 
-    s.append(t(20, H - 34, "The deciding step is the insert of the FR-36 record: its uniqueness rejection IS the "
-                           "already_voted path (ADR-003).", 9, "start", "700", RED))
-    s.append(t(20, H - 16, "There is no pre-read. Under serialisation, two open transactions, or contention "
-                           "retries, no read can decide before the constraint is consulted.", 9, "start", "400", GREY))
+    s.append(t(30, H - 46, "The deciding step is the insert of the FR-36 record: its uniqueness rejection IS the "
+                           "already_voted path (ADR-003).", 9.2, "start", "700", RED))
+    s.append(t(30, H - 28, "There is no pre-read. Under serialisation, two open transactions, or contention retries, "
+                           "no read can decide before the constraint is consulted.", 9, "start", "400", GREY))
     s.append('</svg>')
     return "".join(s)
 
 
-# ============================================================ 4 sequence: voter sign-in
+# ============================================================ 4 sequence: sign-in
 def fig_seq_signin():
-    W, H = 1100, 640
-    s = svg_open(W, H, "Figure 4 — Sequence: voter sign-in (UC-8)")
+    W, H = 1120, 700
+    s = head(W, H, "Figure 4 — Sequence: voter sign-in (UC-8)",
+             "where the honesty limit is visible in the mechanics rather than only in the prose")
     parts = ["Browser\n(voter)", "HTTP edge\n(Express)", "Identity", "Application\nservice", "Delivery\nadapter"]
-    xs = [110 + i * 210 for i in range(len(parts))]
+    xs = [110 + i * 215 for i in range(len(parts))]
+    top = 96
     for p, x in zip(parts, xs):
-        s.append(box(x - 84, 44, 168, 42, fill="#eef3f9", stroke=BLUE, sw=1.5))
+        s.append(box(x - 86, top, 172, 42, fill="#eef3f9", stroke=BLUE, sw=1.5))
         for j, ln in enumerate(p.split("\n")):
-            s.append(t(x, 62 + j * 13, ln, 9, "middle", "700", NAVY))
-        s.append(line([(x, 86), (x, H - 70)], "#c9d6e6", 1.2, "4,4"))
+            s.append(t(x, top + 18 + j * 13, ln, 9, "middle", "700", NAVY))
+        s.append(line([(x, top + 42), (x, H - 96)], "#c9d6e6", 1.2, "4,4"))
 
     msgs = [
         (0, 1, "POST /api/voter/sign-in/start  {phone_number}"),
         (1, 2, "start voter sign-in for that number"),
         (2, 2, "look up the account · generate a code · store only a digest"),
-        (2, 4, "deliver the code (simulated: returns it; release: sends)"),
+        (2, 4, "deliver the code (simulated: returns it)"),
         (4, 2, "delivery outcome recorded"),
         (2, 1, "sign-in reference + masked phone (+ code, simulated only)"),
         (1, 0, "200 {masked_phone, sign_in_code?}"),
         (0, 1, "POST /api/voter/sign-in/complete  {code}"),
         (1, 2, "verify the code digest"),
-        (2, 2, "consume the code · mark sign-in completed"),
+        (2, 2, "consume the code · mark the sign-in completed"),
         (1, 0, "200 {signed_in: true}"),
     ]
-    y = 116
+    y = top + 72
     for a, b, label in msgs:
         x1, x2 = xs[a], xs[b]
         if a == b:
-            s.append(line([(x1, y), (x1 + 52, y), (x1 + 52, y + 12), (x1, y + 12)], LINE, 1.2, "", "arw"))
-            s.append(t(x1 + 68, y + 4, label, 8.2, "start", "400", "#33415c"))
+            s.append(line([(x1, y), (x1 + 52, y), (x1 + 52, y + 13), (x1, y + 13)], LINE, 1.2, "", "arw"))
+            s.append(t(x1 + 64, y + 4, label, 8.2, "start", "400", "#33415c"))
         else:
             s.append(line([(x1, y), (x2, y)], LINE, 1.3, "", "arw"))
-            s.append(t((x1 + x2) / 2, y - 4, label, 8.2, "middle", "400", "#33415c"))
-        y += 40
+            s.append(t((x1 + x2) / 2, y - 5, label, 8.2, "middle", "400", "#33415c"))
+        y += 39
 
-    s.append(t(20, H - 34, "The phone is NOT verified: the code proves the code was typed correctly, not that the "
-                           "number belongs to the voter (CR-10, requirements §4.2).", 9, "start", "700", RED))
-    s.append(t(20, H - 16, "Delivery is simulated until release; the release composition has no field that could "
+    s.append(t(30, H - 46, "The phone is NOT verified: the code proves the code was typed correctly, not that the "
+                           "number belongs to the voter (CR-10, requirements §4.2).", 9.2, "start", "700", RED))
+    s.append(t(30, H - 28, "Delivery is simulated until release; the release composition has no field that could "
                            "carry a code to the screen (ADR-007).", 9, "start", "400", GREY))
     s.append('</svg>')
     return "".join(s)
@@ -303,221 +315,334 @@ def fig_seq_signin():
 
 # ============================================================ 5 class
 def fig_class():
-    W, H = 1080, 700
-    s = svg_open(W, H, "Figure 5 — Class model: the persistent records")
+    W, H = 1140, 820
+    s = head(W, H, "Figure 5 — Class model: the persistent records",
+             "the two privacy-critical records sit one above the other, and nothing joins them")
 
-    def cls(x, y, w, name, attrs, note=""):
-        h = 26 + len(attrs) * 15 + (16 if note else 0)
+    def cls(x, y, w, name, attrs, note="", note_color=RED):
+        top_h, row_h = 30, 16
+        h = top_h + len(attrs) * row_h + 12 + (18 if note else 0)
         out = [box(x, y, w, h, fill="#ffffff", stroke=BLUE, sw=1.5, rx=4),
-               f'<line x1="{x}" y1="{y+26}" x2="{x+w}" y2="{y+26}" stroke="{BLUE}" stroke-width="1.2"/>',
-               t(x + w / 2, y + 18, name, 10, "middle", "700", NAVY)]
+               f'<line x1="{x}" y1="{y+top_h}" x2="{x+w}" y2="{y+top_h}" stroke="{BLUE}" stroke-width="1.2"/>',
+               t(x + w / 2, y + 20, name, 10, "middle", "700", NAVY)]
         for i, a in enumerate(attrs):
-            out.append(t(x + 8, y + 42 + i * 15, a, 8.2, "start", "400", "#33415c"))
+            out.append(t(x + 10, y + top_h + 15 + i * row_h, a, 8.3, "start", "400", "#33415c"))
         if note:
-            out.append(t(x + 8, y + 42 + len(attrs) * 15, note, 7.6, "start", "400", RED))
-        return "".join(out)
+            out.append(t(x + 10, y + top_h + 15 + len(attrs) * row_h, note, 7.6, "start", "400", note_color))
+        return "".join(out), h
 
-    s.append(cls(40, 60, 220, "voting_form", ["form_ref  ⟵ key", "name", "opens_at  (instant)",
-                                              "closes_at (instant)"]))
-    s.append(cls(40, 250, 220, "option", ["option_ref ⟵ key", "form_ref → voting_form",
-                                          "label", "position"]))
-    s.append(cls(40, 440, 220, "account", ["account_ref ⟵ key", "name",
-                                           "phone_number  UNIQUE"]))
-    s.append(cls(420, 60, 250, "recorded_ballot", ["form_ref + ballot_nonce ⟵ key",
-                                                   "option_ref → option",
-                                                   "NO account · NO time · NO sequence"],
-                 note="key = form + random nonce"))
-    s.append(cls(420, 260, 250, "account_right  (FR-36)", ["form_ref + account_ref ⟵ key",
-                                                           "NO ballot · NO time · NO option"],
-                 note="key = form + account"))
-    s.append(cls(420, 440, 250, "administrator_identity", ["administrator_key ⟵ key",
-                                                           "credential_verifier (salted)"]))
-    s.append(cls(790, 60, 250, "sign_in", ["sign_in_ref ⟵ key", "subject_kind / subject_ref",
-                                           "state", "code_digest · delivery_state"]))
-    s.append(cls(790, 280, 250, "audit_event", ["event_ref ⟵ key", "event_kind",
-                                                "sign_in_ref → sign_in",
-                                                "account_ref → account"]))
+    y0 = 92
+    C1X, C2X, C3X = 50, 430, 820
+    CW = 270
 
-    def rel(pts, label, dash="", color=LINE, head="arw", lx=0, ly=-6):
-        s.append(line(pts, color, 1.3, dash, head))
-        s.append(t(lx, ly, label, 8, "middle", "400", GREY))
+    # row A
+    _, h_vf = cls(C1X, y0, CW, "voting_form",
+                  ["form_ref        (key)", "name", "opens_at  (instant)",
+                   "closes_at (instant)"])
+    s.append(cls(C1X, y0, CW, "voting_form",
+                 ["form_ref        (key)", "name", "opens_at  (instant)",
+                  "closes_at (instant)"])[0])
+    _, h_rb = cls(C2X, y0, CW, "recorded_ballot",
+                  ["form_ref + ballot_nonce  (key)", "option_ref → option",
+                   "no account · no time · no order"],
+                  note="key = form + random 128-bit nonce")
+    s.append(cls(C2X, y0, CW, "recorded_ballot",
+                 ["form_ref + ballot_nonce  (key)", "option_ref → option",
+                  "no account · no time · no order"],
+                 note="key = form + random 128-bit nonce")[0])
+    s.append(cls(C3X, y0, CW, "sign_in",
+                 ["sign_in_ref          (key)", "subject_kind / subject_ref",
+                  "state", "code_digest · delivery_state"])[0])
 
-    rel([(260, 290), (418, 150)], "1..* options per form", "", LINE, "arw", 340, 220)
-    rel([(260, 470), (418, 120)], "", "", LINE, "arw", 320, 250)
-    rel([(670, 110), (788, 100)], "none — this is the design", "5,4", RED, "arw", 730, 82)
-    rel([(670, 300), (788, 130)], "none — this is the design", "5,4", RED, "arw", 730, 250)
-    rel([(260, 480), (418, 300)], "who voted", "", LINE, "arw", 330, 400)
+    # row B — the two privacy-critical records, vertically adjacent
+    yb = y0 + h_rb + 74
+    s.append(cls(C1X, yb - 10, CW, "option",
+                 ["option_ref          (key)", "form_ref  → voting_form",
+                  "label", "position"])[0])
+    _, h_ar = cls(C2X, yb, CW, "account_right   (FR-36)",
+                  ["form_ref + account_ref  (key)", "no ballot · no time · no option"],
+                  note="key = form + account")
+    s.append(cls(C2X, yb, CW, "account_right   (FR-36)",
+                 ["form_ref + account_ref  (key)", "no ballot · no time · no option"],
+                 note="key = form + account")[0])
+    s.append(cls(C3X, yb - 10, CW, "audit_event",
+                 ["event_ref             (key)", "event_kind",
+                  "sign_in_ref → sign_in", "account_ref → account"])[0])
 
-    s.append(t(20, H - 52, "Two records, and no line between them. The ballot carries no account value; the who-voted "
-                           "record carries no ballot value.", 9, "start", "700", RED))
-    s.append(t(20, H - 34, "FR-35 and FR-36 are properties of this structure, not of a query that could be forgotten. "
-                           "Every table is WITHOUT ROWID.", 9, "start", "400", GREY))
-    s.append(t(20, H - 16, "Derived values — phase, countdown, counts, masked phone — are shown in figure 7 and are "
-                           "not stored anywhere.", 9, "start", "400", GREY))
+    # row C
+    yc = yb + 150
+    s.append(cls(C1X, yc, CW, "account",
+                 ["account_ref      (key)", "name", "phone_number  UNIQUE"])[0])
+    s.append(cls(C3X, yc, CW, "administrator_identity",
+                 ["administrator_key    (key)", "credential_verifier (salted)"])[0])
+
+    def assoc(pts, label="", lx=0, ly=0, color=LINE, anchor="middle"):
+        out = line(pts, color, 1.3, "", "arw")
+        if label:
+            out += t(lx, ly, label, 7.8, anchor, "400", GREY)
+        return out
+
+    # voting_form 1..* option  (vertical, same column)
+    s.append(assoc([(C1X + CW / 2, y0 + h_vf), (C1X + CW / 2, yb - 10)], "1..*",
+                   C1X + CW / 2 + 8, (y0 + h_vf + yb - 10) / 2 + 4, anchor="start"))
+    # voting_form 1..* recorded_ballot  (horizontal, same row)
+    s.append(assoc([(C1X + CW, y0 + 50), (C2X, y0 + 50)], "1..*",
+                   (C1X + CW + C2X) / 2, y0 + 42))
+    # option 1..* recorded_ballot  (short diagonal)
+    s.append(assoc([(C1X + CW, yb + 20), (C2X, y0 + h_rb - 6)], "1..*",
+                   (C1X + CW + C2X) / 2 + 6, (yb + 20 + y0 + h_rb) / 2, anchor="start"))
+    # sign_in 1..* audit_event  (vertical)
+    s.append(assoc([(C3X + CW / 2, y0 + 118), (C3X + CW / 2, yb - 10)], "1..*",
+                   C3X + CW / 2 + 8, (y0 + 118 + yb) / 2, anchor="start"))
+
+    # ---------------- the absence, between the two privacy records
+    gx = C2X + CW / 2
+    gy1 = y0 + h_rb + 12
+    gy2 = yb - 12
+    s.append(line([(gx, gy1 + 6), (gx, gy2 - 6)], RED, 1.6, "4,5"))
+    s.append(line([(gx - 14, (gy1 + gy2) / 2 - 14), (gx + 14, (gy1 + gy2) / 2 + 14)], RED, 2.6))
+    s.append(line([(gx + 14, (gy1 + gy2) / 2 - 14), (gx - 14, (gy1 + gy2) / 2 + 14)], RED, 2.6))
+    s.append(t(gx + 26, (gy1 + gy2) / 2 - 2, "no column joins these two", 8.2, "start", "700", RED))
+    s.append(t(gx + 26, (gy1 + gy2) / 2 + 12, "records — FR-35, FR-36", 8.2, "start", "700", RED))
+
+    # ---------------- every reference, tabulated (so no line has to cross the figure)
+    ty = yc + 108
+    s.append(box(50, ty, W - 100, 128, fill="#fbfcfe", stroke="#c9d6e6", sw=1.2, rx=8))
+    s.append(t(64, ty + 22, "EVERY REFERENCE IN THE MODEL", 9.2, "start", "700", NAVY))
+    left = [("option.form_ref", "→ voting_form.form_ref", "1..*"),
+            ("recorded_ballot.form_ref", "→ voting_form.form_ref", "1..*"),
+            ("recorded_ballot.(form_ref, option_ref)", "→ option.(form_ref, option_ref)", "1..*"),
+            ("account_right.form_ref", "→ voting_form.form_ref", "1..*")]
+    right = [("account_right.account_ref", "→ account.account_ref", "1..*"),
+             ("audit_event.sign_in_ref", "→ sign_in.sign_in_ref", "1..*"),
+             ("audit_event.account_ref", "→ account.account_ref", "1..*"),
+             ("sign_in.subject_ref", "→ account or administrator (polymorphic, by kind)", "—")]
+    for col, rows in ((60, left), (W // 2 + 10, right)):
+        for i, (a, b, m) in enumerate(rows):
+            yy = ty + 44 + i * 20
+            s.append(t(col, yy, a, 7.9, "start", "400", "#33415c"))
+            s.append(t(col + 232, yy, b, 7.9, "start", "400", "#33415c"))
+            s.append(t(col + 470, yy, m, 7.9, "start", "700", GREY))
+    s.append(t(64, ty + 118, "Drawn relationships are the ones inside a row or a column; the rest are listed above so "
+                             "that no line has to cross the figure.", 7.8, "start", "400", GREY))
+
+    for i, ln in enumerate([
+            "The ballot carries no account value; the who-voted record carries no ballot value.",
+            "Neither carries a time, a sequence, a counter or a transaction identifier. Every table is WITHOUT ROWID,",
+            "so the engine adds no implicit ordinal either."]):
+        s.append(t(50, H - 58 + i * 17, ln, 8.8, "start", "700" if i == 0 else "400", RED if i == 0 else GREY))
     s.append('</svg>')
     return "".join(s)
 
 
-# ============================================================ 6 state machine
+# ============================================================ 6 state
 def fig_state():
-    W, H = 1080, 620
-    s = svg_open(W, H, "Figure 6 — State machine models")
+    W, H = 1140, 660
+    s = head(W, H, "Figure 6 — State machine models",
+             "one state derived from the clock, two stored — a forbidden transition is marked, never arrowed")
 
-    # form phase (derived from the clock)
-    s.append(t(60, 80, "a voting form's phase — derived from the clock, never stored", 10, "start", "700", NAVY))
-    s.append(ell(150, 170, 54, 26, fill="#eef3f9", stroke=BLUE))
-    s.append(t(150, 174, "not_open", 9, "middle", "700", NAVY))
-    s.append(ell(390, 170, 46, 26, fill="#eaf5ea", stroke=GREEN))
-    s.append(t(390, 174, "open", 9, "middle", "700", GREEN))
-    s.append(ell(630, 170, 50, 26, fill="#fff8e6", stroke=GOLD))
-    s.append(t(630, 174, "closed", 9, "middle", "700", "#7a5a00"))
-    s.append(f'<circle cx="60" cy="170" r="8" fill="{NAVY}"/>')
-    s.append(line([(70, 170), (94, 170)], LINE, 1.4, "", "arw"))
-    s.append(line([(204, 170), (342, 170)], LINE, 1.4, "", "arw"))
-    s.append(t(273, 162, "clock reaches opens_at", 8, "middle", "400", GREY))
-    s.append(line([(436, 170), (578, 170)], LINE, 1.4, "", "arw"))
-    s.append(t(507, 162, "clock reaches closes_at", 8, "middle", "400", GREY))
-    s.append(line([(630, 200), (390, 200)], RED, 1.4, "5,4", "arw"))
-    s.append(t(510, 218, "no transition back — the form cannot be reopened (FR-22)", 8, "middle", "400", RED))
+    def sm(cx, cy, label, fill, stroke):
+        rx = max(48, tw(label, 9) / 2 + 14)
+        return ell(cx, cy, rx, 25, fill=fill, stroke=stroke) + t(cx, cy + 4, label, 9, "middle", "700", stroke)
 
-    # sign-in state
-    s.append(t(60, 300, "a sign-in record's state — stored, and forced by a CHECK", 10, "start", "700", NAVY))
-    s.append(ell(150, 380, 50, 24, fill="#f4f7fc", stroke=GREY))
-    s.append(t(150, 384, "started", 9, "middle", "700", GREY))
-    s.append(ell(390, 380, 60, 24, fill="#eaf5ea", stroke=GREEN))
-    s.append(t(390, 384, "completed", 9, "middle", "700", GREEN))
-    s.append(line([(204, 380), (326, 380)], LINE, 1.4, "", "arw"))
-    s.append(t(265, 372, "correct code · code consumed", 8, "middle", "400", GREY))
-    s.append(line([(150, 404), (150, 440), (330, 440), (330, 404)], RED, 1.3, "5,4", "arw"))
-    s.append(t(240, 458, "re-issue replaces the pending code (still started)", 8, "middle", "400", RED))
+    def forbidden(pts, label, lx, ly):
+        """A transition that does not exist: dashed red, no arrowhead, a cross on the line."""
+        out = line(pts, RED, 1.4, "5,4")
+        mids = []
+        for i in range(len(pts) - 1):
+            mids.append(((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2))
+        mx, my = mids[0]
+        out += line([(mx - 7, my - 7), (mx + 7, my + 7)], RED, 2.4)
+        out += line([(mx + 7, my - 7), (mx - 7, my + 7)], RED, 2.4)
+        out += t(lx, ly, label, 8.2, "middle", "400", RED)
+        return "".join(out)
 
-    # ballot right
-    s.append(t(560, 300, "an account's ballot right on one form — stored, keyed by (form, account)", 10, "start", "700", NAVY))
-    s.append(ell(660, 380, 78, 24, fill="#eef3f9", stroke=BLUE))
-    s.append(t(660, 384, "available", 9, "middle", "700", NAVY))
-    s.append(ell(900, 380, 78, 24, fill="#fdf4f4", stroke=RED))
-    s.append(t(900, 384, "consumed", 9, "middle", "700", RED))
-    s.append(line([(740, 380), (818, 380)], LINE, 1.4, "", "arw"))
-    s.append(t(779, 372, "insert", 8, "middle", "400", GREY))
-    s.append(line([(900, 404), (900, 440), (740, 440), (740, 404)], RED, 1.3, "5,4", "arw"))
-    s.append(t(820, 458, "never — no transition back", 8, "middle", "400", RED))
+    # ---------- band 1: form phase
+    s.append(t(40, 108, "A voting form's phase — derived from the clock, never stored", 10.5, "start", "700", NAVY))
+    s.append(f'<circle cx="60" cy="180" r="8" fill="{NAVY}"/>')
+    s.append(line([(70, 180), (104, 180)], LINE, 1.4, "", "arw"))
+    s.append(sm(180, 180, "not_open", "#eef3f9", BLUE))
+    s.append(sm(400, 180, "open", "#eaf5ea", GREEN))
+    s.append(sm(610, 180, "closed", "#fff8e6", "#7a5a00"))
+    s.append(line([(240, 180), (338, 180)], LINE, 1.4, "", "arw"))
+    s.append(t(289, 170, "clock reaches opens_at", 8, "middle", "400", GREY))
+    s.append(line([(454, 180), (548, 180)], LINE, 1.4, "", "arw"))
+    s.append(t(501, 170, "clock reaches closes_at", 8, "middle", "400", GREY))
+    s.append(forbidden([(610, 212), (400, 212), (400, 206)], "a closed form cannot be reopened (FR-22)", 505, 236))
 
-    s.append(t(20, H - 30, "The form's phase is a function of the clock, evaluated at the moment of each decision: "
-                           "there is no stored phase to fall out of step.", 9, "start", "700", NAVY))
-    s.append(t(20, H - 12, "The ballot right and the sign-in state are stored, and their transitions are what the "
-                           "schema's keys and constraints enforce.", 9, "start", "400", GREY))
+    # ---------- band 2: sign-in
+    s.append(t(40, 330, "A sign-in record's state — stored, and forced by a CHECK", 10.5, "start", "700", NAVY))
+    s.append(f'<circle cx="60" cy="402" r="8" fill="{NAVY}"/>')
+    s.append(line([(70, 402), (104, 402)], LINE, 1.4, "", "arw"))
+    s.append(sm(180, 402, "started", "#f4f7fc", GREY))
+    s.append(sm(400, 402, "completed", "#eaf5ea", GREEN))
+    s.append(line([(240, 402), (338, 402)], LINE, 1.4, "", "arw"))
+    s.append(t(289, 392, "correct code · code consumed", 8, "middle", "400", GREY))
+    # re-issue is an ALLOWED self-transition on "started": a normal loop, not a forbidden one
+    s.append(line([(188, 377), (188, 336), (252, 336), (252, 375)], BLUE, 1.4, "", "arw"))
+    s.append(t(220, 328, "re-issue replaces the pending code", 8.2, "middle", "400", GREY))
+
+    # ---------- band 2 right: ballot right
+    s.append(t(650, 330, "An account's ballot right on one form — stored, keyed by (form, account)",
+               10.5, "start", "700", NAVY))
+    s.append(sm(730, 402, "available", "#eef3f9", BLUE))
+    s.append(sm(930, 402, "consumed", "#fdf4f4", RED))
+    s.append(line([(790, 402), (864, 402)], LINE, 1.4, "", "arw"))
+    s.append(t(827, 392, "insert", 8, "middle", "400", GREY))
+    s.append(forbidden([(930, 428), (930, 470), (730, 470), (730, 428)],
+                      "never — no transition back", 830, 488))
+
+    s.append(t(40, H - 58, "The phase is a function of the clock evaluated at the moment of every decision: there is "
+                           "no stored phase to fall out of step.", 9.2, "start", "700", NAVY))
+    s.append(t(40, H - 38, "The other two are stored, and their transitions are what the schema's keys and "
+                           "constraints enforce.", 9, "start", "400", GREY))
+    s.append(t(40, H - 18, "Only the ballot right's transition is a refusal condition: the phase decides the "
+                           "voting_not_started and voting_ended refusals first.", 9, "start", "400", GREY))
     s.append('</svg>')
     return "".join(s)
 
 
 # ============================================================ 7 activity
 def fig_activity():
-    W, H = 980, 760
-    s = svg_open(W, H, "Figure 7 — Activity model: casting a ballot")
-    cx = 330
+    W, H = 1180, 820
+    s = head(W, H, "Figure 7 — Activity model: casting a ballot",
+             "the same shape as the ordered refusal list — each diamond is a condition, in order")
+    cx = 520
+    RX = 250          # half-width of a decision diamond
+    LBOX = (40, 210)  # left refusal terminal  (x, width)
+    RBOX = (860, 210)  # right refusal terminal (x, width)
 
-    def act(y, label, fill="#eef3f9", stroke=BLUE, w=340):
-        return (box(cx - w / 2, y, w, 40, fill=fill, stroke=stroke, sw=1.5, rx=18)
-                + t(cx, y + 25, label, 9.5, "middle", "400", "#1b2430"))
+    def act(y, label, fill="#eef3f9", stroke=BLUE):
+        w = max(360, tw(label, 9.5) + 70)
+        return (box(cx - w / 2, y, w, 42, fill=fill, stroke=stroke, sw=1.5, rx=21)
+                + t(cx, y + 26, label, 9.5, "middle", "400", INK))
 
-    def dia(y, label, w=300):
-        return (f'<polygon points="{cx},{y} {cx + w / 2},{y + 32} {cx},{y + 64} {cx - w / 2},{y + 32}" '
+    def dia(y, label):
+        return (f'<polygon points="{cx},{y} {cx + RX},{y + 38} {cx},{y + 76} {cx - RX},{y + 38}" '
                 f'fill="#fff8e6" stroke="{GOLD}" stroke-width="1.5"/>'
-                + t(cx, y + 36, label, 8.8, "middle", "400", "#5a4a1a"))
+                + t(cx, y + 42, label, 8.8, "middle", "400", "#5a4a1a"))
+
+    def refuse(y, text, side="right", verdict=""):
+        out = []
+        if side == "right":
+            out.append(line([(cx + RX, y), (RBOX[0], y)], LINE, 1.4, "", "arw"))
+            out.append(box(RBOX[0], y - 17, RBOX[1], 34, fill="#fdf4f4", stroke=RED, sw=1.4, rx=6))
+            out.append(t(RBOX[0] + RBOX[1] / 2, y + 4, text, 8.4, "middle", "400", RED))
+            if verdict:
+                out.append(t(cx + RX + 26, y - 8, verdict, 8.4, "start", "700", RED))
+        else:
+            out.append(line([(cx - RX, y), (LBOX[0] + LBOX[1], y)], LINE, 1.4, "", "arw"))
+            out.append(box(LBOX[0], y - 17, LBOX[1], 34, fill="#fdf4f4", stroke=RED, sw=1.4, rx=6))
+            out.append(t(LBOX[0] + LBOX[1] / 2, y + 4, text, 8.4, "middle", "400", RED))
+            if verdict:
+                out.append(t(cx - RX - 26, y - 8, verdict, 8.4, "end", "700", RED))
+        return "".join(out)
 
     def down(y1, y2, label=""):
         out = line([(cx, y1), (cx, y2)], LINE, 1.4, "", "arw")
         if label:
-            out += t(cx + 8, (y1 + y2) / 2 + 4, label, 8, "start", "400", GREY)
+            out += t(cx + 12, (y1 + y2) / 2 + 2, label, 8.4, "start", "700", "#33415c")
         return out
 
-    s.append(f'<circle cx="{cx}" cy="70" r="9" fill="{NAVY}"/>')
-    s.append(down(79, 100))
-    s.append(box(cx - 170, 100, 340, 40, fill="#f4f7fc", stroke=PURPLE, sw=1.6, rx=6))
-    s.append(t(cx, 125, "Administrator has opened the form and set its options", 9.2, "middle", "400", "#33415c"))
-    s.append(down(140, 162))
-    s.append(act(162, "Voter signs in with a code for the account's number"))
-    s.append(down(202, 224))
-    s.append(act(224, "Voter opens the form: phase, countdown, options"))
-    s.append(down(264, 286))
-    s.append(dia(286, "phase is open and now is inside the window?"))
-    s.append(line([(cx + 150, 318), (cx + 230, 318)], LINE, 1.4, "", "arw"))
-    s.append(t(cx + 190, 310, "no", 8.5, "middle", "700", RED))
-    s.append(t(cx + 190, 332, "refuse: voting_not_started / voting_ended", 7.6, "middle", "400", RED))
-    s.append(down(350, 372, "yes"))
-    s.append(dia(372, "the account already holds a ballot right on this form?"))
-    s.append(line([(cx + 150, 404), (cx + 230, 404)], LINE, 1.4, "", "arw"))
-    s.append(t(cx + 190, 396, "yes", 8.5, "middle", "700", RED))
-    s.append(t(cx + 190, 418, "refuse: already_voted", 7.6, "middle", "400", RED))
-    s.append(down(436, 458, "no"))
-    s.append(act(458, "One transaction: insert the ballot, insert the right", fill="#eaf5ea", stroke=GREEN))
-    s.append(down(498, 520))
-    s.append(dia(520, "did the insert succeed?"))
-    s.append(line([(cx - 150, 552), (cx - 230, 552)], LINE, 1.4, "", "arw"))
-    s.append(t(cx - 190, 544, "no — unique violation", 8, "middle", "700", RED))
-    s.append(t(cx - 190, 566, "refuse: already_voted", 7.6, "middle", "400", RED))
-    s.append(down(584, 606, "yes"))
-    s.append(act(606, "Commit; the interface shows that the ballot was recorded",
-                 fill="#eaf5ea", stroke=GREEN))
-    s.append(down(646, 668))
-    s.append(f'<circle cx="{cx}" cy="682" r="11" fill="none" stroke="{NAVY}" stroke-width="1.8"/>')
-    s.append(f'<circle cx="{cx}" cy="682" r="6" fill="{NAVY}"/>')
-
-    s.append(t(20, H - 40, "The activity model is the same shape as the specification's ordered refusal list "
-                           "(architecture §3.6): each diamond is a refusal condition, in order.", 9, "start", "700", NAVY))
-    s.append(t(20, H - 22, "The two paths that refuse already_voted are both real: the second insert of the right is "
-                           "the constraint doing the refusing.", 9, "start", "400", GREY))
+    s.append(f'<circle cx="{cx}" cy="100" r="9" fill="{NAVY}"/>')
+    s.append(down(109, 132))
+    s.append(box(cx - 210, 132, 420, 42, fill="#f4f7fc", stroke=PURPLE, sw=1.6, rx=6))
+    s.append(t(cx, 158, "Administrator has opened the form and set its options", 9.2, "middle", "400", "#33415c"))
+    s.append(down(174, 198))
+    s.append(act(198, "Voter signs in with a code for the account's number"))
+    s.append(down(240, 264))
+    s.append(act(264, "Voter opens the form: phase, countdown, options"))
+    s.append(down(306, 330))
+    s.append(dia(330, "phase is open and now is inside the window?"))
+    s.append(refuse(368, "voting_not_started / voting_ended", "right", "no"))
+    s.append(down(406, 432, "yes"))
+    s.append(dia(432, "the account already holds a ballot right?"))
+    s.append(refuse(470, "already_voted", "right", "yes"))
+    s.append(down(508, 534, "no"))
+    s.append(act(534, "One transaction: insert the ballot, insert the right", fill="#eaf5ea", stroke=GREEN))
+    s.append(down(576, 600))
+    s.append(dia(600, "did the insert succeed?"))
+    s.append(refuse(638, "already_voted  (unique violation)", "left", "no"))
+    s.append(down(676, 702, "yes"))
+    s.append(act(702, "Commit; the interface shows the ballot was recorded", fill="#eaf5ea", stroke=GREEN))
+    s.append(down(744, 768))
+    s.append(f'<circle cx="{cx}" cy="782" r="11" fill="none" stroke="{NAVY}" stroke-width="1.8"/>')
+    s.append(f'<circle cx="{cx}" cy="782" r="6" fill="{NAVY}"/>')
     s.append('</svg>')
     return "".join(s)
 
 
-# ============================================================ 8 architecture dependency
+# ============================================================ 8 architecture
 def fig_arch():
-    W, H = 1080, 660
-    s = svg_open(W, H, "Figure 8 — Architecture: the eight parts and the one-way dependency rule")
-    parts = [
-        ("HTTP edge", "owns Express · route table · transport middleware", 60, 80, "#eef3f9", BLUE),
-        ("Views", "the only place a result becomes a status and a body", 600, 80, "#eef3f9", BLUE),
-        ("Identity", "sign-in state · the first refusal condition", 60, 200, "#f4f7fc", PURPLE),
-        ("Application services", "one transaction per operation · the ordered rules", 380, 200, "#f4f7fc", PURPLE),
-        ("Domain", "pure rules · phase · refusal minting · masked phone", 380, 320, "#eaf5ea", GREEN),
-        ("Persistence", "records · constraints · transaction boundary", 700, 320, "#fff8e6", GOLD),
-        ("Ports and adapters", "clock · random · delivery · credential verifier", 700, 200, "#fdf4f4", RED),
-        ("Composition root", "builds and binds everything", 60, 460, "#ffffff", GREY),
-    ]
-    pos = {}
-    for name, sub, x, y, fill, stroke in parts:
-        w, h = 300, 66
-        pos[name] = (x, y, w, h)
-        s.append(box(x, y, w, h, fill=fill, stroke=stroke, sw=1.8, rx=8))
-        s.append(t(x + w / 2, y + 26, name, 11, "middle", "700", NAVY))
-        s.append(t(x + w / 2, y + 44, sub, 8, "middle", "400", GREY))
+    W, H = 1140, 840
+    s = head(W, H, "Figure 8 — Architecture: eight parts, one-way dependencies",
+             "a part may depend only on a part below it; Express lives in exactly one part")
 
-    def dep(a, b, label=""):
-        ax, ay, aw, ah = pos[a]
-        bx, by, bw, bh = pos[b]
-        x1, y1 = ax + aw / 2, ay + ah
-        x2, y2 = bx + bw / 2, by
-        if by < ay:
-            x1, y1 = ax + aw / 2, ay
-            x2, y2 = bx + bw / 2, by + bh
-        s.append(line([(x1, y1), (x2, y2)], LINE, 1.4, "", "arw"))
+    LCOL, RCOL, CW = 120, 620, 400
+
+    def part(x, y, w, title, sub, fill, stroke, dash=""):
+        out = [box(x, y, w, 64, fill=fill, stroke=stroke, sw=1.8, rx=8, dash=dash),
+               t(x + w / 2, y + 26, title, 11, "middle", "700", NAVY),
+               t(x + w / 2, y + 45, sub, 8.1, "middle", "400", GREY)]
+        return "".join(out)
+
+    b1, b2, b3, b4, b5 = 92, 212, 332, 452, 580
+
+    s.append(part(LCOL, b1, CW + 100, "HTTP edge",
+                  "owns Express: the application, the route table, transport middleware, the per-operation handler",
+                  "#eef3f9", BLUE))
+    s.append(part(LCOL, b2, CW, "Application services",
+                  "one transaction per operation · the ordered rules", "#f4f7fc", PURPLE))
+    s.append(part(RCOL, b2, CW, "Views",
+                  "the only place a result becomes a status and a body", "#eef3f9", BLUE))
+    s.append(part(LCOL, b3, CW, "Identity",
+                  "sign-in state · the first refusal condition", "#f4f7fc", PURPLE))
+    s.append(part(RCOL, b3, CW, "Domain",
+                  "pure rules · phase · refusal minting · masked phone", "#eaf5ea", GREEN))
+    s.append(part(LCOL, b4, CW, "Persistence",
+                  "records · constraints · transaction boundary", "#fff8e6", "#7a5a00"))
+    s.append(part(RCOL, b4, CW, "Ports and adapters",
+                  "clock · random · delivery · credential verifier", "#fdf4f4", RED))
+    s.append(part(LCOL, b5, W - 2 * LCOL, "Composition root",
+                  "builds and binds every part, chooses release or test, and distributes the minting capability — "
+                  "the only part allowed to know all of them",
+                  "#ffffff", GREY, dash="8,5"))
+
+    def dn(x1, x2, y1, y2, label=""):
+        out = line([(x1, y1), (x2, y1), (x2, y2)] if x1 != x2 else [(x1, y1), (x2, y2)], LINE, 1.5, "", "arw")
         if label:
-            s.append(t((x1 + x2) / 2 + 6, (y1 + y2) / 2 + 4, label, 8, "start", "400", GREY))
+            out += t(x2 + 8, (y1 + y2) / 2 + 4, label, 8.2, "start", "400", GREY)
+        return out
 
-    dep("HTTP edge", "Identity")
-    dep("HTTP edge", "Application services")
-    dep("Views", "Domain")
-    dep("Identity", "Persistence")
-    dep("Application services", "Domain")
-    dep("Application services", "Persistence")
-    dep("Persistence", "Ports and adapters", "")
-    dep("Composition root", "HTTP edge", "binds")
-    s.append(t(20, H - 58, "The rule: a part may depend only on parts below it. Earlier parts may not reach the "
-                           "stored records directly, and Express is imported only by the edge.", 9, "start", "700", NAVY))
-    s.append(t(20, H - 40, "B-1a — data access is confined to identity, services and persistence.", 8.8, "start", "400", GREY))
-    s.append(t(20, H - 24, "B-2 — Express appears only in the edge; no layer below knows an HTTP request exists.", 8.8, "start", "400", GREY))
-    s.append(t(20, H - 8, "Both boundaries are checked by TST-38, which must be shown failing when broken.", 8.8, "start", "700", RED))
+    # HTTP edge -> Application services, HTTP edge -> Views
+    s.append(dn(LCOL + 200, LCOL + 200, b1 + 64, b2))
+    s.append(dn(LCOL + CW + 100 - 10, RCOL + CW / 2, b1 + 64, b2))
+    # Application services -> Identity, -> Domain
+    s.append(dn(LCOL + 200, LCOL + 200, b2 + 64, b3))
+    s.append(dn(LCOL + CW - 20, RCOL + CW / 2, b2 + 64, b3))
+    # Views -> Domain
+    s.append(dn(RCOL + CW / 2, RCOL + CW / 2, b2 + 64, b3))
+    # Identity -> Persistence
+    s.append(dn(LCOL + 200, LCOL + 200, b3 + 64, b4))
+    # Domain -> Ports and adapters
+    s.append(dn(RCOL + CW / 2, RCOL + CW / 2, b3 + 64, b4))
+
+    # boundaries panel
+    px, py, pw = LCOL, b5 + 100, W - 2 * LCOL
+    s.append(box(px, py, pw, 118, fill="#fbfcfe", stroke="#c9d6e6", sw=1.2, rx=8))
+    s.append(t(px + 16, py + 24, "THE THREE BOUNDARIES, AND WHAT ENFORCES EACH", 9.2, "start", "700", NAVY))
+    rows = [("B-1a", "data access is confined to identity, services and persistence", "TST-38 Check A (static)"),
+            ("B-1b", "every refusal in a response was minted by a rule part", "TST-38 Check B (behavioural)"),
+            ("B-2", "Express appears only in the edge; no layer below knows HTTP", "TST-38 Check A (static)")]
+    for i, (bid, text, check) in enumerate(rows):
+        yy = py + 48 + i * 22
+        s.append(t(px + 16, yy, bid, 8.8, "start", "700", PURPLE))
+        s.append(t(px + 70, yy, text, 8.8, "start", "400", "#33415c"))
+        s.append(t(px + pw - 18, yy, check, 8.8, "end", "400", GREY))
+    s.append(t(LCOL, py + 132, "Arrow = may depend on. A part may not depend upward, and the composition root "
+                               "is the only part that may see every other.", 8.8, "start", "400", GREY))
+    s.append(t(LCOL, py + 150, "A check that cannot fail is not a check: each boundary has a recorded negative run.",
+               8.8, "start", "700", RED))
     s.append('</svg>')
     return "".join(s)
 
@@ -540,7 +665,7 @@ if __name__ == "__main__":
     html = ("<!DOCTYPE html><html><head><meta charset='utf-8'><style>"
             "@page{size:A4 landscape;margin:0}*{margin:0;padding:0}"
             ".page{width:297mm;height:210mm;display:flex;align-items:center;justify-content:center;"
-            "page-break-after:always}svg{max-width:288mm;max-height:196mm}"
+            "page-break-after:always}svg{max-width:286mm;max-height:194mm}"
             "</style></head><body>" + "".join(pages) + "</body></html>")
     open(HTML, "w", encoding="utf-8").write(html)
     if os.path.exists(PDF):
