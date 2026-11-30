@@ -2,9 +2,9 @@ TST-37 PASS — {
   "node": "v24.20.0",
   "nodeEngineRange": ">=24.0.0",
   "startCommand": "npm start (node src/main.js)",
-  "startOutputFirstLine": "listening on http://127.0.0.1:49728",
+  "startOutputFirstLine": "listening on http://127.0.0.1:63840",
   "express": {
-    "declared": "5.3.0",
+    "declared": "^5.3.0",
     "installed": "5.3.0",
     "resolved": "E:\\HKMU\\comp3500sef\\project_election\\src\\server\\node_modules\\express\\index.js"
   },
@@ -129,7 +129,7 @@ TST-37 PASS — {
     }
   ]
 }
-✔ TST-37: the platform evidence for C-3 (Node.js + Express, every operation on Express) (1678.3411ms)
+✔ TST-37: the platform evidence for C-3 (Node.js + Express, every operation on Express) (1713.5895ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -137,4 +137,4 @@ TST-37 PASS — {
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 4967.4469
+ℹ duration_ms 4991.6578

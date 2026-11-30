@@ -52,12 +52,16 @@ session log. The recorded commands and their output for this round are in
 
 ## Status of this round (v0.1.0)
 
-- Whole suite: 155 tests, 155 pass — `node --test "tests/**/*.test.js"`.
+- Whole suite: 165 tests, 165 pass — `node --test "tests/**/*.test.js"`.
 - Acceptance: 72 tests, one per acceptance criterion of `docs/02-specification.md` §3, all passing.
   The one acceptance criterion without a test is **AC-34.1**, which its requirement defines as
   inspection-only (`docs/02` §7.2 NE-1); it is listed as a gap in `docs/09-verification.md`, never
   silently skipped.
 - Checks: 19 tests, including Check A's self-tests and the negative-run recorder's self-test; TST-37
-  and Check B pass on the delivered tree, and both — with Check A — have recorded failing runs in
-  `tests/checks/negative-runs/`.
+  and Check B pass on the delivered tree (and on the client build), and all three checks have recorded
+  failing runs in `tests/checks/negative-runs/`.
+- Interface: 10 tests in `tests/acceptance/tst-interface-client.test.js` drive the delivered browser
+  client in a real Chromium browser (Edge over the DevTools protocol) for the criteria whose evidence is
+  the screen. `node tests/browser/measure-a11y.mjs` remeasures the 33 accessibility checks of
+  `docs/10-ux-design.md` §8 and writes `tests/browser/evidence/`.
 

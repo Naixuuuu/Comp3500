@@ -7,17 +7,17 @@ Observed: exit code 1
 
 --- stdout ---
 TST-38 Check A — structural boundary check
-root: C:\Users\Tomor\AppData\Local\Temp\negative-run-check-a-1-edge-imports-persistence-miZV7c\server\src
-files: 36
+root: C:\Users\Tomor\AppData\Local\Temp\negative-run-check-a-1-edge-imports-persistence-jW1MJn\server\src
+files: 38
 emitter: web/emit-result.js
-  edge: 7 file(s)
+  edge: 8 file(s)
   views: 1 file(s)
   identity: 3 file(s)
   services: 6 file(s)
   domain: 4 file(s)
   persistence: 5 file(s)
   ports-adapters: 5 file(s)
-  composition: 5 file(s)
+  composition: 6 file(s)
 RESULT: FAIL — 1 violation(s)
   [R-PART-EDGE] web/illegal-persistence-probe.js:2 — edge may not import persistence (docs/04 §2.3): '../model/persistence/database.js'
 

@@ -26,7 +26,7 @@ TST-38 Check B PASS — {
     "reachedView": false
   }
 }
-✔ TST-38 Check B: manifest, provenance, single emission and fabricated-refusal rejection (1076.0444ms)
+✔ TST-38 Check B: manifest, provenance, single emission and fabricated-refusal rejection (1085.6082ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -34,4 +34,4 @@ TST-38 Check B PASS — {
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1082.9646
+ℹ duration_ms 1091.5239

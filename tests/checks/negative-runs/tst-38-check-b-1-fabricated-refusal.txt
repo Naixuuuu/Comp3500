@@ -6,7 +6,7 @@ Expected: exit code 1 with 'fault' in the output
 Observed: exit code 1
 
 --- stdout ---
-✖ TST-38 Check B: manifest, provenance, single emission and fabricated-refusal rejection (1142.2204ms)
+✖ TST-38 Check B: manifest, provenance, single emission and fabricated-refusal rejection (1103.1947ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -14,12 +14,12 @@ Observed: exit code 1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1148.2472
+ℹ duration_ms 1108.76
 
 ✖ failing tests:
 
 test at tests\checks\tst-38-check-b.test.js:467:1
-✖ TST-38 Check B: manifest, provenance, single emission and fabricated-refusal rejection (1142.2204ms)
+✖ TST-38 Check B: manifest, provenance, single emission and fabricated-refusal rejection (1103.1947ms)
   AssertionError [ERR_ASSERTION]: main: operation 6 answered with a fault (success): {"error":{"kind":"fault"}}
   
   true !== false

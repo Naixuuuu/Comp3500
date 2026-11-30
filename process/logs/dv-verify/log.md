@@ -178,3 +178,50 @@ Metrics this round (from `process/03-metrics.md`):
 - **AC-34.1 not automated** — the requirement defines its evidence as a recorded inspection of every use of the phone number; no test id is claimed. This is the single acceptance criterion without an executable test (M13 = 1).
 - **The real text message at a real handset** remains release-time evidence (NE-2); the release composition and the offline provider-interface contract test (AC-26.1/AC-26.2) are automated.
 - **The browser/client-rendered half of the interface** has no delivered client in this round; server-side values and response surfaces are asserted, no rendered-client claim is made.
+
+
+---
+
+## 2026-12-01 — client-round verification: the delivered browser client measured, interface evidence added
+
+**Delivered.**
+
+- `tests/browser/` — an independent browser harness and measurement of the delivered client: `cdp.mjs` (Chrome DevTools Protocol client over Node's global WebSocket; real keyboard events, viewport emulation, accessibility tree, screenshots), `probes.mjs` (page-side probes), `client-flow.mjs` (drives the rendered screens), `measure-a11y.mjs` (orchestration + judgement), and `evidence/` (a11y-report.json, a11y-raw.json, 27 screenshots). The harness starts the delivered system, seeds fixtures through the delivered HTTP operations, and uses no implementation-internal shortcut.
+- `tests/acceptance/tst-interface-client.test.js` — **10 interface acceptance tests** in a real browser: AC-15.1, AC-16.1–16.4, AC-23.1, AC-26.1, AC-28.1, AC-33.1, plus the no-receipt confirmation of `docs/10` §7.4 (labelled interface evidence; no acceptance criterion names it). Each asserts a rendered state (countdown values, shown/hidden code, masked phone, wording), not a bare DOM-string presence.
+- `docs/09-verification.md` §8 — the client-round record: checks against the client build, the 33-check accessibility table (29 pass / 3 partial / 1 fail) with every failure and partial reasoned, interface findings, the comparison with the implementation's self-assessment, and the limits of the evidence. Headline/commands/coverage sections updated to the client build.
+- `tests/checks/negative-runs/` — refreshed recorded runs on the client build: pass on the tree, five deliberate violations each failing with the expected marker, pass again.
+- `tests/README.md` — current suite counts and the browser evidence path.
+
+**Measured (commands in this session, from the repository root).**
+
+- Whole suite: **165 tests, 165 pass, 0 fail** — `node --test "tests/**/*.test.js"`.
+- Interface acceptance: **10 tests, 10 pass** — `node --test tests/acceptance/tst-interface-client.test.js`.
+- TST-37 against the client build: **PASS** — Node v24.20.0, start command `npm start (node src/main.js)`, Express declared `^5.3.0` installed `5.3.0`, **14 documented operations = 14 manifest = 14 live Express routes**, Express importer `web/create-app.js`.
+- TST-38 Check A against the client build: **PASS** — 37 files (edge 7 — the new static-asset module is edge; views 1; identity 3; services 6; domain 4; persistence 5; ports-adapters 5; composition 6), emitter `web/emit-result.js`.
+- TST-38 Check B against the client build: **PASS** — catalogue/manifest/live/documented 14/14/14/14; simulated composition 54 driven / 31 refusals / 31 verifier calls / 54 view renders; failing-delivery 5/2/2/5; fabricated refusal → 500 fault, reached neither response-as-refusal nor view.
+- **No check was weakened for the client to be served:** `git diff --stat 436169f HEAD -- tests/checks` → empty; the re-recorded negative runs still fail for the same five deliberate violations.
+- Accessibility measurement: **33 checks → 29 pass / 3 partial / 1 fail** — `node tests/browser/measure-a11y.mjs`, report `tests/browser/evidence/a11y-report.json`. Of the 20 checks that failed when no client existed: 17 pass, A29 partial, A16 (not attempted) now passes at 320 CSS px, A17 (not attempted) remains the only fail. Real browser: Microsoft Edge 158.0.4370.45 headless over CDP; 200% browser zoom; WCAG text-spacing overrides; real Tab/Enter/Space walks; AX tree.
+- **M12 = 165** (whole suite). **M13 = 1** (AC-34.1 inspection-only; unchanged). **M4/D1 = 14/14 requirements of record traced** (unchanged; the new interface tests strengthen 9 criteria's evidence without changing the count).
+- Contrast recomputed from delivered colours: lowest text ratio 5.98:1; countdown 16.91:1 at 32px; 60 measured focus stops with 3px visible rings and ≥3:1 indicator contrast; 0 images/media/animations; `lang="en"`; every identity field carries an appropriate autocomplete token.
+
+**Escalated.**
+
+- **To `dv-impl` / design owner — IF-1, a delivered interface defect:** the S2 not-yet-open phase renders the raw token `Phase: not_open` (the `M.PHASE` table keys are uppercase, so `phaseWord()` falls back to the raw value). The design requires the phase in words. Evidence `tests/browser/evidence/s2-not-open-form.png`.
+- **To `dv-impl` / design owner — IF-2, a delivered interface defect:** the S3 phone and code inputs are outside their `<form>` element; pressing Enter in the field does not submit (the buttons still work by Tab/Enter, so A18 passes, but the field/form relationship is wrong).
+- **To the `docs/10` owner — A29 design contradiction:** §8.4 says "Every message states what to do next", but §7.7's own messages for seven codes carry no next-step suggestion; the delivered client reproduces that. Measured A29 = partial, with the seven codes listed in the report.
+- **To the owners of `docs/07-modules.md` §12 / `docs/08-api.md`:** the earlier staleness findings stand; the client round adds no new route, so the operation register and the API document remain consistent with the build (TST-37 equality passes).
+
+**Found.**
+
+- **Accessibility (20 formerly failing checks remeasured):** 18 "not verified" become 17 pass + A29 partial; A16 becomes a measured pass; A17 remains fail. **Final 33: 29 pass / 3 partial / 1 fail (A17).** Every partial and the failure reasoned in `docs/09` §8.3.
+- **Two delivered interface defects not recorded by the implementation's walkthrough** (IF-1, IF-2 above). The implementation's self-assessment claimed 31/31 browser checks passed; those did not include the phase wording, form association, or the A29 message audit.
+- **One positive disagreement with the implementation's self-assessment:** it left A16 (reflow) as a design failure; my measurement at 320 CSS px finds no horizontal overflow and no content beyond the viewport, so A16 is a measured pass (without creating a mobile design claim).
+- **Agreement where checked:** 200% zoom and text-spacing with no clipping, one h1 per screen, labelled fields, `lang="en"`, no images/media, focused `role="alert"` refusals, polite announcement region, and the computed contrast values match the implementation's claims; they were re-measured independently here.
+- **No behavioural regression in the server**: the full 155-test server-round suite still passes inside the 165-test tree; the three contract checks pass unmodified.
+
+**Not done / blocked.**
+
+- **AC-34.1 remains inspection-only** (NE-1, M13 = 1); no test id is claimed. The FR-34 phone-number-use inspection is still an inspection to be recorded by the round, not an automated test.
+- **FR-26's real handset leg (NE-2)** remains release-time evidence; the release composition and the offline provider request are automated, the handset is not.
+- **No screen-reader session** was run; A25/A30/A31 rest on the accessibility tree and live-region attributes. The measurement is one Chromium build (Edge 158), desktop viewport plus 320 px reflow; it does not claim every browser or assistive technology.
+- **No WCAG conformance claim** is made and none may be: 33 named checks measured, failure and partials included. A12's exception is claimed, A13 has no reversal by design, A17 fails as a scope consequence, A29 is partial.

@@ -1,0 +1,1075 @@
+{
+  "generatedAt": "2026-11-30T17:56:47.021Z",
+  "interfaceFindings": [
+    {
+      "id": "IF-1",
+      "where": "S2 voting form, not-yet-open phase",
+      "observed": "the phase paragraph renders the raw phase token: \"Phase: not_open\"",
+      "expected": "the phase words of docs/10 §4.2 and §7.3 (\"not yet open\")",
+      "why": "a person reads the machine token not_open; the M.PHASE table keys are NOT_OPEN/OPEN/CLOSED, so phaseWord falls back to the raw value"
+    },
+    {
+      "id": "IF-2",
+      "where": "S3 voter sign-in, both steps",
+      "observed": "the phone and code inputs are outside their form element: {\"voterPhoneInsideForm\":null,\"signInCodeInsideForm\":null}",
+      "expected": "form fields inside the form they submit, so Enter in the field submits and the fields participate in the form",
+      "why": "the form element contains only the action buttons; measured by pressing Enter in the phone field: it did not submit"
+    }
+  ],
+  "browser": "Edg/158.0.4370.45",
+  "baseUrl": "http://127.0.0.1:52323",
+  "screenCount": 12,
+  "counts": {
+    "pass": 29,
+    "partial": 3,
+    "fail": 1
+  },
+  "checks": [
+    {
+      "id": "A1",
+      "check": "Text contrast",
+      "clause": "1.4.3 Contrast (Minimum), AA",
+      "status": "pass",
+      "evidence": "25 text-bearing elements measured; lowest ratio 5.98:1 (Voting system); failures below 4.5:1: 0",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A2",
+      "check": "Large-text contrast (the countdown)",
+      "clause": "1.4.3, AA",
+      "status": "pass",
+      "evidence": "countdown 32px rgb(26, 29, 33) on the page; ratio 16.91:1",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A3",
+      "check": "Non-text contrast: control boundaries and focus ring",
+      "clause": "1.4.11, AA",
+      "status": "pass",
+      "evidence": "6 controls: border ratios 6.57, 4.74; controls with 44px+ height failing: 0; focus-ring measurements failing: 0 of 60",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A4",
+      "check": "Colour is not the only means of information",
+      "clause": "1.4.1, A",
+      "status": "pass",
+      "evidence": "phase is carried as text (\"Phase: open\"); refusal/success messages carry text; messages without text: 0; no images or icons are used (see A7)",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A5",
+      "check": "Instructions do not rely on shape, size or position",
+      "clause": "1.3.3, A",
+      "status": "pass",
+      "evidence": "every field's purpose is stated by its visible label and helper text; unlabelled fields: 0; honest/helper notes on S3: \"This step checks the sign-in code.\"",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A6",
+      "check": "Link purpose",
+      "clause": "2.4.4, A",
+      "status": "pass",
+      "evidence": "5 visible links on S2; non-descriptive names: 0",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A7",
+      "check": "No non-text content (images, icons)",
+      "clause": "1.1.1, A",
+      "status": "pass",
+      "evidence": "elements counted: {\"img\":0,\"svg\":0,\"canvas\":0,\"video\":0,\"audio\":0,\"iframe\":0,\"objectEmbed\":0}; the design says all cues are text and the delivered client adds no image",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A8",
+      "check": "No images of text",
+      "clause": "1.4.5, AA",
+      "status": "pass",
+      "evidence": "img=0, canvas=0; none exists, so no image of text exists",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A9",
+      "check": "No time-based media",
+      "clause": "1.2.1–1.2.5, A/AA",
+      "status": "pass",
+      "evidence": "video=0, iframe=0; none exists",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A10",
+      "check": "No audio",
+      "clause": "1.4.2, A",
+      "status": "pass",
+      "evidence": "audio=0; none exists",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A11",
+      "check": "No flashing",
+      "clause": "2.3.1, A",
+      "status": "pass",
+      "evidence": "document.getAnimations()=0; no keyframe animation or transition is used; the countdown updates text once a second (well under three changes a second)",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A12",
+      "check": "Auto-updating countdown can be paused, stopped or hidden",
+      "clause": "2.2.2, A",
+      "status": "partial",
+      "evidence": "no pause/stop control exists (buttons matching pause/stop/freeze: []); the design claims the essential-content exception for the countdown (FR-16); no way to freeze the display is designed or delivered",
+      "detail": "The exception is claimed, not met by a control; the design's own status was Partial.",
+      "screenshots": []
+    },
+    {
+      "id": "A13",
+      "check": "Error prevention",
+      "clause": "3.3.4, AA",
+      "status": "partial",
+      "evidence": "S2 cast: the choice is visible (a single radio selection) then the Cast ballot button; S7 delete is a separate confirmation screen with \"This cannot be undone\" and the ballot protection statement; no reversal of a cast or delete exists by design",
+      "detail": "Review/confirmation steps exist (S7 is a confirmation screen; S2 shows the selection before the button); the permanence means no reversible-check exists, as the design records.",
+      "screenshots": []
+    },
+    {
+      "id": "A14",
+      "check": "Text can be resized",
+      "clause": "1.4.4, AA",
+      "status": "pass",
+      "evidence": "method: browser page zoom (Ctrl+= x5); viewport {\"innerWidth\":627,\"innerHeight\":403,\"scrollWidth\":619,\"horizontalScroll\":false,\"devicePixelRatio\":2}; elements beyond the viewport: 0; clipped scroll areas: 0",
+      "detail": "[]",
+      "screenshots": [
+        "a11y-200-percent-text.png"
+      ]
+    },
+    {
+      "id": "A15",
+      "check": "Text spacing",
+      "clause": "1.4.12, AA",
+      "status": "pass",
+      "evidence": "WCAG text-spacing overrides applied (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, paragraph margin 2em): viewport {\"innerWidth\":1254,\"innerHeight\":807,\"scrollWidth\":1239,\"horizontalScroll\":false,\"devicePixelRatio\":1}; elements beyond the viewport: 0; clipped: 0",
+      "detail": "[]",
+      "screenshots": [
+        "a11y-text-spacing.png"
+      ]
+    },
+    {
+      "id": "A16",
+      "check": "Reflow",
+      "clause": "1.4.10, AA",
+      "status": "pass",
+      "evidence": "320 CSS px viewport: {\"innerWidth\":320,\"innerHeight\":800,\"scrollWidth\":305,\"horizontalScroll\":false,\"devicePixelRatio\":1}; elements beyond the viewport: 0",
+      "detail": "[]",
+      "screenshots": [
+        "a11y-reflow-320.png"
+      ]
+    },
+    {
+      "id": "A17",
+      "check": "Multiple ways to find the pages",
+      "clause": "2.4.5, AA",
+      "status": "fail",
+      "evidence": "navigation mechanisms: form links on S1=3, search inputs=0, sitemap links=0, nav elements=0; a form is reached only from the voting-forms list or by typing its URL",
+      "detail": "One way (the list); no search, sitemap, table of contents or second navigation path. The design recorded this failure; the delivered client does not add one.",
+      "screenshots": []
+    },
+    {
+      "id": "A18",
+      "check": "Keyboard operability",
+      "clause": "2.1.1, A",
+      "status": "pass",
+      "evidence": "8 keyboard-only steps recorded; failed: 0",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A19",
+      "check": "No keyboard trap",
+      "clause": "2.1.2, A",
+      "status": "pass",
+      "evidence": "60 keyboard stops walked across S2 and S3; adjacent repeated focus: 0; no modal dialog exists",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A20",
+      "check": "Focus order",
+      "clause": "2.4.3, A",
+      "status": "pass",
+      "evidence": "S2 keyboard order compared with DOM order: 0 mismatches over 7 positions",
+      "detail": "[]",
+      "screenshots": []
+    },
+    {
+      "id": "A21",
+      "check": "Focus visible",
+      "clause": "2.4.7, AA",
+      "status": "pass",
+      "evidence": "60 focused stops measured: 60 matched :focus-visible; visible ring width/style on all but 0; ring contrast below 3:1 on 0",
+      "detail": "[]",
+      "screenshots": [
+        "a21-focus-form.png",
+        "a21-focus-sign-in.png"
+      ]
+    },
+    {
+      "id": "A22",
+      "check": "Bypass blocks (skip link)",
+      "clause": "2.4.1, A",
+      "status": "pass",
+      "evidence": "3 screens tested: first Tab reaches the skip link and Enter moves focus to #main; 3 passed",
+      "detail": "[{\"hash\":\"#/\",\"first\":{\"tag\":\"a\",\"text\":\"Skip to main content\",\"className\":\"skip-link\"},\"landed\":{\"id\":\"main\",\"tag\":\"main\"},\"ok\":true},{\"hash\":\"#/form/6e61f86835f612f6848ebcb1586926df\",\"first\":{\"tag\":\"a\",\"text\":\"Skip to main content\",\"className\":\"skip-link\"},\"landed\":{\"id\":\"main\",\"tag\":\"main\"},\"ok\":true},{\"hash\":\"#/voter-sign-in\",\"first\":{\"tag\":\"a\",\"text\":\"Skip to main content\",\"className\":\"skip-link\"},\"landed\":{\"id\":\"main\",\"tag\":\"main\"},\"ok\":true}]",
+      "screenshots": []
+    },
+    {
+      "id": "A23",
+      "check": "Page titles",
+      "clause": "2.4.2, A",
+      "status": "pass",
+      "evidence": "12 screens recorded, titles: {\"notOpen\":\"Voting form: Accessibility not-yet-open form — Voting system\",\"closed\":\"Voting form: Accessibility closed form — Voting system\",\"adminSignIn\":\"Administrator sign-in — Voting system\",\"home\":\"Voting forms — Voting system\",\"openForm\":\"Voting form: Accessibility open form — Voting system\",\"createForm\":\"Create a voting form — Voting system\",\"manage\":\"Manage: Accessibility open form — Voting system\",\"delete\":\"Delete this voting form? — Voting system\",\"createAccount\":\"Create a voter account — Voting system\",\"reissue\":\"Re-issue a sign-in code — Voting system\",\"problem\":\"Page not found — Voting system\",\"voterSignIn\":\"Voter sign-in — Voting system\"}",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A24",
+      "check": "Headings and labels",
+      "clause": "2.4.6, AA",
+      "status": "pass",
+      "evidence": "one h1 per screen and no skipped heading level across 13 screens; problems: 0",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A25",
+      "check": "Information and relationships",
+      "clause": "1.3.1, A",
+      "status": "pass",
+      "evidence": "landmarks header/main/footer on 4 screens: 0 problem screens; fields with an associated label: 10/10; ballot options in a fieldset with legend: [\"Choose one option\"]",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A26",
+      "check": "Meaningful sequence",
+      "clause": "1.3.2, A",
+      "status": "pass",
+      "evidence": "S2 DOM order and visual top-to-bottom order agree: 0 inversions over 16 blocks",
+      "detail": "[]",
+      "screenshots": []
+    },
+    {
+      "id": "A27",
+      "check": "Error identification",
+      "clause": "3.3.1, A",
+      "status": "pass",
+      "evidence": "refusals measured: wrong_credentials, account_not_found, wrong_sign_in_code, already_voted; messages carry role=alert and text in the design's words; focused on the message in 4/4 cases; the administrator secret is cleared after wrong_credentials (value now \"[object Object]\")",
+      "detail": "{\"wrongCredentials\":[{\"role\":\"alert\",\"text\":\"That administrator secret is not correct. Nothing was signed in.\",\"focused\":true},{\"role\":\"status\",\"text\":\"\",\"focused\":false}],\"wrongCredentialsFocused\":true,\"wrongCredentialsSecretValue\":{},\"accountNotFound\":[{\"role\":\"status\",\"text\":\"You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\",\"focused\":false},{\"role\":\"alert\",\"text\":\"No account has that exact phone number. Check the number and type it exactly as it was entered for your account.\",\"focused\":true},{\"role\":\"status\",\"text\":\"You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\",\"focused\":false}],\"wrongSignInCode\":[{\"role\":\"alert\",\"text\":\"That sign-in code is not correct. If you have not started the sign-in in this browser, start it again.\",\"focused\":true},{\"role\":\"status\",\"text\":\"You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\",\"focused\":false}],\"alreadyVoted\":[{\"role\":\"alert\",\"text\":\"This account has already cast a ballot on this voting form. Only one ballot per account is allowed on each voting form. No second ballot was recorded.\",\"focused\":true},{\"role\":\"status\",\"text\":\"Your ballot was recorded.\",\"focused\":false}]}",
+      "screenshots": []
+    },
+    {
+      "id": "A28",
+      "check": "Labels or instructions",
+      "clause": "3.3.2, A",
+      "status": "pass",
+      "evidence": "10 visible fields across the screens; fields without a visible label/accessible name: 0; unnamed controls: 0; every form field is labelled by a visible label (e.g. \"Administrator secret\")",
+      "detail": "[]",
+      "screenshots": []
+    },
+    {
+      "id": "A29",
+      "check": "Error suggestion",
+      "clause": "3.3.3, AA",
+      "status": "partial",
+      "evidence": "27 refusal/transport messages audited for a next step; messages with no suggestion: 7",
+      "detail": "refusal:wrong_credentials: \"That administrator secret is not correct. Nothing was signed in.\" | refusal:form_not_found: \"This voting form does not exist. It may have been deleted.\" | refusal:form_not_open: \"Voting on this form has not opened yet. No ballot was cast.\" | refusal:form_closed_cast: \"Voting on this form has closed. No ballot was cast.\" | refusal:multiple_options: \"The ballot was not accepted because it named more than one option. No ballot was recorded.\" | refusal:already_voted: \"This account has already cast a ballot on this voting form. Only one ballot per account is allowed on each voting form. No second ballot was recorded.\" | refusal:form_has_ballots: \"This voting form holds recorded ballots, so it cannot be deleted. Recorded ballots are permanent, and nothing was deleted.\"",
+      "screenshots": []
+    },
+    {
+      "id": "A30",
+      "check": "Name, role, value",
+      "clause": "4.1.2, A",
+      "status": "pass",
+      "evidence": "accessibility tree controls: buttons/links/textboxes/radios=20, controls without an accessible name=0; radio checked values exposed: [{\"name\":\"First option\",\"checked\":\"false\"},{\"name\":\"Second option\",\"checked\":\"false\"}]",
+      "detail": "[]",
+      "screenshots": []
+    },
+    {
+      "id": "A31",
+      "check": "Status messages",
+      "clause": "4.1.3, AA",
+      "status": "pass",
+      "evidence": "polite announcement region: {\"role\":\"status\",\"live\":\"polite\",\"text\":\"Your ballot was recorded.\"}; refusal alerts measured: [\"That administrator secret is not correct. Nothing was signed in.\"]; success confirmations use role=status panels (announcement after cast: \"Your ballot was recorded.\")",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A32",
+      "check": "Language of the page",
+      "clause": "3.1.1, A",
+      "status": "pass",
+      "evidence": "document.documentElement.lang=\"en\"; the interface is English only",
+      "detail": "",
+      "screenshots": []
+    },
+    {
+      "id": "A33",
+      "check": "Identify input purpose",
+      "clause": "1.3.5, AA",
+      "status": "pass",
+      "evidence": "identity fields and their delivered autocomplete tokens: [{\"id\":\"administrator-secret\",\"type\":\"password\",\"autocomplete\":\"current-password\"},{\"id\":\"voter-phone\",\"type\":\"tel\",\"autocomplete\":\"tel\"},{\"id\":\"sign-in-code\",\"type\":\"text\",\"autocomplete\":\"one-time-code\"},{\"id\":\"account-name\",\"type\":\"text\",\"autocomplete\":\"name\"},{\"id\":\"account-phone\",\"type\":\"tel\",\"autocomplete\":\"tel\"},{\"id\":\"reissue-phone\",\"type\":\"tel\",\"autocomplete\":\"tel\"}]",
+      "detail": "",
+      "screenshots": []
+    }
+  ],
+  "keyboardFlow": [
+    {
+      "step": "first Tab reaches skip link",
+      "ok": true,
+      "detail": "{\"tag\":\"a\",\"text\":\"Skip to main content\",\"className\":\"skip-link\"}"
+    },
+    {
+      "step": "Enter on skip link focuses main",
+      "ok": true,
+      "detail": "{\"id\":\"main\",\"tag\":\"main\"}"
+    },
+    {
+      "step": "administrator sign-in with wrong secret (keyboard only)",
+      "ok": true,
+      "detail": "That administrator secret is not correct. Nothing was signed in. | "
+    },
+    {
+      "step": "administrator sign-in with correct secret (keyboard only)",
+      "ok": true,
+      "detail": "Signed in as administrator Voter sign-in"
+    },
+    {
+      "step": "voter sign-in start with unknown phone (keyboard) refused in words",
+      "ok": true,
+      "detail": "You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in. | No account has that exact phone number. Check the number and type it exactly as it was entered for your account. | You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in."
+    },
+    {
+      "step": "voter sign-in complete with wrong code (keyboard) refused in words",
+      "ok": true,
+      "detail": "That sign-in code is not correct. If you have not started the sign-in in this browser, start it again. | You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in."
+    },
+    {
+      "step": "voter sign-in completed with the shown code (keyboard)",
+      "ok": true,
+      "detail": "You are signed in to the account ending ************91. Administrator sign-in"
+    },
+    {
+      "step": "cast a ballot by keyboard (option then button)",
+      "ok": true,
+      "detail": "{\"tabsToRadio\":1,\"tabsToCast\":1,\"checked\":[true,false]}"
+    }
+  ],
+  "castConfirmation": {
+    "recorded": true,
+    "noReceipt": true,
+    "noConfirmationNumberLanguage": true,
+    "receiptClaim": false,
+    "announcement": "Your ballot was recorded."
+  },
+  "messageAudit": [
+    {
+      "code": "refusal:not_administrator",
+      "text": "This action needs an administrator sign-in. Sign in as administrator and try again. Nothing was changed.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "refusal:not_administrator_live_count",
+      "text": "The live count is only available to a signed-in administrator. Sign in as administrator.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "refusal:wrong_credentials",
+      "text": "That administrator secret is not correct. Nothing was signed in.",
+      "hasSuggestion": false
+    },
+    {
+      "code": "refusal:not_signed_in_cast",
+      "text": "You are not signed in to an account. Sign in to cast a ballot.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "refusal:not_signed_in_final_count",
+      "text": "Sign in to see the final count.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "refusal:wrong_sign_in_code",
+      "text": "That sign-in code is not correct. If you have not started the sign-in in this browser, start it again.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "refusal:code_delivery_failed",
+      "text": "The sign-in code could not be delivered. The system has recorded the failure and the administrator can re-issue the code. Start the sign-in again; if it fails again, ask the administrator.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "refusal:account_not_found",
+      "text": "No account has that exact phone number. Check the number and type it exactly as it was entered for your account.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "refusal:form_not_found",
+      "text": "This voting form does not exist. It may have been deleted.",
+      "hasSuggestion": false
+    },
+    {
+      "code": "refusal:form_not_open",
+      "text": "Voting on this form has not opened yet. No ballot was cast.",
+      "hasSuggestion": false
+    },
+    {
+      "code": "refusal:form_closed_cast",
+      "text": "Voting on this form has closed. No ballot was cast.",
+      "hasSuggestion": false
+    },
+    {
+      "code": "refusal:form_closed_options",
+      "text": "The voting form has closed, so its options can no longer be changed. Nothing was changed.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "refusal:form_closed_closing",
+      "text": "The voting form has closed, so its closing time can no longer be changed. Nothing was changed.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "refusal:invalid_option",
+      "text": "The ballot was not accepted because the option was not one of this voting form's options. No ballot was recorded. Reload the form and try again.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "refusal:multiple_options",
+      "text": "The ballot was not accepted because it named more than one option. No ballot was recorded.",
+      "hasSuggestion": false
+    },
+    {
+      "code": "refusal:already_voted",
+      "text": "This account has already cast a ballot on this voting form. Only one ballot per account is allowed on each voting form. No second ballot was recorded.",
+      "hasSuggestion": false
+    },
+    {
+      "code": "refusal:form_has_ballots",
+      "text": "This voting form holds recorded ballots, so it cannot be deleted. Recorded ballots are permanent, and nothing was deleted.",
+      "hasSuggestion": false
+    },
+    {
+      "code": "refusal:options_frozen",
+      "text": "Voting has started, so the options can no longer be changed. Nothing was changed.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "refusal:phone_taken",
+      "text": "That phone number already belongs to another account. The account was not created. Enter a different phone number.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "refusal:final_count_not_available",
+      "text": "The final count is not available until voting on this form has stopped. Check again after the closing time.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "transport:reissue_target_account_not_found",
+      "text": "No account has that exact phone number. Check the number and type it exactly as it was entered when the account was created.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "transport:reissue_target_not_found",
+      "text": "That account has no failed sign-in waiting for a new code. The voter should start the sign-in again.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "transport:reissue_target_ambiguous",
+      "text": "That account has more than one failed sign-in and the system cannot tell which one is meant. Nothing was changed. Ask the voter to start the sign-in again so that only one failed sign-in remains.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "transport:reissue_target_no_longer_started",
+      "text": "That sign-in was completed or replaced before the code was re-issued. Nothing was changed.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "transport:input_error",
+      "text": "The system did not accept one of the values. Check the fields and try again.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "transport:fault",
+      "text": "The system hit an unexpected error. We cannot tell whether the action was applied. Reload the page or go back to the voting forms list before trying again.",
+      "hasSuggestion": true
+    },
+    {
+      "code": "transport:network",
+      "text": "The system could not be reached. Check the connection and try again.",
+      "hasSuggestion": true
+    }
+  ],
+  "measuredEvidence": {
+    "textContrastCount": 25,
+    "lowestContrast": [
+      {
+        "tag": "p",
+        "id": null,
+        "text": "Voting system",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "color": "rgb(91, 100, 114)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 5.98
+      },
+      {
+        "tag": "span",
+        "id": "app-version",
+        "text": "0.5.0-alpha.1",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "color": "rgb(91, 100, 114)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 5.98
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "text": "Skip to main content",
+        "fontSize": "16px",
+        "fontWeight": "600",
+        "color": "rgb(11, 95, 165)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 6.57
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "text": "Voter sign-in",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "color": "rgb(11, 95, 165)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 6.57
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "text": "Administrator sign-in",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "color": "rgb(11, 95, 165)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 6.57
+      },
+      {
+        "tag": "a",
+        "id": null,
+        "text": "Voter sign-in",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "color": "rgb(11, 95, 165)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 6.57
+      },
+      {
+        "tag": "p",
+        "id": null,
+        "text": "Prototype: text-message delivery is simulated until release; the phone number is",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "color": "rgb(63, 70, 78)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 9.56
+      },
+      {
+        "tag": "p",
+        "id": null,
+        "text": "The countdown shows the time remaining that the server reported when this page l",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "color": "rgb(26, 29, 33)",
+        "background": "rgb(238, 244, 251)",
+        "ratio": 15.28
+      }
+    ],
+    "countdown": {
+      "color": "rgb(26, 29, 33)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "fontSize": "32px",
+      "fontWeight": "700"
+    },
+    "countdownTick": {
+      "before": "00:57:50",
+      "after": "00:57:48"
+    },
+    "borders": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "border": 6.57,
+        "height": 52
+      },
+      {
+        "tag": "a",
+        "text": "Voting system",
+        "border": null,
+        "height": 23
+      },
+      {
+        "tag": "a",
+        "text": "Voter sign-in",
+        "border": null,
+        "height": 20
+      },
+      {
+        "tag": "a",
+        "text": "Administrator sign-in",
+        "border": null,
+        "height": 20
+      },
+      {
+        "tag": "a",
+        "text": "Voter sign-in",
+        "border": null,
+        "height": 20
+      },
+      {
+        "tag": "button",
+        "text": "Refresh this voting form",
+        "border": 4.74,
+        "height": 44
+      }
+    ],
+    "focusStopCount": 60,
+    "titles": {
+      "notOpen": "Voting form: Accessibility not-yet-open form — Voting system",
+      "closed": "Voting form: Accessibility closed form — Voting system",
+      "adminSignIn": "Administrator sign-in — Voting system",
+      "home": "Voting forms — Voting system",
+      "openForm": "Voting form: Accessibility open form — Voting system",
+      "createForm": "Create a voting form — Voting system",
+      "manage": "Manage: Accessibility open form — Voting system",
+      "delete": "Delete this voting form? — Voting system",
+      "createAccount": "Create a voter account — Voting system",
+      "reissue": "Re-issue a sign-in code — Voting system",
+      "problem": "Page not found — Voting system",
+      "voterSignIn": "Voter sign-in — Voting system"
+    },
+    "screenTitles": {
+      "notOpen": "Voting form: Accessibility not-yet-open form — Voting system",
+      "closed": "Voting form: Accessibility closed form — Voting system",
+      "adminSignIn": "Administrator sign-in — Voting system",
+      "home": "Voting forms — Voting system",
+      "openForm": "Voting form: Accessibility open form — Voting system",
+      "createForm": "Create a voting form — Voting system",
+      "manage": "Manage: Accessibility open form — Voting system",
+      "delete": "Delete this voting form? — Voting system",
+      "createAccount": "Create a voter account — Voting system",
+      "reissue": "Re-issue a sign-in code — Voting system",
+      "problem": "Page not found — Voting system",
+      "voterSignIn": "Voter sign-in — Voting system"
+    },
+    "fieldsWithoutLabel": [],
+    "navigationWays": {
+      "formLinksFromHome": 3,
+      "searchInputs": 0,
+      "sitemapLinks": 0,
+      "navElements": 0,
+      "anchors": [
+        {
+          "text": "Skip to main content",
+          "href": "#main"
+        },
+        {
+          "text": "Voting system",
+          "href": "#/"
+        },
+        {
+          "text": "Administrator sign-in",
+          "href": "#/administrator-sign-in"
+        },
+        {
+          "text": "Accessibility closed form",
+          "href": "#/form/2499dba00ab64bcede4010ccc75bed3f"
+        },
+        {
+          "text": "Accessibility not-yet-open form",
+          "href": "#/form/a094fa0d46f8f3163c18a6e54af3b0c9"
+        },
+        {
+          "text": "Accessibility open form",
+          "href": "#/form/6e61f86835f612f6848ebcb1586926df"
+        }
+      ]
+    },
+    "skipLink": [
+      {
+        "hash": "#/",
+        "first": {
+          "tag": "a",
+          "text": "Skip to main content",
+          "className": "skip-link"
+        },
+        "landed": {
+          "id": "main",
+          "tag": "main"
+        },
+        "ok": true
+      },
+      {
+        "hash": "#/form/6e61f86835f612f6848ebcb1586926df",
+        "first": {
+          "tag": "a",
+          "text": "Skip to main content",
+          "className": "skip-link"
+        },
+        "landed": {
+          "id": "main",
+          "tag": "main"
+        },
+        "ok": true
+      },
+      {
+        "hash": "#/voter-sign-in",
+        "first": {
+          "tag": "a",
+          "text": "Skip to main content",
+          "className": "skip-link"
+        },
+        "landed": {
+          "id": "main",
+          "tag": "main"
+        },
+        "ok": true
+      }
+    ],
+    "zoom": {
+      "method": "browser page zoom (Ctrl+= x5)",
+      "before": {
+        "innerWidth": 1254,
+        "dpr": 1
+      },
+      "after": {
+        "innerWidth": 627,
+        "dpr": 2
+      },
+      "report": {
+        "viewport": {
+          "innerWidth": 627,
+          "innerHeight": 403,
+          "scrollWidth": 619,
+          "horizontalScroll": false,
+          "devicePixelRatio": 2
+        },
+        "overflows": [],
+        "clipped": []
+      }
+    },
+    "textSpacing": {
+      "report": {
+        "viewport": {
+          "innerWidth": 1254,
+          "innerHeight": 807,
+          "scrollWidth": 1239,
+          "horizontalScroll": false,
+          "devicePixelRatio": 1
+        },
+        "overflows": [],
+        "clipped": []
+      }
+    },
+    "reflow": {
+      "report": {
+        "viewport": {
+          "innerWidth": 320,
+          "innerHeight": 800,
+          "scrollWidth": 305,
+          "horizontalScroll": false,
+          "devicePixelRatio": 1
+        },
+        "overflows": [],
+        "clipped": []
+      },
+      "snapshot": {
+        "url": "http://127.0.0.1:52323/#/form/6e61f86835f612f6848ebcb1586926df",
+        "hash": "#/form/6e61f86835f612f6848ebcb1586926df",
+        "title": "Voting form: Accessibility open form — Voting system",
+        "lang": "en",
+        "h1": [
+          "Voting form: Accessibility open form"
+        ],
+        "headings": [
+          {
+            "level": 1,
+            "text": "Voting form: Accessibility open form"
+          },
+          {
+            "level": 2,
+            "text": "Phase"
+          },
+          {
+            "level": 2,
+            "text": "Options"
+          },
+          {
+            "level": 2,
+            "text": "Cast a ballot"
+          }
+        ],
+        "landmarks": {
+          "header": 1,
+          "main": 1,
+          "footer": 1,
+          "nav": 0
+        },
+        "links": [
+          {
+            "text": "Skip to main content",
+            "aria": null,
+            "href": "#main",
+            "visible": true
+          },
+          {
+            "text": "Voting system",
+            "aria": null,
+            "href": "#/",
+            "visible": true
+          },
+          {
+            "text": "Voter sign-in",
+            "aria": null,
+            "href": "#/voter-sign-in",
+            "visible": true
+          },
+          {
+            "text": "Administrator sign-in",
+            "aria": null,
+            "href": "#/administrator-sign-in",
+            "visible": true
+          },
+          {
+            "text": "Voter sign-in",
+            "aria": null,
+            "href": "#/voter-sign-in",
+            "visible": true
+          }
+        ],
+        "buttons": [
+          {
+            "text": "Refresh this voting form",
+            "aria": null,
+            "disabled": false,
+            "visible": true
+          }
+        ],
+        "fields": [],
+        "focusables": [
+          {
+            "tag": "a",
+            "id": null,
+            "type": null,
+            "name": null,
+            "text": "Skip to main content",
+            "descriptor": "a",
+            "role": null
+          },
+          {
+            "tag": "a",
+            "id": null,
+            "type": null,
+            "name": null,
+            "text": "Voting system",
+            "descriptor": "a",
+            "role": null
+          },
+          {
+            "tag": "a",
+            "id": null,
+            "type": null,
+            "name": null,
+            "text": "Voter sign-in",
+            "descriptor": "a",
+            "role": null
+          },
+          {
+            "tag": "a",
+            "id": null,
+            "type": null,
+            "name": null,
+            "text": "Administrator sign-in",
+            "descriptor": "a",
+            "role": null
+          },
+          {
+            "tag": "a",
+            "id": null,
+            "type": null,
+            "name": null,
+            "text": "Voter sign-in",
+            "descriptor": "a",
+            "role": null
+          },
+          {
+            "tag": "button",
+            "id": null,
+            "type": "button",
+            "name": null,
+            "text": "Refresh this voting form",
+            "descriptor": "button[button]",
+            "role": null
+          }
+        ],
+        "counts": {
+          "img": 0,
+          "svg": 0,
+          "canvas": 0,
+          "video": 0,
+          "audio": 0,
+          "iframe": 0,
+          "objectEmbed": 0
+        },
+        "animations": 0,
+        "liveRegions": [
+          {
+            "role": "status",
+            "live": "polite",
+            "text": "",
+            "tag": "div",
+            "id": "announcer",
+            "visible": true
+          }
+        ],
+        "messages": [
+          {
+            "role": "status",
+            "text": "",
+            "focused": false
+          }
+        ],
+        "notes": [],
+        "phase": "Phase: open",
+        "countdown": "00:57:45",
+        "countdownStyle": {
+          "color": "rgb(26, 29, 33)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "32px",
+          "fontWeight": "700"
+        },
+        "footnote": "Prototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt.\n\nVoting system 0.5.0-alpha.1",
+        "headerState": "Voter sign-in Administrator sign-in",
+        "version": "0.5.0-alpha.1",
+        "announcement": "",
+        "announcementAttributes": {
+          "role": "status",
+          "live": "polite"
+        },
+        "fieldsetLegends": [],
+        "mainChildren": [
+          {
+            "tag": "h1",
+            "top": 116,
+            "text": "Voting form: Accessibility open form"
+          },
+          {
+            "tag": "section",
+            "top": 245,
+            "text": "PhasePhase: openVoting on this form is open.Opening time2026"
+          },
+          {
+            "tag": "section",
+            "top": 758,
+            "text": "OptionsFirst optionSecond option"
+          },
+          {
+            "tag": "section",
+            "top": 867,
+            "text": "Cast a ballotSign in to cast a ballot.Voter sign-in"
+          },
+          {
+            "tag": "div",
+            "top": 988,
+            "text": "Refresh this voting form"
+          }
+        ],
+        "viewport": {
+          "innerWidth": 320,
+          "innerHeight": 800,
+          "scrollWidth": 305,
+          "horizontalScroll": false,
+          "devicePixelRatio": 1
+        },
+        "active": {
+          "tag": "h1",
+          "id": null,
+          "type": null,
+          "name": null,
+          "text": "Voting form: Accessibility open form",
+          "descriptor": "h1",
+          "role": null
+        },
+        "screenText": "Voting form: Accessibility open form\nPhase\n\nPhase: open\n\nVoting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining: 00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nVoter sign-in\n\nRefresh this voting form",
+        "bodyText": "Skip to main content\n\nVoting system\n\nVoter sign-in Administrator sign-in\n\nVoting form: Accessibility open form\nPhase\n\nPhase: open\n\nVoting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining: 00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nVoter sign-in\n\nRefresh this voting form\n\nPrototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt.\n\nVoting system 0.5.0-alpha.1",
+        "skipLink": "Skip to main content"
+      }
+    },
+    "announcements": {
+      "announcer": {
+        "role": "status",
+        "live": "polite",
+        "text": "Your ballot was recorded."
+      },
+      "alerts": []
+    },
+    "axRadioValues": [
+      {
+        "name": "First option",
+        "checked": "false"
+      },
+      {
+        "name": "Second option",
+        "checked": "false"
+      }
+    ],
+    "simulationCodeShown": "Sign-in code: 613064",
+    "announcementAfterCast": "Your ballot was recorded.",
+    "pageScreenshots": [
+      "s1-home.png",
+      "s2-open-form.png",
+      "a11y-200-percent-text.png",
+      "a11y-text-spacing.png",
+      "a11y-reflow-320.png",
+      "s2-not-open-form.png",
+      "s2-closed-form.png",
+      "s4-administrator-sign-in.png",
+      "s4-refusal-wrong-credentials.png",
+      "s4-signed-in.png",
+      "s1-home-administrator.png",
+      "s2-open-form-administrator.png",
+      "s5-create-form.png",
+      "s6-manage-form.png",
+      "s7-delete-form.png",
+      "s8-create-account.png",
+      "s9-reissue.png",
+      "s10-page-not-found.png",
+      "a21-focus-form.png",
+      "a21-focus-sign-in.png",
+      "s3-step1.png",
+      "s3-refusal-account-not-found.png",
+      "s3-step2-code-shown.png",
+      "s3-refusal-wrong-code.png",
+      "s3-signed-in.png",
+      "s2-ballot-recorded.png",
+      "s2-refusal-already-voted.png"
+    ]
+  }
+}
