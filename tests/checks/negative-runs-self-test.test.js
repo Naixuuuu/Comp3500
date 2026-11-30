@@ -57,21 +57,29 @@ test('record-negative-runs: records pass, three expected failures, then pass aga
     const files = readdirSync(output).sort();
     assert.ok(files.includes('check-a-0-pass-on-delivered.txt'), `missing pass evidence: ${files.join(', ')}`);
     assert.ok(files.includes('check-a-4-restored-pass.txt'), 'missing restored-pass evidence');
-    assert.ok(files.includes('check-a-summary.json'), 'missing summary');
+    assert.ok(files.includes('tst-37-1-removed-route.txt'), 'missing TST-37 negative-run evidence');
+    assert.ok(files.includes('tst-38-check-b-1-fabricated-refusal.txt'), 'missing Check B negative-run evidence');
+    assert.ok(files.includes('summary.json'), 'missing summary');
 
-    const summary = JSON.parse(readFileSync(join(output, 'check-a-summary.json'), 'utf8'));
-    assert.equal(summary.runs.length, 5, 'expected pass, three violations, restored pass');
+    const summary = JSON.parse(readFileSync(join(output, 'summary.json'), 'utf8'));
+    assert.equal(summary.runs.length, 11, 'expected three baselines, five deliberate violations, three restored passes');
     assert.equal(summary.runs[0].exitCode, 0);
-    assert.equal(summary.runs[4].exitCode, 0);
-    for (const run of summary.runs.slice(1, 4)) {
-      assert.equal(run.exitCode, 1, `${run.step} must exit 1`);
-      assert.equal(run.matchedExpectedRule, true, `${run.step} must fail on its documented rule`);
+    assert.equal(summary.runs.at(-1).exitCode, 0);
+    for (const step of ['check-a-1-edge-imports-persistence', 'check-a-2-service-imports-express', 'check-a-3-handler-writes-response', 'tst-37-1-removed-route', 'tst-38-check-b-1-fabricated-refusal']) {
+      const run = summary.runs.find((entry) => entry.name === step);
+      assert.ok(run !== undefined, `missing run ${step}`);
+      assert.equal(run.exitCode, 1, `${step} must exit 1`);
+      assert.equal(run.matched, true, `${step} must fail on its documented marker`);
     }
 
     // The failing evidence must contain an actual violation line, not just an exit code.
     const failing = readFileSync(join(output, 'check-a-2-service-imports-express.txt'), 'utf8');
     assert.match(failing, /\[R-EXPRESS\]/, 'the recorded failing output must show the R-EXPRESS violation');
     assert.match(failing, /RESULT: FAIL/);
+    const removedRoute = readFileSync(join(output, 'tst-37-1-removed-route.txt'), 'utf8');
+    assert.match(removedRoute, /docs\/08-api\.md disagree/, 'the TST-37 evidence must show the documented/route disagreement');
+    const fabricated = readFileSync(join(output, 'tst-38-check-b-1-fabricated-refusal.txt'), 'utf8');
+    assert.match(fabricated, /fault/, 'the Check B evidence must show the fabricated refusal classified as a fault');
   } finally {
     rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
     rmSync(output, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });

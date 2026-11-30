@@ -41,9 +41,13 @@ function parseArguments(argv) {
 }
 
 function runNode(args, environment = {}) {
+  // A nested `node --test` must not inherit the parent runner's context: inherited
+  // NODE_TEST_CONTEXT makes the child emit the serialized event stream instead of its report.
+  const baseEnvironment = { ...process.env };
+  delete baseEnvironment.NODE_TEST_CONTEXT;
   const result = spawnSync(process.execPath, args, {
     cwd: REPOSITORY_ROOT,
-    env: { ...process.env, ...environment },
+    env: { ...baseEnvironment, ...environment },
     encoding: 'utf8',
     timeout: 180_000,
   });

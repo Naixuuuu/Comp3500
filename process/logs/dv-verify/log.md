@@ -128,3 +128,53 @@ Metrics this round (from `process/03-metrics.md`):
 - The client-rendered halves of `TST-15`, `TST-16`, `TST-23`, `TST-26`, `TST-28`, `TST-29`, `TST-30` and `TST-33` remain deferred: their server-side values and response surfaces are asserted, but no built client exists to render or inspect. The deferral is recorded, not stubbed.
 - `INS-4` (the real text message at release) remains release-time evidence (`NE-2`); `AC-34.1` remains inspection-only (M13 = 1).
 - The documentation register (`docs/08-api.md`, and `docs/07-modules.md` §9) needs the sixteenth operation and its two composition shapes; the suite will fail until the pending operation is promoted into the documented register (the test states exactly what to do).
+
+
+---
+
+## 2026-12-01 — v0.1.0 verification round: C-3/C-4 checks, recorded negative runs, acceptance suite
+
+**Delivered.**
+
+- `tests/checks/tst-37-platform.test.js` — TST-37, the platform evidence for C-3: documented start command spawned and answered over real HTTP, Express declared and installed from the tree, exact set equality in both directions between `docs/08-api.md` §3, the binder manifest and the live Express 5 route stack, and the static anti-hand-rolled-dispatcher checks (one Express importer, routes through the one binder, no second HTTP server, no path matching outside the edge).
+- `tests/checks/check-a-boundary.mjs` + `tests/checks/tst-38-check-a.test.js` — TST-38 Check A: 35 files classified into the eight parts, every import parsed and resolved (fail closed), permitted-edge table of `docs/04` §2.3, Express-only-in-the-edge, storage-driver confinement, ports/adapters rules, single response-writing emitter (`web/emit-result.js`).
+- `tests/checks/tst-38-check-b.test.js` — TST-38 Check B: recording verifier and recording view injected at the documented `createApp` seam; catalogue = manifest = live route stack = 14 documented operations; all 14 operations driven through a success and every documented refusal (54 responses on the simulated composition, 5 on the failing-delivery composition; all sixteen refusal codes exercised); every emitted refusal verified, every response rendered by the single view; a fabricated refusal → `500 {"error":{"kind":"fault"}}`, not a refusal.
+- `tests/checks/record-negative-runs.mjs` + `tests/checks/negative-runs/` — the recorded negative runs for both checks: pass on the delivered tree, one deliberate violation on a copy, fail with real output, violation removed, pass again. Copied tree only; delivered `src/` never edited.
+- `tests/checks/check-a-self-test.test.js` (15 cases) and `tests/checks/negative-runs-self-test.test.js` (1 case) — falsifiability of the checks and of the recorder before the delivered build is relied on.
+- `tests/acceptance/` — 6 files, 72 tests, one per acceptance criterion of `docs/02-specification.md` §3, named `TST-<n> — AC-<n>.<m>`: forms and ballots (TST-1..7), administrator operations (TST-8..14), phases/countdown (TST-15..22), voter sign-in incl. release and delivery failure (TST-23..28), counts and personal data/masking (TST-29..33), unlinkability (TST-35..36). HTTP only; 0 direct operation calls.
+- `docs/09-verification.md` — this round's verification record: arrangement, traceability, TST-37/38 evidence, honest gaps, document/build findings, evidence index.
+
+**Measured (commands in this session, from the repository root).**
+
+- Whole suite: **155 tests, 155 pass, 0 fail** — `node --test "tests/**/*.test.js"`.
+- Acceptance suite: **72 tests, 72 pass** — `node --test "tests/acceptance/*.test.js"`.
+- Checks and their self-tests: **19 tests, 19 pass** — `node --test "tests/checks/*.test.js"`.
+- Acceptance criteria: **73 bullets, 72 automated** — `(Select-String -Path docs/02-specification.md -Pattern '^- \*\*AC-').Count` → 73; `(Select-String -Path "tests/acceptance/*.test.js" -Pattern '^test\(').Count` → 72. **M13 = 1** (AC-34.1, inspection-only by its own requirement).
+- **M12 = 155** (command above). **M4 = 14 of 14** requirements of record named to executable evidence (12 behavioural via TST-1..TST-36; CR-14/CR-15 via TST-37/TST-38). **D1 = 100%**.
+- Test files: **18** = 6 acceptance + 5 checks + 7 implementation (64 `dv-impl` unit tests, included in the 155).
+- Direct application-operation calls in the acceptance suite: **0** — `(Select-String -Path "tests/acceptance/*.js","tests/acceptance/support/*.js" -Pattern 'operations\.(identity|forms|balloting|accounts|counts)\.' | Measure-Object).Count` → 0.
+- TST-37 report (recorded): Node `v24.20.0` (engines `>=24.0.0`), start command `npm start (node src/main.js)`, Express declared `5.3.0` / installed `5.3.0`, **14 documented operations = 14 manifest entries = 14 live Express routes**, Express importer exactly `web/create-app.js`, all 14 operations answered.
+- Check A (recorded): **35 files**, all eight parts non-empty, emitter `web/emit-result.js`, no violation.
+- Check B report (recorded): catalogue/manifest/live/documented **14/14/14/14**; simulated composition **54 driven responses, 31 refusals, 31 verifier calls (all accepted), 54 view renders**; failing-delivery composition **5 / 2 / 2 / 5**; fabricated refusal → `status 500`, `{"error":{"kind":"fault"}}`, `reachedResponseAsRefusal false`, `reachedView false`.
+- Recorded negative runs: **5 of 5 observable failures** (3 Check A violations, 1 removed TST-37 route, 1 Check B fabricated refusal), each with exit code 1 and the expected marker in the committed output; pass before and after in the same run — `node tests/checks/record-negative-runs.mjs`.
+- Evidence files: `tests/checks/negative-runs/*.txt` (12 files) + `summary.json`; pass files quoted in `docs/09-verification.md` §7.
+
+**Escalated.**
+
+- **To `dv-impl` / lead — the test composition injection seam is missing.** ADR-006 and `docs/04` §4.4 describe injecting a recording verifier and recording view into the test composition; the delivered `createSystem` wires views and the verify capability itself and accepts no injection. Check B therefore assembles the documented `createApp({operations, views, verifyRefusal})` call from the delivered part factories (delivered parts and factory, test wrappers). Reported, not patched: I own `tests/` only.
+- **To `docs/07-modules.md` owner — stale delivered-status text.** §12 still says the verifier's TST-37 and Check B files "were not present when this increment was reported". They now exist and pass with recorded negative runs; the section should be updated.
+- **To `docs/08-api.md` owner — the `npm test` entry point is unverified.** §1.1 documents `npm test` as `node --test "../../tests/**/*.test.js"` from `src/server/`; this round ran the suite from the repository root. The two entry points should be reconciled by the owner.
+
+**Found.**
+
+- **No behavioural defect in the delivered build.** No operation answered with an undocumented refusal code or status; no driven request produced a 500 fault; counts computed from stored rows equal the counts reported by the live/final count operations; every refusal was minted by the domain capability and accepted by the verifier.
+- **Document/build seam (1):** `createSystem` injection gap above (escalated).
+- **Documentation drift (1):** stale `docs/07-modules.md` §12 status (escalated).
+- **Untestable-by-design (recorded, not silent):** AC-34.1 (TST-34) is inspection-only by its requirement (NE-1); FR-26's real-handset leg is release-time (NE-2); the wider FR-32 negative is inspection-only (NE-3); AC-36.2 has the recorded raw-store-page/timing limit (NE-4); the FR-28 wording audit is bounded to the interface the system defines (NE-5).
+- **No conflict between the interface register and the delivered routes**: TST-37's both-direction equality and Check B's catalogue/mount/route equality pass.
+
+**Not done / blocked.**
+
+- **AC-34.1 not automated** — the requirement defines its evidence as a recorded inspection of every use of the phone number; no test id is claimed. This is the single acceptance criterion without an executable test (M13 = 1).
+- **The real text message at a real handset** remains release-time evidence (NE-2); the release composition and the offline provider-interface contract test (AC-26.1/AC-26.2) are automated.
+- **The browser/client-rendered half of the interface** has no delivered client in this round; server-side values and response surfaces are asserted, no rendered-client claim is made.
