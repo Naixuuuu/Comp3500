@@ -1,0 +1,107 @@
+/**
+ * The persistence part's whole surface: connection handling, pragmas, the transaction boundary and
+ * the repository bundle.
+ *
+ * `docs/05-data-model.md` §5.3 and ADR-008 fix the required properties, and this module is where
+ * they are true:
+ *
+ * - **one embedded database file, one synchronous connection** — opened here, reopened on a restart;
+ * - **rollback journal (`DELETE`) with `synchronous = FULL`** — a commit returns after the journal and
+ *   database changes are synced, which is what makes the stop-and-start durability of FR-6 real. WAL
+ *   is deliberately not used: its persistent side files retain a write history this single-process
+ *   system does not need, and the record surface must not carry one;
+ * - **`BEGIN IMMEDIATE` before the first read of a writing operation** — the transaction callback is
+ *   synchronous, and a callback that returns a thenable is rejected, because the single-ballot
+ *   decision depends on nothing suspending between the read and the insert (ADR-003/ADR-008);
+ * - **no store clock, no store-generated identifier, no default time** — every instant and every
+ *   identifier is supplied by a rule part.
+ *
+ * A store-contention outcome is reported as `StoreContentionError` for the rule part to restart the
+ * whole operation; a constraint rejection is reported by the repository that performed the write.
+ */
+
+import { mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+
+import { SCHEMA_STATEMENTS } from './schema.js';
+import { createRepositories } from './repositories.js';
+import { classifyStoreError } from './sqlite-errors.js';
+
+function isThenable(value) {
+  return value !== null && typeof value === 'object' && typeof value.then === 'function';
+}
+
+/**
+ * Open the store, creating the file and the schema when they are absent. Reopening an existing file
+ * keeps its records: every statement is `IF NOT EXISTS`, and there is no migration step
+ * (`docs/05-data-model.md` §5.4 — a schema change is a decision change, not a routine migration).
+ *
+ * @param {{path: string}} options
+ */
+export function createStore({ path }) {
+  if (typeof path !== 'string' || path.length === 0) {
+    throw new Error('the persistence store needs a database file path');
+  }
+  const absolutePath = resolve(path);
+  mkdirSync(dirname(absolutePath), { recursive: true });
+
+  const connection = new DatabaseSync(absolutePath);
+  try {
+    // Rollback journal, full sync: the durability the stop-and-start requirement needs. `DELETE` is
+    // SQLite's default journal mode; it is set explicitly so a future default cannot change it.
+    connection.exec('PRAGMA journal_mode = DELETE');
+    connection.exec('PRAGMA synchronous = FULL');
+    // Foreign keys are enforced per connection; a disabled constraint is not a constraint.
+    connection.exec('PRAGMA foreign_keys = ON');
+    // A second writer cannot exist in the delivered operating model; if one ever appears the failure
+    // is immediate and is classified as contention instead of blocking the only connection.
+    connection.exec('PRAGMA busy_timeout = 0');
+    for (const statement of SCHEMA_STATEMENTS) connection.exec(statement);
+  } catch (error) {
+    connection.close();
+    throw error;
+  }
+
+  const repositories = createRepositories(connection);
+
+  /**
+   * Run one writing operation as one transaction. `BEGIN IMMEDIATE` is opened before the callback's
+   * first statement, so every read the callback performs is inside the transaction that will commit
+   * its writes.
+   *
+   * The callback must be synchronous: a thenable result is a defect, because an operation that
+   * suspends inside its transaction would let another request interleave between the single-ballot
+   * decision and its insert.
+   */
+  function runTransaction(callback) {
+    connection.exec('BEGIN IMMEDIATE');
+    try {
+      const result = callback(repositories);
+      if (isThenable(result)) {
+        throw new Error(
+          'a transaction callback must be synchronous: no operation may suspend inside a transaction (ADR-008)',
+        );
+      }
+      connection.exec('COMMIT');
+      return result;
+    } catch (error) {
+      try {
+        connection.exec('ROLLBACK');
+      } catch {
+        // The engine may already have rolled back; the original error is the one that matters.
+      }
+      throw classifyStoreError(error);
+    }
+  }
+
+  return Object.freeze({
+    path: absolutePath,
+    repositories,
+    runTransaction,
+    /** Close the one connection. The file and its records stay; a restart reopens them. */
+    close() {
+      connection.close();
+    },
+  });
+}

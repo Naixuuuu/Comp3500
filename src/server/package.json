@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "election-server",
   "version": "0.1.0",
   "private": true,
@@ -8,11 +8,11 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "start": "node main.js",
-    "provision-administrator": "node provision-administrator.js",
+    "start": "node src/main.js",
+    "provision-administrator": "node src/composition/provision-administrator.js",
     "test": "node --test ../../tests"
   },
   "dependencies": {
-    "express": "^5.1.0"
+    "express": "5.3.0"
   }
 }

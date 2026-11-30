@@ -40,20 +40,34 @@ export function isRefusalCode(value) {
  * `WeakSet` inside this closure: no import, no export and no symbol check can forge a member, and a
  * refusal that is copied or rebuilt as a plain object loses its provenance.
  *
- * @returns {{mint: (input: {code: string, operation: string}) => object,
+ * `sessionRef` is the one extra value a refusal may carry. Voter sign-in start returns
+ * `code_delivery_failed` after the started sign-in record and its audit event already exist (FR-27);
+ * the browser must keep the session reference so the voter can complete after the administrator
+ * re-issues the code. The reference is an opaque transport value supplied by the identity part, not
+ * a rule and not personal data, so the refusal value is where it travels. A refusal still changes
+ * nothing a rule forbids: the sign-in row was created, not changed.
+ *
+ * @returns {{mint: (input: {code: string, operation: string, sessionRef?: string}) => object,
  *            verify: (value: unknown) => boolean}}
  */
 export function createRefusalCapability() {
   const provenance = new WeakSet();
 
-  function mint({ code, operation }) {
+  function mint({ code, operation, sessionRef }) {
     if (!isRefusalCode(code)) {
       throw new Error(`cannot mint a refusal with an unknown code: ${String(code)}`);
     }
     if (typeof operation !== 'string' || operation.length === 0) {
       throw new Error('cannot mint a refusal without the operation identity');
     }
-    const refusal = Object.freeze({ kind: 'refusal', code, operation });
+    if (sessionRef !== undefined && (typeof sessionRef !== 'string' || sessionRef.length === 0)) {
+      throw new Error('a refusal may only carry a non-empty opaque session reference');
+    }
+    const refusal = Object.freeze(
+      sessionRef === undefined
+        ? { kind: 'refusal', code, operation }
+        : { kind: 'refusal', code, operation, sessionRef },
+    );
     provenance.add(refusal);
     return refusal;
   }

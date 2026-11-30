@@ -347,3 +347,100 @@ deliverable metrics).**
 - No `tests/` file was touched; `dv-verify` owns that directory and is writing it.
 
 
+
+---
+
+# Round 2 (v0.1.0), increment 1 — bottom half: persistence, ports/adapters, identity
+
+**Context.** The previous round was voided (journal entry 013) and its work removed; this is a fresh
+`v0.1.0`. The design is settled (`docs/04`, `docs/05`, `ADR-001` … `ADR-012`). The lead asked for the
+bottom half only: persistence, ports/adapters, identity; no services and no edge yet.
+
+**Read before writing.** `docs/07-software-specification.md` (all 14 operations, interface contract,
+module structure, obligations, delegated choices), `docs/04-architecture.md` §1–§4 and §8–§9,
+`docs/05-data-model.md` (all 345 lines), `ADR-001` … `ADR-012`, `docs/02-specification.md` §3 (the 36
+FRs and 73 ACs), `docs/03-use-cases.md` UC-11/UC-12/UC-13, `docs/06-system-specification.md`, and
+`process/build/build_diagrams.py` figures 5, 6, 8 and 9.
+
+**Read before writing, second pass.** `dv-verify`'s committed `tests/checks/check-a-boundary.mjs` fixed
+what the documents left open: the checked source root is `src/server/src`, and the part map is the
+directory convention `web/ views/ identity/ services/ model/domain/ model/persistence/ ports/ adapters/
+composition/` plus `main.js`. My first three domain files had been committed one level up
+(`src/server/model/domain/`), where the checker could not classify them; they are moved under
+`src/server/src/model/domain/` and every later file is placed against the checker's map. The check now
+classifies all 16 files and resolves all imports with no part violation; its only remaining violation is
+`R-EMITTER-MISSING` — expected, because the edge is the next increment.
+
+**Built (16 source files).**
+
+- `src/server/src/model/persistence/schema.js` — the eight records, keys, unique/check constraints,
+  `WITHOUT ROWID` on `recorded_ballot` and `account_right` only, and the six append-only triggers.
+- `src/server/src/model/persistence/database.js` — one `DatabaseSync` connection, rollback journal,
+  `synchronous = FULL`, foreign keys on, `busy_timeout = 0`, schema applied at open, `runTransaction`
+  with `BEGIN IMMEDIATE` and a synchronous-callback guard.
+- `src/server/src/model/persistence/repositories.js` — every SQL statement: forms/options, accounts,
+  ballots, the FR-36 record, sign-ins, audit events; store facts (`duplicate`, `phone_taken`,
+  `form_has_ballots`, `reference_missing`), never meanings.
+- `src/server/src/model/persistence/sqlite-errors.js` — contention, unique-rejection, foreign-key
+  classification; `StoreContentionError`.
+- `src/server/src/model/persistence/retry.js` — restart-the-whole-operation on contention (ADR-008).
+- `src/server/src/ports/ports.js` — the four port contracts and the delivery-mode/outcome enums.
+- `src/server/src/adapters/clock.js`, `random.js`, `delivery.js`, `credential-verifier.js` —
+  system/controllable clock, 128-bit random references and nonces and six-digit sign-in codes,
+  simulated / deterministic-failure (`failAttempts`, optional delegate) / release-with-injectable-
+  transport delivery plus a recording transport for the AC-26.2 contract test, and the salted scrypt
+  verifier.
+- `src/server/src/identity/operations.js` — the fourteen operation identities, in one place so a
+  refusal can never name an operation the route catalogue does not have.
+- `src/server/src/identity/requester.js` — the four-value requester snapshot (ADR-002).
+- `src/server/src/identity/identity.js` — administrator sign-in; voter sign-in start (exact-text phone
+  lookup, code generation, delivery, digest-only storage, audit event); completion (idempotent on a
+  completed sign-in, failure-first, digest compare in constant time); re-issue; `resolveRequester`.
+
+**Evidence recorded in the log, not claimed.**
+
+- `node --test "tests/unit/*.test.js"` — 55 tests, 55 pass, 0 fail (domain, schema, transactions,
+  adapters, identity). The identity tests run the real persistence part against a temporary SQLite file.
+- `node tests/checks/check-a-boundary.mjs` — 16 files classified; parts found: identity 3, domain 3,
+  persistence 5, ports/adapters 5; zero rules violated except `R-EMITTER-MISSING` (edge absent).
+
+**Places the documents were silent or wrong (reported to the lead in the reply; not worked around
+silently).**
+
+1. **The re-issue target has no reachable identification.** `docs/05` §3.7 calls the `delivery_state`
+   index "for the recorded-failure list" and `docs/03` UC-13 step 1 says the administrator identifies
+   the failed sign-in (design matter), but the fourteen-operation catalogue (`docs/07` §2, `docs/04`
+   §3.6) has no operation that lists sign-ins, accounts or failures, and `docs/04` §3.6 operation 4 says
+   "a re-issue addressed to something that is not a current started voter sign-in" — the phrase implies
+   a sign-in reference, but no delivered operation ever reveals one to the administrator. The only
+   identifier the system stores for an account is the phone number the administrator supplied at
+   creation, so the implemented request addresses the re-issue by that exact phone number and the
+   identity part resolves the account's recorded failure. This also touches `ADR-011`'s enumerated uses
+   of the phone number: an administrator's lookup for re-issue is not in the list. Needs a design
+   ruling; the alternative is an operation the catalogue does not have.
+2. **Two recorded failures of one account are indistinguishable.** There is no time or sequence column
+   and none is allowed (ADR-010, data model §3.7), so when one account has two failed started sign-ins
+   the request cannot be resolved to one of them. Implemented as a transport-level input error
+   (`reissue_target_ambiguous`) rather than choosing one arbitrarily; the design must say what the
+   administrator should see.
+3. **A re-issued delivery can fail again, and operation 4's ordered list has no code for it.**
+   `docs/04` §3.6 operation 4 lists only `not_administrator`, and its `code_delivery_failed` note
+   enumerates start and completion, not re-issue — while FR-27 requires a delivery failure to be
+   reported. Implemented as a successful re-issue result carrying `deliveryState: "failed"` (recorded
+   in the audit trail, still re-issuable), so the ordered refusal list stays exactly as written. If the
+   design wants a refusal here, it is a refusal-list change.
+4. **"Completed voter sign-in has no pending code state beyond the recorded digest"** (data model S-14)
+   reads as if the digest may remain after completion, while ADR-010 says a correct code "is consumed".
+   Implemented the stricter reading: completion clears both digest and delivery state, and the schema's
+   CHECK enforces it. Flagged because the phrase is the only place the two readings differ.
+5. **No migration mechanism delivered.** `docs/07` §7 leaves the migration mechanism to the
+   implementation and data model §5.4 governs what a migration may change; this increment opens an
+   existing file unchanged (`CREATE TABLE IF NOT EXISTS`, no schema-version row) and delivers no
+   migration. A store created by a different schema is not detected at open; recorded as not done.
+6. `docs/05` §3.2 requires the redundant-looking unique `(form_ref, option_ref)` on `option`; it is
+   implemented as written because it is the referenced key of the ballot's composite foreign key.
+
+**Not done / blocked.** Services (14 operations' ordered rules), views, HTTP edge (Express routes,
+binder, single emitter), composition root, `main.js`, `provision-administrator.js`, `docs/07-modules.md`,
+`docs/08-api.md`; the acceptance suite and TST-37 are `dv-verify`'s. No services operation is reachable
+yet; Check A's `R-EMITTER-MISSING` stays until the edge exists.
