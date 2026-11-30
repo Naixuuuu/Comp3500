@@ -1120,3 +1120,34 @@ agree.**
 criteria whose evidence is the interface need coverage that is about what a person sees. **The round cannot close
 until those are done**, because the requirements are not met by a build whose own verification record describes a
 different build.
+
+---
+
+## 029 — 1 December 2026 — `v0.5.0-beta.1` is marked as the round-1 prototype
+
+**DECISION — the delivered version is the prototype of this cycle, and it is marked so it can be checked.** Tag
+**`prototype-1`** points at the same commit as `v0.5.0-beta.1`. Two tags on one commit is deliberate: one answers
+*which version is this* for a machine and a package manager, the other answers *what was this for* for a person reading
+the paper in a year.
+
+**What "prototype" is being used to mean, stated so it cannot drift.** It is **evolutionary, not throwaway**: the next
+increments build on this code rather than starting again, and the architecture, the schema and the fourteen operations
+are meant to survive. It is a prototype in the plain sense that it is the first version anyone can actually use, and
+that it is **expected to change in response to what the customer and the reviewers say about it** — which is exactly
+what the two change requests recorded today are, before anyone has built them.
+
+**Why this needed saying rather than assuming.** The charter distinguishes a *prototype* from an *increment*, and the
+word had been used loosely. A version called "the prototype" without a marker means nothing six weeks later: there is
+no way to tell whether it meant the first usable build, the first build at all, or something thrown away. A tag and two
+sentences in the README settle it.
+
+**What the prototype claims, and what it does not.**
+
+| It claims | It does not claim |
+|---|---|
+| a person can sign in, vote, be refused a second ballot, and see the result | that the system is finished |
+| 165 tests pass, and both contract checks have been observed to fail | that the accessibility is complete — 3 checks are partial and 1 fails |
+| the two accepted limitations are recorded with reversal conditions | that the phone is verified, or that there is a receipt |
+| every requirement is traced to evidence | that a round has been **accepted** — this one has not |
+
+**M3 stays 2.** Marking a version is not a requirement change.

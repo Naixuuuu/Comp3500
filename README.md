@@ -9,8 +9,14 @@ software-engineering process** by a team of human group members and AI agents. T
 for a research paper on whether that discipline pays off in AI-collaborative development, compared with handing the same
 requirements to a single agent in one request.
 
-**Current version: `v0.5.0-beta.1`** — feature complete and frozen for review. See [`VERSIONS.md`](VERSIONS.md) for why
-it is not `1.0.0`.
+**Current version: `v0.5.0-beta.1` — the round-1 prototype.** Feature complete and frozen for review. See
+[`VERSIONS.md`](VERSIONS.md) for why it is not `1.0.0`.
+
+> **What "prototype" means here.** This is the first end-to-end deliverable of the current cycle: a person can sign in,
+> vote and see the result. It is **evolutionary rather than throwaway** — subsequent increments build on this baseline
+> and the code is not discarded — but it is a **prototype** in the plain sense that it is the first thing anyone can
+> actually use, and it is expected to change in response to what the customer and the reviewers say about it. The tag
+> `prototype-1` marks exactly this commit, so the claim "this was the prototype" can be checked against the code.
 
 ---
 

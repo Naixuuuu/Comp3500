@@ -1,6 +1,9 @@
 # Round 2 — prototype `v0.5.0-beta.1`
 
 **To:** the Group Leader · **From:** the delivery team · **Date:** 1 December 2026
+**This version is the round-1 prototype:** tag `prototype-1`, which points at the same commit as `v0.5.0-beta.1`. It is
+the first end-to-end deliverable of the current cycle and the baseline later increments build on — evolutionary, not
+throwaway, and expected to change in response to the verdict.
 **What this is:** the first round in which the system is **usable by a person** — a browser interface over the delivered
 server, all seventy-three acceptance criteria observable, both contract checks satisfied with recorded failing runs.
 It is **not** a finished product, and §5 says why in detail.
