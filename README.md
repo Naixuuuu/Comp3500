@@ -23,9 +23,9 @@ tests/       the automated tests
 
 Requirements come from the customer (a member of the group) and are formalised by their own
 technical assistant, who is independent of the delivery side. The design group turns each
-requirement into a design and, for decisions that matter, produces **two competing options with a
-decision matrix** rather than one. The development group implements against the accepted design and
-writes tests alongside. A quality gate closes each round: the project manager checks the artefacts,
+requirement into a design and, for every decision that matters, records the **alternatives it
+rejected and a checkable condition for revisiting it** — a single option, but never an unexamined one.
+The development group implements against the accepted design and writes tests alongside. A quality gate closes each round: the project manager checks the artefacts,
 the customer accepts or rejects, and the group's other members perform a third-party review. Every
 round's inputs, outputs, defects and decisions are recorded as they happen.
 

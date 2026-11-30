@@ -11,7 +11,7 @@ reason and the date.
 | | Experimental condition | Control condition |
 |---|---|---|
 | Name | **process build** | **single-agent build** |
-| Method | the charter: customer → specification → design (two options) → implementation → validation → review, gated per round | one request to one agent containing the same requirements, no process |
+| Method | the charter: customer → specification → design (one option, alternatives recorded) → implementation → validation → review, gated per round | one request to one agent containing the same requirements, no process |
 | Input | the customer's requirements, verbatim | the same text, verbatim |
 | Run | now | **last**, separate branch |
 
@@ -46,7 +46,7 @@ Only computed from the primitives above. No derived measure may be introduced af
 | ID | Measure | Formula | Claim it supports |
 |---|---|---|---|
 | D1 | Traceability rate | M4 / M1 | requirements survive into verification |
-| D2 | Design-alternative rate | (M5 with two options) / M5 | whether the discipline was actually applied |
+| D2 | Design-alternative completeness | (M5 with a recorded rejected alternative) / M5 | whether the discipline was actually applied |
 | D3 | Documentation drift rate | M9 / (artefacts gated) | attempt 1's failure, measured |
 | D4 | Placeholder leakage | M10 at final gate | shipping discipline |
 | D5 | Rework per requirement | M8 / M1 | cost of late decisions |
