@@ -122,20 +122,29 @@ Both create their own temporary store and clean up after themselves.
 
 ## 3. What does **not** work
 
-This is the section that makes the report worth reading.
+This is the section that makes the report worth reading. Every line is a limitation of the delivered
+system, not a plan.
 
-| Not working | Effect | Planned |
+| Not working | Effect on a person using it | Status |
 |---|---|---|
-| ~~No browser client~~ | **Now delivered.** Nine screens captured by driving the real client in a headless browser. Still not audited for accessibility. | audit in a later round |
-| ~~Two tests failing~~ | **Fixed.** Both were in-progress artefacts of the sixteenth operation; the register was reconciled and the suite is green. | closed |
-| **No session bar / no client at all** | the two UX-driven interface gaps were settled by ADR-13/14; the client is being built against them | client increment |
-| **Real text messages never sent** | delivery is simulated; the phone is **not verified**. Anyone who sees the screen can complete sign-in | by design, and stated in the requirements §4.2 |
-| **No "you already voted" display** | the record exists but the boundary forbids exposing it, so a voter learns from a refusal after a wasted attempt | accepted limitation (ADR-13 refuses the extra read) |
-| **Countdown can go stale** | after an administrator changes the closing time, a page that is already open re-checks only at the old zero. The server still decides every ballot, but the screen can show a wrong time | client increment; the UX design records it as its weakest decision |
-| ~~Two specification conflicts~~ | **Ruled and closed** (journal entry 012): the masked-phone glyph belongs to the server, and the zero countdown is two different moments — a page already open shows `00:00:00` before the closed state, a page loaded after closing shows no countdown | closed |
-| **No multi-process guarantee** | one process, one store file. Two server processes against one store are untested | out of scope, confirmed by the customer |
+| **The phone is not verified** | the sign-in code is shown on screen until release, so anyone who can see the screen can sign in as that account. The sign-in screen says so in a box of its own | by design, required by the customer (`docs/01-requirements.md` §4.2) |
+| **No accessibility audit of the delivered client** | the design specifies targets and computed contrasts, but nothing has measured the built screens. No conformance is claimed | later round; `docs/06-ux-design.md` §9 dates it |
+| **The countdown can go stale** | if an administrator changes the closing time while a voter's page is open, that page re-checks only at the old zero and can show a wrong remaining time for hours. The server still decides every ballot correctly | the UX designer records this as its weakest decision |
+| **No "you have already voted" state** | a voter who reloads learns they cannot vote only by being refused, after a wasted attempt | deliberate: ADR-13 refuses the extra read that would show it |
+| **No receipt** | after voting, the confirmation says plainly that there is no code to save. A voter has no artefact to keep | deliberate: the design refuses a receipt, and saying so is more honest than issuing one that proves nothing |
+| **No multi-process guarantee** | one process against one store file. Two processes against one store are untested | out of scope, confirmed by the customer |
+| **No mobile layout** | the interface is designed for a desktop width and does not reflow to a phone | out of scope, confirmed by the customer |
 
----
+### What was broken during this round and is now fixed
+
+Recorded because a report that shows only the finished state is not evidence.
+
+| Was broken | How it was found | Now |
+|---|---|---|
+| **Voter sign-in returned HTTP 500** while the suite was green | the live walkthrough, not the tests | fixed, and all sixteen routes audited statically and over real HTTP; the verifier added an end-to-end test that fails if the system cannot be used at all |
+| **Two tests failing** — the register still listed fifteen operations | the suite itself, by design | register reconciled, 138 green |
+| **Two specifications contradicted each other** — the mask glyph, and the zero countdown | the implementer, which refused to invent an answer | ruled in journal entry 012 and both documents corrected |
+
 
 ## 4. Numbers, verified
 
