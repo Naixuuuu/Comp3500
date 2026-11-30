@@ -59,16 +59,18 @@ onMounted(load);
   <template v-else>
     <div class="card">
       <h2>Closed forms</h2>
-      <div
+      <button
         v-for="form in closed" :key="form.id"
+        type="button"
         class="choice" :class="{ on: form.id === selectedId }"
+        :aria-pressed="form.id === selectedId ? 'true' : 'false'"
         @click="pick(form)"
       >
-        <div style="flex: 1;">
-          <div class="label">{{ form.title }}</div>
-          <div class="detail">{{ formatWindow(form.opensAt, form.closesAt) }}</div>
-        </div>
-      </div>
+        <span style="flex: 1;">
+          <span class="label" style="display: block;">{{ form.title }}</span>
+          <span class="detail">{{ formatWindow(form.opensAt, form.closesAt) }}</span>
+        </span>
+      </button>
     </div>
 
     <div v-if="data" class="card">

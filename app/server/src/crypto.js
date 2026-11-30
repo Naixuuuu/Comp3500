@@ -19,6 +19,15 @@ export function verifyPassword(password, stored) {
 
 export const newToken = () => crypto.randomBytes(32).toString('hex');
 
+/** A temporary password that is actually unpredictable (16 chars, mixed alphabet). */
+export function randomPassword() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const b = crypto.randomBytes(16);
+  let out = '';
+  for (const x of b) out += alphabet[x % alphabet.length];
+  return out;
+}
+
 export const newOtp = () => String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
 
 /**

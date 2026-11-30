@@ -7,7 +7,7 @@
  * administrator and exercises the window editor and the live count.
  *
  * Usage: node scripts/ui-check.js [baseUrl]
- * Output: repo-relative app/docs/screenshots/NN-*.png
+ * Output: app/server/docs/screenshots/NN-*.png
  *
  * The CDP-over-WebSocket technique is carried over from the first implementation's ui-check
  * script; the flow is new because the client and the sign-in are new.
@@ -92,6 +92,18 @@ async function evaluate(expression) {
   const r = await cdp.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.text + ' :: ' + expression);
   return r.result.value;
+}
+
+/** Bring a section into the viewport so the screenshot shows it rather than the page top. */
+async function scrollToText(text) {
+  return evaluate(`(() => {
+    const el = [...document.querySelectorAll('h2, h3, legend')]
+      .find((h) => h.innerText.trim() === ${JSON.stringify(text)});
+    if (!el) throw new Error('no heading ' + ${JSON.stringify(text)});
+    el.scrollIntoView({ block: 'start' });
+    window.scrollBy(0, -20);
+    return true;
+  })()`);
 }
 
 async function waitFor(text, timeout = 12000) {
@@ -220,13 +232,39 @@ async function main() {
     await waitFor('Forms');
     await shot('admin-forms');
 
-    // 07 — the window editor on the selected form
-    await waitFor('Countdown window');
+    // 07 — actually CHANGE the countdown window, then capture the confirmation.
+    // The earlier version of this script captured before doing anything, which produced two
+    // byte-identical screenshots and made the round-3 report cite evidence that did not exist.
+    await scrollToText('Countdown window');
+    await sleep(300);
+    const before = await evaluate(`document.querySelector('#edit-closes').value`);
+    await evaluate(`(() => {
+      const el = document.querySelector('#edit-closes');
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      const d = new Date(Date.now() + 3 * 86400000);
+      const pad = (n) => String(n).padStart(2, '0');
+      const v = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+        + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      setter.call(el, v);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return v;
+    })()`);
+    await clickText('Save changes');
+    await waitFor('Saved.');
+    await scrollToText('Countdown window');
+    await sleep(400);
+    const after = await evaluate(`document.querySelector('#edit-closes').value`);
+    if (before === after) throw new Error('the window did not change; the screenshot would be fake');
     await shot('admin-window-editor');
 
-    // 08 — live counts (administrator only)
+    // 08 — read the live counts and capture the section that actually shows them
+    await scrollToText('Live count');
+    await sleep(300);
     await clickText('Read now');
     await waitFor('Total ballots');
+    await sleep(400);
+    await scrollToText('Live count');
+    await sleep(300);
     await shot('admin-live-count');
 
     // 09 — audit trail

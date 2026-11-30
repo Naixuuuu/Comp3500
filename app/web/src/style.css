@@ -1,7 +1,9 @@
 :root {
   --ink: #12203a;
-  --muted: #6b7891;
+  --muted: #55627a;          /* 5.7:1 on #fff, 5.3:1 on --bg: passes AA */
   --line: #dde5f0;
+  --field-line: #7d8aa0;   /* 3.4:1 on #fff: passes the 3:1 non-text rule */
+  --focus: #1d4f8f;
   --bg: #f6f8fb;
   --card: #ffffff;
   --navy: #12386b;
@@ -58,9 +60,12 @@ h3 { font-size: 15px; color: var(--ink); }
 label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
 input, select, textarea {
   width: 100%; padding: 9px 11px; font-size: 14px; font-family: inherit;
-  border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink);
+  border: 1px solid var(--field-line); border-radius: 8px; background: #fff; color: var(--ink);
 }
-input:focus, select:focus, textarea:focus { outline: 2px solid rgba(58,110,168,.35); border-color: var(--blue); }
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--focus); outline-offset: 1px;
+  border-color: var(--focus);
+}
 .field { margin-bottom: 12px; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; }
 .row > * { flex: 1 1 180px; }
@@ -80,9 +85,13 @@ button.small { padding: 5px 11px; font-size: 13px; }
 /* choices */
 .choice {
   display: flex; align-items: flex-start; gap: 12px; padding: 13px 15px;
-  border: 1px solid var(--line); border-radius: 9px; margin-bottom: 9px; cursor: pointer;
+  border: 1px solid var(--field-line); border-radius: 9px; margin-bottom: 9px; cursor: pointer;
   background: #fff;
+  /* used on a real <button> so it is reachable by Tab; these reset the browser's button chrome */
+  width: 100%; font-family: inherit; font-size: inherit; line-height: inherit;
+  color: inherit; text-align: left;
 }
+.choice:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .choice:hover { border-color: var(--blue); }
 .choice.on { border-color: var(--navy); background: #eef3f9; }
 .choice input { width: auto; margin-top: 3px; }

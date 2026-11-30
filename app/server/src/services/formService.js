@@ -1,5 +1,5 @@
 import { getDb, inTransaction } from '../db.js';
-import { decrypt, hashPassword } from '../crypto.js';
+import { decrypt, hashPassword, randomPassword, maskPhone } from '../crypto.js';
 import { phaseOf, canAcceptVotes, timeRemaining, validateWindow } from '../domain/window.js';
 import * as audit from './audit.js';
 import { badRequest, conflict, notFound, forbidden } from '../errors.js';
@@ -193,7 +193,8 @@ export function createUser(admin, { username, name, phone, role = 'voter' }) {
       throw conflict('phone_taken', 'That phone number already belongs to an account');
     }
 
-    const temp = `welcome-${Math.random().toString(36).slice(2, 10)}`;
+    // Math.random is not a credential source; this is from the same CSPRNG as the session tokens.
+    const temp = randomPassword();
     const id = Number(db.prepare(
       'INSERT INTO users (username, name, phone, password_hash, role) VALUES (?, ?, ?, ?, ?)'
     ).run(cleanUsername, cleanName, cleanPhone, hashPassword(temp), role).lastInsertRowid);
@@ -220,7 +221,10 @@ export function listUsers() {
   return getDb()
     .prepare('SELECT id, username, name, phone, role FROM users ORDER BY id')
     .all()
-    .map((u) => ({ ...u }));
+    // Masked, consistently with every other response: the list exists to show who holds an
+    // account, not to export the numbers out of the database.
+    .map((u) => ({ id: u.id, username: u.username, name: u.name, role: u.role,
+      phone: maskPhone(u.phone) }));
 }
 
 export function addOption(admin, formId, { label, detail }, now = Date.now()) {

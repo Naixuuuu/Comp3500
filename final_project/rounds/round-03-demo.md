@@ -16,11 +16,11 @@ Hand this round to the Group Leader with a browser and they can do all of the fo
 | 3 | Cast one ballot and receive a receipt; the same account cannot cast a second | `04-receipt.png`; tests `C1`, `C2`, `C6` |
 | 4 | Read published results for closed forms only, with turnout and an invariant check | `05-results.png`; tests `E1`–`E4` |
 | 5 | As an administrator, create, edit and delete forms and options | `06-admin-forms.png`; tests `D1`, `F1`–`F6` |
-| 6 | As an administrator, **edit the countdown window**, including while the form is live | `07-admin-window-editor.png`; tests `D2`, `F8` |
-| 7 | As an administrator, read **live per-option counts** that no voter can see | `08-admin-live-count.png`; test `E3` |
+| 6 | As an administrator, **edit the countdown window**, including while the form is live | `07-admin-window-editor.png` — the walkthrough changes the closing time and re-reads it, and the audit trail shows `form.updated … window`; tests `D2`, `F8` |
+| 7 | As an administrator, read **live per-option counts** that no voter can see | `08-admin-live-count.png` — the section is scrolled into view after the counts are read; test `E3` |
 | 8 | As an administrator, read the append-only audit trail | `09-admin-audit.png` |
 | 9 | Create an account for a new voter, with a validated phone number and automatic enrolment | tests `A7`–`A10` |
-| 10 | Use the whole thing in English, with dates rendered in a fixed locale | screenshots regenerated after a locale defect was found |
+| 10 | Use the whole thing in English | dates rendered by the client are pinned to `en-GB`; the native `datetime-local` controls still follow the browser locale, so the editor shows `11/29/2026 03:38 PM` while the text around it reads `29 Nov 2026, 01:14`. That inconsistency is recorded, not hidden. |
 
 ## 2. What changed since the last round
 
@@ -62,6 +62,19 @@ Hand this round to the Group Leader with a browser and they can do all of the fo
 ## 6. Third-party review findings
 
 *(to be entered by the Other Group Leader)*
+
+## 6a. Evidence defect found and repaired
+
+The first run of the browser walkthrough produced `06`, `07` and `08` from essentially the same
+screen: `07` was **byte-identical** to `06`, and `08` differed only in the scrollbar column. The
+walkthrough never changed the window and never read the live count, so rows 6 and 7 above cited
+evidence that did not exist.
+
+Found by the UX review, which hashed the images and pixel-diffed them. The walkthrough now edits the
+closing time, asserts that the value actually changed, and scrolls the live-count section into view
+before capturing; the three screenshots are now distinct, and the audit trail in `08` records the
+window edit that `07` performed. This paragraph stays in the report on purpose: a round report that
+suppresses its own failed evidence is worth nothing.
 
 ## 7. Requested verdict
 

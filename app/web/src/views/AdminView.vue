@@ -29,6 +29,18 @@ const creating = ref(null);
 const draft = computed(() => (detail.value ? detail.value.status === 'draft' : false));
 const isOpen = computed(() => (detail.value ? detail.value.status === 'open' : false));
 
+/**
+ * Report a failure where the administrator can actually see it.
+ *
+ * The banner lives at the top of a page that scrolls well past a screen; without this, a refused
+ * save looked like a no-op and the typed values were lost on the reload that followed.
+ */
+function fail(e) {
+  error.value = (e && e.message) || 'Something went wrong';
+  info.value = '';
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { /* headless */ }
+}
+
 async function loadForms() {
   error.value = '';
   try {
@@ -99,7 +111,7 @@ async function createForm() {
     await loadForms();
     await loadAudit();
   } catch (e) {
-    error.value = e.message;
+    fail(e);
   } finally {
     busy.value = false;
   }
@@ -120,7 +132,7 @@ async function saveForm() {
     await loadForms();
     await loadAudit();
   } catch (e) {
-    error.value = e.message;
+    fail(e);
     await loadDetail();
   } finally {
     busy.value = false;
@@ -141,7 +153,7 @@ async function addOption() {
     await loadForms();
     await loadAudit();
   } catch (e) {
-    error.value = e.message;
+    fail(e);
   } finally {
     busy.value = false;
   }
@@ -157,7 +169,7 @@ async function removeOption(opt) {
     await loadForms();
     await loadAudit();
   } catch (e) {
-    error.value = e.message;
+    fail(e);
   }
 }
 
@@ -170,7 +182,7 @@ async function openForm() {
     await loadForms();
     await loadAudit();
   } catch (e) {
-    error.value = e.message;
+    fail(e);
   }
 }
 
@@ -184,7 +196,7 @@ async function closeForm() {
     await loadForms();
     await loadAudit();
   } catch (e) {
-    error.value = e.message;
+    fail(e);
   }
 }
 
@@ -199,7 +211,7 @@ async function deleteForm() {
     await loadForms();
     await loadAudit();
   } catch (e) {
-    error.value = e.message;
+    fail(e);
   }
 }
 
@@ -208,7 +220,7 @@ async function loadLive() {
   try {
     live.value = await api.live(detail.value.id);
   } catch (e) {
-    error.value = e.message;
+    fail(e);
   }
 }
 
@@ -232,21 +244,21 @@ onMounted(async () => { await loadForms(); await loadAudit(); });
     <div v-if="creating" class="card tight" style="background: #f7f9fc; margin-bottom: 14px;">
       <h3 style="margin-bottom: 10px;">New form</h3>
       <div class="field">
-        <label>Title</label>
-        <input v-model="creating.title" placeholder="e.g. Student Union President 2027" />
+        <label for="new-title">Title</label>
+        <input id="new-title" v-model="creating.title" placeholder="e.g. Student Union President 2027" />
       </div>
       <div class="field">
-        <label>Note (optional)</label>
-        <input v-model="creating.note" />
+        <label for="new-note">Note (optional)</label>
+        <input id="new-note" v-model="creating.note" />
       </div>
       <div class="row">
         <div class="field">
-          <label>Opens</label>
-          <input v-model="creating.opensAt" type="datetime-local" />
+          <label for="new-opens">Opens</label>
+          <input id="new-opens" v-model="creating.opensAt" type="datetime-local" />
         </div>
         <div class="field">
-          <label>Closes</label>
-          <input v-model="creating.closesAt" type="datetime-local" />
+          <label for="new-closes">Closes</label>
+          <input id="new-closes" v-model="creating.closesAt" type="datetime-local" />
         </div>
       </div>
       <div class="row" style="flex: 0;">
@@ -257,19 +269,21 @@ onMounted(async () => { await loadForms(); await loadAudit(); });
 
     <div v-if="!forms.length" class="empty">No forms yet.</div>
     <div v-else class="stack">
-      <div
+      <button
         v-for="form in forms" :key="form.id"
+        type="button"
         class="choice" :class="{ on: form.id === selectedId }"
+        :aria-pressed="form.id === selectedId ? 'true' : 'false'"
         @click="pick(form)"
       >
-        <div style="flex: 1;">
-          <div class="label">{{ form.title }}</div>
-          <div class="detail">{{ formatWindow(form.opensAt, form.closesAt) }}</div>
-        </div>
+        <span style="flex: 1;">
+          <span class="label" style="display: block;">{{ form.title }}</span>
+          <span class="detail">{{ formatWindow(form.opensAt, form.closesAt) }}</span>
+        </span>
         <span class="badge" :class="form.status === 'open' ? 'open' : form.status === 'closed' ? 'closed' : 'draft'">
           {{ form.status }}
         </span>
-      </div>
+      </button>
     </div>
   </div>
 
@@ -292,21 +306,21 @@ onMounted(async () => { await loadForms(); await loadAudit(); });
         <h3 style="margin: 16px 0 10px;">Countdown window</h3>
         <div class="row">
           <div class="field">
-            <label>Opens</label>
-            <input v-model="editing.opensAt" type="datetime-local" />
+            <label for="edit-opens">Opens</label>
+            <input id="edit-opens" v-model="editing.opensAt" type="datetime-local" />
           </div>
           <div class="field">
-            <label>Closes</label>
-            <input v-model="editing.closesAt" type="datetime-local" />
+            <label for="edit-closes">Closes</label>
+            <input id="edit-closes" v-model="editing.closesAt" type="datetime-local" />
           </div>
         </div>
         <div class="field">
-          <label>Title</label>
-          <input v-model="editing.title" />
+          <label for="edit-title">Title</label>
+          <input id="edit-title" v-model="editing.title" />
         </div>
         <div class="field">
-          <label>Note</label>
-          <input v-model="editing.note" />
+          <label for="edit-note">Note</label>
+          <input id="edit-note" v-model="editing.note" />
         </div>
         <p v-if="isOpen" class="muted" style="margin-bottom: 12px;">
           This form is live. The server refuses any window change that would stop it accepting
@@ -346,12 +360,12 @@ onMounted(async () => { await loadForms(); await loadAudit(); });
 
       <div v-if="draft" class="row" style="margin-top: 14px; align-items: flex-end;">
         <div class="field" style="margin: 0;">
-          <label>New option</label>
-          <input v-model="newOption.label" placeholder="Label" />
+          <label for="opt-label">New option</label>
+          <input id="opt-label" v-model="newOption.label" placeholder="Label" />
         </div>
         <div class="field" style="margin: 0;">
-          <label>Detail (optional)</label>
-          <input v-model="newOption.detail" />
+          <label for="opt-detail">Detail (optional)</label>
+          <input id="opt-detail" v-model="newOption.detail" />
         </div>
         <button :disabled="busy || newOption.label.length < 2" @click="addOption">Add</button>
       </div>
