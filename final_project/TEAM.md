@@ -61,14 +61,19 @@ report describes. Four layers, top to bottom:
 
 | Role | Who | Responsibility |
 |---|---|---|
-| **Group Leader** | the group's elected leader (human) | Receives the prototype report at the end of **every** round. Owns the decision to accept a round. Escalation point for anything that cannot be settled inside a group. |
+| **Group Leader** | the group's elected leader (human) | Receives the prototype report at the end of **every** round. Owns the verdict on a round. Escalation point for anything that cannot be settled inside the group. |
 | **Customer** | the human student | States the requirements, judges each round, owns CR-1…CR-6. |
 | **Customer Analyst** | `customer` (agent) | Drafts stories and gathers evidence for the customer. Never decides. |
-| **Other Group Leader** | `peer-reviewer` (agent) | Sits **outside** this group and reviews what we produce as a third party would: does the artefact hold up to someone who was not in the room? Reports to the Group Leader, not to the project manager. |
+| **Other Group Leaders** | **other real members of this same group** (humans) | Conduct the third-party review of each round: they read the artefact cold and report findings to the Group Leader. They are **not** on the project manager's reporting line, and the verdict is theirs. |
+| *(review preparation)* | `peer-reviewer` (agent) | Not a reviewer. Prepares the review pack — candidate findings with pointers, claims worth challenging, and the commands that would settle each one — so the human reviewers can work quickly and cannot be handed a tidy story. |
 | **Project Manager** | `lead` (root) | Plans the rounds, assigns work, accepts the consolidated increment, builds the PDF, owns the repository. Reports to the Group Leader. |
 
-The third-party reviewer is deliberately **not** on the project manager's reporting line. A
-reviewer who can be reassigned by the person they are reviewing is not a reviewer.
+The reviewing role belongs to **people in the group**, not to an agent: the point of a third-party
+review is that it is independent of the work's author, and here the authors are the agents. The
+agent's role is deliberately limited to preparation, so that the judgement stays with the members.
+
+The Other Group Leaders sit under the Group Leader rather than under the Project Manager for the
+same reason: **a reviewer who can be reassigned by the person they are reviewing is not a reviewer.**
 
 ### The two groups
 
