@@ -563,3 +563,36 @@ An iteration that produces no criticism of the previous one has not iterated; it
 
 **M3 remains 2** — this entry corrects a requirement's wording and adds a process rule, and neither changes the
 behaviour the system must exhibit.
+
+---
+
+## 015 — 30 November 2026 — the design phase begins, and pass 1 is opened with a reset
+
+**Context.** The requirements are v4, the specification is v2.0, and the design prompt has been corrected to carry
+the fixed platform, the `CR-15` obligation and the three-iteration floor. The design phase can start.
+
+**DECISION — the previous design is explicitly declared dead to the design group.** The agent that produced the
+voided architecture has a memory of it, and a memory is a risk: it will reproduce its earlier structure out of
+momentum unless told plainly not to. The brief therefore opens by stating that the earlier documents no longer
+exist, that they are not to be reproduced, and why the round was voided — the platform was wrong, not the detail.
+That last clause matters: "the detail was wrong" would invite a rewrite of the same shape; "the platform was wrong"
+invites a fresh decision.
+
+**DECISION — pass 1 is scoped to a proposal, not an architecture.** It produces one file,
+`docs/04-architecture-pass1.md`, with six required parts: the separation, why it suits *this* problem argued from
+the 36 functional requirements rather than from general practice, where each invariant is enforced, at least one
+rejected alternative at real depth, the boundary it intends to make checkable with a proposal for what would make
+the check fail, and **the three weakest points in its own proposal**.
+
+The last part is the mechanism that makes the three-iteration floor real rather than ceremonial: pass 1 is asked to
+hand pass 2 its own weaknesses. A pass that produces no criticism has not iterated, and the design group is now
+responsible for producing the first criticism itself.
+
+**What pass 1 may not close without.** A named rejected alternative with a specific reason. A rejection reason that
+would apply to the accepted proposal too is not a reason, and the gate will read it that way.
+
+**The boundary must be able to fail.** The specification's `C-4` requires the boundary check to have a recorded
+negative run — an occasion where the boundary was broken deliberately and the check caught it. Pass 1 states what
+that check would do and what would make it fail; pass 3 has to make it real.
+
+**M3 stays 2.** Starting the design phase changes no requirement.
