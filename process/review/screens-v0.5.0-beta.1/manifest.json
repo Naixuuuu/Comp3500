@@ -1,0 +1,77 @@
+{
+  "capturedAt": "2026-11-30T18:22:34.546Z",
+  "build": "v0.5.0-beta.1",
+  "baseUrl": "http://127.0.0.1:61468",
+  "note": "Captured by tests/browser/capture-screens.mjs against the delivered server and the delivered client in a real Chromium browser. The state is seeded by the script, so the pack can be reproduced exactly.",
+  "fixtures": {
+    "open": "6ff1f9a7a737f1060edd2474ebd82a0d",
+    "future": "11545e13741ebefca38bc1add9972c3b",
+    "closed": "adc269fc45f86cc1fafd6677143825d1"
+  },
+  "shots": [
+    {
+      "file": "01-s1-voting-forms.png",
+      "note": "the public home: every form with its phase"
+    },
+    {
+      "file": "02-s2-form-open.png",
+      "note": "an open form: phase, countdown, options, and the sign-in route"
+    },
+    {
+      "file": "03-s2-form-not-open.png",
+      "note": "a form whose opening instant is in the future"
+    },
+    {
+      "file": "04-s2-form-closed.png",
+      "note": "a closed form: no cast control, no countdown running"
+    },
+    {
+      "file": "05-s4-administrator-signin-success.png",
+      "note": "administrator signed in, header remembers it"
+    },
+    {
+      "file": "06-s3-voter-signin-step1.png",
+      "note": "step one: the phone number, with the not-verified statement"
+    },
+    {
+      "file": "07-s3-voter-signin-step2-code.png",
+      "note": "step two: the simulated code on screen, with its statement"
+    },
+    {
+      "file": "08-s2-cast-recorded.png",
+      "note": "the confirmation: recorded, and no receipt and no confirmation number"
+    },
+    {
+      "file": "09-s2-refusal-already-voted.png",
+      "note": "the second attempt refused, while the page cannot say who voted"
+    },
+    {
+      "file": "10-s2-live-count-administrator.png",
+      "note": "the same form as administrator: the live count section"
+    },
+    {
+      "file": "11-s5-create-form.png",
+      "note": "creating a form: name, opening, closing, ordered options"
+    },
+    {
+      "file": "12-s6-manage-form.png",
+      "note": "managing an open form: options frozen, closing time still editable"
+    },
+    {
+      "file": "13-s7-delete-form.png",
+      "note": "the delete confirmation states the ballot protection first"
+    },
+    {
+      "file": "14-s8-create-account.png",
+      "note": "creating an account: a name and exactly one phone number"
+    },
+    {
+      "file": "15-s9-reissue.png",
+      "note": "the re-issue screen says there is no list and no code shown"
+    },
+    {
+      "file": "16-s10-problem.png",
+      "note": "the problem page"
+    }
+  ]
+}
