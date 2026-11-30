@@ -124,3 +124,50 @@ both batches verbatim and is never edited.
 
 **Consequence.** No implementation code exists yet. The requirements are now allowed to come before
 the design, and the design before the code.
+
+---
+
+## 005 — 30 November 2026 — the customer answers four open points, and the experiment starts
+
+**Context.** The customer-side analysis identified 16 open points; 5 had already been decided. These
+four decisions were outstanding and the design group could not start without them.
+
+**DECISION D-SMS — delivery is simulated.** The one-time code is not sent to a real handset. The demo
+transport shows the code on screen and records it in the audit trail; a paid provider API is used only
+at release, as stated in CR-10.
+
+*Consequence, recorded rather than hidden.* The phone factor is **demonstrated, not assured**. Anyone
+who can see the screen can complete the second step. The requirements must say this, and the system
+must not claim the second factor is verified when the transport is simulated.
+
+**DECISION D-IDENTITY — one phone number, one account.** A number belongs to exactly one account, and
+the system enforces it.
+
+*Consequence.* "One person, one vote" is still not guaranteed: a person holding two phone numbers can
+hold two accounts. Because account creation is an administrative act, the guarantee is
+**one account per number**, not one account per person. This is the honest statement and the tests must
+demonstrate exactly that, no more.
+
+**DECISION D-SECRECY — delegated to the customer's technical assistant.** The customer stated that they
+do not understand the ballot-linkability trade-off and asked the technical assistant to decide it.
+
+*Consequence, and this is the important part.* The decision moves to `ca`, **with the obligation to
+record it in plain language and to name what it costs**. A delegated decision is still a decision: it
+must appear in an ADR with the alternative, the reason, and what would reverse it. Delegation is not
+permission to leave it implicit.
+
+**DECISION D-COUNTDOWN — a single target: the closing time.** The countdown counts down to
+`closes_at`, full stop. Not two phases.
+
+*Consequence.* Before the form opens there is nothing to count down to, so the interface states the
+phase ("not yet open") instead of running a timer. The earlier two-phase design is withdrawn. This
+removes an ambiguity the customer never asked for, and it makes the client and the server agree more
+simply: one number, one boundary.
+
+**What starts now.** The requirements are formalised by `ca` with these four decisions folded in, then
+shown to the customer before they are frozen. The design group does not start until the customer has
+seen them.
+
+**Measured impact.** M3 (requirements changed after first specification) will record these as
+clarifications supplied **before** the first specification, not as later changes — the distinction
+matters, because a change after the documents exist costs rework and one before them does not.
