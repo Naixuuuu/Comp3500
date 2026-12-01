@@ -141,6 +141,11 @@ function releaseSuccessRenderers() {
     'view-delivery-settings': deliverySettingsBody,
     'update-delivery-settings': deliverySettingsBody,
     'sign-out': () => ({ signed_in: false }),
+    'read-session': (view) => ({
+      signed_in: view.signedIn,
+      ...(view.subject === undefined ? {} : { subject: view.subject }),
+      ...(view.maskedPhone === undefined ? {} : { masked_phone: maskedPhone(view.maskedPhone) }),
+    }),
   });
 }
 

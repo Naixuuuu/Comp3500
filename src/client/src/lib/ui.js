@@ -32,6 +32,13 @@ export function localTimeText(isoInstant) {
   return `${formatted.text} (${formatted.zone})`;
 }
 
+/** Just the local clock time, for S2's one-line "Opens … · Closes …" (CR-D29). */
+export function localClockText(isoInstant) {
+  const date = new Date(isoInstant);
+  if (Number.isNaN(date.getTime())) return isoInstant;
+  return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(date);
+}
+
 export function localInputValue(isoInstant) {
   const date = new Date(isoInstant);
   if (Number.isNaN(date.getTime())) return '';

@@ -418,7 +418,7 @@ access, no transaction, no second routing mechanism. It is the only part that im
 | Implementation | Maps `/` to `index.html` and other paths to `.html`/`.css`/`.js` files under the resolved client root; rejects traversal, unknown extensions and missing files by returning nothing (the edge then answers its transport 404); substitutes the version placeholder in the document with the version the composition root read from the package manifest. A missing client directory is not a start-up error — the recorded negative runs copy the server tree without the client and must still start. |
 | Interface | `createClientAssets({clientRoot?, version?}) → {version, lookup(requestUrl) → undefined | {status, contentType, cacheControl, body}}`. |
 | Depends on / must never do | Node built-ins only. Must never write a response, add a route, decide a rule, or import Express. |
-| Tests | The browser walkthrough recorded in the implementation log (document, CSS, JS, MIME types, version substitution, 404 for an unknown asset); `check-a-boundary.mjs` (classification and import edges); `tst-37` (the route table stays exactly the documented operations, now seventeen). |
+| Tests | The browser walkthrough recorded in the implementation log (document, CSS, JS, MIME types, version substitution, 404 for an unknown asset); `check-a-boundary.mjs` (classification and import edges); `tst-37` (the route table stays exactly the documented operations, now eighteen). |
 
 ---
 
@@ -1034,3 +1034,53 @@ cast and after a refresh; the no-memory line appears only after `already_voted`;
 Sign out beside the signed-in text and Sign in after signing out. The CDP check confirmed no request
 carried the remembered label during the refresh, and `Network.getAllCookies` found no session cookie
 after sign out.
+
+### 14.6 Amendment v3.5 — the session on load, results bars, and fewer repetitions (`v0.9.0-rc.2`; `CR-D25` … `CR-D29`)
+
+**Operation 18 (`CR-D25`).** `GET /api/session` is in the catalogue (`read-session`, request shape
+`readSession`) and in the identity part. It resolves the cookie through the same identity path and
+answers `{signed_in:false}` for anonymous, a started voter sign-in and an ended session; for a completed
+administrator `{signed_in:true,subject:'administrator'}`; for a completed voter
+`{signed_in:true,subject:'account',masked_phone}` with **only the masked phone** — no full phone,
+option, ballot or count. It sets no cookie, changes nothing and has **no refusals**, so the operation
+count is **eighteen** while the refusal-code vocabulary stays **sixteen**; `docs/08` §1.4 and §4.18 say
+so explicitly. The client entry (`main.js`) awaits this read **before mounting** and restores
+`memory` and the header from the server's answer, so a refresh keeps the signed-in header, the
+administrator actions and S2's ballot card; a failed read leaves the client signed out rather than
+claiming a session. Measured after refresh: header "You are signed in to the account ending …" + Sign
+out, no header Sign in, three ballot radios available.
+
+**Remembered line (`CR-D26`).** It moved directly under the S2 heading, above the phase card, styled
+as a quiet callout (left structure rule and note surface) so it is not missed; it survives a refresh
+because it is `localStorage`, and it survives a closed form because its presence depends on the form
+reference, not the phase. Wording unchanged: "In this browser, you chose: <label>.", plus the
+no-memory limitation after `already_voted`.
+
+**Results bars (`CR-D27`).** `src/client/src/lib/results.js` computes the rows from the **existing
+final-count operation** (no new operation): whole percentages, rounded, with the whole rounding
+remainder given to the largest count (first on a tie), so the displayed values sum to 100; zero total
+is 0% and (0 votes). The unit test `tests/unit/results.test.js` pins the sum, the remainder rule, the
+zero total and the integer range. The row markup is text in all the meaningful positions — label,
+percentage, count — with the bar as `aria-hidden` decoration whose fill width is the percentage. The
+leading row uses the accent; every other fill is neutral; green is never used. Only the closed-form
+section renders rows; while open the live count remains administrator-only per `CR-11`. Browser check:
+57% + 29% + 14% = 100 for 4/2/1 votes, leading row unique, bars aria-hidden, no green fill; a
+zero-vote form showed 0% / (0 votes).
+
+**Filled sign-out (`CR-D28`).** The header control is white-filled with navy text; measured navy
+`rgb(11,61,102)` on white `rgb(255,255,255)` = **11.21:1**, above the 5.98 floor.
+
+**Repetition cuts (`CR-D29`).** Removed: the phase sentence ("Voting on this form is open." — the badge
+says it), the two time rows in favour of one line "Opens HH:mm · Closes HH:mm", and the separate
+Options card whenever the ballot card (open, signed-in) or the final count (closed, signed-in) already
+lists the options. The screenshot found one more repetition of the same kind: the S2 purpose sentence
+"Cast your ballot while this voting form is open." was on closed and not-yet-open forms, where it was
+false guidance; it is now rendered only while the form is open. No other label/value repetition was
+found on S2; the guidance strip, countdown note, no-receipt statement, remembered line, phase badge
+and final-count note are kept.
+
+**Evidence.** `_build/rc2-flow.mjs` 7/7 and `process/review/screens-v0.9.0-rc.2/`:
+`s2-refresh-keeps-session.png`, `s2-remembered-directly-under-heading.png`,
+`s2-closed-results-bars.png`, `s2-zero-votes-results.png`, `header-signout-filled.png`,
+`header-admin-restored-after-refresh.png`; each looked at. **Suite/checks:** recorded in the
+implementation log; TST-37/Check B are the verifier's and still hard-code the old operation count.

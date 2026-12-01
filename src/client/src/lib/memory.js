@@ -51,6 +51,17 @@ export function completeVoterSignIn() {
   memory.startedSignIn = null;
 }
 
+/**
+ * Restore a session read from operation 18 on page load (CR-D25). This is the server's answer, not a
+ * guess: the masked phone is exactly what operation 18 returned.
+ */
+export function restoreVoterSignIn(maskedPhone) {
+  memory.adminSignedIn = false;
+  memory.voterSignedIn = true;
+  memory.voterMaskedPhone = maskedPhone ?? null;
+  memory.startedSignIn = null;
+}
+
 export function forgetStartedSignIn() {
   memory.startedSignIn = null;
 }

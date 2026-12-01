@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Document | A6 — the interface reference: how to run the system, and the request and response of every delivered operation |
-| Version | 1.7 — delivered with `v0.9.0-rc.1`: operation 17 (sign out) takes the catalogue to seventeen; operations 15 and 16 keep the stored delivery settings; the two sign-in disclosures are removed by `CR-D22`; the remembered choice is client-only and adds no operation |
+| Version | 1.8 — delivered with `v0.9.0-rc.2`: operation 18 (read the session) takes the catalogue to **eighteen** while the refusal vocabulary stays at **sixteen** — an operation that is not an entitlement decision earns no refusal code. Earlier: operation 17 (sign out); operations 15/16 (delivery settings); the two sign-in disclosures removed by `CR-D22` |
 | Status | **Amended for the next round.** `TST-37` reads the operation list below and matches it against the Express route table. The browser client (`src/client/`, served at `/`) calls these operations and none other. |
 | Prepared by | `dv-impl`, implementation (development group); amended by `dg-design` |
 | Prepared for | `dv-verify` (TST-37, the platform check), `ca`, the Customer, and any later browser client |
-| Input | `docs/07-software-specification.md` (the seventeen operations and the interface contract); `docs/04-architecture.md` §3.6 (the ordered refusal lists); `docs/05-data-model.md`; `ADR-001` … `ADR-013` |
+| Input | `docs/07-software-specification.md` (the eighteen operations and the interface contract); `docs/04-architecture.md` §3.6 (the ordered refusal lists); `docs/05-data-model.md`; `ADR-001` … `ADR-013` |
 | Date | 1 December 2026 |
 
 ---
@@ -43,7 +43,7 @@ no text-message provider is configured: the sign-in code is 000000 and is shown 
 ```
 
 The default address is `http://127.0.0.1:3000`; a person opens that address for the browser client
-(§1.4) and the seventeen operations are under `/api/`.
+(§1.4) and the eighteen operations are under `/api/`.
 
 ### 1.2 Environment
 
@@ -111,20 +111,26 @@ The browser client is the separate artefact of `docs/10-ux-design.md` v2.0: a Vu
 Vite into static files in `src/client/dist/`. `npm start` runs a **prestart build** (`scripts/build-client.mjs`,
 which runs Vite from the server package's single dev-dependency tree) and then serves the built files. A
 person opens `http://<host>:<port>/`; the edge serves the client from the same Express application and
-origin, and the client calls the seventeen operations below at `/api/…` with the session cookie of §2.2.
+origin, and the client calls the eighteen operations below at `/api/…` with the session cookie of §2.2.
 A server-only copy (the recorded negative runs) has no client source: the prestart step reports that and
 the server still starts, with no client assets.
 
 - **The operation list is unchanged.** Serving the client adds **no route and no operation**: the
   static files are transport-level delivery by the edge (the middleware `web/client-assets.js` plus
-  the terminal emitter), so the live Express route table is still exactly the seventeen operations in
+  the terminal emitter), so the live Express route table is still exactly the eighteen operations in
   §3. A request under `/api/` is never served as a static file; an unknown `/api` path stays the
   transport `404 not_found` of §2.5.
 - **Runtime dependencies stay at one.** Express is the only runtime dependency; Vue, Vite and the Vue
   plugin are dev dependencies whose output is static files. The server imports none of them.
-- **The client calls only these operations.** It has no side channel, no state operation and no
-  server-rendered page: there is no operation to read the requester's sign-in state, so the client
-  remembers what a sign-in response told it, in the tab, and corrects that memory on a refusal.
+- **The client calls only these operations.** It has no side channel and no server-rendered page.
+  Operation 18 reads the session on load, so the client no longer has to guess a sign-in state that
+  survives a refresh; the remembered choice (`CR-D23`) remains a browser `localStorage` fact and is
+  not an operation.
+- **Operation count and refusal-code count diverge, deliberately.** There are **eighteen** operations
+  and **sixteen** refusal codes. Operation 17 (sign out) and operation 18 (read the session) are not
+  entitlement decisions: anonymous is a successful answer, so neither has a refusal code. This is the
+  same reason the counts first diverged at operation 14 and again at operation 17; it is stated here
+  because the two numbers are not interchangeable.
 - **The shell states the hierarchy, and the operations do not change.** Since `docs/10-ux-design.md`
   v3.0 §13, the header carries one control while signed out (**Sign in**, to voter sign-in) and only
   state text while signed in; since `CR-D18` the control is absent on the account path (S3, S4 and
@@ -175,6 +181,13 @@ cookie value is never an account or administrator identifier (`ADR-002`). Starti
 replaces the previous one for that browser session. A voter sign-in start whose delivery failed still
 sets the cookie, because the started sign-in is kept so the administrator can re-issue the code
 (`FR-27`).
+
+**Reading the session (operation 18, `CR-D25`).** `GET /api/session` resolves the cookie through the
+same identity path as every other operation and reports `signed_in: false` for anonymous, a started
+voter sign-in or an ended session; it reports `signed_in: true` with the subject for a completed
+administrator or voter sign-in. It sets no cookie and changes nothing. This is the only read that lets
+the client restore the header and the sign-in memory after a refresh; it returns at most the masked
+phone, never the full number, an option, a ballot or a count.
 
 **Ending the session (operation 17, `CR-D24`).** A successful sign-out sets `ended_at` on the stored
 sign-in row and answers with the clearing header:
@@ -251,7 +264,7 @@ response that looks like a decision.
 
 ## 3. The operation list
 
-Seventeen operations (`docs/07-software-specification.md` §2), one Express route each. This table is the
+Eighteen operations (`docs/07-software-specification.md` §2), one Express route each. This table is the
 operation list the platform check reads.
 
 | # | Operation | Method | Path | Audience | Refusals |
@@ -273,6 +286,7 @@ operation list the platform check reads.
 | 15 | Read the delivery settings | `GET` | `/api/administrator/delivery-settings` | Administrator | `not_administrator` |
 | 16 | Write the delivery settings | `PUT` | `/api/administrator/delivery-settings` | Administrator | `not_administrator` |
 | 17 | Sign out | `POST` | `/api/sign-out` | Anyone, with or without a session | None; idempotent |
+| 18 | Read the session | `GET` | `/api/session` | Anyone | None; anonymous is a successful answer |
 
 **Operation 14 is public.** It has no administrator entitlement condition; its only requirement
 refusal is `phone_taken` (CR-16; ADR-012 amendment). A signed-in administrator or voter gets the same
@@ -858,11 +872,45 @@ its own memory and lands on S1 only after this success.
 
 ---
 
+### 4.18 Read the session
+
+`GET /api/session` — `CR-D25`; `docs/10` §18.1. The client calls this once on load so a live cookie
+survives a refresh in the interface, instead of the header claiming "Sign in" over a live session.
+
+**Request** — no body, no path parameters. The session is the cookie of §2.2.
+
+**Success — 200, anonymous (or a started voter sign-in, or an ended session)**
+
+```json
+{ "signed_in": false }
+```
+
+**Success — 200, administrator**
+
+```json
+{ "signed_in": true, "subject": "administrator" }
+```
+
+**Success — 200, completed voter**
+
+```json
+{ "signed_in": true, "subject": "account", "masked_phone": "+************82" }
+```
+
+The masked phone is the same representation operation 3 returns: never the full number. The response
+carries no option data, ballot data, count or administrator secret. A started voter sign-in is not a
+signed-in session (`FR-25`), so it answers `signed_in: false`.
+
+**Refusals** — none. This is not an entitlement decision; anonymous is a successful answer. The
+refusal-code vocabulary remains sixteen even though this is operation eighteen (§1.4).
+
+---
+
 ## 5. What this interface deliberately does not have
 
-- **No operation to read the requester's sign-in state**: the browser client remembers what it was
-  told; the design's operation catalogue is exactly the seventeen above. Operation 17 ends a session;
-  it does not report one.
+- **No operation that lists accounts, sessions or sign-ins.** Operation 18 answers only the caller's
+  own session; it cannot enumerate anyone else, and there is no operation to read another person's
+  state. The design's operation catalogue is exactly the eighteen above.
 - No operation exposing the clock, the delivery mode, the delivery adapter, the store, the transaction
   boundary or the refusal capability: those are composition bindings and process operations, never
   routes (`ADR-009`). There is no lockout and no rate limiting (ADR-010).

@@ -15,6 +15,7 @@
  *   refusal), because the specification gives operation 4 no other refusal code.
  * - sign out (operation 17, CR-D24): no refusals. It is idempotent: an absent, unknown or already
  *   ended session is a successful no-op that still clears the cookie.
+ * - read the session (operation 18, CR-D25): no refusals. Anonymous is a successful answer.
  *
  * Refusals are values: every one below is created by the injected `mint` capability, so its provenance
  * is the domain capability's and the edge's verifier can accept it (ADR-006). Nothing here throws a
@@ -348,6 +349,28 @@ export function createIdentityService({ store, random, delivery, mint, codePolic
     });
   }
 
+  // ------------------------------------------------------------------ read the session (operation 18; CR-D25)
+  async function readSession({ sessionRef }) {
+    const requester = resolveRequester(sessionRef);
+    if (requester.kind === REQUESTER.ADMINISTRATOR) {
+      return success(OPERATION.READ_SESSION, { signedIn: true, subject: 'administrator' });
+    }
+    if (requester.kind === REQUESTER.COMPLETED_VOTER) {
+      // The account row holds no data this operation needs except the phone number, and that is
+      // returned only masked — the same representation operation 3 uses. No option, ballot or full
+      // phone value is in this view model.
+      const account = repositories.account.findByRef(requester.accountRef);
+      if (account !== undefined) {
+        return success(OPERATION.READ_SESSION, {
+          signedIn: true,
+          subject: 'account',
+          maskedPhone: maskPhoneNumber(account.phone_number),
+        });
+      }
+    }
+    return success(OPERATION.READ_SESSION, { signedIn: false });
+  }
+
   return Object.freeze({
     resolveRequester,
     signInAdministrator,
@@ -355,5 +378,6 @@ export function createIdentityService({ store, random, delivery, mint, codePolic
     completeVoterSignIn,
     reissueSignInCode,
     signOut,
+    readSession,
   });
 }

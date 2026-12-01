@@ -1122,3 +1122,64 @@ because the verifier's `tests/checks/api-reference.mjs` still hard-codes **sixte
 recording composition has no operation 17. I did not edit `tests/checks/`. Check A **PASS**. My added
 unit tests (`sign-out.test.js`, `remembered-choice.test.js`) cover the server-ending/cookie-clearing/
 replay behaviour and the client-only storage plus the no-server-references scan.
+
+---
+
+# Round 10 — `v0.9.0-rc.2`: a session that survives refresh, results bars, filled sign-out, fewer repetitions
+
+**Operation 18 (`CR-D25`).** `GET /api/session` (`read-session`, request `readSession`) is in the
+catalogue and the identity part. It answers anonymous / started-voter / ended-session with
+`{signed_in:false}`; a completed administrator with `{signed_in:true,subject:'administrator'}`; a
+completed voter with the subject and **only the masked phone**. No refusals, so **18 operations and
+16 refusal codes** — stated explicitly in `docs/08` §1.4 and §4.18. The client entry (`main.js`) awaits
+the read **before mounting** and restores the header and memory from the server's answer; after a
+reload the header says "You are signed in…", the sign-out control is present and S2's ballot is
+available. A failed read leaves the client signed out rather than claiming a session. A started
+sign-in is not signed in (FR-25) and answers false.
+
+**Remembered line (`CR-D26`).** Moved directly under the S2 heading, above the phase card; styled as
+a quiet structure callout so it cannot be missed; still `localStorage`-backed, so it survives a
+refresh and a closed form. Wording unchanged; no server path was added.
+
+**Results bars (`CR-D27`).** `src/client/src/lib/results.js` turns the existing final-count options into
+rows: whole rounded percentages, whole rounding remainder given to the largest count (first on a tie)
+so the text percentages sum to 100; zero total is 0% and (0 votes). The bars are `aria-hidden`
+decoration whose width is the percentage; percentage and count are text; only the leading row takes
+the accent and no result uses green. Unit tests `tests/unit/results.test.js` pin the arithmetic.
+Browser check for 4/2/1 votes: 57% + 29% + 14% = 100; zero-vote form: 0% / (0 votes).
+
+**Filled sign-out (`CR-D28`).** White fill, navy text; measured navy `rgb(11,61,102)` on white
+`rgb(255,255,255)` = **11.21:1**, above 5.98.
+
+**Repetition cuts (`CR-D29`).** Removed: the phase sentence (badge already says it); the two time rows
+→ one "Opens HH:mm · Closes HH:mm" line; the separate Options card whenever the ballot card or final
+count already lists the options. The screenshots found one more of the same class: the S2 purpose
+"Cast your ballot while this voting form is open." was false on **closed and not-yet-open** forms; it
+is now rendered only for an open form. Kept: three-step strip, countdown note, no-receipt statement,
+remembered line, phase badges, final-count note.
+
+**Evidence looked at:** `process/review/screens-v0.9.0-rc.2/`:
+`s2-refresh-keeps-session.png` (signed-in header and ballot after reload),
+`s2-remembered-directly-under-heading.png`, `s2-closed-results-bars.png` (57/29/14, leading accent,
+bars visually proportionate), `s2-zero-votes-results.png` (0%/(0 votes), no false “cast” sentence),
+`header-signout-filled.png`, `header-admin-restored-after-refresh.png`. Walkthrough
+`_build/rc2-flow.mjs` 7/7.
+
+**Records corrected:** `README.md` (eighteen operations / sixteen refusal codes, session-read and
+results behaviour), `docs/08-api.md` v1.8 (row 18, §4.18, count/refusal divergence stated, client
+read bullet, session-cookie section), `docs/04-architecture.md` v1.4 (operation/refusal rows 18,
+N-3 count, amendment 13), `docs/07-software-specification.md` v1.4 (eighteen operations, row 18,
+session-read paragraph), `docs/07-modules.md` §14.6, `docs/10` §18 is the design record.
+`docs/05` needed no change (operation 18 stores nothing).
+
+**Suite and checks.** Full suite **194 tests, 189 pass, 5 fail**, all verifier-owned:
+- `TST-37` and `TST-38 Check B` parse `docs/08` and hard-code **seventeen** operations; `docs/08` now
+  correctly parses eighteen. The probe switch and live-route count (17) and Check B's composition also
+  need operation 18.
+- `TST-15` (one test) and `TST-16` (two tests) wait for the **removed phase sentence** ("Voting on this
+  form has not opened yet." / "…has closed.") or use it to detect the closed state. `CR-D29` removes
+  that sentence by design (the badge states it); the verifier probes must key off the phase badge
+  instead. I did not edit `tests/` for these.
+- Check A **PASS**; my new tests (`session-state.test.js`, `results.test.js`) pass, total unit 87.
+`docs/09-verification.md`'s operation history is verifier-owned and still says sixteen in the beta.5
+history; reported.

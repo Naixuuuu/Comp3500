@@ -131,5 +131,12 @@ export const OPERATION_CATALOGUE = Object.freeze(
       request: 'signOut',
       invoke: { part: 'identity', action: 'signOut' },
     },
+    {
+      operation: OPERATION.READ_SESSION,
+      method: 'GET',
+      path: '/api/session',
+      request: 'readSession',
+      invoke: { part: 'identity', action: 'readSession' },
+    },
   ].map((descriptor) => Object.freeze(descriptor)),
 );

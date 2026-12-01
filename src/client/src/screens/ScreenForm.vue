@@ -3,6 +3,9 @@
     <h1 v-if="form !== null">Voting form: {{ form.name }}</h1>
     <h1 v-else>Voting form</h1>
 
+    <p v-if="rememberedLabel !== null" class="memory-line">{{ M.REMEMBERED_CHOICE(rememberedLabel) }}</p>
+    <p v-else-if="choiceNotRemembered" class="memory-line">{{ M.REMEMBERED_CHOICE_NONE }}</p>
+
     <ol
       v-if="state === 'ready' && form !== null && form.phase === 'open'"
       class="task-path"
@@ -22,26 +25,17 @@
       </li>
     </ol>
 
-    <p class="purpose">{{ M.PURPOSE.form }}</p>
-
-    <p v-if="rememberedLabel !== null" class="memory-line">{{ M.REMEMBERED_CHOICE(rememberedLabel) }}</p>
-    <p v-else-if="choiceNotRemembered" class="memory-line">{{ M.REMEMBERED_CHOICE_NONE }}</p>
+    <p v-if="purposeText !== ''" class="purpose">{{ purposeText }}</p>
 
     <p v-if="state === 'loading'" class="loading">Loading the voting form…</p>
 
     <template v-else-if="state === 'ready' && form !== null">
       <section class="section" aria-labelledby="phase-heading">
         <h2 id="phase-heading">Phase</h2>
-        <p>
-          <span :class="['phase-badge', `phase-badge--${form.phase}`]">{{ M.PHASE[form.phase] }}</span>
-          {{ M.PHASE_STATEMENT[form.phase] }}
+        <p><span :class="['phase-badge', `phase-badge--${form.phase}`]">{{ M.PHASE[form.phase] }}</span></p>
+        <p class="form-dates">
+          Opens {{ localClockText(form.opens_at) }} · Closes {{ localClockText(form.closes_at) }}
         </p>
-        <dl class="data-list">
-          <dt>Opening time</dt>
-          <dd>{{ localTimeText(form.opens_at) }}</dd>
-          <dt>Closing time</dt>
-          <dd>{{ localTimeText(form.closes_at) }}</dd>
-        </dl>
 
         <template v-if="form.phase === 'open'">
           <p class="countdown">
@@ -52,7 +46,7 @@
         </template>
       </section>
 
-      <section class="section" aria-labelledby="options-heading">
+      <section v-if="!optionsListedElsewhere" class="section" aria-labelledby="options-heading">
         <h2 id="options-heading">Options</h2>
         <p v-if="form.options.length === 0">This voting form has no options.</p>
         <ul v-else class="plain-list">
@@ -108,9 +102,18 @@
           <p v-if="finalState === 'loading'" class="loading">Reading the final count…</p>
           <template v-else-if="finalCount !== null">
             <p>{{ M.FINAL_COUNT_NOTE }}</p>
-            <ul class="count-list">
-              <li v-for="option in finalCount.options" :key="option.option_ref">
-                <span>{{ option.label }}</span><span class="count-list__number">{{ option.count }}</span>
+            <ul class="result-list">
+              <li
+                v-for="result in finalResults"
+                :key="result.option_ref"
+                :class="['result-row', { 'result-row--leading': result.leading }]"
+              >
+                <span class="result-row__label">{{ result.label }}</span>
+                <span class="result-row__bar" aria-hidden="true">
+                  <span class="result-row__fill" :style="{ width: `${result.percentage}%` }"></span>
+                </span>
+                <span class="result-row__percentage">{{ result.percentage }}%</span>
+                <span class="result-row__count">({{ result.count }} {{ result.count === 1 ? 'vote' : 'votes' }})</span>
               </li>
             </ul>
           </template>
@@ -162,6 +165,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import StatusMessage from '../components/StatusMessage.vue';
 import { classify, operations } from '../lib/api.js';
+import { optionResults } from '../lib/results.js';
 import { forgetAdministrator, forgetVoter, memory } from '../lib/memory.js';
 import { rememberedChoice, rememberChoice } from '../lib/remembered-choice.js';
 import * as M from '../lib/messages.js';
@@ -169,7 +173,7 @@ import { navigate, setPageTitle } from '../lib/router.js';
 import {
   formatRemaining,
   goProblem,
-  localTimeText,
+  localClockText,
 } from '../lib/ui.js';
 
 const props = defineProps({ route: { type: Object, required: true } });
@@ -186,6 +190,11 @@ const confirmation = ref(null);
 const rememberedLabel = ref(null);
 /** True only after an `already_voted` refusal in a browser that remembers no choice. */
 const choiceNotRemembered = ref(false);
+
+/** The screen's purpose invites a cast only while the form can accept one. On a closed or not-yet-
+ *  open form the badge and the final count say what is happening; repeating "cast your ballot" would
+ *  be false guidance (CR-D29's rule applied to a sentence found in the screenshot). */
+const purposeText = computed(() => (form.value?.phase === 'open' ? M.PURPOSE.form : ''));
 
 /** Where the person is in the form's three-step task path. Guidance is structure, not prose. A
  *  browser that remembers a choice for this form has completed the task, even after a refresh. */
@@ -207,6 +216,26 @@ let deadline = 0;
 const orderedOptions = computed(() =>
   form.value === null ? [] : [...form.value.options].sort((left, right) => left.position - right.position),
 );
+
+/** CR-D29: the separate Options card is removed when the ballot card or the final count already
+ *  lists the options, so the screen never shows the same list twice. */
+const optionsListedElsewhere = computed(() => {
+  if (form.value === null) return false;
+  if (form.value.phase === 'open') {
+    return memory.voterSignedIn && form.value.options.length > 0 && confirmation.value === null;
+  }
+  if (form.value.phase === 'closed') {
+    return (memory.voterSignedIn || memory.adminSignedIn) && finalCount.value !== null;
+  }
+  return false;
+});
+
+/**
+ * CR-D27: the arithmetic lives in `lib/results.js`, where it is unit-tested for the 100% invariant.
+ * The bar is aria-hidden decoration; the percentage and the count are text. Only the leading row
+ * takes the accent; green is never used (it is the phase badge's).
+ */
+const finalResults = computed(() => optionResults(finalCount.value?.count?.options ?? []));
 
 function stopCountdown() {
   if (countdownTimer !== null) {

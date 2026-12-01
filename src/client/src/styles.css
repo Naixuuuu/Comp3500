@@ -296,6 +296,9 @@ h2:focus {
 
 .header-sign-out {
   cursor: pointer;
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--structure);
 }
 
 .header-sign-out:disabled {
@@ -306,7 +309,7 @@ h2:focus {
 .header-sign-in:hover,
 .header-sign-out:hover:not(:disabled) {
   background: #ffffff;
-  color: var(--structure);
+  color: var(--accent);
 }
 
 .header-error {
@@ -329,8 +332,21 @@ h2:focus {
 
 /* CR-D23: this browser's memory, not a system record. Deliberately quiet and not a note. */
 .memory-line {
+  color: var(--text-primary);
+  background: var(--note);
+  border-left: 4px solid var(--structure);
+  border-radius: var(--radius-control);
+  padding: var(--space-3) var(--space-4);
+  margin: 0 0 var(--space-4);
+  max-width: var(--content-width);
+  font-size: var(--font-h3);
+  font-weight: 700;
+}
+
+/* CR-D29: the two time rows become one line. */
+.form-dates {
   color: var(--text-secondary);
-  margin: calc(-1 * var(--space-4)) 0 var(--space-4);
+  margin: 0 0 var(--space-4);
   max-width: var(--content-width);
 }
 
@@ -1076,6 +1092,69 @@ input:invalid {
   font-weight: 800;
   color: var(--structure);
   font-variant-numeric: tabular-nums;
+}
+
+/* CR-D27: a closed form's result per option. The bar is decoration (aria-hidden); the percentage
+   and count are text. The leading row takes the accent; every other row is neutral. Green is never
+   used here — it is the phase badge's colour. */
+.result-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+
+.result-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 2fr auto auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.result-row__label {
+  font-weight: 600;
+}
+
+.result-row__bar {
+  display: block;
+  width: 100%;
+  height: 0.85rem;
+  border-radius: 999px;
+  background: var(--divider);
+  overflow: hidden;
+}
+
+.result-row__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--neutral);
+}
+
+.result-row--leading .result-row__fill {
+  background: var(--accent);
+}
+
+.result-row--leading .result-row__label {
+  color: var(--structure);
+  font-weight: 800;
+}
+
+.result-row__percentage,
+.result-row__count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.result-row__percentage {
+  font-weight: 700;
+  text-align: right;
+}
+
+.result-row__count {
+  color: var(--text-secondary);
+  font-size: var(--font-small);
 }
 
 .code-box {

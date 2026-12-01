@@ -190,6 +190,8 @@ const PARSERS = Object.freeze({
   },
   // Operation 17 takes no input; the request body is ignored and the cookie carries the session.
   signOut: () => ({}),
+  // Operation 18 reads the session from the cookie; it takes no input and refuses no one.
+  readSession: () => ({}),
 });
 
 /**

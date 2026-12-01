@@ -123,6 +123,10 @@ export const operations = Object.freeze({
   signOut() {
     return request('POST', '/api/sign-out', {});
   },
+  // 18 — read the session (CR-D25): no refusals; anonymous is `signed_in: false`.
+  readSession() {
+    return request('GET', '/api/session');
+  },
 });
 
 /**
