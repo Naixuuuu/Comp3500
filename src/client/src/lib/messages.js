@@ -13,7 +13,7 @@ export const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__
 // --- one purpose sentence per screen (§13.3: the guidance is the layout, not more words) --------
 
 export const PURPOSE = Object.freeze({
-  home: 'Choose a voting form to see its options and cast your ballot.',
+  home: 'Choose a voting form, then cast your ballot while it is open.',
   form: 'Cast your ballot while this voting form is open.',
   'voter-sign-in': 'Sign in with your account’s phone number; the code arrives on the next step.',
   'voter-sign-in-code': 'Enter the sign-in code to finish signing in.',

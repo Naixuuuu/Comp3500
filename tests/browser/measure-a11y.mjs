@@ -540,6 +540,7 @@ async function main() {
     raw.disclosureDefault = await page.evaluate(DISCLOSURE_PROBE);
     raw.defaultCodeStageTwoHonesty = await page.evaluate(HONESTY_PROBE);
     raw.voterStepTwoHonesty = await page.evaluate(HONESTY_PROBE);
+    raw.paletteAndUnderline = await page.evaluate(PALETTE_PROBE);
 
     await page.evaluate(`document.getElementById('sign-in-code').focus()`);
     await page.typeText('111111');
@@ -1034,7 +1035,7 @@ async function main() {
 
   const report = {
     generatedAt: new Date().toISOString(),
-    build: '0.6.0-beta.1',
+    build: '0.6.0-beta.5',
     browser: raw.browser,
     baseUrl: raw.setup?.baseUrl,
     counts,
@@ -1050,6 +1051,8 @@ async function main() {
     },
     interfaceFindings: findings,
     crD15: { disclosure: disclosureRisk, acceptanceRelevant: true },
+    paletteRoles: paletteRisk,
+    underlineRule: underlineRisk,
     keyboardFlow: raw.keyboardFlow,
     titles,
     messageAudit: messageEntries,
@@ -1073,6 +1076,9 @@ async function main() {
       hoverStates: raw.hoverStates,
       selectedState: raw.checkedChoiceState?.checkedChoice ?? null,
       honesty: honestyRisk,
+      disclosureStates: disclosureRisk?.states ?? null,
+      paletteRoles: paletteRisk ?? null,
+      underlineRule: underlineRisk ?? null,
       screenshots: Object.keys(raw).filter((key) => key.endsWith('Shot') || key.endsWith('Shot') === 'Shot').map((key) => raw[key]),
     },
   };

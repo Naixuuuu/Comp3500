@@ -270,18 +270,19 @@ h2:focus {
   align-items: center;
 }
 
-/* The header's one control. It is an outline control on the structural band, not a filled primary:
-   the primary action of a screen belongs in the page, and S1 has none (§13.3). */
+/* The band's one control: a stronger white outline and a larger target. It is the only control on the
+   navy band, so it can carry presence without competing with a page's primary action. */
 .header-sign-in {
   display: inline-flex;
   align-items: center;
-  min-height: var(--control-height);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid #ffffff;
+  min-height: 3.25rem;
+  padding: var(--space-3) var(--space-6);
+  border: 2px solid #ffffff;
   border-radius: var(--radius-control);
   color: #ffffff;
   background: transparent;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: var(--font-h3);
   text-decoration: none;
 }
 
@@ -299,6 +300,63 @@ h2:focus {
 .purpose {
   color: var(--text-secondary);
   margin: calc(-1 * var(--space-2)) 0 var(--space-6);
+  max-width: var(--content-width);
+}
+
+/* Guidance is structure: a three-step task path, no explanatory prose inside it. The current step is
+   marked by `aria-current`, a filled marker (a shape, not only a colour) and bold weight. */
+.task-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  list-style: none;
+  padding: 0;
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  max-width: var(--content-width);
+}
+
+.task-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--font-body);
+}
+
+.task-step + .task-step::before {
+  content: "→";
+  color: var(--text-secondary);
+  margin-right: var(--space-2);
+}
+
+.task-step__marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--divider);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.task-step--current {
+  color: var(--structure);
+  font-weight: 700;
+}
+
+.task-step--current .task-step__marker {
+  background: var(--structure);
+  border-color: var(--structure);
+  color: #ffffff;
+}
+
+.next-step {
+  color: var(--text-secondary);
+  margin: calc(-1 * var(--space-4)) 0 var(--space-6);
   max-width: var(--content-width);
 }
 

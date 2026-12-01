@@ -2,6 +2,26 @@
   <div>
     <h1 v-if="form !== null">Voting form: {{ form.name }}</h1>
     <h1 v-else>Voting form</h1>
+
+    <ol
+      v-if="state === 'ready' && form !== null && form.phase === 'open'"
+      class="task-path"
+      aria-label="Voting form steps"
+    >
+      <li class="task-step" :class="{ 'task-step--current': currentStep === 1 }" :aria-current="currentStep === 1 ? 'step' : undefined">
+        <span class="task-step__marker" aria-hidden="true">1</span>
+        <span>Choose an option</span>
+      </li>
+      <li class="task-step" :class="{ 'task-step--current': currentStep === 2 }" :aria-current="currentStep === 2 ? 'step' : undefined">
+        <span class="task-step__marker" aria-hidden="true">2</span>
+        <span>Cast your ballot</span>
+      </li>
+      <li class="task-step" :class="{ 'task-step--current': currentStep === 3 }" :aria-current="currentStep === 3 ? 'step' : undefined">
+        <span class="task-step__marker" aria-hidden="true">3</span>
+        <span>Done</span>
+      </li>
+    </ol>
+
     <p class="purpose">{{ M.PURPOSE.form }}</p>
 
     <p v-if="state === 'loading'" class="loading">Loading the voting form…</p>
@@ -76,7 +96,6 @@
 
         <template v-else>
           <p>Sign in to cast a ballot.</p>
-          <p class="plain-links"><a href="#/voter-sign-in" @click.prevent="signInToVote">Sign in</a></p>
         </template>
       </section>
 
@@ -99,9 +118,6 @@
         </template>
         <template v-else>
           <p>Sign in to see the final count.</p>
-          <p class="plain-links">
-            <a href="#/voter-sign-in" @click.prevent="signInToSeeFinal">Sign in</a>
-          </p>
         </template>
       </section>
 
@@ -145,12 +161,11 @@ import StatusMessage from '../components/StatusMessage.vue';
 import { classify, operations } from '../lib/api.js';
 import { forgetAdministrator, forgetVoter, memory } from '../lib/memory.js';
 import * as M from '../lib/messages.js';
-import { navigate, router, setPageTitle } from '../lib/router.js';
+import { navigate, setPageTitle } from '../lib/router.js';
 import {
   formatRemaining,
   goProblem,
   localTimeText,
-  requireVoterSignIn,
 } from '../lib/ui.js';
 
 const props = defineProps({ route: { type: Object, required: true } });
@@ -163,6 +178,13 @@ const selectedOption = ref(null);
 const casting = ref(false);
 const castMessage = ref('');
 const confirmation = ref(null);
+
+/** Where the person is in the form's three-step task path. Guidance is structure, not prose. */
+const currentStep = computed(() => {
+  if (confirmation.value !== null) return 3;
+  if (selectedOption.value !== null) return 2;
+  return 1;
+});
 const countdownText = ref('');
 const liveState = ref('idle');
 const liveCount = ref(null);
@@ -318,14 +340,6 @@ async function loadFinalCount() {
     }
   }
   finalMessage.value = M.FAULT;
-}
-
-function signInToVote() {
-  requireVoterSignIn(router.current);
-}
-
-function signInToSeeFinal() {
-  requireVoterSignIn(router.current);
 }
 
 function manageThisForm() {

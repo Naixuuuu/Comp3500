@@ -572,3 +572,28 @@ white row; and a footer floating above an empty band on short pages.
 **Accessibility after all of it: unchanged — 30 pass, 2 partial, 1 fail.** The one failure (A17) and the two partials
 (A12, A13) remain the design's recorded findings.
 
+### 8.12 The `beta.5` measurement — sixteen operations, a twelfth screen, and guidance added back
+
+**The catalogue grew to sixteen** (`CR-D15`: operations 15 and 16, the delivery settings read and write) and the client
+grew a twelfth screen (S12). The interface was then corrected four times in one round: the three-state delivery disclosure,
+green restricted to state with blue titles, the sign-in link removed from the page body, and **a task-path strip added
+back as structure after the notes audit had removed the prose that used to orient**.
+
+**Result: unchanged — 30 pass, 2 partial, 1 fail.** The one failure (A17, one way to reach a voting form) and the two
+partials (A12 no countdown pause, A13 review without reversal) are the same recorded design findings. **Adding guidance did
+not cost an accessibility check**, which was the thing to worry about: a step strip is new structure on the critical path.
+
+**What the checks now assert, and the number that changed:** `TST-37` verifies **documented = manifest = live Express
+routes = 16**, with operations 15 and 16 answered through the running application as administrator-only (`not_administrator`
+first). `TST-38` Check B's recording composition was extended to build `deliverySettings`, so **the new operations are
+bound to a service and reach the single emitter** — an operation the recording view never sees is an operation the check
+has stopped covering.
+
+**The full suite is 185 tests, all passing.** The new ones are the delivery-settings behaviour and acceptance tests:
+the token is never returned in any form, the masked identifier never yields the full value, an empty write leaves a value
+unchanged, `release` without a complete provider is refused, and the disclosure is the right one of its three states.
+
+**One known cosmetic inconsistency, recorded rather than fixed:** dates render in the store's locale format
+(`2026年12月1日 21:00 (Asia/Shanghai)`) inside an English interface. It is a data-layer formatting decision, it affects no
+check, and it is listed here so it is a recorded defect rather than an unnoticed one.
+

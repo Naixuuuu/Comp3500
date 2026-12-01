@@ -1529,3 +1529,39 @@ feeling like a new page. **At most three steps, no prose inside it, the current 
 less than they had.* **The notes audit removed load and the guidance work adds orientation — two different jobs, and only
 one of them had been done.** A design that measures itself by how much it deleted will keep failing this way.
 
+---
+
+## 040 — 1 December 2026 — `v0.6.0-beta.5`: sixteen operations, guidance added back, and both agents failed while finishing
+
+**Both delegated agents failed without a closing message while this round was being completed** — `dv-verify` after
+repairing the checks for sixteen operations, `dv-impl` part-way through the guidance and colour corrections. **I finished
+the round myself**: built the client, ran the suite, reviewed the diff, took the screenshots and looked at them, ran the
+three checks and the measurement, and closed it.
+
+**What is in it.**
+
+| change | what it does |
+|---|---|
+| **CR-D15** | operations **15** (`GET`) and **16** (`PUT`) for delivery settings; nine tables; **`T-19`** and **`ADR-013`** record the stored token |
+| **CR-D15** | when **no provider is active** the code is **`000000`**, disclosed in **one clause** at the code step |
+| **CR-D16** | **green is a state colour and nothing else**; the form title stays **blue**, so title and status are distinguishable |
+| **CR-D17** | the create-account route moved **inside the sign-in screen**; the home screen no longer offers it |
+| **CR-D18** | the header's Sign in is **absent on the sign-in path** (S3, S4, S11) — a control is not shown on the destination it leads to |
+| **CR-D19** | the duplicated sign-in link left the voting-form body; **recovery links in refusals stay** |
+| **CR-D20** | the header control's border was too faint; **it is the only control on the band, so it can afford presence** |
+| **CR-D21** | **the guidance that had been removed is added back as structure** — a three-step strip on the form, a two-step strip on sign-in, an instruction line and a real empty state on the home screen |
+
+**The false disclosure is fixed, and it was the worst thing in the round.** S12 had said *"No text-message provider is set"*
+while displaying the provider's identifier, token status and sender. **A provider stored but inactive and no provider at
+all issue the same `000000` and need different sentences**, because **a screen that gives the right warning for the wrong
+reason is still lying about its own configuration.** Three states now, each with its own sentence, and the disclosure
+carries the **caution** role rather than the informational one.
+
+**Verification: 185 tests pass. `TST-37`, `TST-38` Check A and Check B all pass with the catalogue at sixteen and the two
+new operations bound to a service and reaching the single emitter. Accessibility stays 30 pass / 2 partial / 1 fail** —
+A17, A12 and A13 the same recorded findings, and **the step strip cost no check**, which was the risk.
+
+**One defect is recorded and not fixed:** dates render in Chinese (`2026年12月1日 21:00 (Asia/Shanghai)`) inside an English
+interface. It is a data-layer formatting choice, it fails nothing, and it is written down so it is a recorded defect rather
+than an unnoticed one.
+

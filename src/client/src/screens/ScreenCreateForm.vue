@@ -2,6 +2,7 @@
   <div>
     <h1>Create a voting form</h1>
     <p class="purpose">{{ M.PURPOSE['create-form'] }}</p>
+    <p class="next-step">After it is created, voters can see the form and cast a ballot once it opens.</p>
 
     <template v-if="!memory.adminSignedIn">
       <StatusMessage

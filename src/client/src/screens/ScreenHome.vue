@@ -6,7 +6,16 @@
     <p v-if="state === 'loading'" class="loading">Loading voting forms…</p>
 
     <template v-else-if="state === 'ready'">
-      <p v-if="forms.length === 0" class="empty">No voting forms have been created yet.</p>
+      <div v-if="forms.length === 0" class="empty">
+        <p v-if="memory.adminSignedIn">
+          No voting forms have been created yet.
+          <a href="#/create-form" @click.prevent="go({ name: 'create-form' })">Create the first voting form</a>.
+        </p>
+        <p v-else>
+          No voting forms have been created yet. Nothing can be voted on until an administrator creates
+          one; sign-in is available in the header.
+        </p>
+      </div>
       <ul v-else class="form-list">
         <li v-for="form in forms" :key="form.form_ref" class="form-list__row">
           <p class="form-list__name">

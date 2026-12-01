@@ -1,6 +1,18 @@
 <template>
   <div>
     <h1>Voter sign-in</h1>
+
+    <ol v-if="!done" class="task-path task-path--two" aria-label="Sign-in steps">
+      <li class="task-step" :class="{ 'task-step--current': started === null }" :aria-current="started === null ? 'step' : undefined">
+        <span class="task-step__marker" aria-hidden="true">1</span>
+        <span>The phone number</span>
+      </li>
+      <li class="task-step" :class="{ 'task-step--current': started !== null }" :aria-current="started !== null ? 'step' : undefined">
+        <span class="task-step__marker" aria-hidden="true">2</span>
+        <span>The code</span>
+      </li>
+    </ol>
+
     <p class="purpose">{{ started === null ? M.PURPOSE['voter-sign-in'] : M.PURPOSE['voter-sign-in-code'] }}</p>
 
     <template v-if="done">

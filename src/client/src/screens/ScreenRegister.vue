@@ -2,6 +2,7 @@
   <div>
     <h1>Create your account</h1>
     <p class="purpose">{{ M.PURPOSE.register }}</p>
+    <p class="next-step">After the account is created, the next step is signing in with a code.</p>
 
     <template v-if="created !== null">
       <div class="message message--success" role="status">
