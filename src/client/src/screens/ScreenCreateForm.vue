@@ -1,6 +1,7 @@
 <template>
   <div>
     <h1>Create a voting form</h1>
+    <p class="purpose">{{ M.PURPOSE['create-form'] }}</p>
 
     <template v-if="!memory.adminSignedIn">
       <StatusMessage
@@ -34,35 +35,27 @@
       <form @submit.prevent="submit">
         <div class="field">
           <label for="form-name">Name</label>
-          <p class="helper">The name is shown to voters. Names do not have to be unique.</p>
           <input id="form-name" v-model="name" type="text" />
         </div>
         <div class="field">
           <label for="form-opens-at">Opening time</label>
-          <p class="helper">The voting form starts accepting ballots at this moment. It cannot be changed after creation.</p>
           <input id="form-opens-at" v-model="opensAt" type="datetime-local" />
         </div>
         <div class="field">
           <label for="form-closes-at">Closing time</label>
-          <p class="helper">
-            The countdown runs to this moment. A closing time in the past closes the form as soon as it
-            is created. A closing time at or before the opening time means the form never opens. The
-            closing time can be changed later while the form has not closed.
-          </p>
           <input id="form-closes-at" v-model="closesAt" type="datetime-local" />
         </div>
 
         <div class="field">
-          <p class="helper">Options, in the order voters will see them. A voting form may be created with no options.</p>
           <OptionEditor v-model:labels="labels" id-prefix="create-option" />
         </div>
 
         <StatusMessage :text="message" />
         <div class="actions">
           <button type="submit" class="button button--primary" :disabled="busy">
-            {{ busy ? 'Creating…' : 'Create voting form' }}
+            {{ busy ? 'Creating…' : 'Create the form' }}
           </button>
-          <button type="button" class="button button--text" @click="cancel">Cancel and return to the voting forms</button>
+          <button type="button" class="button button--secondary" @click="cancel">Cancel</button>
         </div>
       </form>
     </template>

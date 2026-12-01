@@ -1,6 +1,7 @@
 <template>
   <div>
     <h1>Create a voter account</h1>
+    <p class="purpose">{{ M.PURPOSE['create-account'] }}</p>
 
     <template v-if="!memory.adminSignedIn">
       <StatusMessage
@@ -24,7 +25,6 @@
         <form @submit.prevent="submit">
           <div class="field">
             <label for="account-name">Name</label>
-            <p class="helper">Names do not have to be unique.</p>
             <input id="account-name" v-model="name" type="text" autocomplete="name" />
           </div>
           <PhoneFields
@@ -32,7 +32,6 @@
             v-model:calling-code="callingCode"
             v-model:national-number="nationalNumber"
             :disabled="busy"
-            :helper="'Choose the calling code, then type the national number. Spaces, hyphens, brackets and dots are ignored; leading zeros are significant. The voter must sign in with the same number. Each phone number belongs to exactly one account.'"
           />
           <div class="note">{{ M.THIRD_PERSON_HONESTY }}</div>
           <StatusMessage :text="message" />

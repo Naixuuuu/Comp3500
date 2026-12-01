@@ -48,6 +48,7 @@ function cameFromTarget(current, previous) {
     return null;
   }
   if (current.name === 'administrator-sign-in') {
+    if (previousName === 'voter-sign-in') return destination('voter-sign-in', LABELS.voterSignIn);
     if (previousName === 'form') return destination('form', LABELS.form, previous.formRef);
     if (previousName === 'manage') return destination('manage', LABELS.manage, previous.formRef);
     if (previousName === 'delete') return destination('delete', LABELS.delete, previous.formRef);

@@ -1,6 +1,7 @@
 <template>
   <div>
     <h1>Delete this voting form?</h1>
+    <p class="purpose">{{ M.PURPOSE.delete }}</p>
 
     <template v-if="!memory.adminSignedIn">
       <StatusMessage
@@ -24,14 +25,10 @@
         <dt>Phase</dt>
         <dd>{{ M.PHASE[form.phase] }}</dd>
       </dl>
-      <p>
-        This cannot be undone. If the voting form holds recorded ballots, it cannot be deleted and
-        every recorded ballot remains recorded.
-      </p>
       <StatusMessage :text="message" />
       <div class="actions">
         <button type="button" class="button button--danger" :disabled="busy" @click="remove">
-          {{ busy ? 'Deleting…' : 'Delete the voting form' }}
+          {{ busy ? 'Deleting…' : 'Delete this voting form' }}
         </button>
         <button type="button" class="button button--secondary" @click="goManage">Cancel</button>
       </div>

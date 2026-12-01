@@ -1,10 +1,11 @@
 <template>
   <div>
     <h1>{{ heading }}</h1>
+    <p class="purpose">{{ M.PURPOSE.problem }}</p>
     <p>{{ reason }}</p>
     <div class="actions">
-      <button v-if="canRetry" type="button" class="button button--primary" @click="retry">Try again</button>
-      <a href="#/" @click.prevent="goHome">Back to the voting forms</a>
+      <button type="button" class="button button--primary" @click="goHome">Back to voting forms</button>
+      <button v-if="canRetry" type="button" class="button button--secondary" @click="retry">Try again</button>
     </div>
   </div>
 </template>

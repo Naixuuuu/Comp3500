@@ -1,6 +1,7 @@
 <template>
   <div>
     <h1>Administrator sign-in</h1>
+    <p class="purpose">{{ M.PURPOSE['administrator-sign-in'] }}</p>
 
     <template v-if="memory.adminSignedIn">
       <div class="message message--success" role="status">
@@ -24,10 +25,6 @@
       <template v-else>
         <StatusMessage v-if="memory.voterSignedIn" :text="M.replacementVoterToAdmin(memory.voterMaskedPhone)" kind="warning" />
         <p>{{ M.ADMIN_NO_RESET }}</p>
-        <p class="helper">
-          Administrator sign-in and voter sign-in are separate. Signing in here replaces any sign-in in
-          this browser.
-        </p>
         <p class="helper">{{ M.NO_SIGN_OUT }}</p>
 
         <form @submit.prevent="signIn">
@@ -47,11 +44,6 @@
             </button>
           </div>
         </form>
-
-        <p>
-          <span>Are you a voter? </span>
-          <a href="#/voter-sign-in" @click.prevent="voterSignIn">Voter sign-in</a>
-        </p>
       </template>
     </template>
   </div>
@@ -64,7 +56,6 @@ import StatusMessage from '../components/StatusMessage.vue';
 import { classify, operations } from '../lib/api.js';
 import { completeAdministratorSignIn, memory } from '../lib/memory.js';
 import * as M from '../lib/messages.js';
-import { navigate } from '../lib/router.js';
 import { continueAfterSignIn } from '../lib/ui.js';
 
 const secret = ref('');
@@ -96,9 +87,5 @@ async function signIn() {
 
 function continueAfter() {
   continueAfterSignIn();
-}
-
-function voterSignIn() {
-  navigate({ name: 'voter-sign-in' });
 }
 </script>

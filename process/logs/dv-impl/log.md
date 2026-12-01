@@ -717,3 +717,97 @@ command that builds the client, not "no build step".
 regenerated negative runs; `docs/09` measurement merge and `VERSIONS.md` table; the lead's `-beta` tag;
 `docs/10` §8 A12/A16/A17 remain as recorded (A16 now measured pass at 320 px on the rebuilt client; A12
 and A17 unchanged); the browser walkthrough harness/screenshots are local run artefacts in `_build/`.
+
+---
+
+# Round 5 — UX review round (client only), version unchanged at v0.6.0-beta.1
+
+**Read first.** `docs/10-ux-design.md` §13 (v3.0, the designer's uncommitted working-tree
+amendment), `process/change-requests.md` CR-D5…CR-D9 and their rulings. The Customer rejected the UX
+of the delivered interface, not its functions; the work is confined to the client. No operation,
+request/response shape, refusal, route, storage or server part was touched.
+
+**1. Header (`CR-D5`).** Before: two header links of equal weight (`Voter sign-in`,
+`Administrator sign-in`) and two more administrator shortcuts on the signed-out home. After: while
+signed out the header has **one** control, **Sign in** → voter sign-in; while signed in it shows state
+text only (`You are signed in to the account ending …` / `Signed in as administrator`), with no second
+sign-in link. The administrator entrance is a plain text link inside S3 below the form:
+"Administrator? Sign in as administrator." The signed-out home has no administrator shortcut; once an
+administrator is signed in the home shows administrator actions (allowed by §13.1). S4's back relation
+to S3 was added to `back.js` ("Back to sign in"). The body links on administrator-required screens
+that say an administrator sign-in is needed still lead to S4 — they are recovery prompts on protected
+screens, not a header peer; reported to the design owner.
+
+**2. Flags (`CR-D6`).** `lib/phone.js` carries a Unicode regional-indicator pair per calling code (no
+asset, no licence, degrades to a letter pair). `PhoneFields.vue` renders the flag beside the control
+with `aria-hidden="true"`; the `<option>` text is the code and the country name only
+(`+852 Hong Kong SAR`), so the accessible name is "Calling code +852 Hong Kong SAR" and never contains
+the flag. The list stays short and in one place.
+
+**3. One primary action per screen (`CR-D7`).** Every screen states its purpose in one sentence under
+the `h1`; each screen has at most one filled control and it is the §13.3 action: S1 none, S2 Cast
+ballot, S3 Start sign-in / Complete sign-in, S4 Sign in as administrator, S5 Create the form, S6 Save
+changes, S7 Delete this voting form (danger), S8 Create account, S9 Re-send the sign-in code, S10 Back
+to voting forms, S11 Create my account. S6 was restructured to a single **Save changes** that saves
+whichever of the options and closing-time edits are dirty; the two former primary section buttons are
+gone, the option add/move/remove controls are tertiary, and delete is a caution **text** link. Five
+colour roles only: primary fill `#0B5FA5` with hover `#084A80`, secondary outline `#6B7480`, danger
+fill `#A32A1E` (S7 only), caution text `#7A4F01` (never a control), focus ring `#0B5FA5` at 3 px. The
+unsaved-changes dialog uses no primary (Leave secondary, Stay tertiary); S1's failure-state retry was
+demoted to secondary so S1 has no primary.
+
+**4. Notes audit (`CR-D8`).** Footer three-statement summary **cut**; footer is the build version
+only. Kept at their points of use (§13.4): phone not verified (S3 phone step and code step, S11 inside
+the form — `FR-28`); simulated code on screen (S3 — `CR-10`); no receipt (S2 confirmation); countdown
+is a display, server decides (S2 — `FR-16`); no "already voted" state (S2 above the cast control —
+`ADR-013`); open registration admits any number of accounts (S11 inside the form — `CR-16`); no
+sign-out (S3 once, S4 once — `T-11`). Cut (all instructions/defensive restatements/repeats/prototype
+meta): footer summary; S3 reload helper; S3 sign-ins-separate helper; S4 sign-ins-separate helper; S5
+name/uniqueness, opening-time, closing-time and options helpers; S6 name/opening, closing-time and
+ballots helpers (plus the two frozen/closed explanations); S7 pre-attempt ballots paragraph; S8
+name-uniqueness helper and custom phone helper; S9 intro paragraph and prototype-delivery note; S11
+intro sentence, name helper, custom phone helper and "one phone number belongs to one account" note;
+the two default phone helpers (merged, see below). The two phone helpers are merged into one,
+"Spaces, hyphens and brackets are ignored." Shortened in place: live-count snapshot note, final-count
+note, administrator reset (one clause), third-person honesty (one clause). Count as implemented:
+**38 distinct guidance texts before → 13 after** — 26 cut, 12 kept (4 shortened), and one new merged
+phone helper. The 11 purpose sentences are the new §13.3 guidance and are not counted as notes. The
+design's own "21 → 14" arithmetic does not reconcile with the client as delivered; the §13.4
+keep/cut categories were followed exactly and the difference is reported as a document defect.
+
+**5. Requirement collisions.** No cut removed the only place a requirement statement appears. Two
+near-misses documented instead of hidden: (a) §7.1/§7.4 mention the footer summary as an audit-set or
+secondary place, and v3.0 §13.4 cuts it — every statement still sits at the place §7 fixes (S3/S11
+for the phone; S2 confirmation for no receipt/no-already-voted; S2 for the countdown), so this is a
+superseded *placement*, not a lost requirement; (b) S7's pre-attempt "a form with recorded ballots
+cannot be deleted" paragraph was cut, but it is not one of the §13.4 requirement statements and the
+`form_has_ballots` refusal states it at the action; if verification treats it as required screen
+wording it should be restored and the note count rises by one.
+
+**Evidence.** Client build: 126.36 kB JS / 11.25 kB CSS. Browser walkthrough
+`_build/browser-walkthrough-v3.mjs` (local run artefact; screenshots `_build/client-evidence-v3/`)
+**17/17** steps: one header control and no administrator peer; the administrator link plain inside
+S3; flag `🇭🇰` with `aria-hidden="true"`, option `+852 Hong Kong SAR`, accessible name free of the
+flag; one filled action on every screen state visited (S1 0); purpose sentence on all eleven; notes
+cut/kept; S6 single Save changes saving a closing-time edit; delete as caution text; back controls
+destination-named and first in main; **measured contrast: primary fill 6.57:1, primary hover 9.12:1,
+danger fill 7.22:1, caution text 7.13:1, header control text 16.91:1, secondary text 16.91:1,
+tertiary text 9.56:1, link 6.57:1, focus ring 6.57:1 at 3 px; header control boundary 4.74:1,
+primary boundary 6.57:1** — nothing below the previous 5.98:1 floor; 200% text, 320 px and
+text-spacing reflow with no clipping.
+
+**Checks (unamended).** Check A **PASS** (39 files, emitter `web/emit-result.js`); `TST-37` **PASS**;
+`TST-38` Check B **PASS**. No server file changed; those results are structural and expected.
+
+**Suite.** 178 tests: **176 pass, 2 fail**. Both failures are the verifier's shared browser flow
+`tests/browser/client-flow.mjs` `register()` hardcoding the old button label `Create account` on S11:
+the §13.3 primary is now `Create my account` (S8 keeps `Create account`). The two cases are
+`TST-31 — AC-31.4 (interface)` and `TST-33 — AC-33.1 (interface)`; the fix is the verifier's (click
+`Create my account` on S11 in the shared flow, keep `Create account` for S8). No server-side,
+operation-level or data test failed; the interface honesty-at-point-of-use test passes.
+
+**Not done / left to others.** The verifier's client-flow label fix above; any further interface tests
+that should assert the v3.0 wording (the ones that still pass do so because they assert requirement
+statements, not the cut notes); `docs/09` re-measurement of the restyled client; the uncommitted
+`docs/10` v3.0 amendment belongs to the designer/lead.
+

@@ -7,16 +7,13 @@
     <p id="sign-in-state" class="sign-in-state">
       <template v-if="memory.adminSignedIn">
         <span>Signed in as administrator</span>
-        <a href="#/voter-sign-in" @click.prevent="switchToVoter">Voter sign-in</a>
       </template>
       <template v-else-if="memory.voterSignedIn">
         <span>{{ M.signedInAsAccount(memory.voterMaskedPhone) }}</span>
-        <a href="#/administrator-sign-in" @click.prevent="switchToAdministrator">Administrator sign-in</a>
       </template>
       <template v-else>
-        <a href="#/voter-sign-in" @click.prevent="goTo({ name: 'voter-sign-in' })">Voter sign-in</a>
-        <a href="#/administrator-sign-in" @click.prevent="goTo({ name: 'administrator-sign-in' })">
-          Administrator sign-in
+        <a class="header-sign-in" href="#/voter-sign-in" @click.prevent="goTo({ name: 'voter-sign-in' })">
+          Sign in
         </a>
       </template>
     </p>
@@ -34,10 +31,10 @@
       <div v-else class="message message--warning" role="alert">
         <p>{{ M.SCREEN.unsavedChanges }}</p>
         <div class="actions">
-          <button type="button" class="button button--primary" @click="leaveWithoutSaving">
+          <button type="button" class="button button--secondary" @click="leaveWithoutSaving">
             {{ M.SCREEN.leave }}
           </button>
-          <button type="button" class="button button--secondary" @click="stayOnScreen">
+          <button type="button" class="button button--tertiary" @click="stayOnScreen">
             {{ M.SCREEN.stay }}
           </button>
         </div>
@@ -52,7 +49,6 @@
   </main>
 
   <footer class="site-footer">
-    <p>{{ M.FOOTER }}</p>
     <p class="version">Voting system <span id="app-version">{{ M.APP_VERSION }}</span></p>
   </footer>
 
@@ -116,14 +112,6 @@ function goTo(route) {
   clearBackGuard();
   leaveConfirmOpen.value = false;
   navigate(route);
-}
-
-function switchToVoter() {
-  goTo({ name: 'voter-sign-in' });
-}
-
-function switchToAdministrator() {
-  goTo({ name: 'administrator-sign-in' });
 }
 
 function onBackClick() {

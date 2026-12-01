@@ -1,6 +1,7 @@
 <template>
   <div>
     <h1>Voting forms</h1>
+    <p class="purpose">{{ M.PURPOSE.home }}</p>
 
     <p v-if="state === 'loading'" class="loading">Loading voting forms…</p>
 
@@ -40,15 +41,12 @@
             </a>
           </li>
         </ul>
-        <p v-if="forms.length === 0">
-          <a href="#/create-form" @click.prevent="go({ name: 'create-form' })">Create the first voting form</a>
-        </p>
       </template>
     </template>
 
     <template v-else>
       <StatusMessage :text="M.LOAD_FAILED" kind="error" />
-      <button type="button" class="button button--primary" @click="load">Try again</button>
+      <button type="button" class="button button--secondary" @click="load">Try again</button>
     </template>
   </div>
 </template>

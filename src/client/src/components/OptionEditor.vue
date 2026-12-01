@@ -10,24 +10,24 @@
           @input="changeLabel(index, $event.target.value)"
         />
         <div class="option-editor__buttons">
-          <button type="button" class="button button--secondary button--small" :disabled="index === 0" @click="move(index, -1)">
+          <button type="button" class="button button--tertiary" :disabled="index === 0" @click="move(index, -1)">
             Move up
           </button>
           <button
             type="button"
-            class="button button--secondary button--small"
+            class="button button--tertiary"
             :disabled="index === labels.length - 1"
             @click="move(index, 1)"
           >
             Move down
           </button>
-          <button type="button" class="button button--secondary button--small" @click="remove(index)">
+          <button type="button" class="button button--tertiary" @click="remove(index)">
             Remove
           </button>
         </div>
       </li>
     </ul>
-    <button type="button" class="button button--secondary" @click="add">Add an option</button>
+    <button type="button" class="button button--tertiary" @click="add">Add an option</button>
   </div>
 </template>
 

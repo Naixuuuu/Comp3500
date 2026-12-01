@@ -785,3 +785,43 @@ A needs no amendment. The acceptance suite is likewise still written against the
 update against `docs/08` v1.3 and `docs/10` v2.0.
 
 
+
+### 14.1 Amendment v3.0 — the UX review round (`CR-D5` … `CR-D9`), client only
+
+The Customer rejected the UX of `v0.6.0-beta.1`; the design amended it in `docs/10-ux-design.md` §13
+(v3.0), and this increment changes **only the client** — no operation, response, refusal, route,
+storage or server part changed.
+
+- **Header (`CR-D5`).** The header carries one control while signed out — **Sign in**, to voter
+  sign-in — and only state text while signed in (`Signed in as account ending …` / `Signed in as
+  administrator`). The administrator entrance is a plain text link inside S3: "Administrator? Sign in
+  as administrator." The home screen shows administrator shortcuts only once an administrator is
+  signed in. S4 gained the "Back to sign in" relation when reached from S3.
+- **Flags (`CR-D6`).** `lib/phone.js` carries a Unicode regional-indicator pair per calling code
+  (no assets, no licence). `PhoneFields.vue` renders it beside the control with
+  `aria-hidden="true"`; the `<option>` text is the code and the country name only (`+852 Hong Kong
+  SAR`), so the accessible name contains no flag. The list stays short and in one place.
+- **One primary action per screen (`CR-D7`).** Every screen states its purpose in one sentence under
+  the `h1`; the screen has at most one filled control and it is the action §13.3 names (or none on
+  S1). S6 now has one **Save changes** that saves whichever of the options/closing-time edits are
+  dirty (the two former section buttons are gone); delete is a caution text link there and the danger
+  fill exists only on S7's destructive control. Option add/move/remove are tertiary text controls.
+  Five colour roles: primary fill `#0B5FA5` (hover `#084A80`), secondary outline `#6B7480`, danger
+  fill `#A32A1E` (S7 only), caution text `#7A4F01` (text only), focus ring `#0B5FA5` at 3 px.
+- **Notes audit (`CR-D8`).** The footer's three-statement summary is cut (the build version stays);
+  the requirement statements stay at their points of use — phone not verified (S3 both steps, S11 in
+  the form), simulated code (S3), no receipt (S2 confirmation), countdown is a display (S2),
+  no "already voted" state (S2 above the cast control), open registration (S11 in the form), no
+  sign-out (S3 once, S4 once). The two phone helpers are merged to one ("Spaces, hyphens and brackets
+  are ignored."); the one-account restatements, instruction/defensive helpers on S5/S6/S7/S8/S9/S11,
+  the S3 reload/separation helpers, the S4 separation helper and the S9 prototype note are cut; the
+  counts, administrator-reset and third-person texts are shortened. The implemented inventory is
+  recorded in the round log (before/after counts and every cut/kept text).
+- **Evidence.** The three checks pass unamended (Check A 39 files; `TST-37` PASS; Check B PASS).
+  Browser walkthrough `_build/browser-walkthrough-v3.mjs` (local run artefact,
+  `_build/client-evidence-v3/`) **17/17** steps: header before/after, admin link inside S3, flag
+  markup and accessible name, one primary per screen state, notes cut/kept, back controls, measured
+  contrast (primary 6.57, hover 9.12, danger 7.22, caution 7.13, header 16.91, secondary 16.91,
+  tertiary 9.56, link 6.57, focus ring 6.57 at 3 px), 200% text / 320 px / text-spacing reflow.
+  The verification suite's interface tests that assert the superseded v2.0 wording or the old header
+  are reported as expected failures for the verifier to update; no server-side test is affected.

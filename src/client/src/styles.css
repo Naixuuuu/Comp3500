@@ -19,6 +19,7 @@
   --primary: #0b5fa5;
   --primary-hover: #084a80;
   --danger: #a32a1e;
+  --caution: #7a4f01;
   --success: #1b5e20;
   --warning: #7a4f01;
   --panel: #f5f7f9;
@@ -227,12 +228,51 @@ h2:focus {
 
 .sign-in-state {
   margin: 0;
-  font-size: var(--font-small);
+  font-size: var(--font-body);
   color: var(--text-secondary);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
-  align-items: baseline;
+  align-items: center;
+}
+
+/* The header's one control. It is an outline control, not a filled primary: the primary action of a
+   screen belongs in the page, and S1 has none (§13.3). */
+.header-sign-in {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--strong-border);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--page);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.header-sign-in:hover {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.purpose {
+  color: var(--text-secondary);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-6);
+  max-width: var(--content-width);
+}
+
+.plain-links {
+  max-width: var(--content-width);
+}
+
+.link--caution {
+  color: var(--caution);
+}
+
+.link--caution:hover {
+  color: var(--caution);
+  text-decoration-thickness: 0.12em;
 }
 
 main {
@@ -493,21 +533,36 @@ input:invalid {
   border-color: var(--text);
 }
 
-.button--text {
+.button--tertiary {
   background: transparent;
   border-color: transparent;
-  color: var(--link);
+  color: var(--text-secondary);
   text-decoration: underline;
   text-underline-offset: 0.15em;
-  padding-left: 0;
-  padding-right: 0;
+  font-weight: 500;
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
 }
 
-.button--small {
-  min-height: var(--control-height);
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--font-small);
-  font-weight: 500;
+.button--tertiary:hover {
+  color: var(--text);
+  border-color: transparent;
+}
+
+.phone-helper {
+  margin-top: var(--space-2);
+}
+
+.calling-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.phone-flag {
+  font-size: 1.5rem;
+  line-height: 1;
+  flex: none;
 }
 
 .choice-list {

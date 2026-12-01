@@ -1,6 +1,7 @@
 <template>
   <div>
     <h1>Voter sign-in</h1>
+    <p class="purpose">{{ started === null ? M.PURPOSE['voter-sign-in'] : M.PURPOSE['voter-sign-in-code'] }}</p>
 
     <template v-if="done">
       <div class="message message--success" role="status">
@@ -25,11 +26,6 @@
         />
         <StatusMessage :text="stepMessage" />
         <div class="note">{{ M.PHONE_NOT_VERIFIED }}</div>
-        <p class="helper">If you reload or open a new tab, you may need to start the sign-in again.</p>
-        <p class="helper">
-          Administrator sign-in and voter sign-in are separate. Signing in here replaces any sign-in in
-          this browser.
-        </p>
         <div class="actions">
           <button type="submit" class="button button--primary" :disabled="busy">
             {{ busy ? 'Starting…' : 'Start sign-in' }}
@@ -37,12 +33,11 @@
         </div>
       </form>
 
-      <p>
+      <p class="plain-links">
         <a href="#/register" @click.prevent="createAccount">No account? Create your account</a>
       </p>
-      <p>
-        <span>Are you an administrator? </span>
-        <a href="#/administrator-sign-in" @click.prevent="adminSignIn">Administrator sign-in</a>
+      <p class="plain-links">
+        <a href="#/administrator-sign-in" @click.prevent="adminSignIn">Administrator? Sign in as administrator.</a>
       </p>
     </template>
 
@@ -67,7 +62,7 @@
         </div>
         <StatusMessage :text="codeMessage" />
         <div class="note">{{ M.PHONE_NOT_VERIFIED }}</div>
-        <p class="note">{{ M.NO_SIGN_OUT }}</p>
+        <div class="note">{{ M.NO_SIGN_OUT }}</div>
         <div class="actions">
           <button type="submit" class="button button--primary" :disabled="busy">
             {{ busy ? 'Completing…' : 'Complete sign-in' }}

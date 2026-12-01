@@ -1,6 +1,7 @@
 <template>
   <div>
     <h1>Re-issue a sign-in code</h1>
+    <p class="purpose">{{ M.PURPOSE['reissue-sign-in-code'] }}</p>
 
     <template v-if="!memory.adminSignedIn">
       <StatusMessage
@@ -11,12 +12,6 @@
     </template>
 
     <template v-else>
-      <p>
-        Use this when a voter says the sign-in code did not arrive. There is no list of failed sign-ins:
-        choose the calling code and enter the national number of the account whose sign-in failed, as it
-        was stored when the account was created. The new code is not shown to you.
-      </p>
-
       <form @submit.prevent="submit">
         <PhoneFields
           id-prefix="reissue"
@@ -24,15 +19,10 @@
           v-model:national-number="nationalNumber"
           :disabled="busy"
         />
-        <p class="note">
-          At release, the new code is sent as a text message. In this prototype, delivery is simulated:
-          if the voter does not see a code, ask them to start the sign-in again so a code appears on
-          their screen.
-        </p>
         <StatusMessage :text="message" :kind="messageKind" />
         <div class="actions">
           <button type="submit" class="button button--primary" :disabled="busy">
-            {{ busy ? 'Re-issuing…' : 'Re-issue the sign-in code' }}
+            {{ busy ? 'Re-sending…' : 'Re-send the sign-in code' }}
           </button>
         </div>
       </form>

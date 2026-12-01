@@ -1,6 +1,7 @@
 <template>
   <div>
     <h1>Create your account</h1>
+    <p class="purpose">{{ M.PURPOSE.register }}</p>
 
     <template v-if="created !== null">
       <div class="message message--success" role="status">
@@ -14,12 +15,9 @@
     </template>
 
     <template v-else>
-      <p>You need an account to sign in and cast a ballot. Your account holds your name and one phone number.</p>
-
       <form @submit.prevent="submit">
         <div class="field">
           <label for="register-name">Name</label>
-          <p class="helper">The name shown on your account.</p>
           <input id="register-name" v-model="name" type="text" autocomplete="name" />
         </div>
 
@@ -28,11 +26,9 @@
           v-model:calling-code="callingCode"
           v-model:national-number="nationalNumber"
           :disabled="busy"
-          :helper="'Choose the calling code, then type the national number. Spaces, hyphens, brackets and dots are ignored; leading zeros are significant. You will sign in with the same number; the system matches it in its stored form.'"
         />
 
         <div class="note">{{ M.REGISTRATION_HONESTY }}</div>
-        <p class="helper">{{ M.REGISTRATION_ONE_ACCOUNT }}</p>
 
         <StatusMessage :text="message" />
         <p v-if="phoneTaken" class="actions">
@@ -42,11 +38,13 @@
         </p>
         <div class="actions">
           <button type="submit" class="button button--primary" :disabled="busy">
-            {{ busy ? 'Creating…' : 'Create account' }}
+            {{ busy ? 'Creating…' : 'Create my account' }}
           </button>
-          <a href="#/voter-sign-in" @click.prevent="signInInstead">Already have an account? Sign in.</a>
         </div>
       </form>
+      <p class="plain-links">
+        <a href="#/voter-sign-in" @click.prevent="signInInstead">Already have an account? Sign in.</a>
+      </p>
     </template>
   </div>
 </template>

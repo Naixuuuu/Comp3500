@@ -2,6 +2,7 @@
   <div>
     <h1 v-if="form !== null">Voting form: {{ form.name }}</h1>
     <h1 v-else>Voting form</h1>
+    <p class="purpose">{{ M.PURPOSE.form }}</p>
 
     <p v-if="state === 'loading'" class="loading">Loading the voting form…</p>
 
@@ -43,7 +44,6 @@
           <div class="message message--success" role="status">
             <p>{{ confirmation }}</p>
             <p>{{ M.NO_RECEIPT }}</p>
-            <p>{{ M.ONE_BALLOT_NOTE }}</p>
           </div>
         </template>
 
@@ -76,7 +76,7 @@
 
         <template v-else>
           <p>Sign in to cast a ballot.</p>
-          <p><a href="#/voter-sign-in" @click.prevent="signInToVote">Voter sign-in</a></p>
+          <p class="plain-links"><a href="#/voter-sign-in" @click.prevent="signInToVote">Sign in</a></p>
         </template>
       </section>
 
@@ -99,10 +99,8 @@
         </template>
         <template v-else>
           <p>Sign in to see the final count.</p>
-          <p class="link-row">
-            <a href="#/voter-sign-in" @click.prevent="signInToSeeFinal">Voter sign-in</a>
-            <span> or </span>
-            <a href="#/administrator-sign-in" @click.prevent="adminSignInFromForm">Administrator sign-in</a>
+          <p class="plain-links">
+            <a href="#/voter-sign-in" @click.prevent="signInToSeeFinal">Sign in</a>
           </p>
         </template>
       </section>
@@ -111,15 +109,12 @@
         <h2 id="live-heading">Live count</h2>
         <p v-if="liveState === 'loading'" class="loading">Reading the live count…</p>
         <template v-else-if="liveCount !== null">
-          <p v-if="liveCount.count === null">There is no live count because voting on this form is not open.</p>
-          <template v-else>
-            <p>{{ M.LIVE_COUNT_NOTE }}</p>
-            <ul class="count-list">
-              <li v-for="option in liveCount.count.options" :key="option.option_ref">
-                <span>{{ option.label }}</span><span class="count-list__number">{{ option.count }}</span>
-              </li>
-            </ul>
-          </template>
+          <p>{{ M.LIVE_COUNT_NOTE }}</p>
+          <ul class="count-list">
+            <li v-for="option in liveCount.count.options" :key="option.option_ref">
+              <span>{{ option.label }}</span><span class="count-list__number">{{ option.count }}</span>
+            </li>
+          </ul>
         </template>
         <StatusMessage :text="liveMessage" />
         <div class="actions">
@@ -155,7 +150,6 @@ import {
   formatRemaining,
   goProblem,
   localTimeText,
-  requireAdministratorSignIn,
   requireVoterSignIn,
 } from '../lib/ui.js';
 
@@ -332,10 +326,6 @@ function signInToVote() {
 
 function signInToSeeFinal() {
   requireVoterSignIn(router.current);
-}
-
-function adminSignInFromForm() {
-  requireAdministratorSignIn(router.current);
 }
 
 function manageThisForm() {

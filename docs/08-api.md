@@ -108,6 +108,11 @@ the server still starts, with no client assets.
 - **The client calls only these operations.** It has no side channel, no state operation and no
   server-rendered page: there is no operation to read the requester's sign-in state, so the client
   remembers what a sign-in response told it, in the tab, and corrects that memory on a refusal.
+- **The shell states the hierarchy, and the operations do not change.** Since `docs/10-ux-design.md`
+  v3.0 §13, the header carries one control while signed out (**Sign in**, to voter sign-in) and only
+  state text while signed in; the administrator entrance is a plain link inside S3, and each screen
+  states its purpose in one sentence with at most one primary action. None of this changes an
+  operation, a request shape, a response, a refusal or a route.
 - **Routing is the client's.** The eleven screens are hash routes on the one page (`#/`,
   `#/form/<form_ref>`, `#/voter-sign-in`, `#/register` for public self-registration, …); an unknown
   hash renders the client's page-not-found screen. The server sees only `/` and the built asset paths.

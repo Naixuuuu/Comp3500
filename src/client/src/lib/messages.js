@@ -1,19 +1,33 @@
 /**
  * The interface's wording — the client's only source of sentences.
  *
- * Every string is taken from `docs/10-ux-design.md` v2.0 §3–§7: the message table in §7.7 (including the
- * seven messages amended to carry a next step), the screen-local wording of §4, and the honesty
- * statements whose exact place §7.8 fixes. The client does not invent a message; a refusal code is
- * never shown as a raw code to the person.
+ * The rules for what appears on the screen are `docs/10-ux-design.md` v3.0: §7 fixes the four honesty
+ * requirements (the phone is not verified, the simulated code is on screen, the countdown is a display,
+ * there is no receipt and no "already voted" state), §7.7 fixes every message, and §13.4 is the notes
+ * audit — only the statements a requirement puts on the screen, plus the one merged phone helper,
+ * survive. The client does not invent a message; a refusal code is never shown as a raw code.
  */
 
 export const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'unknown';
 
-export const FOOTER =
-  'Prototype: text-message delivery is simulated until release; the phone number is not verified; ' +
-  'casting a ballot gives no receipt.';
+// --- one purpose sentence per screen (§13.3: the guidance is the layout, not more words) --------
 
-// --- honesty statements (placed by the screens, never footer-only) ---------------------------
+export const PURPOSE = Object.freeze({
+  home: 'Choose a voting form to see its options and cast your ballot.',
+  form: 'Cast your ballot while this voting form is open.',
+  'voter-sign-in': 'Sign in with your account’s phone number; the code arrives on the next step.',
+  'voter-sign-in-code': 'Enter the sign-in code to finish signing in.',
+  'administrator-sign-in': 'Sign in as the administrator to create and manage voting forms.',
+  'create-form': 'Create a voting form with a name, a window and its options.',
+  manage: 'Change this voting form’s options or closing time, then save.',
+  delete: 'Confirm the deletion; it cannot be undone.',
+  'create-account': 'Create an account for a voter.',
+  'reissue-sign-in-code': 'Re-send a sign-in code for the account whose code did not arrive.',
+  problem: 'Something went wrong; this page gets you back to the voting forms.',
+  register: 'Create your account so you can sign in and cast a ballot.',
+});
+
+// --- honesty statements, at the points of use §7.1–§7.5 fixes --------------------------------
 
 export const PHONE_NOT_VERIFIED =
   'This step checks the sign-in code. It does not verify that the phone number belongs to you.';
@@ -23,13 +37,9 @@ export const SIMULATED_CODE =
   'see this screen can complete this step.';
 
 export const RELEASE_CODE_SENT =
-  'A sign-in code has been sent as a text message to the phone number on the account. Enter it below.';
+  'A sign-in code has been sent as a text message to the phone number on the account.';
 
 export const NO_SIGN_OUT = 'You stay signed in until you close the browser. There is no sign-out.';
-
-export const ADMIN_NO_RESET =
-  'The administrator secret is set when the system is installed. There is no reset; if it is lost, ' +
-  'the person who installed the system must set it again.';
 
 export const COUNTDOWN_NOTE =
   'The countdown shows the time remaining that the server reported when this page loaded. The server ' +
@@ -43,18 +53,23 @@ export const NO_RECEIPT =
   'There is no receipt and no confirmation number. The system keeps no record you can use to check ' +
   'this ballot later, and a cast ballot cannot be changed.';
 
-export const LIVE_COUNT_NOTE =
-  'These counts are read from the system when the panel loads or when you refresh them; they do not ' +
-  'update by themselves.';
-
-export const FINAL_COUNT_NOTE = "These are the system's counts of recorded ballots.";
-
 export const REGISTRATION_HONESTY =
   'The system does not verify that the phone number belongs to you. When you sign in, it checks the ' +
   'code, not who owns the phone. Anyone can create an account with any phone number, and the system ' +
   'cannot tell whether two accounts belong to the same person.';
 
-export const REGISTRATION_ONE_ACCOUNT = 'One phone number belongs to one account.';
+export const ADMIN_NO_RESET =
+  'The administrator secret is set when the system is installed; there is no reset.';
+
+/** The only phone helper left by §13.4: the part a person cannot infer from the control. */
+export const PHONE_HELPER = 'Spaces, hyphens and brackets are ignored.';
+
+export const LIVE_COUNT_NOTE = 'This count is a snapshot read when the panel loads.';
+export const FINAL_COUNT_NOTE = 'This is the count of recorded ballots.';
+
+export const THIRD_PERSON_HONESTY =
+  'The system uses this number to deliver sign-in codes; it does not verify that the number belongs ' +
+  'to the voter.';
 
 // --- generic failures ------------------------------------------------------------------------
 
@@ -119,14 +134,6 @@ export function accountCreatedOwn(maskedPhone) {
 export function closingTimeChanged(localTime, zone, phase) {
   return `Closing time changed to ${localTime} (${zone}). Voting on this form is now ${phase}.`;
 }
-
-/** The phone input helpers (§3.7). The client does not add a format rule of its own. */
-export const PHONE_GROUP_HELPER =
-  'Choose the calling code, then type the national number. Spaces, hyphens, brackets and dots are ' +
-  'ignored; leading zeros are significant. The system matches the number in its stored form.';
-export const NATIONAL_NUMBER_HELPER =
-  'The part after the calling code, for example 9123 4567. Spaces, hyphens, brackets and dots are ' +
-  'ignored; leading zeros are significant.';
 
 // --- refusals (§7.7) -------------------------------------------------------------------------
 
@@ -223,11 +230,6 @@ export function registerFault() {
   );
 }
 
-export const THIRD_PERSON_HONESTY =
-  'The system uses this number to deliver sign-in codes. It does not verify that the number belongs ' +
-  'to the voter. One phone number belongs to one account, but the system cannot tell whether two ' +
-  'accounts belong to the same person.';
-
 export const MESSAGES = Object.freeze({
   signedInAdministrator: 'Signed in as administrator.',
   ballotRecorded: 'Your ballot was recorded.',
@@ -235,14 +237,14 @@ export const MESSAGES = Object.freeze({
   optionsChanged: 'Options changed.',
   votingFormDeleted: 'The voting form was deleted.',
   reissuedDelivered:
-    'A new sign-in code was generated and delivered. At release it arrives as a text message; in ' +
-    'this prototype, ask the voter to start the sign-in again if no code appears.',
+    'A new sign-in code was generated and delivered. Ask the voter to start the sign-in again if no ' +
+    'code arrives.',
   reissuedFailed:
     'The new sign-in code could not be delivered either. The failure is recorded and the request can ' +
-    'be repeated. Nothing else changed.',
+    'be repeated.',
 });
 
-// --- screen-local wordings (from the S-sections of §4) --------------------------------------
+// --- screen-local wordings --------------------------------------------------------------------
 
 export const SCREEN = Object.freeze({
   createFormInput: 'The system did not accept one of the values. Check the name, the times and the option labels.',
