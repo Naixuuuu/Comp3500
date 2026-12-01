@@ -324,3 +324,76 @@ on the screen.
 
 **Touches:** `docs/10` and the client. **`FR-28` and the four statements are not negotiable** and the verification keeps
 checking them at their points of use.
+
+---
+
+# Second UX review — 1 December 2026 (after `v0.6.0-beta.2`)
+
+The Customer reviewed the restyled build and rejected the visual result again. Three observations, all accepted. **None
+changes a requirement, so M3 stays 3** — except that `CR-D11` is a Customer ruling **about the interface**, and it is
+recorded here because a decision to remove a disclosure must be traceable to the person who made it.
+
+| # | The Customer's words | What it is |
+|---|---|---|
+| **CR-D10** | callingcode 的国旗呢 | the flags are **not in the list**; the request was never satisfied |
+| **CR-D11** | [the phone-verification paragraph] 不要写这些 | the long honesty paragraph on the registration screen comes out |
+| **CR-D12** | 整体缺少色彩 ux design 怎么回事 突出对比呢 我抓不到重点 | still **no colour, no contrast, no focal point** |
+
+## CR-D10 — the flags, and whose mistake it was
+
+**This one is a designer's error, and recording it as the Customer's observation would misplace the cause.** §13.2 placed
+the flag **beside** the control, to keep it out of the accessible name. The result is that **the dropdown shows no flags at
+all** — a person scrolling the list sees codes and country names, and the flag marks only whichever code is currently
+selected.
+
+**The requirement was "the list should have flags". A flag beside the list does not satisfy it, and the accessibility rule
+that motivated the placement was satisfied at the cost of the thing that was asked for.** That trade was never put to the
+Customer and should not have been made silently.
+
+**Restatement.** Each row of the calling-code list shows its country's flag.
+
+**Resolution.** A custom listbox: each option carries a **decorative** flag (`aria-hidden`) and an explicit `aria-label` of
+code plus country. **Both requirements now hold at once** — the flag is visible on every row and absent from the accessible
+name — and the earlier rule survives by construction rather than by omission. The cost is that **a native select gave
+keyboard behaviour for free and a listbox must earn it**, which is why the amendment specifies the keys and names a
+deliberately worse fallback if they cannot be made complete.
+
+## CR-D11 — the honesty paragraph, and the Customer's ruling
+
+**The Customer asked for this out:**
+
+> *"The system does not verify that the phone number belongs to you. When you sign in, it checks the code, not who owns
+> the phone. Anyone can create an account with any phone number, and the system cannot tell whether two accounts belong to
+> the same person."*
+
+**It contained two kinds of content and only one of them could go.**
+
+| Content | Ruling |
+|---|---|
+| *"checks the code, not who owns the phone"* | **stays, in one clause.** `FR-28` requires the phone never be presented as verified; **silence reads as assurance**, which is the failure the requirement exists to prevent |
+| *"anyone can create an account with any phone number… cannot tell whether two accounts belong to the same person"* | **CUT by Customer decision.** It is `CR-16`'s accepted consequence and belongs in the requirement, where the person deciding whether to accept it will read it — not printed at someone trying to create an account |
+
+**Replacement, one clause: "The system checks the code, not who owns the phone."**
+
+**This is a decision about the interface, not a weakening of `FR-28`**, and it is recorded as the Customer's so that a
+later reader cannot conclude the disclosure was dropped for convenience.
+
+## CR-D12 — the second return of the same complaint
+
+**The same complaint arrived twice, which means the first attempt did not address the cause.** §9 and §13.3 set the type
+scale, the spacing rhythm, one primary action per screen and five colour roles — and the result still reads as grey text
+on white with a blue button.
+
+**The cause, named rather than worked around: hierarchy was expressed in weights and spacing, and never in colour at page
+scale.** A page whose header, cards, headings and body are all white-on-near-white has no anchor, so the eye has nowhere to
+land however correct the type scale is.
+
+**Restatement.** The interface carries colour as **structure**, not only as action: a filled header band, a tinted page
+behind white cards, accent bars marking the actionable panel, colour-coded phase badges that keep their words, and
+counts as the largest element in their panel.
+
+**The acceptance test is the Customer's own sentence:** *a person looking at the screen for one second can say what the page
+is for and what the main thing to do is.*
+
+**Restated rule, because more colour creates a new way to fail:** the accent that marks **structure** is not the accent
+that marks the **action**, or a header band and a button compete for the same signal.

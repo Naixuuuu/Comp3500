@@ -1355,3 +1355,102 @@ points of use.
 **No conformance claim is made, and none may be.** This chapter changes the interface; it does not change what has or has
 not been measured. The measurement is the verification role's, against the built client.
 
+---
+
+# 14. Amendment v3.1 — the second UX review (`CR-D10` … `CR-D12`)
+
+**The Customer reviewed `v0.6.0-beta.2` and rejected the visual result again**, with three observations, all accepted.
+
+## 14.1 The flags are not in the list (`CR-D10`)
+
+**The defect is a designer's mistake and it is mine.** §13.2 placed the flag **beside the control** and kept the flag out of
+the option text to protect the accessible name. The consequence, which the Customer saw immediately, is that **the list
+itself shows no flags** — a person scrolling the dropdown sees codes and country names only, and the flag marks whichever
+code happens to be selected. **The requirement was "the list should have flags", and a flag beside the list does not
+satisfy it.**
+
+**The fix, and the rule it protects.** The selector becomes a **custom listbox rather than a native `<select>`**, because a
+native option cannot carry a decorative element: its text *is* its accessible name.
+
+| Part | Markup |
+|---|---|
+| the trigger | a button showing the selected flag (`aria-hidden`), the code and the country; `aria-haspopup="listbox"`, `aria-expanded` |
+| each option | `role="option"`, containing `<span aria-hidden="true">🇭🇰</span>` **and** the text `+852 Hong Kong SAR`, with an explicit `aria-label="+852 Hong Kong SAR"` |
+| keyboard | `ArrowDown`/`ArrowUp` move, `Home`/`End` jump, `Enter`/`Space` choose, `Escape` closes, typing a digit jumps to the code — the behaviour a native select gives for free and which a custom listbox must therefore implement deliberately |
+
+**Both requirements are now met at once:** the flag is **visible on every row**, and it is **not in the accessible name**,
+because the option's `aria-label` overrides the text that contains the emoji. §13.2's rule stands — *decoration carries no
+information the accessible name does not already carry* — and it is now satisfied by construction rather than by
+omission.
+
+**If the custom listbox cannot be made keyboard-complete, ship the flag inside the native option text instead and record
+the accessible name as containing the flag.** A visible flag with a slightly redundant screen-reader reading is better
+than an invisible flag, and both are better than a listbox a keyboard user cannot drive.
+
+## 14.2 The long honesty paragraph comes out (`CR-D11`)
+
+**The Customer's words:** *"The system does not verify that the phone number belongs to you… don't write these."*
+
+**Two different kinds of content were in that paragraph, and only one of them could go.**
+
+| Content | Ruling |
+|---|---|
+| *"the system checks the code, not who owns the phone"* | **STAYS, in one clause.** `FR-28` requires that the phone is never presented as verified. **Without some statement, the interface is silent on the point, and silence reads as assurance** — which is the exact failure `FR-28` exists to prevent |
+| *"anyone can create an account with any phone number, and the system cannot tell whether two accounts belong to the same person"* | **CUT.** That is `CR-16`'s accepted consequence, and it belongs **in the requirement**, where it is recorded and where the person deciding whether to accept it will read it — not printed at a person who is trying to create an account |
+
+**The replacement, on S11 and beside the code field on S3, one clause:**
+
+> **"The system checks the code, not who owns the phone."**
+
+**This is a Customer decision about the interface, not a weakening of `FR-28`.** If a reader later asks why the
+consequence is no longer on the screen, the answer is here: it was never a requirement *of the interface*; it was a
+requirement *of the record*.
+
+## 14.3 The interface still has no colour, and no focal point (`CR-D12`)
+
+**This is the second time the same complaint has come back, which means the first attempt did not address the cause.** §9
+and §13.3 set type, spacing, one primary action and five colour roles, and the result still reads as **grey text on white
+with a blue button**: the roles existed but nothing used them at a scale a person can see.
+
+**The cause, named plainly: hierarchy was expressed in weights and spacing, and never in colour at page scale.** A page
+whose header, cards, headings and body are all white-on-near-white has no visual anchor, so the eye has nowhere to land
+regardless of how correct the type scale is.
+
+**The correction — a coloured structure, not more weights:**
+
+| Layer | Treatment |
+|---|---|
+| **the header** | a **filled brand bar** (deep blue, white text) across the full width. It is the anchor: every screen is framed by the same strong horizontal band, and the page begins somewhere |
+| **the page** | a **tinted background** one step away from white, so white cards read as objects on a surface rather than as the surface itself |
+| **cards and panels** | white, with a **4 px accent bar on the leading edge** of the card that carries the screen's primary action, and a plain border on the rest — so the actionable panel is marked in colour, not only in position |
+| **the primary action** | the accent, **filled, larger than the other controls**, and alone in that treatment on the screen |
+| **phase badges** | **colour-coded and stated in words**: open = green, not yet open = amber, closed = neutral grey. Colour is never the only channel — the words are already there (§8) — so this adds speed without adding a failure mode |
+| **counts** | the number is the largest element in its panel, in the accent colour; the label is small and neutral |
+| **links and secondary controls** | the accent for text links; a neutral outline for secondary buttons |
+
+**A palette, with roles rather than decorations.** Deep blue `#0B3D66` for the header band and dark structure; accent
+`#0B5FA5` for the primary action, links and the active selection; **green `#12634A`** for an open phase and a recorded
+ballot; **amber `#7A4F01`** for a not-yet-open phase and a caution; **neutral `#5A6474`** for a closed phase and
+secondary text; **red `#A32A1E`** for the delete confirmation only. **Six colours, six jobs** — the palette is bigger than
+five roles because *structure* (header, surface, card) is not an action, and the previous attempt confused the two.
+
+**Every new pairing is measured, not chosen by eye.** The floors do not move: text ≥ 4.5:1, non-text boundaries and focus
+≥ 3:1, and the project's own floor of 5.98:1 for body text is not to be undercut. The header's white-on-deep-blue, the
+tinted page behind white cards, the accent bars and the phase badges are all new pairings and all need measuring.
+
+**The test, and it is the Customer's own standard:** *a person looking at the screen for one second can say what the page
+is for and what the main thing to do is.* If the answer requires reading, the colour work has not been done.
+
+## 14.4 What this amendment puts at risk
+
+| Risk | Why it is named |
+|---|---|
+| **a custom listbox that a keyboard user cannot drive** | a native select is accessible for free; a listbox must earn every key. The fallback in §14.1 is deliberately worse and deliberately acceptable |
+| **colour carrying meaning alone** | phase and recorded-ballot state gain colours; the words must stay beside them, or a colour-blind reader loses the state |
+| **the new surface and header pairings** | the tinted page, the header band and the accent bars are new pairings; each must be measured, and a pretty palette that fails 4.5:1 is a defect with a nice hex value |
+| **the one-clause `FR-28` statement being dropped as "just a note"** | it is now one line, which makes it look like load. It is not: it is the only thing standing between an unverified phone and an interface that implies verification |
+| **the earlier §13.3 primary-action rule** | colour now also marks structure, so the rule needs restating: **the accent used for structure is not the accent used for the action**, or a header band and a button will compete |
+
+**No conformance claim is made.** Measuring the restyle is the verification role's work against the built client, and this
+chapter changes the interface, not the record of what has been measured.
+

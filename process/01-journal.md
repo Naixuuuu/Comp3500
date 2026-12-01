@@ -1309,3 +1309,39 @@ what replaced it), with before and after counts. "We simplified it" is not an an
 table showing which went and which could not go is.
 
 **M3 stays 3.** None of the five changes a requirement.
+
+---
+
+## 034 — 1 December 2026 — the flags were never in the list, and the same complaint came back twice
+
+**Three more observations on `v0.6.0-beta.2`, all accepted.** The one that matters most is not a requirements problem; it is
+a **designer's error of mine**.
+
+**THE FLAGS WERE NEVER IN THE LIST.** §13.2 put the flag **beside** the control to keep it out of the accessible name, so
+the dropdown itself shows codes and country names and the flag marks only the selected entry. **The request was "the list
+should have flags"; a flag beside the list does not satisfy it, and the accessibility rule that motivated the placement was
+bought with the thing that was asked for.** That trade was never put to the Customer and should not have been made
+silently. The resolution is a **custom listbox**: a decorative flag on every row with an explicit `aria-label` carrying
+code and country, so both requirements hold at once — and the honest cost is that **a native select gives keyboard
+behaviour for free and a listbox must earn every key**, which is why the amendment names the keys and a worse fallback
+rather than pretending the swap is free.
+
+**THE HONESTY PARAGRAPH WAS TWO THINGS WEARING ONE COAT.** The Customer said "don't write these". One half was
+`FR-28` — *the phone is not verified* — and **silence about that reads as assurance**, which is the precise failure the
+requirement exists to prevent. The other half was `CR-16`'s accepted consequence, which belongs **in the requirement**, not
+printed at someone creating an account. So the paragraph goes and **one clause stays**: *the system checks the code, not
+who owns the phone.* **Recorded as the Customer's decision about the interface, so that a later reader cannot conclude the
+disclosure was dropped for convenience.**
+
+**THE COLOUR COMPLAINT CAME BACK TWICE, WHICH IS THE POINT.** Two rounds set type, spacing, one primary action and five
+colour roles, and the result still read as grey text on white with a blue button. **The cause was not the type scale: it
+was that hierarchy had been expressed in weights and spacing and never in colour at page scale**, so a page of
+white-on-near-white had no anchor and the eye had nowhere to land. The correction is colour as **structure** — a filled
+header band, a tinted page behind white cards, accent bars on the actionable panel, colour-coded phase badges that keep
+their words — with the customer's own sentence as the acceptance test: **one second to say what the page is for and what
+the main thing to do is.**
+
+**And a rule restated because more colour creates a new way to fail:** the accent for **structure** is not the accent for
+the **action**, or the header and the button compete for the same signal.
+
+**M3 = 3.** No requirement moved. One Customer ruling about the interface was recorded.
