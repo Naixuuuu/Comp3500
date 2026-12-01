@@ -1271,3 +1271,41 @@ it was moved to a `--check-a-only` mode. Ten lines of the fix were in its own to
 time this project has found that the measurement apparatus needs the same scepticism as the thing it measures.
 
 **M3 = 3.** No requirement moved this round.
+
+---
+
+## 033 — 1 December 2026 — "the functions are roughly right but the UX design is not good", and the line between a note and a requirement
+
+**The Customer's verdict on `v0.6.0-beta.1`:** *功能差不多 但是整体没有做到好的 ux design* — the functions are roughly right,
+the overall UX design is not good. Five observations, all accepted, recorded as `CR-D5`–`CR-D9`.
+
+**Four of the five are ordinary design work.** The header offers **Voter sign-in** and **Administrator sign-in** as peers,
+so the most common actor and the rarest look identical — that becomes one **Sign in** leading to the voter's, with the
+administrator entry as a link inside it. The calling-code list gains flags, with the constraint that **a flag is
+decorative and must not be the accessible name**, or a keyboard and screen-reader user gets a letter pair. And the
+interface gets a **stated primary action per screen** and a colour that means "this is the action", because at the moment
+every panel, note and button has the same weight and a person must read the whole screen to find out what to do.
+
+**THE FIFTH COLLIDES WITH REQUIREMENTS, AND THIS IS THE ENTRY THAT MATTERS.** *"Too many notes increase cognitive load"* is
+right, and **four of the notes are not notes**: the phone is not verified (`FR-28` and the Customer's own decision), there
+is no receipt (the Customer's decision), the countdown is a display and the server decides (`FR-16`), and there is no
+"already voted" state (`ADR-013`). **Those exist so the system cannot deceive, and cutting them for visual comfort would
+be a regression dressed as a refinement.**
+
+**RULED, in writing, before anyone touches the interface:** the four stay at their point of use; **everything else is fair
+game** — instructions that restate a visible control (the "type the number exactly as it was entered" helper is now
+obsolete anyway, because a selector exists), repeated explanations, defensive restatements of what the system is about to
+do, meta-commentary that repeats the footer, and **peer-level prominence for a note**: a required statement may be present
+and quiet, and it does not need a panel of its own.
+
+**The test the design has to satisfy, stated once and used as the gate:** *a person can complete the main task without
+reading any note, and cannot complete it while believing something false.* That is the whole distinction. **Notes are cut
+for legibility; requirements are kept for honesty; and a note that exists only because the system is a prototype belongs
+in the review material, not on the screen.**
+
+**The deliverable that answers the complaint is an inventory, not a claim.** `docs/10` v3.0 must carry a **notes audit**:
+every note currently on the interface, classified requirement (kept, with the requirement that keeps it) or load (cut, with
+what replaced it), with before and after counts. "We simplified it" is not an answer to "there are too many notes"; a
+table showing which went and which could not go is.
+
+**M3 stays 3.** None of the five changes a requirement.

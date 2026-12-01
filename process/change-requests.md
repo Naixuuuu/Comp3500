@@ -234,3 +234,93 @@ requirements first. The sequence that was followed is:
 **Why this file exists.** A requirement remembered in a conversation and acted on later is a requirement whose origin
 nobody can date. One written down the day it was raised can be traced to the person, the words, the size, and the round
 it did **not** enter — and, in the case of CR-D4, to the decision it reverses and the risk that reversal carries.
+
+---
+
+# UX refinement round — 1 December 2026 (after `v0.6.0-beta.1`)
+
+The Customer reviewed the rebuilt interface and returned five observations. **All five are accepted.** None of them
+changes a requirement, so **M3 stays 3**.
+
+| # | The Customer's words | What it is |
+|---|---|---|
+| **CR-D5** | 右上角的 sign in 应该默认是用户 sign in，点进去放个链接作为管理员登入入口 | the header's default is the **voter** entry; the administrator entry becomes a link **inside** it |
+| **CR-D6** | 区号列表应该加入国旗 | a flag beside each calling code |
+| **CR-D7** | 整体的 ux design 让我抓不住重点，网站缺少引导 或是引导性配色 | the interface has **no visual priority**: nothing tells a person what to do first |
+| **CR-D8** | 过多的提示让增加了用户思考的负担 | **too many notes**, which add cognitive load |
+| **CR-D9** | 功能差不多 但是整体没有做到好的 ux design | the verdict that the above four are symptoms of |
+
+## CR-D5 — the header's default sign-in is the voter's
+
+**What is true today.** The header carries two links of equal weight, **Voter sign-in** and **Administrator sign-in**, and
+the home screen also carries *two* administrator sign-in shortcuts. **The most common actor and the rarest one look
+identical**, which is the most direct possible violation of hierarchy: a voter arrives and is offered a choice they do not
+need to make.
+
+**Restatement (draft).** The header offers one **Sign in** whose destination is **voter** sign-in. The administrator entry
+is a **link on the voter sign-in screen**, not a peer in the header.
+
+**Acceptance criterion (draft).** On every screen, the header shows one sign-in control and it leads to voter sign-in; the
+voter sign-in screen contains a link to administrator sign-in; no screen offers administrator sign-in as a peer of voter
+sign-in in the header.
+
+**Touches:** the client and `docs/10`. No operation changes.
+
+## CR-D6 — flags in the calling-code list
+
+**Restatement (draft).** Each entry in the calling-code selector shows the country's flag beside the code and the name.
+
+**A design constraint that must be honoured, not negotiated away:** **a flag is not an accessible name.** The flag is
+decorative; the option's accessible text remains the code and the country name. This matters because the selector is
+keyboard-driven and screen-reader-read, and "🇭🇰" read aloud is either silence or a country name in the wrong language.
+
+**Open question.** Where the flag images come from. Adding image assets adds a dependency and a licence question; **Unicode
+regional-indicator pairs render as flags on most platforms and need no assets at all**, and they degrade to letter pairs
+where they do not. The design should say which, and why — not leave it to the implementer.
+
+## CR-D7 — visual priority and guidance
+
+**This is the substantive one, and it is not "make it prettier".** The interface has an even visual texture: every panel
+the same weight, every note the same prominence, every action the same button. **Nothing says what the next step is**, so
+a person has to read the whole screen to find out.
+
+**Restatement (draft).** The interface carries a **visual hierarchy with a stated primary action per screen**, a colour
+system in which **one colour marks the action the screen exists for** and another marks a caution, and enough guidance that
+a first-time person can tell where they are and what to do next without reading everything.
+
+**Acceptance criterion (draft).** Each screen has **at most one** primary-styled action; the primary action is the one the
+screen exists to perform; a person arriving with no context can state what to do next from the screen alone; and the
+contrast of every new colour pairing is **measured**, not assumed.
+
+## CR-D8 — fewer notes, and the line that cannot be crossed
+
+**The Customer's words:** *"过多的提示让增加了用户思考的负担（虽然我知道咱们在测试）"* — too many notes increase cognitive
+load, although they know some are there for the review.
+
+**This request collides with requirements, and the collision has to be resolved in writing rather than by taste.** Four
+statements on the interface are **not notes**; they are requirements that exist so the system cannot deceive:
+
+| Statement | Why it cannot be cut |
+|---|---|
+| the phone is **not verified** | `FR-28` and the Customer's own decision: the system must never present the phone as verified |
+| there is **no receipt** | the Customer's decision; the confirmation must not imply a verifiable record exists |
+| the countdown is a **display** | `FR-16` and the customer decision that the server decides |
+| there is **no "already voted" state** | `ADR-013`; the page must not pretend to know |
+
+**Ruling: the four above stay, at their point of use, and everything else is fair game.** What goes:
+
+- **instructions that restate the control** ("Type the number exactly as it was entered when your account was created") —
+  obsolete now that a selector exists, and an instruction that describes an input the person can see is pure load;
+- **repeated explanations** of the same fact on several screens;
+- **defensive restatements** of what the system will do before it does it;
+- **meta-commentary about the prototype**, where it repeats the footer;
+- **peer-level prominence** for a note: a requirement statement may be present and quiet; it does not need a panel of its
+  own on every screen.
+
+**The test the design must satisfy:** a person can complete the main task **without reading any note**, and **cannot
+complete it while believing something false.** That is the whole distinction — notes are cut for legibility, requirements
+are kept for honesty, and a note that is only there because the system is a prototype belongs in the review material, not
+on the screen.
+
+**Touches:** `docs/10` and the client. **`FR-28` and the four statements are not negotiable** and the verification keeps
+checking them at their points of use.
