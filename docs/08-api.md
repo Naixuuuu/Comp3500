@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Document | A6 — the interface reference: how to run the system, and the request and response of every delivered operation |
-| Version | 1.1 — delivered with prototype `v0.5.0-alpha.1` (the client round; §1.4 adds the browser client, the operation list is unchanged) |
-| Status | **Delivered.** This document is the delivered interface: `TST-37` reads the operation list below and matches it against the Express route table. The browser client (`src/client/`, served at `/`) calls these operations and none other. |
-| Prepared by | `dv-impl`, implementation (development group) |
+| Version | 1.2 — amended for `CR-16` (public account creation) and the country-code selector (canonical phone form); the operation list is still fourteen |
+| Status | **Amended for the next round.** `TST-37` reads the operation list below and matches it against the Express route table. The browser client (`src/client/`, served at `/`) calls these operations and none other. `docs/10` v2.0 already designs the public registration screen and the calling-code selector; the client implementation still reflects the delivered v1.1 and is rebuilt against this document, not edited here. |
+| Prepared by | `dv-impl`, implementation (development group); amended by `dg-design` |
 | Prepared for | `dv-verify` (TST-37, the platform check), `ca`, the Customer, and any later browser client |
 | Input | `docs/07-software-specification.md` (the fourteen operations and the interface contract); `docs/04-architecture.md` §3.6 (the ordered refusal lists); `docs/05-data-model.md`; `ADR-001` … `ADR-012` |
 | Date | 1 December 2026 |
@@ -52,6 +52,7 @@ The default address is `http://127.0.0.1:3000`; a person opens that address for 
 | `ELECTION_PORT` | `3000` | Listener port; `0` selects an ephemeral port (printed at start). |
 | `ELECTION_DELIVERY_MODE` | `simulated` | `simulated` (code shown on screen, nothing sent) or `release` (real text message). |
 | `ELECTION_ADMINISTRATOR_SECRET` | — | Required by `provision-administrator` only; never stored in plaintext and never printed. |
+| `ELECTION_LEGACY_CALLING_CODE` | — | Required only when a pre-selector store contains free-text national numbers and the phone migration runs (ADR-011 Amendment 2). 1–3 digits; not an interface value and never printed. |
 | `ELECTION_SMS_ACCOUNT_SID`, `ELECTION_SMS_AUTH_TOKEN`, `ELECTION_SMS_FROM`, `ELECTION_SMS_MESSAGE_TEMPLATE` | — | Required by the release composition; the message template must contain `{code}`. |
 | `ELECTION_SMS_ENDPOINT` | `https://api.twilio.com` | The text-message service endpoint. |
 
@@ -71,6 +72,19 @@ fields `To`, `From` and `Body`.
   screen and recorded (`FR-23`); in the release composition it is not shown and never stored. The
   response of operation 2 below therefore has two shapes; the field exists only in the simulated
   composition (`ADR-007`).
+- **Account creation is public.** Operation 14 requires no administrator sign-in and returns
+  `phone_taken` as its only requirement refusal (`CR-16`; ADR-012 amendment). A signed-in administrator
+  or voter may call the same operation; the operation does not sign anyone in.
+- **Phone input is a calling code plus a national number.** Operations 2, 4 and 14 take `calling_code`
+  and `national_number`, normalise them to `+<calling-code><national-number>`, and match or store the
+  canonical value; the phone migration of ADR-011 Amendment 2 runs at open when a pre-selector store is
+  present.
+- **The UX design already follows this amendment.** `docs/10` v2.0 designs the calling-code selector and
+  the public S11 registration screen against this document; it keeps S8 (administrator-only create) only
+  while a decision keeps that power. **This decision removes the administrator-only power** (ADR-012
+  amendment): S8 is removed from the client, and public operation 14 is the single account-creation
+  route. The client implementation still reflects the delivered v1.1 and is the implementer's work;
+  `docs/10` and `src/` are not edited here.
 - No browser client was delivered with the server round; the client round adds one (§1.4). It calls
   the operations in this document and adds none.
 
@@ -111,7 +125,9 @@ calls the fourteen operations below at `/api/…` with the session cookie of §2
 - **Opaque references** (`form_ref`, `option_ref`) are strings the system minted from its random
   source. They are not sequences, not derived from personal data, and carry no meaning.
 - **No account reference is ever exposed.** An account is reached only by the identity operations.
-- The phone number is shown only masked (e.g. `************78`), never in full (`FR-33`).
+- The phone number is shown only masked (`+************34`), never in full (`FR-33`). A request that
+  takes a phone number takes `calling_code` and `national_number`, not free text (`ADR-011`
+  Amendment 2).
 
 ### 2.2 The session cookie
 
@@ -148,7 +164,7 @@ wording: the wording a person reads is the UX design's.
 | `not_signed_in` | 401 | The operation requires a completed voter sign-in and the requester lacks one. |
 | `wrong_sign_in_code` | 401 | The presented code does not match the current code of that sign-in. |
 | `code_delivery_failed` | 502 | The sign-in code could not be delivered; reported, recorded and re-issuable. |
-| `account_not_found` | 404 | No account holds the exact phone text presented. |
+| `account_not_found` | 404 | No account holds the canonical phone number presented. |
 | `form_not_found` | 404 | The referenced voting form does not exist. |
 | `form_not_open` | 409 | The ballot is attempted before the form's opening instant. |
 | `form_closed` | 409 | The form is at or past its closing instant: no ballot, no change. |
@@ -157,7 +173,7 @@ wording: the wording a person reads is the UX design's.
 | `already_voted` | 409 | The account already cast a ballot on that form, or lost the simultaneous attempt. |
 | `form_has_ballots` | 409 | The form holds at least one recorded ballot and cannot be deleted. |
 | `options_frozen` | 409 | The form has opened, so its options cannot change. |
-| `phone_taken` | 409 | The phone number already belongs to another account. |
+| `phone_taken` | 409 | The canonical phone number already belongs to another account. |
 | `final_count_not_available` | 409 | The final count was requested before the form closed. |
 
 ### 2.4 Transport-level input errors
@@ -209,7 +225,11 @@ operation list the platform check reads.
 | 11 | Change a voting form's closing time | `PUT` | `/api/voting-forms/:form_ref/closing-time` | Administrator, while not closed | `not_administrator`, `form_not_found`, `form_closed` |
 | 12 | Delete a voting form | `DELETE` | `/api/voting-forms/:form_ref` | Administrator | `not_administrator`, `form_not_found`, `form_has_ballots` |
 | 13 | Cast a ballot | `POST` | `/api/voting-forms/:form_ref/ballots` | Completed voter sign-in on an account | `not_signed_in`, `form_not_found`, `form_not_open`, `form_closed`, `invalid_option`, `multiple_options`, `already_voted` |
-| 14 | Create a voter account | `POST` | `/api/accounts` | Administrator | `not_administrator`, `phone_taken` |
+| 14 | Create a voter account | `POST` | `/api/accounts` | Anyone | `phone_taken` |
+
+**Operation 14 is public.** It has no administrator entitlement condition; its only requirement
+refusal is `phone_taken` (CR-16; ADR-012 amendment). A signed-in administrator or voter gets the same
+behaviour, and the operation does not sign the person in.
 
 Each operation's refusal list in §4 is in the order the system returns them; the first applicable code
 wins (`docs/04-architecture.md` §3.6).
@@ -251,14 +271,16 @@ Sets the session cookie. A person who was signed in has their previous sign-in r
 ### 4.2 Voter sign-in start
 
 `POST /api/voter/sign-in/start` — `FR-23`, `FR-33`, `FR-27`, `UC-8`. Anyone may attempt it. The voter
-types the phone number of their account; it is matched **exactly** as text — no trimming,
-normalisation, case folding or format rule (`ADR-011`).
+supplies the account's **calling code plus national number**; the identity part normalises them to the
+canonical form `+<calling-code><national-number>` and matches that canonical text
+(`ADR-011` Amendment 2). Free text is not accepted.
 
 **Request**
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `phone_number` | string | yes | The account's stored phone number, exactly as stored. |
+| `calling_code` | string | yes | 1–3 digits, no `+`; the selector's country calling code. |
+| `national_number` | string | yes | 2–15 digits after removing spaces, hyphens, parentheses and dots; leading zeros are significant. |
 
 **Success — 200, simulated composition**
 
@@ -266,7 +288,7 @@ normalisation, case folding or format rule (`ADR-011`).
 {
   "signed_in": false,
   "subject": "account",
-  "masked_phone": "************78",
+  "masked_phone": "+************34",
   "sign_in_code": "123456"
 }
 ```
@@ -274,7 +296,7 @@ normalisation, case folding or format rule (`ADR-011`).
 **Success — 200, release composition**
 
 ```json
-{ "signed_in": false, "subject": "account", "masked_phone": "************78" }
+{ "signed_in": false, "subject": "account", "masked_phone": "+************34" }
 ```
 
 The `sign_in_code` field exists only while the simulated delivery route is bound (`FR-23`/`FR-26`;
@@ -289,12 +311,12 @@ until it is completed or re-issued.
 
 | Code | Status | Condition |
 |---|---|---|
-| `account_not_found` | 404 | No account holds that exact phone text. No code is generated and no record is written. |
+| `account_not_found` | 404 | No account holds the canonical phone number. No code is generated and no record is written. |
 | `code_delivery_failed` | 502 | The sign-in code could not be delivered. The started sign-in and its audit event exist and the session cookie is set, so the administrator can re-issue (operation 4) and the voter can then complete. |
 
 Order: `account_not_found` before `code_delivery_failed`.
 
-**Transport input errors** — `body.phone_number`.
+**Transport input errors** — `body.calling_code`, `body.national_number`.
 
 ---
 
@@ -337,16 +359,17 @@ Order: `code_delivery_failed` before `wrong_sign_in_code`.
 recorded delivery failure: a new code is generated, delivered, and recorded; the previous code stops
 matching.
 
-The request addresses the failed sign-in by the **account's phone number** — the only account
-identifier the system stores, and the value the administrator supplied when creating the account. The
-identity part resolves that account's recorded failure. `ADR-011` is being amended to enumerate this
-delivery-related use of the phone number explicitly; this document records the delivered behaviour.
+The request addresses the failed sign-in by the **account's canonical phone number** — the only account
+identifier the system stores, and the value the administrator supplied (or the self-registering person
+supplied) when creating the account. The identity part resolves that account's recorded failure.
+`ADR-011` Amendment 1 enumerates this delivery-related use of the phone number explicitly.
 
 **Request**
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `phone_number` | string | yes | The account's stored phone number, exactly as stored. |
+| `calling_code` | string | yes | 1–3 digits, no `+`. |
+| `national_number` | string | yes | 2–15 digits after separator removal; leading zeros significant. |
 
 **Success — 200**
 
@@ -369,7 +392,7 @@ extended for a case it never wrote.
 
 | `detail` | Condition |
 |---|---|
-| `reissue_target_account_not_found` | No account holds that exact phone text. |
+| `reissue_target_account_not_found` | No account holds that canonical phone number. |
 | `reissue_target_not_found` | The account has no current started voter sign-in with a recorded delivery failure. |
 | `reissue_target_ambiguous` | The account has more than one such sign-in. The design stores no time or sequence to order them, so the system does not choose. |
 | `reissue_target_no_longer_started` | The target stopped being a started voter sign-in before the re-issue committed. |
@@ -645,34 +668,35 @@ the account cannot cast a second accepted ballot on that form (`FR-18`).
 
 ### 4.14 Create a voter account
 
-`POST /api/accounts` — `FR-31`, `FR-32`, `FR-33`, `UC-7`. Administrator only. An account holds a name
-and exactly one phone number; no other personal data is held (`FR-32`). No account reference is
-exposed.
+`POST /api/accounts` — `CR-16`, `FR-31` (restated for public creation), `FR-32`, `FR-33`, `UC-7`.
+**Anyone** may attempt it; no administrator sign-in is required. An account holds a name and exactly
+one phone number; no other personal data is held (`FR-32`). No account reference is exposed. Creation
+does **not** sign the person in; the account is then used through sign-in (CR-16).
 
 **Request**
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `name` | string | yes | The voter's name. Names are not unique (no requirement states a rule). |
-| `phone_number` | string | yes | The account's one phone number. Uniqueness is exact text: no format rule is invented (`G-11`). |
+| `calling_code` | string | yes | 1–3 digits, no `+`. |
+| `national_number` | string | yes | 2–15 digits after separator removal; leading zeros significant. The canonical value is what uniqueness applies to. |
 
 **Success — 201**
 
 ```json
-{ "account": { "name": "Ada", "masked_phone": "************78" } }
+{ "account": { "name": "Ada", "masked_phone": "+************34" } }
 ```
 
 The phone number is returned only as the domain's masked value (`FR-33`); the full number is never
-returned by any operation.
+returned by any operation. No session cookie is set and any existing sign-in is unchanged.
 
 **Refusals, in this order**
 
 | Code | Status | Condition |
 |---|---|---|
-| `not_administrator` | 403 | The requester is not a signed-in administrator. |
-| `phone_taken` | 409 | Another account already holds that exact phone text. |
+| `phone_taken` | 409 | Another account already holds that canonical phone number. |
 
-**Transport input errors** — `body.name`, `body.phone_number`.
+**Transport input errors** — `body.name`, `body.calling_code`, `body.national_number`.
 
 ---
 
@@ -686,9 +710,7 @@ returned by any operation.
 - **No server-rendered pages**: the browser client of §1.4 is a static single-page client, and the
   views part remains the only server-side response representation. The client's page structure and
   screen wording are the UX design's, not the server views'.
-- No migration mechanism is delivered for the store: the schema is created at first open, and a store
-  created by a different schema is not detected at open (`docs/05-data-model.md` §5.4 governs any
-  later migration).
+- **No general schema-migration mechanism** is delivered: the schema is created at first open, and a store created by a different schema is not detected at open (`docs/05-data-model.md` §5.4 governs any later migration). The one exception is the **phone canonicalisation migration** of ADR-011 Amendment 2: a pre-selector store is converted at open before serving, using `ELECTION_LEGACY_CALLING_CODE` when a legacy national number needs a calling code (§1.2). It is not a general schema migration and adds no route.
 
 ---
 

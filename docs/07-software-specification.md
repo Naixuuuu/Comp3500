@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Document | The **software specification** — the technical annex to the contract, part B |
-| Version | 1.1 — first draft by the project manager; reviewed and corrected by the design group on 30 November 2026 |
-| Status | **Settled after design-group review.** It states how the system that `docs/06-system-specification.md` describes is built. It supersedes the 1.0 draft, which had not been through the design group. A change to it is a change request. |
+| Version | 1.2 — reviewed after the 30 November design settlement; amended for `CR-16` public self-registration and the country-code selector on 1 December 2026 |
+| Status | **Settled; amended for the two accepted changes.** It states how the system that `docs/06-system-specification.md` describes is built. It supersedes the 1.0 draft, which had not been through the design group. A change to it is a change request. |
 | Reads with | `docs/06-system-specification.md` (part A), `docs/04-architecture.md` (the architecture in full), `docs/05-data-model.md` (the data model in full), `decisions/ADR-001.md` … `ADR-012.md` |
 | Prepared by | First draft: the project manager. Design-group review and corrections: `dg-design`. Gated by the project manager. |
 | Authority | Where this document and `docs/04`/`docs/05` could be read differently, those documents govern. This one is the **index and the interface contract**; they are the reasoning. |
@@ -49,9 +49,13 @@ operation that could not is a defect.
 | 11 | Change a voting form's closing time | Administrator, while not closed | `FR-20`, `FR-12`; UC-5 |
 | 12 | Delete a voting form | Administrator | `FR-13`; UC-6 |
 | 13 | Cast a ballot | Completed voter sign-in on an account | `FR-3`, `FR-4`, `FR-17`, `FR-18`, `FR-19`, `FR-21`, `FR-25`; UC-10 |
-| 14 | Create a voter account | Administrator | `FR-31`; UC-7 |
+| 14 | Create a voter account | Anyone | `CR-16`; `FR-31` (restated for public creation); UC-7 |
 
-**Operation 4's address.** The re-issue is addressed by the account's **phone number** — the only addressable identifier the account record holds (a name and one number; CR-12), and the delivery address of the re-issued code. The administrator types the number; exactly one current started voter sign-in for that account with a recorded delivery failure is the target; none, or more than one such failed sign-in, is a **transport-level input error**, changes nothing, and is not one of the sixteen refusal codes. This is the use added to `decisions/ADR-011.md` by its Amendment: delivery addressing inside the sign-in/recovery step, not person identification or authorisation. It adds no fifteenth operation and no failed-sign-in listing.
+**Operation 4's address.** The re-issue is addressed by the account's **canonical phone number** — the only addressable identifier the account record holds (a name and one number; CR-12), and the delivery address of the re-issued code. The administrator supplies `calling_code` and `national_number`; the system normalises them and exactly one current started voter sign-in for that account with a recorded delivery failure is the target; none, or more than one such failed sign-in, is a **transport-level input error**, changes nothing, and is not one of the sixteen refusal codes. This is the use added to `decisions/ADR-011.md` by Amendment 1: delivery addressing inside the sign-in/recovery step, not person identification or authorisation. It adds no fifteenth operation and no failed-sign-in listing.
+
+**Phone input.** Operations 2, 4 and 14 take `calling_code` and `national_number`; the canonical form, mask and legacy migration are `decisions/ADR-011.md` Amendment 2 and `docs/05` §5.4.
+
+**Operation 14 is public.** It has no administrator entitlement condition and its only requirement refusal is `phone_taken` (CR-16; ADR-012 amendment); the catalogue stays at fourteen, and TST-37 reads the same operation list with operation 14 public.
 
 **Refusals are values, not exceptions.** Every operation returns a typed result: either a safe view model or a
 refusal carrying one of the specification's codes. The edge does not catch business exceptions, because there
@@ -151,10 +155,11 @@ mistaken for gaps.
 
 ## 8. Traceability
 
-`CR-n → FR-n → UC-n → TST-n`, recorded in `docs/02-specification.md` §7.1. Every one of the fourteen requirements
-of record has a named evidence path; `CR-14` and `CR-15` are traced through the constraints `C-3` and `C-4` to
-`TST-37` and `TST-38` rather than through a functional requirement, because they constrain the platform and the
-structure rather than the behaviour.
+`CR-n → FR-n → UC-n → TST-n`, recorded in `docs/02-specification.md` §7.1. Every one of the fifteen requirements
+of record has a named evidence path; `CR-16` is the new public-registration requirement and is mapped to the
+restated `FR-31`/UC-7 in `docs/04-architecture.md` §8; its source restatement in `docs/02`/`docs/03` is pending.
+`CR-14` and `CR-15` are traced through the constraints `C-3` and `C-4` to `TST-37` and `TST-38` rather than
+through a functional requirement, because they constrain the platform and the structure rather than the behaviour.
 
 **This document does not restate the matrix.** A traceability matrix copied into a second document is a second
 matrix that can disagree with the first, and the disagreement is always found by the person who has already

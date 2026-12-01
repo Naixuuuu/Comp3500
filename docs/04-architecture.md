@@ -3,16 +3,16 @@
 | | |
 |---|---|
 | Document | A3 — the settled architecture: the separation, where every rule is enforced, the two checks, the rejected alternatives and the accepted trade-offs |
-| Version | 1.0 — the settlement after three design passes |
-| Status | **Settled. Supersedes `docs/04-architecture-pass1.md` and `docs/04-architecture-pass2.md`.** This is the architecture the development group builds against and the gate checks against C-4. There is no fourth pass; anything this document does not settle is either an implementation choice delegated in §9 or an accepted limitation in §6. |
+| Version | 1.1 — the settlement after three design passes, amended on 1 December 2026 for T-17 (FR-22 and a backwards clock), public account creation (`CR-16`) and the canonical phone form / the amendments to ADR-011 and ADR-012 |
+| Status | **Settled; amended for the accepted changes.** Supersedes `docs/04-architecture-pass1.md` and `docs/04-architecture-pass2.md`. This is the architecture the development group builds against and the gate checks against C-4. There is no fourth pass; anything this document does not settle is either an implementation choice delegated in §9 or an accepted limitation in §6. |
 | Prepared by | `dg-design`, architect, design group |
 | Prepared for | `dv-impl` (implementation), `dv-verify` (the two checks and the acceptance tests), `dg-ux` (the interface boundary), `pm` and the reviewers (the A3/C-4 gate) |
-| Input | `docs/01-requirements.md` v4 (14 requirements, frozen); `docs/02-specification.md` v2.0 (36 functional requirements, 5 non-functional requirements, C-1 … C-5); `docs/03-use-cases.md` v2 (13 use cases); `docs/00-glossary.md` v5; `process/01-journal.md` entries 005–016; contract document 2 §3, §4.2; `docs/04-architecture-pass1.md`; `docs/04-architecture-pass2-critique.md`; `docs/04-architecture-pass2.md` |
+| Input | `docs/01-requirements.md` v5 (15 requirements, frozen; CR-16 added by the 1 December ruling); `docs/02-specification.md` v2.0 (36 functional requirements, 5 non-functional requirements, C-1 … C-5; its FR-31 statement is pending restatement for CR-16 — see §8); `docs/03-use-cases.md` v2 (13 use cases; UC-7 actor restatement pending); `docs/00-glossary.md` v5; `process/01-journal.md` entries 005–016; contract document 2 §3, §4.2; `docs/04-architecture-pass1.md`; `docs/04-architecture-pass2-critique.md`; `docs/04-architecture-pass2.md` |
 | Platform | **Fixed by the Customer:** Node.js with the Express framework (`CR-14`; constraint C-3). Express is a declared runtime dependency and the HTTP surface is Express's. |
 | Architecture rule | **Fixed by the Customer:** name the separation, state the reason, record at least one rejected alternative, define a checkable boundary (`CR-15`; constraint C-4). No pattern name is mandated (journal entry 014). |
 | Decision records | `decisions/ADR-001.md` … `decisions/ADR-012.md`; the data definitions are in `docs/05-data-model.md` |
 | Vocabulary | `docs/00-glossary.md` v5 is canonical. The record FR-36 permits is called **the FR-36 record** in this document; that is a pointer to FR-36's wording, "the record of which accounts have cast a ballot", not a new product term (the glossary has no term for it; if `ca` adds one, use it). |
-| Date | 30 November 2026 |
+| Date | 1 December 2026 |
 
 ---
 
@@ -129,9 +129,11 @@ The catalogue is the design's command set, derived from the 13 use cases and the
 | 11 | Change a voting form's closing time | Administrator, while not closed | FR-20, FR-12; UC-5 |
 | 12 | Delete a voting form | Administrator | FR-13; UC-6 |
 | 13 | Cast a ballot | Completed voter sign-in on an account | FR-3, FR-4, FR-17, FR-18, FR-19, FR-21, FR-25; UC-10 |
-| 14 | Create a voter account | Administrator | FR-31; UC-7 |
+| 14 | Create a voter account | Anyone | CR-16; FR-31 (restated); UC-7 |
 
-**Operation 4's address.** The re-issue is addressed by the account's **phone number**: the account record holds a name and one number and nothing else (CR-12), and no list operation or sign-in-reference exposure exists. The number is the delivery address of the re-issued code. With exactly one current started voter sign-in for that account that has a recorded delivery failure, the re-issue targets it; with none, or with more than one such failed sign-in, the request is a **transport-level input error** (not one of the specification's sixteen refusal codes, and no state changes) rather than choosing between failures. This is the added use enumerated in the Amendment to `decisions/ADR-011.md`; it is delivery addressing inside the sign-in/recovery step, not a person-identification or authorisation use.
+**Operation 4's address.** The re-issue is addressed by the account's **canonical phone number**: the account record holds a name and one number and nothing else (CR-12), and no list operation or sign-in-reference exposure exists. The number is the delivery address of the re-issued code. With exactly one current started voter sign-in for that account that has a recorded delivery failure, the re-issue targets it; with none, or with more than one such failed sign-in, the request is a **transport-level input error** (not one of the specification's sixteen refusal codes, and no state changes) rather than choosing between failures. This is the added use enumerated in Amendment 1 to `decisions/ADR-011.md`; it is delivery addressing inside the sign-in/recovery step, not a person-identification or authorisation use.
+
+**Phone input and canonical storage.** Operations 2, 4 and 14 take a `calling_code` and a `national_number`, not free text. The rule parts normalise them to the canonical form `+<calling-code><national-number>` (the identity part on sign-in and re-issue, the account service on creation) and every lookup or write compares that form; the `UNIQUE` constraint is on the canonical value. The mask is `+` plus twelve `*` plus the last two national digits (`+************34`); the full canonical value is never returned. A store created by the pre-selector build is converted once at open by the ADR-011 Amendment 2 migration (`docs/05` §5.4); if a value cannot be converted the server refuses to start rather than serving a partly matched store. **Operation 14 is public after CR-16: anyone may create an account, there is no administrator entitlement on this operation, and its ordered refusal list is `phone_taken` only.**
 
 ### 2.6 The view boundary and the safe response
 
@@ -212,11 +214,11 @@ The table covers all **36 functional requirements**, all **5 non-functional requ
 | **FR-24** | Sign-in completes only on the correct code | Identity operation: digest check; sign-in state only on success | Sign-in state is the only thing entitlement reads |
 | **FR-25** | A ballot requires a completed voter sign-in on an account | Cast operation: identity resolution first | Identity comes only from the opaque sign-in reference; no request field names an account |
 | **FR-26** | At release, real delivery and no code on screen | Delivery adapter; and the view's mode-gated whitelist has no code field in the release serialiser | TST-26; release adapter returns no plaintext |
-| **FR-27** | Delivery failure reported, recorded, recoverable | Identity operation: typed outcome, audit record, administrator re-issue addressed by the account's phone number (ADR-011 Amendment) | Deterministic failing-adapter arrangement; audit record; TST-27 two-failure ambiguity run |
+| **FR-27** | Delivery failure reported, recorded, recoverable | Identity operation: typed outcome, audit record, administrator re-issue addressed by the account's canonical phone number (ADR-011 Amendments 1 and 2) | Deterministic failing-adapter arrangement; audit record; TST-27 two-failure ambiguity run |
 | **FR-28** | The system never presents the phone as verified | Views and the UX message table; operations return codes, never claims | Message audit (TST-28) |
 | **FR-29** | Live count visible only to the administrator while open | Count operation: entitlement and phase checks before computing | One count producer; no other response carries a count |
 | **FR-30** | Final count visible to a completed sign-in after closing | Count operation: entitlement and phase checks | Same count producer |
-| **FR-31** | Account created with a unique phone number | Account operation: write; uniqueness outcome mapped to `phone_taken` | Unique constraint on the stored phone number |
+| **FR-31** | Account created with a unique canonical phone number | Public account operation: write; uniqueness outcome mapped to `phone_taken`; no entitlement check (CR-16) | Unique constraint on the stored canonical phone number |
 | **FR-32** | Only a name and one phone number as personal data | Persistence schema: the account record's fields | Inspected record types (NE-3) |
 | **FR-33** | Phone shown masked everywhere | Domain masked-phone value constructed by the reading operation; safe view model carries only it; the view serialises it | The view has no full number and no masking function; only masked values can leave a rule part; TST-33 |
 | **FR-34** | Phone used only inside the sign-in step | Persistence: one phone field; identity lookup and delivery only | Recorded inspection enumerating every use (NE-1) |
@@ -321,7 +323,7 @@ The codes are the specification's sixteen stable codes (`docs/02-specification.m
 | 1. Administrator signs in | `wrong_credentials` (only requirement refusal; malformed request is a transport-level input error) |
 | 2. Voter sign-in start | `account_not_found` → `code_delivery_failed`. A delivery failure at start is reported with `code_delivery_failed` and recorded; the started sign-in is kept so the administrator can re-issue (FR-27) |
 | 3. Voter sign-in complete | `code_delivery_failed` → `wrong_sign_in_code`. No started voter sign-in, or a code that does not match, is `wrong_sign_in_code` (no code exists to match); the code is not consumed by a wrong presentation |
-| 4. Re-issue sign-in code | `not_administrator`. The request names the account's phone number: exactly one current started voter sign-in for that account with a recorded delivery failure is the target; none or more than one is a transport-level input error, not a requirement refusal, and no state changes (ADR-011 Amendment, use (f)) |
+| 4. Re-issue sign-in code | `not_administrator`. The request names the account's canonical phone number: exactly one current started voter sign-in for that account with a recorded delivery failure is the target; none or more than one such sign-in is a transport-level input error, not a requirement refusal, and no state changes (ADR-011 Amendments 1 and 2, use (f)) |
 | 5. List voting forms | None (no requirement refusal; transport malformed request only) |
 | 6. View a voting form | `form_not_found` |
 | 7. View the live count | `not_administrator` → `form_not_found` |
@@ -331,7 +333,7 @@ The codes are the specification's sixteen stable codes (`docs/02-specification.m
 | 11. Change a voting form's closing time | `not_administrator` → `form_not_found` → `form_closed`. The specification's change list also names `options_frozen`; that code is the condition of an option change (FR-11) and cannot apply here, because FR-20 allows a closing-time change after opening while the form is not closed. This is a stated reading of the list, not a new code |
 | 12. Delete a voting form | `not_administrator` → `form_not_found` → `form_has_ballots` |
 | 13. Cast a ballot | `not_signed_in` → `form_not_found` → `form_not_open` → `form_closed` → `invalid_option` → `multiple_options` → `already_voted` |
-| 14. Create a voter account | `not_administrator` → `phone_taken` |
+| 14. Create a voter account | `phone_taken` only. The operation is public (CR-16); `not_administrator` is not part of this list, and a signed-in administrator or voter gets the same behaviour |
 
 The first code of each list that has one is decided by the shared identity policy (ADR-002); the later codes are decided by the operation's service policy using domain predicates; the persistence part supplies facts (absent row, duplicate key, referential rejection) and the service maps them to the codes above. A store rejection that is not one of these mapped conditions is a system fault, not a refusal.
 
@@ -520,7 +522,7 @@ Each is a deliberate consequence, in plain language, with where it is recorded a
 | T-6 | Single process, one file, no availability or backup | "If the process or the machine stops, the system is unavailable; a lost disk is lost voting records. The delivered system has no redundancy or backup; the confirmed boundary excludes them." | ADR-008; `ca` |
 | T-7 | Masked phone numbers are still personal data; a full number passes through memory for delivery | "Every interface shows a masked number, and the full number never appears in a response; the full value exists only in the account record and the delivery path." | ADR-007; `ca` |
 | T-8 | A sign-in replacement during an in-flight operation does not change that operation's decision | "A person who replaces their sign-in while a ballot operation is already running may still have that ballot decided under the old sign-in. The requirements state no rule; the snapshot is the simplest defensible semantics." | ADR-002; `ca` |
-| T-9 | Exact-text phone matching, no format rule | "The administrator and the voter must type the number the same way; the design does not decide which differences are harmless because the specification forbids inventing a format rule." | ADR-011; `ca` |
+| T-9 | Phone canonicalisation and legacy-store migration | "A phone number is entered as a calling code plus a national number and stored in one canonical form; a number that cannot be canonicalised is refused, and a legacy free-text store must be converted with the operator's calling code or the server will not start. The canonical form is textual and does not reinterpret a country's trunk prefix or leading zeros." | ADR-011 Amendments 1 and 2; `ca` |
 | T-10 | The phone number identifies the account at sign-in | "FR-34's 'used only to deliver' is met only under the journal ruling; the design enumerates the uses rather than denying them. The route is a proposal the customer may refuse." | ADR-011; `ca` |
 | T-11 | A shown code is valid until used or replaced; a browser left open stays signed in | "Anyone who sees a code can use it until it is used or re-issued; a browser left open remains signed in; there is no sign-out, lockout or rate limiting." | ADR-010; `ca` |
 | T-12 | One administrator, provisioned out of band, no reset | "If the administrator secret is lost, the administrator side is unavailable until the operator re-provisions; there is no reset feature and no second administrator." | ADR-012; `ca` |
@@ -529,6 +531,7 @@ Each is a deliberate consequence, in plain language, with where it is recorded a
 | T-15 | Ballots are permanent; forms holding them are immortal; no correction or receipt | "A recorded ballot cannot be deleted or amended, and a form holding one can never be deleted; there is no undo and no receipt." | ADR-004, ADR-008; `ca` |
 | T-16 | Masking is a domain value and the response shape is composition-dependent | "The domain knows what a mask is, and the response has a code field only in the simulated composition; both are reviewable and tested." | ADR-007; internal/`ca` |
 | T-17 | FR-22 is conditional on a monotonic release clock | "FR-22 holds only while the server clock used for phase decisions does not move backwards. If an operator sets the clock back after the closing time, the form can accept ballots again. The delivered design stores no closing fact; the alternative is a representation change (ADR-008 Option B)." | ADR-008 amendment; `ca` — the Customer must accept it at the gate or require Option B |
+| T-18 | Open self-registration with unverified phone numbers | "Anyone can create any number of accounts by supplying different phone numbers, and each account can cast one ballot per voting form. The administrator is no longer a human gate on who has an account; the number of accounts is unbounded. The Customer accepted this knowingly in CR-16; the design does not remove it." | CR-16; ADR-012 amendment; `ca` |
 
 ---
 
@@ -546,14 +549,14 @@ Each is a deliberate consequence, in plain language, with where it is recorded a
 | **ADR-008** | Embedded SQLite, one synchronous connection, rollback journal with full sync, `WITHOUT ROWID` records, no store clock; amendment: FR-22 is conditional on a monotonic release clock (T-17) | WAL or pooled async connection | A ballot is lost across a clean stop/start; a required constraint is not enforced; the order-channel assertions cannot pass; multi-process or engine-limitation acceptance fails; or the Customer refuses T-17 and Option B is required |
 | **ADR-009** | Test arrangements as composition bindings; no test-only interface controls; no seam for TST-19 | Test-only interface controls | An arrangement becomes interface-reachable; a required criterion cannot be exercised; the release config check fails; TST-19's removal diagnostic does not fail |
 | **ADR-010** | Code valid until used/replaced; sign-in lasts for the browser session; no timers, no sign-out/lockout | Time-limited code and sign-in | A replaced/consumed code completes a sign-in; a ballot without a completed sign-in is accepted; a bounded lifetime is requested; a sign-in survives the browser session |
-| **ADR-011** | Voter identifies by typing the account's phone number, exact text; uses enumerated; proposal | Issued account reference | The gate refuses the route; the FR-34 inspection finds an unlisted use; exact-text failures are recorded as a defect |
-| **ADR-012** | Separate administrator sign-in; one administrator provisioned out of band; accounts created by the administrator through the interface; no subject link | Several administrators through the interface | An administrator operation reached without `not_administrator`; a second administrator creatable; several administrators/account lifecycle requested; provisioning not performable |
+| **ADR-011** | Voter identifies by calling code plus national number, normalised to canonical text and matched exactly; uses enumerated; re-issue use added by Amendment 1 | Issued account reference | The gate refuses the route; the FR-34 inspection finds an unlisted use; a canonicalisation or migration failure is a defect the Customer will not accept; or the Customer requires typed storage (ADR-011 Amendments 1 and 2) |
+| **ADR-012** | Separate administrator sign-in; one administrator provisioned out of band; account creation is public operation 14; no subject link | Several administrators through the interface | An administrator-only operation is reached without `not_administrator`; a second administrator is creatable; the Customer requires administrator-only creation or the gated self-registration variant; provisioning is not performable (ADR-012 amendment) |
 
 ---
 
 ## 8. Traceability
 
-The chain is `CR → FR → UC → ADR → TST` (charter §5). CR-14 and CR-15 take the constraint branch (`CR → constraint → test`); the other twelve take the behavioural branch. All 36 functional requirements appear below; `CR-7` is the withdrawal and has no row content.
+The chain is `CR → FR → UC → ADR → TST` (charter §5). CR-14 and CR-15 take the constraint branch (`CR → constraint → test`); the other thirteen take the behavioural branch. All 36 functional requirements appear below; `CR-7` is the withdrawal and has no row content.
 
 | CR | FR | UC | ADR | TST |
 |---|---|---|---|---|
@@ -572,6 +575,9 @@ The chain is `CR → FR → UC → ADR → TST` (charter §5). CR-14 and CR-15 t
 | CR-13 | FR-35, FR-36 | UC-10 | ADR-003, ADR-004, ADR-008 | TST-35, TST-36, with TST-19 shared |
 | CR-14 | — constraint C-3 | — | ADR-005 | TST-37 |
 | CR-15 | — constraint C-4 | — | ADR-001, ADR-006 | TST-38 |
+| CR-16 | FR-31 (restated for public registration; docs/02 v2.0 still carries the old administrator-only statement — see the note below) | UC-7 (actor restatement pending in docs/03) | ADR-011, ADR-012 | TST-31 (restated), TST-37 operation list |
+
+**Source restatements still owed by their owners.** `docs/02` FR-31/AC-31.4 and `docs/03` UC-7 still describe account creation as administrator-only; `src/` still implements the delivered v1.1 administrator-only operation. `docs/10` v2.0 already designs the public registration screen and keeps S8 only while a decision keeps the administrator's power; this decision removes that power, so the client rebuild drops S8. Those source documents and the implementation are not edited here (they are outside this decision's edit scope); the design record above is the requirement until they are restated. `TST-31`'s old expectation of `not_administrator` on account creation is superseded by CR-16 and must be restated with FR-31.
 
 **What this table does not claim.** It does not claim any test exists or has run. `TST-n` names the test the verification group implements; `docs/09-verification.md` records what was implemented. The TST-38 negative runs and TST-37's run are required evidence in the round pack.
 
@@ -590,8 +596,9 @@ The chain is `CR → FR → UC → ADR → TST` (charter §5). CR-14 and CR-15 t
 7. **The masking and mode rules** (ADR-007; §2.6), and the sign-in lifetime and identification decisions (ADR-010, ADR-011).
 8. **The administrator provisioning step and the separate administrator sign-in** (ADR-012).
 9. **The T-17 limitation and the release clock:** no implementation may claim FR-22 unconditionally; the release run instructions must state the monotonic-clock operating condition, and the TST-22 clock-reversal limitation run must record the reopening and the failing FR-22 assertion as limitation evidence (ADR-008 amendment).
+10. **Public account creation and the canonical phone form:** operation 14 has no entitlement condition and its only requirement refusal is `phone_taken` (CR-16; ADR-012 amendment); operations 2, 4 and 14 take a calling code and national number and use the canonical form, mask and legacy migration of ADR-011 Amendment 2 (`docs/05` §5.4); `docs/02` FR-31, `docs/03` UC-7 and `src/` are outside this document's edit scope and must be restated by their owners; `docs/10` v2.0 already designs the public route and must drop its conditional S8 now that this decision removes the administrator-only power. TST-31 is restated for the public operation, and TST-37's operation list stays at fourteen with operation 14 public.
 
-**Delegated implementation choices (not design questions; recorded in the module documentation):** the concrete SQLite driver package that provides synchronous transaction control and `WITHOUT ROWID`; the exact Express major version and minimal middleware set; the exact operation paths and request/response shapes in `docs/08-api.md`; the module and file names within the declared parts; the exact transport-level input-error representation (which is not one of the sixteen stable refusal codes); and the migration mechanism. These are implementation decisions under the settled design; they are not open questions, and none may change a decision record's chosen option without a new ADR.
+**Delegated implementation choices (not design questions; recorded in the module documentation):** the concrete SQLite driver package that provides synchronous transaction control and `WITHOUT ROWID`; the exact Express major version and minimal middleware set; the exact operation paths and request/response shapes in `docs/08-api.md`; the module and file names within the declared parts; the exact transport-level input-error representation (which is not one of the sixteen stable refusal codes); and the concrete mechanics of the one-time legacy-phone migration within the rule in `docs/05` §5.4. These are implementation decisions under the settled design; they are not open questions, and none may change a decision record's chosen option without a new ADR.
 
 ---
 

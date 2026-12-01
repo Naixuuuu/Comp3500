@@ -2,39 +2,48 @@
 
 | | |
 |---|---|
-| Document | A4 — the experience design: the screens, the two end-to-end flows, the honesty the interface must carry, the accessibility measurement, and what the interface deliberately does not do |
-| Version | 1.0 |
-| Status | **For the client round.** This is the design the browser client is built against. The interface it describes **does not exist yet**: the server is delivered (`src/server/`, `docs/08-api.md`) and answers fourteen operations, but a human cannot vote in a browser until the client is built. This document is therefore a **design**, not an audit of a delivered screen: no screenshot of the interface is cited, because none exists. |
+| Document | A4 — the experience design: the screens, the end-to-end flows, the honesty the interface must carry, the visual design, the accessibility measurement, and what the interface deliberately does not do |
+| Version | **2.0** — amended on 1 December 2026 for the four change requests the Customer accepted after reviewing the delivered client (`process/change-requests.md` §Rulings): `CR-D1` back navigation, `CR-D2` the country-code selector, `CR-D3` the visual design and framework, and `CR-D4`, now requirement `CR-16` (a voter creates their own account). |
+| Status | **For the rebuild round.** The first browser client (`v0.5.0-beta.1`, ten screens, plain HTML/CSS/JavaScript, no framework) has been delivered, reviewed by the Customer, and measured by the verification group (33 checks: 29 pass, 3 partial, 1 fail; `docs/09-verification.md` §8). This version designs its **replacement**: eleven screens, a public self-registration route, a country-code phone entry, back navigation on every screen, and a visual design. The interface described here **does not exist yet**; the visual and accessibility statements are design commitments for the rebuild, not a measurement of it. |
 | Prepared by | `dg-ux`, UX designer, design group |
-| Prepared for | `dv-impl` (build the client exactly to these screens and words), `dv-verify` (the messages and refusal paths to exercise), `ca` (the honesty and accessibility evidence) |
-| Input | [`docs/08-api.md`](docs/08-api.md) — the fourteen delivered operations, request and response shapes, statuses, refusal codes and transport errors; [`docs/02-specification.md`](docs/02-specification.md) §3 — 36 functional requirements and 73 acceptance criteria; [`docs/03-use-cases.md`](docs/03-use-cases.md) — 13 use cases and their refusal branches; [`docs/05-data-model.md`](docs/05-data-model.md) — what a response can and cannot carry; [`docs/04-architecture.md`](docs/04-architecture.md) §2.6, §6 — the view boundary and the accepted limitations (`T-2`, `T-17` and the others that touch the screen); [`docs/01-requirements.md`](docs/01-requirements.md) §3–§4 — the two actors, the accepted limitations and the out-of-scope list; [`docs/06-system-specification.md`](docs/06-system-specification.md) §9–§10; [`docs/00-glossary.md`](docs/00-glossary.md) v5; [`process/01-journal.md`](process/01-journal.md) entries 013, 014, 020 and 027 |
-| The four honesty requirements | The phone is not verified, and the interface says so **where the code is entered**; there is **no "already voted" state** the system does not have; the countdown is a display and the server decides; after casting, the interface states plainly that **there is no receipt**. §7 carries the exact words. |
-| Accessibility | Measured against **WCAG 2.1 Level AA**; the measurement is of the design specification, because no client exists. Every check that needs the built interface is recorded as **fail (not verified)**, not as a blank. No conformance claim is made (§8). |
+| Prepared for | `dv-impl` (build the rebuilt client exactly to these screens, words and visual rules), `dv-verify` (the messages, the refusal paths, and the re-measurement of the accessibility checks), `dg-design` (the settled account-creation decision in `ADR-012`, and the `ADR-011` Amendment 2 record), `ca` (the honesty and accessibility evidence) |
+| Input | [`process/change-requests.md`](process/change-requests.md) §Rulings (the four accepted requests); [`docs/01-requirements.md`](docs/01-requirements.md) v5 (`CR-16`; the withdrawn "No self-registration"); [`docs/08-api.md`](docs/08-api.md) **v1.2 (working copy, amended for `CR-16` and the country-code canonical phone form)** — the operations, request and response shapes, refusal codes and transport errors; [`docs/09-verification.md`](docs/09-verification.md) §8 — the delivered client's measured accessibility and its two interface findings; [`docs/02-specification.md`](docs/02-specification.md) §3; [`docs/03-use-cases.md`](docs/03-use-cases.md); [`docs/05-data-model.md`](docs/05-data-model.md); [`docs/04-architecture.md`](docs/04-architecture.md) §2.6, §6; [`docs/06-system-specification.md`](docs/06-system-specification.md) §9–§10; [`docs/00-glossary.md`](docs/00-glossary.md) v5; [`decisions/ADR-011.md`](decisions/ADR-011.md) and [`decisions/ADR-012.md`](decisions/ADR-012.md) (**the country-code and public-account amendments are in the working copy**; see §11.3); [`process/01-journal.md`](process/01-journal.md) entries 028–030 |
+| The four honesty requirements | The phone is not verified, and the interface says so **where the code is entered** and **where the account is created**; there is **no "already voted" state** the system does not have; the countdown is a display and the server decides; after casting, the interface states plainly that **there is no receipt**. §7 carries the exact words. The restyle must not move them into a footer; §7.8 makes that a rule. |
+| Accessibility | Measured against **WCAG 2.1 Level AA**. The delivered client's measurement (29 pass, 3 partial, 1 fail) is recorded in `docs/09-verification.md` §8.3 and is **superseded for the rebuilt client**: this design cannot mark a client that does not exist, so it keeps the 33-check list, records the old client's measured result as history, and names in §8.7 the checks that the new screens and the new visual design put most at risk, so the verifier knows where to look first. No conformance claim is made. |
 | Date | 1 December 2026 |
 
-**How to read this document.** §1 fixes the job and its constraints. §2 is the two actors and the limitations the screen must not misrepresent. §3 is the screen set and the shared shell. §4 is one section per screen. §5 and §6 are the two end-to-end flows with their refusal branches. §7 is the honesty the interface must carry, including the complete message table. §8 is the accessibility measurement and its computed contrast evidence. §9 is what the interface deliberately does not do. §10 is what the client round must do next. §11 dates the evidence.
+**How to read this document.** §1 is the job and the four changes. §2 is the actors and the limitations the screen must not misrepresent. §3 is the screen set, the shared shell, the **back-navigation rule** and the **country-code phone entry**. §4 is one section per screen. §5 and §6 are the two end-to-end flows with their refusal branches (including the new registration route). §7 is the honesty the interface must carry, including the complete message table and the rule that a restyle may not demote it. §8 is the accessibility measurement, the old client's measured result, and the re-measurement risks. §9 is the **visual design**: type scale, spacing rhythm, colour roles, component treatment, and the values that must survive the restyle. §10 is what the interface deliberately does not do. §11 is what the client round must do and what this design found. §12 dates the evidence.
+
+**No conformance claim.** The customer excluded a *claim* of accessibility conformance, not the *measurement* (`docs/01-requirements.md` §4.3; constraint C-2). §8 reports what the design meets, what the delivered client measured, and what the rebuild must re-measure. It does not say the interface "meets WCAG".
 
 ---
 
 ## 1. The job, and the constraints that are fixed
 
-**The server exists; the client does not.** The delivered server answers fourteen operations over HTTP (`docs/08-api.md` §3). The browser client is the next artefact, and this document is its design. The client **calls those fourteen operations and invents no operation**. Every request, every response field and every refusal code used below is the delivered API's; where the interface has to say something, the words are fixed here because the API carries codes, not sentences (`docs/08-api.md` §2.3).
+**The server exists; the first client has been delivered and is being replaced.** The delivered server answers the documented operations over HTTP (`docs/08-api.md`). The first browser client, `v0.5.0-beta.1`, serves ten screens in plain HTML, CSS and JavaScript with no framework and no build step (`process/01-journal.md` entry 028). The Customer reviewed it and accepted four changes (`process/change-requests.md` §Rulings). This document designs the **rebuilt client**. It **calls the delivered operations and invents no operation**; where the interface has to say something, the words are fixed here because the operations carry codes, not sentences (`docs/08-api.md` §2.3).
 
-**Desktop-first.** The customer confirmed that a mobile-specific layout is out of scope (`docs/01-requirements.md` §4.3). The design is a single-column desktop layout, usable with a keyboard and a screen reader, and it makes no claim about phones. A mobile layout is deliberately not designed (§9).
+**The four changes, and what each does to this design.**
+
+| Change | Ruling | What it changes here |
+|---|---|---|
+| **`CR-D1`** back navigation | accepted, this round | Every screen gets a named, keyboard-reachable back control. The rule and the "came from" versus "parent" distinction are in §3.6; the cast confirmation is no longer a dead end. |
+| **`CR-D2`** country-code selector | accepted; **amends `ADR-011`, not `CR-12`** | The phone entry on voter sign-in, self-registration, the administrator's account creation and the re-issue becomes a **calling-code selector plus a national-number field** (§3.7). The canonical form is settled in the amended API working copy: the two fields are normalised to `+<calling-code><national-number>` and matched or stored in that form (`docs/08-api.md` §4.2/§4.14, v1.2; `ADR-011` Amendment 2). |
+| **`CR-D3`** visual design and framework | accepted, both this round | §9 specifies the visual design: type scale, spacing rhythm, colour roles beyond contrast, component treatment, and the values a restyle must not lose. The client may be rebuilt on a framework; **this design names no framework** and is expressible in any. The "no build step" delivery property is deliberately replaced by the implementer's decision, not by this document. |
+| **`CR-D4` → `CR-16`** self-registration | accepted; **`CR-16`, M3 = 3** | A new public screen, **S11 Create your account** (§4.11), opened from the home and from the `account_not_found` dead end on the sign-in screen. The out-of-scope item "No self-registration" is withdrawn. The account-creation operation is public in the amended API (`docs/08-api.md` v1.2; `ADR-012` amendment), and S11 is its public screen (§11.3). |
+
+**The client calls the delivered operations.** The fourteen operations are the whole command set. The amended API working copy (`docs/08-api.md` v1.2) makes the account-creation operation **public** (`CR-16`) and changes the phone fields of voter sign-in, the re-issue and account creation to `calling_code` + `national_number`, normalised to the canonical `+<calling-code><national-number>`. `CR-16` changes the **audience** of account creation, not the need for a new operation; `CR-D2` changes the **phone representation**, not the operation set. If the server lands the amendment differently, the screen calls the operation it is given and the wording here does not change. The client does not invent an operation.
+
+**Desktop-first.** The customer confirmed that a mobile-specific layout is out of scope (`docs/01-requirements.md` §4.3). The design is a single-column desktop layout, usable with a keyboard and a screen reader, and it makes no claim about phones. The delivered client happened to reflow at 320 CSS px and the verification group measured that as a pass (`docs/09-verification.md` §8.3, A16); that is a measured fact about that build, not a mobile design claim, and the rebuild must not turn it into one.
 
 **English only.** The customer confirmed that localisation is out of scope. The interface is in English; the page language is English.
 
 **One browser session holds one sign-in.** Starting any sign-in replaces the previous one for that browser session (`docs/08-api.md` §2.2). The interface warns before a replacement and shows the person which sign-in it remembers (§3.4).
 
-**The client knows only what it was told.** There is no operation to read the requester's sign-in state (`docs/08-api.md` §5). The client must remember the sign-in responses it was given and must never invent a state. This is a central interaction rule, not an implementation detail (§3.4).
+**The client knows only what it was told.** There is no operation to read the requester's sign-in state (`docs/08-api.md` §5). The client remembers the sign-in responses it was given and never invents a state (§3.4). The new registration does not sign the person in: it creates the account, and the person then signs in with a code (§5).
 
-**No test controls, no extra capability.** The interface exposes no clock, delivery mode, transaction or store control (`docs/04-architecture.md` §2.6; ADR-009). No screen adds a capability the fourteen operations do not provide.
+**No implementation code, and no framework named.** This document describes screens, states, words, visual rules and interaction. It contains no HTML, CSS or JavaScript and no framework or component names. Colours and sizes in §8–§9 are design values; the client implementer chooses the code and the framework.
 
-**No implementation code.** This document describes screens, states, words and interaction. It contains no HTML, CSS or JavaScript; the colours and sizes in §8 are design values, and the client implementer chooses the code.
-
-**No conformance claim.** The customer excluded a *claim* of accessibility conformance, not the *measurement* (`docs/01-requirements.md` §4.3; constraint C-2). §8 reports what the design meets and what it does not, including every failure, and it makes no claim that the interface "meets WCAG".
-
-**The design may not contradict the accepted limitations.** The customer accepted two named limitations and the requirements record several more; the interface must not promise more than the system gives (`docs/04-architecture.md` §6; journal entries 020–021). §2.3 lists the ones that touch the screen and the exact words that are allowed.
+**The design may not contradict the accepted limitations.** The customer accepted two named limitations (`T-2`, `T-17`) and the requirements record several more; the interface must not promise more than the system gives (`docs/04-architecture.md` §6; journal entries 020–021, 030). §2.3 lists the ones that touch the screen and the exact words allowed.
 
 ---
 
@@ -46,10 +55,10 @@ There are exactly two actors (`docs/01-requirements.md` §3). There is no audito
 
 | Actor | What they are trying to do | What the interface must let them do |
 |---|---|---|
-| **Voter** | Cast one ballot on a voting form, and see the outcome afterwards. | View any voting form's options, phase and countdown; start and complete a voter sign-in; cast one ballot on an open form using one option; see the final count after the form closes; recover from a wrong code or a failed delivery. |
-| **Administrator** | Set up and run the voting forms, and recover a voter whose code was not delivered. | Sign in as administrator; create, view, change and delete voting forms within the protections; change the options before opening and the closing time while not closed; see the live count while open and the final count after closing; create a voter account; re-issue a sign-in code after a delivery failure. |
+| **Voter** | Get an account if they have none; sign in to it; cast one ballot on a voting form; see the outcome afterwards. | **Create their own account** (`CR-16`); sign in with the phone number and the sign-in code; view any voting form's options, phase and countdown; cast one ballot on an open form for one option; see the final count after the form closes; recover from a wrong code or a failed delivery. |
+| **Administrator** | Set up and run the voting forms, and recover a voter whose code was not delivered. | Sign in as administrator; create, view, change and delete voting forms within the protections; change the options before opening and the closing time while not closed; see the live count while open and the final count after closing; create a voter account through the same public operation, as a convenience with no special privilege (`ADR-012` amendment); re-issue a sign-in code after a delivery failure. |
 
-**Role overlap.** The requirements do not say whether an administrator may also hold a voter account (gap G-8). The system keeps only one sign-in per browser, so a person who is both signs in as one or the other in a browser, and the interface warns before replacing a sign-in. It does not model the overlap and does not forbid it.
+**Role overlap.** The requirements do not say whether an administrator may also hold a voter account (gap G-8). The system keeps one sign-in per browser, so a person who is both signs in as one or the other in a browser, and the interface warns before replacing a sign-in. The public registration route is open to everyone, including a person who is also an administrator; the system does not link the two.
 
 ### 2.2 What the screens must never let the actors do
 
@@ -61,28 +70,29 @@ The server enforces every one of these; the interface must not offer an action a
 | Change a form's options after it opens | `options_frozen` | Shows the options read-only with the reason; a stale save gets the refusal. |
 | Change anything on a form after it closes | `form_closed` | Shows the closed state; the change controls are not offered; a stale save gets the refusal. |
 | Delete a form that holds recorded ballots | `form_has_ballots` | States the protection before the attempt; the refusal says nothing was deleted. |
-| Create a second account on a phone number already used | `phone_taken` | Shows the refusal and keeps the name, not the taken number. |
+| Create a second account on a phone number already used | `phone_taken` | Shows the refusal; on the public screen it offers **sign in with that number instead**, because one phone number belongs to one account. |
 | See a voter's sign-in code | No operation returns it (`docs/08-api.md` §4.4) | The re-issue screen says the code is not shown to the administrator. |
 | See a full phone number | Every response carries only the masked value (`FR-33`) | Only masked numbers are shown. |
 | Cast a ballot without a completed voter sign-in | `not_signed_in` | Offers the voter sign-in instead of a cast. |
 | Cast a second ballot from one account on one form | `already_voted` | Shows the refusal; no second ballot is claimed. |
 | See a voting form's live count while open | `not_administrator` (and no live count is returned to a voter) | The live-count panel is only offered when the client remembers an administrator sign-in. |
 | See the final count before the form closes | `final_count_not_available` | The final count is requested only after a fresh read says the form is closed. |
-| Create an account, sign out, reset a secret, or change an account | No operation exists | No screen or control offers it. |
+| Sign out, reset an administrator secret, or change or delete an account | No operation exists | No screen or control offers it. (Self-registration creates an account; it does not manage one.) |
 | See anyone's ballot, a who-voted list, a count history, a receipt or a ballot reference | No operation exposes it | No screen shows or links to it. |
 
 ### 2.3 The limitations the interface must not misrepresent
 
-The customer accepted two named limitations, and the requirements record others (`docs/04-architecture.md` §6; `docs/01-requirements.md` §4.2). The interface does not need to recite them all, but it must not say anything that contradicts them. This table fixes what the interface may say.
+The customer accepted two named limitations (`T-2`, `T-17`), the requirements record others, and `CR-16` records a consequence the customer accepted knowingly. The interface does not need to recite every one of them, but it must not say anything that contradicts them. This table fixes what the interface may say.
 
 | Limitation | What the interface must not say | What it may say |
 |---|---|---|
 | **The phone is not verified** (`T-10`, FR-28) | "Phone verified", "we confirmed your number", "your number is safe", "ownership proven", "2FA", "second factor". In the simulated composition the code is on the screen: the interface must not imply the code reached a handset. | "The sign-in code checks that the code was typed correctly. It does not prove that the phone number belongs to you." In the simulated composition: "This code is shown on the screen because delivery is simulated in this prototype. Anyone who can see this screen can complete this step." |
-| **One ballot per account, not one person** (CR-6, CR-12) | "One person, one vote", "we prevent double voting", "your identity is checked". | "One ballot per account on each voting form"; "one phone number belongs to one account"; "the system cannot tell whether two accounts belong to the same person" (on the account-creation screen). |
+| **Account creation is open, and accounts are not bounded** (`CR-16`, accepted knowingly) | "Only the administrator can create accounts"; "creating an account proves your identity"; "one person, one account". | On the registration screen: "Anyone can create an account with any phone number. The system does not verify the number and cannot tell whether two accounts belong to the same person. One phone number belongs to one account." |
+| **One ballot per account, not one person** (CR-6, CR-12) | "One person, one vote", "we prevent double voting", "your identity is checked". | "One ballot per account on each voting form"; "one phone number belongs to one account"; "the system cannot tell whether two accounts belong to the same person". |
 | **`T-2` — the raw database file** (`ADR-004`, `ADR-008`) | Any absolute unlinkability claim: "no one can ever connect your ballot to you", "your vote is completely anonymous". | At most, about the records: "The ballot is recorded without your account being recorded on it." It must not extend this to a copy of the database file or to what someone with direct access could infer. |
 | **`T-4` — the live count and observation** | "The live count is anonymous", "watching the count cannot reveal a vote". | "The live count is the number of recorded ballots per option; only the administrator sees it while voting is open." |
 | **`T-5` — the server clock is the authority** (`ADR-008`) | "The closing time is proof", "the countdown closes the form". | "The countdown shows the time remaining that the server reported. The server decides whether a ballot is accepted." |
-| **`T-9` — exact-text phone matching** (`ADR-011`) | "We will find your account" / "any format is fine". | "Type the phone number exactly as it was entered when the account was created." |
+| **`T-9` / `CR-D2` — the phone entry is now structured** (`ADR-011` Amendment 2) | "We will find your account whatever you type"; "any format is fine"; a claim that the national number has been validated against a real numbering plan. | "Choose the calling code, then type the national number. Spaces, hyphens, brackets and dots are ignored; leading zeros are significant. The system matches the number in its stored form." The interface does not add a format rule of its own (§3.7). |
 | **`T-11` — no sign-out, no expiry** (`ADR-010`) | "Sign out", "your session will expire", "log out". | "You stay signed in until you close the browser. There is no sign-out." |
 | **`T-12` — the administrator secret has no reset** (`ADR-012`) | "Reset your secret", "forgot secret". | "The administrator secret is set when the system is installed. There is no reset; if it is lost, the person who installed the system must set it again." |
 | **`T-17` — a closed form and a backwards clock** (`ADR-008` amendment) | "This form can never be reopened", "closed for ever", "permanent closure". | "Voting on this form has closed. No ballot can be cast now." The administrator may be told: "The system refuses changes to a closed voting form." |
@@ -92,34 +102,38 @@ The customer accepted two named limitations, and the requirements record others 
 
 ## 3. The screen set and the shared shell
 
-### 3.1 The ten screens
+### 3.1 The eleven screens
 
-The client has **ten screens**: nine task screens and one shared problem screen. Each screen calls only the operations named. The names are the names the client build must use.
+The rebuilt client has **eleven screens**: ten task screens and one shared problem screen. Each screen calls only the operations named. The names are the names the client build must use.
 
-| # | Screen | Actor | Operations it calls (docs/08 §4) | What it is for | Use cases |
+| # | Screen | Actor | Operations it calls | What it is for | Use cases |
 |---|---|---|---|---|---|
-| S1 | **Voting forms** | Anyone | 5 — list voting forms and select one | The home page: find a voting form, see its phase, reach the sign-ins; administrator shortcuts when the client remembers an administrator sign-in. | UC-3 step 1, UC-9 step 1 |
+| S1 | **Voting forms** | Anyone | 5 — list voting forms and select one | The home page: find a voting form, see its phase, reach the two sign-ins and the public **Create your account** route; administrator shortcuts when the client remembers an administrator sign-in. | UC-3 step 1, UC-9 step 1 |
 | S2 | **Voting form** | Anyone; cast needs a completed voter sign-in; live count needs administrator; final count needs any completed sign-in | 6 — view a voting form; 13 — cast a ballot; 8 — final count; 7 — live count | The form's name, phase, countdown and options; cast one ballot; see the final count after closing; the administrator's live count while open. | UC-9, UC-10, UC-11, UC-12 |
-| S3 | **Voter sign-in** | Voter | 2 — sign-in start; 3 — sign-in complete | Enter the account's phone number, receive the code by the configured route, enter the code, complete the sign-in. | UC-8 |
+| S3 | **Voter sign-in** | Voter | 2 — sign-in start; 3 — sign-in complete | Choose the calling code, enter the national number, receive the code by the configured route, enter the code, complete the sign-in. | UC-8 |
 | S4 | **Administrator sign-in** | Administrator | 1 — administrator sign-in | Enter the administrator secret. | UC-1 |
 | S5 | **Create a voting form** | Administrator | 9 — create a voting form | Name, opening time, closing time, options. | UC-2 |
 | S6 | **Manage a voting form** | Administrator | 6 — view a voting form; 10 — change options; 11 — change closing time | Change the options before opening, the closing time while not closed, and reach the delete screen. | UC-3, UC-4, UC-5 |
 | S7 | **Delete a voting form** | Administrator | 6 — view a voting form; 12 — delete a voting form | Confirm a deletion and state the protection on recorded ballots. | UC-6 |
-| S8 | **Create a voter account** | Administrator | 14 — create a voter account | Create an account with a name and exactly one phone number. | UC-7 |
-| S9 | **Re-issue a sign-in code** | Administrator | 4 — re-issue a sign-in code | Address a recorded delivery failure by the account's phone number and re-issue the code. | UC-13 |
+| S8 | **Create a voter account** (administrator convenience) | Administrator — the same public account-creation operation; no special privilege (`ADR-012` amendment) | 14 — create a voter account | Create an account for a voter with a name and exactly one phone number, using third-person wording for an administrator who is creating an account for someone else. It calls the same public operation as S11 and grants no privilege. | UC-7 |
+| S9 | **Re-issue a sign-in code** | Administrator | 4 — re-issue a sign-in code | Address a recorded delivery failure by the account's calling code and national number and re-issue the code. | UC-13 |
 | S10 | **Problem page** | Anyone | none (it reports a failure of any screen) | A missing voting form, an unknown page, a server fault or a network failure; says what happened and where to go. | the `form_not_found` paths |
+| S11 | **Create your account** | Anyone — the new public self-registration screen (`CR-16`) | the account-creation operation, reachable without a sign-in | A person with no account creates one with a name and one phone number (calling code plus national number), then signs in. | the new `CR-16` flow |
 
 **Every screen is reachable from the home page** (S1) or from the screen that owns the object. There is no global menu, no dashboard and no settings screen.
 
 ```
-S1 Voting forms ──► S2 Voting form ──► S3 Voter sign-in
-      │                  │
-      │                  └──► S6 Manage ──► S7 Delete
+S1 Voting forms ──► S2 Voting form ──► S3 Voter sign-in ──► S11 Create your account
+      │                  │                   ▲                    │
+      │                  └──► S6 Manage ──► S7 Delete             └── back to S3
       ├──► S4 Administrator sign-in ──► S5 Create a voting form
-      │                              ├──► S8 Create a voter account
+      │                              ├──► S8 Create a voter account (if the power remains)
       │                              └──► S9 Re-issue a sign-in code
+      ├──► S11 Create your account
       └──► S10 Problem page (when a reference or a page is missing)
 ```
+
+**The S8 / S11 relationship.** `CR-16` decides that a voter creates their own account, and `ADR-012`'s amendment settles the open question: account creation is **public**, the administrator has **no special account-creation privilege**, and an administrator may use the same operation while signed in. This design keeps both screens because they serve different copy: **S11** is the public self-registration route the requirement names ("Create your account", first person), and **S8** is a convenience entry ("Create a voter account", third person) for an administrator who is creating an account for a voter who asked them. Both call the same public operation; neither grants a privilege. If the owner prefers a single public screen, S8 and its shortcut can be removed without changing S11.
 
 ### 3.2 The shared shell
 
@@ -127,8 +141,9 @@ Every screen uses the same shell.
 
 - **A skip link** is the first thing a keyboard reaches: "Skip to main content".
 - **A header**: the product name "Voting system" (a link to S1), and the sign-in state (§3.4).
+- **A back control** at the top of the main content, above the heading (§3.6): one keyboard-reachable control whose label names the screen it returns to. The home (S1) is the root and has no back control; every other screen has one.
 - **The page title** is the screen name plus the subject where there is one (for example "Voting form: Best option — Voting system"); the visible heading is the same subject.
-- **A one-line footer** on every page: "Prototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt." This is a summary, not the only place the limitation appears: the limitation is also stated where the code is entered and where the ballot is cast (§7).
+- **A one-line footer** on every page: "Prototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt." This is a summary, not the only place the limitation appears: §7 fixes where each statement must sit, and §7.8 forbids moving them into the footer alone during the restyle.
 - **Error messages are inline**, next to the control that caused them, and announced as alerts; success messages are announced politely (§7.6).
 - **A missing form or page** goes to S10 rather than to an empty screen.
 
@@ -139,10 +154,11 @@ Every screen has a small set of states the client implementer must build:
 - **loading**: the data the screen needs is being read; the screen shows the page name and a short "Loading…" line in the place where the content will be; controls that would act on the absent data are not shown.
 - **ready**: the normal state, with the data from the operation.
 - **empty**: only where it can happen (S1 with no forms; a voting form with no options).
-- **refusal**: the server refused an action; the screen shows the refusal message next to the control, keeps the person's valid input, and updates the display if the refusal means the state changed (for example `form_closed`).
+- **refusal**: the server refused an action; the screen shows the refusal message next to the control, keeps the person's valid input, and updates the display if the refusal means the state changed (for example `form_closed`). The phase is always shown **in words**, never as the raw phase value: "not yet open", "open for voting", "closed" (the delivered client's IF-1 finding, `docs/09-verification.md` §8.4, was exactly this mapping failing).
 - **fault or offline**: the server could not be reached or returned an unexpected error; the screen says what is known, does not claim the action failed, and offers reload/return. S10 is the page-level version.
 - **not signed in / not administrator**: the action needs a sign-in the client does not remember; the screen shows the sign-in prompt in the place of the action.
 - **phase states** on S2 and S6: not open, open, closed (§4.2, §4.6).
+- **registration states** on S11: default, input error, `phone_taken` (offers sign-in instead), success (account created, not signed in), fault/offline; and the registration does **not** produce a signed-in state (§4.11).
 
 ### 3.4 What the client remembers, and what it must not remember
 
@@ -151,46 +167,117 @@ There is no operation that asks "who am I?" (`docs/08-api.md` §5). The client k
 1. **After a successful administrator sign-in (operation 1):** it remembers "administrator signed in". The header shows "Signed in as administrator"; the administrator actions are offered.
 2. **After a successful voter sign-in start (operation 2):** it remembers "voter sign-in started", the masked phone number from the response, and — in the simulated composition only — the sign-in code that the response carried, for the code step. The response's `sign_in_code` field is present only in the simulated composition; when it is absent the client must not invent a code and must show the text-message wording.
 3. **After a successful voter sign-in complete (operation 3):** it remembers "voter signed in" and the masked phone number.
-4. **Starting a new sign-in replaces the remembered one.** Administrator sign-in and voter sign-in start both replace the browser's previous sign-in (`docs/08-api.md` §2.2). Before the replacement the screen warns: "You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in." and the reverse.
-5. **A refusal from the server overrides the memory.** If an administrator operation returns `not_administrator`, the client forgets the administrator state and shows the sign-in prompt. If a ballot returns `not_signed_in`, it forgets the voter state. If a code is refused with `wrong_sign_in_code`, the started state is corrected (the refusal also covers "this sign-in was not started in this browser", `docs/08-api.md` §4.3).
-6. **A new tab starts with no memory.** The cookie may still be valid, but no operation can tell the client so; the header shows the sign-in links, not a claim about the server. Signing in again replaces the old sign-in; this is safe and is stated on the sign-in screens.
-7. **The client does not remember whether the account has voted.** There is no operation for it, and the interface must not invent one (§7.2). After a cast, the confirmation is shown for that response only. If the person leaves or reloads, the form is shown again with no "voted" marker; a second attempt is answered by `already_voted`.
-8. **The client does not remember a receipt, a ballot reference, a delivery-failure state or a pending code.** None exists as a value the interface can use; the refusal messages are the only statements.
-9. **The client does not remember the delivery mode.** It learns that delivery is simulated only from the presence of `sign_in_code` on a successful start; before that it says "a sign-in code will be sent" (or, in the prototype footer, that delivery is simulated until release). The re-issue screen cannot know the mode either and uses wording that is true in both (§4.9).
+4. **Registration is not a sign-in.** A successful account creation on S11 returns the account and no completed sign-in. The client does not pretend the person is signed in; it offers "Continue to sign in" (S3) with the calling code and national number carried over.
+5. **Starting a new sign-in replaces the remembered one.** Administrator sign-in and voter sign-in start both replace the browser's previous sign-in (`docs/08-api.md` §2.2). Before the replacement the screen warns: "You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in." and the reverse.
+6. **A refusal from the server overrides the memory.** If an administrator operation returns `not_administrator`, the client forgets the administrator state and shows the sign-in prompt. If a ballot returns `not_signed_in`, it forgets the voter state. If a code is refused with `wrong_sign_in_code`, the started state is corrected (the refusal also covers "this sign-in was not started in this browser", `docs/08-api.md` §4.3).
+7. **A new tab starts with no memory.** The cookie may still be valid, but no operation can tell the client so; the header shows the sign-in links, not a claim about the server. Signing in again replaces the old sign-in; this is safe and is stated on the sign-in screens.
+8. **The client does not remember whether the account has voted.** There is no operation for it, and the interface must not invent one (§7.2). After a cast, the confirmation is shown for that response only. If the person leaves or reloads, the form is shown again with no "voted" marker; a second attempt is answered by `already_voted`.
+9. **The client does not remember a receipt, a ballot reference, a delivery-failure state or a pending code.** None exists as a value the interface can use; the refusal messages are the only statements.
+10. **The client does not remember the delivery mode.** It learns that delivery is simulated only from the presence of `sign_in_code` on a successful start; before that it says "a sign-in code will be sent" (or, in the prototype footer, that delivery is simulated until release). The re-issue screen cannot know the mode either and uses wording that is true in both (§4.9).
 
 **Stale memory is normal and must be handled.** If another tab replaces the sign-in, or the browser session ends, a remembered state can be wrong. The interface must always act on the server's answer: show the refusal, correct the memory, and offer the sign-in. It must never treat its memory as an entitlement.
 
 ### 3.5 The wording rules
 
-- Use the glossary's terms: voting form, option, ballot, recorded ballot, cast a ballot, opening time, closing time, countdown, live count, final count, sign-in code, voter sign-in, administrator sign-in, masked phone number, delivery failure, text message.
+- Use the glossary's terms: voting form, option, ballot, recorded ballot, cast a ballot, opening time, closing time, countdown, live count, final count, sign-in code, voter sign-in, administrator sign-in, masked phone number, delivery failure, text message. For the phone entry use **calling code** and **national number** (§3.7).
 - **The banned words, listed here only so the client does not use them:** login, user, results, tally, poll, election, candidate, timer, deadline, OTP, 2FA, verified phone, one person one vote, and receipt as a promised thing.
 - The refusal codes are **not shown as raw codes** to the person; they are for the system and the tests. The screen shows the message in §7.7. The one exception is the footer's plain-language prototype note, which contains no code.
-- A message says what happened, what did **not** happen, and what the person can do next. It never claims an outcome the server did not return.
+- A message says what happened, what did **not** happen, and what the person can do next. Every message has a next step; §7.7 was amended after the delivered-client measurement found seven messages without one (`docs/09-verification.md` §8.3, A29).
+- The phase is always shown in words, never as the raw phase value (`docs/09-verification.md` §8.4, IF-1).
+
+### 3.6 Back navigation on every screen
+
+**The rule.** Every screen except the home has **one** back control at the top of the main content, above the heading and before the rest of the content in reading order; it is a keyboard-reachable link (not an icon-only control and not the browser's Back button) whose visible label and accessible name **state the destination**; it returns to **the screen the person came from** when that screen is known and usable, and otherwise to that screen's **fixed parent**; the home (S1) is the root and has no back control.
+
+**The two destinations, and why they differ.**
+
+- **The screen the person came from** is the last in-app screen the person navigated from in this tab. It is the right destination for a step within a task (S11 → S3, S7 → S6) and for a link from another screen that is not the object's parent (S6 opened from the "Manage" link on S1's row).
+- **The parent screen** is the fixed screen that owns the current one: the list for the administrator's creation and recovery screens and the problem page; the voting form for manage and delete; the sign-in for registration. It is the right destination when there is no usable came-from: a fresh page load, a bookmark or a typed URL, a refresh, an external link, or a came-from that is the problem page.
+- **The distinction matters when a person arrives from a link rather than a step.** S6 can be reached from **S1** (the "Manage" link in a row) or from **S2** (the "Manage this voting form" link). If the person came from S1, Back says "Back to voting forms" and goes to S1; if they came from S2, Back says "Back to the voting form" and goes to S2. The parent of S6 is S2, so a fresh load of S6 puts "Back to the voting form" on the screen even though the person may have expected the list. The label always names the actual destination, so the person is never surprised by where it goes.
+
+**The parent map.**
+
+| Screen | Parent (used when there is no usable came-from) | Typical came-from, and the label |
+|---|---|---|
+| S1 Voting forms | — (the root; no back control) | — |
+| S2 Voting form | S1 | from S1 → "Back to voting forms" |
+| S3 Voter sign-in | S1 | from S2 (to cast) → "Back to the voting form"; from S11 → "Back to create your account" |
+| S4 Administrator sign-in | S1 | from an administrator screen that asked for the sign-in → that screen; else S1 |
+| S5 Create a voting form | S1 | from S1 → "Back to voting forms" |
+| S6 Manage a voting form | S2 (the form's page) | from S1 → "Back to voting forms"; from S2 → "Back to the voting form" |
+| S7 Delete a voting form | S6 | from S6 → "Back to managing this voting form" |
+| S8 Create a voter account (if kept) | S1 | from S1 → "Back to voting forms" |
+| S9 Re-issue a sign-in code | S1 | from S1 → "Back to voting forms" |
+| S10 Problem page | S1 | the came-from is not used (the previous screen may be the one that failed); the "Try again" action handles a retry |
+| S11 Create your account | S1 | from S3's `account_not_found` message → "Back to sign in"; from S1 → "Back to voting forms" |
+
+**The rules that go with it.**
+
+1. **One control, one destination.** The back control is the single navigation control at the top of the main content; it does not compete with a second breadcrumb. Its label is the destination ("Back to voting forms", "Back to the voting form", "Back to sign in", "Back to managing this voting form").
+2. **It works after a reload.** A reload loses the came-from, so the control falls back to the parent; the page must never show a back control that points at nothing or at the browser's previous page.
+3. **It is not the browser Back button.** The control navigates to a named in-app screen; the browser's own Back button remains available and is not replaced or trapped.
+4. **The confirmation is not a dead end.** The cast confirmation on S2 keeps S2's back control ("Back to voting forms") visible, so the screen that says "there is no receipt" also offers a way onward. This is the `CR-D1` complaint answered directly.
+5. **Unsaved edits are protected.** On S5 and S6, if the person has typed changes that are not saved, the back control first shows an inline confirmation ("You have unsaved changes. Leave without saving? Leave / Stay") rather than silently discarding them. This is the same input-preservation rule as §7.6.
+6. **The header home link remains.** The back control is the context-sensitive route; the header's "Voting system" link is the always-available route to the home. They are not the same control and both are kept.
+7. **Keyboard order.** The skip link is first; the header follows; the back control is the first control inside the main content, before the heading; then the page content.
+
+### 3.7 The phone entry: calling code and national number
+
+**The change.** The phone entry becomes **two visible parts**: a **calling-code selector** and a **national-number field**. It replaces the single free-text phone field on **S3** (voter sign-in), **S8** (administrator account creation, if kept), **S9** (re-issue) and **S11** (self-registration). The selector and the national number are one group with one legend ("Phone number") and two visible labels ("Calling code" and "National number").
+
+**The selector.**
+- It is a list control (a real, keyboard-operable selection control, not a custom div) showing each option as the calling code and a short region label, for example "+852 — Hong Kong". The list is a **short, fixed list of the calling codes the deployment offers**, not a global country database: the system serves one voting context and the design does not add a data dependency the Customer did not ask for. The deployment's own code is the default selection.
+- The person chooses the code; the national number is typed once. The two parts are sent as the operation's `calling_code` and `national_number` fields; the server removes spaces, hyphens, brackets and dots, normalises them to the canonical form `+<calling-code><national-number>`, and matches or stores that canonical value (`docs/08-api.md` §4.2/§4.14, v1.2 working copy; `ADR-011` Amendment 2). The calling code is 1–3 digits without a `+` in the request; the selector displays it with the `+`. The national number is 2–15 digits; leading zeros are significant. The client **does not add a format rule of its own**: it does not reject the separators the server ignores, insert its own grouping, or normalise the number before sending it.
+- A helper line states the rule: "Choose the calling code, then type the national number. Spaces, hyphens, brackets and dots are ignored; leading zeros are significant. The system matches the number in its stored form."
+- The national-number field is labelled "National number" with the helper "The part after the calling code, for example 9123 4567. Spaces, hyphens, brackets and dots are ignored; leading zeros are significant." It is a text field; the client accepts the separators the server ignores and does not reject characters the server has not defined a rule for.
+
+**What the person sees when the chosen code and a mistyped number produce `account_not_found`.** The message names both parts and offers the next step, because the selector has removed the "which space was wrong" class of failure and what remains is a choice error:
+
+> "No account matches the calling code +852 and the national number 9123 4567. Check the calling code and the number. If you have no account, create one."
+
+- Both controls keep the person's values, so a single part can be corrected.
+- The message echoes the chosen code and the entered national number — the person's own input — so they can see exactly what was compared.
+- The message carries a link to **S11 Create your account**, which is the route that was missing when the old screen dead-ended. If the person does not have an account, they do not have to go back to the home page to find the door.
+- If the account exists but the number was mistyped, the correction path is the same message: fix the code or the number and start again.
+- If the person reaches S11 from this message, S11 carries the same calling code and national number into its fields.
+- On S11, the same `account_not_found` case does not apply (creation does not look up an account); the registration refusal on that route is `phone_taken`, whose message offers **sign in instead** with the same values (§4.11).
+
+**The masked display.** After a successful sign-in start, the screen shows the response's `masked_phone` exactly as the server returns it, for example `+************34`. The mask is the server's: a `+`, twelve asterisks and the last two national digits (`docs/05-data-model.md` §2; `ADR-011` Amendment 2); the interface never shows the calling code or the rest of the number. After a successful account creation, it shows the response's `masked_phone`. The client never constructs, lengthens or shortens the mask, and never shows the full number after the request. The canonical form and the mask are the server's (`docs/08-api.md` v1.2; `ADR-011` Amendment 2); if they change again, the displayed value follows the server and the screen structure does not change.
+
+**The re-issue screen.** S9 uses the same selector and national-number field. The administrator enters the calling code and the national number; the server ignores the separators, normalises the number and resolves the account by the canonical form. The four transport-level target errors are unchanged (§4.9).
+
+---
 
 ---
 
 ## 4. The screens, one by one
 
+Each screen section gives its purpose, its actor, the operations it calls, what it shows, its states (including its refusals), its back control, and what it never shows. The words are the source of the message table in §7.7.
+
 ### S1 — Voting forms (the home page)
 
-**Purpose.** Find a voting form and see its phase; reach the two sign-ins; give the administrator shortcuts. This is the selection route that UC-3 step 1 and UC-9 step 1 assume (`docs/07-software-specification.md` §2, operation 5).
+**Purpose.** Find a voting form and see its phase; reach the two sign-ins and the public **Create your account** route; give the administrator shortcuts. This is the selection route that UC-3 step 1 and UC-9 step 1 assume.
 
 **Actor.** Anyone.
 
-**Operations called.** 5 — `GET /api/voting-forms` (the only call this screen makes).
+**Operations called.** 5 — list voting forms and select one (the only call this screen makes).
 
-**What it shows.** The response's `forms` array. For each voting form: its name, its phase as words — "Not yet open", "Open for voting", "Closed" — and, for an open form, its closing time in the person's local time with the zone label. The list is ordered by name for display (the response is in form-key order; sorting the received list is presentation, not a new operation). No counts, no ballot data, no personal data.
+**What it shows.** For each voting form: its name, its phase in words ("Not yet open", "Open for voting", "Closed"), and, for an open form, its closing time in the person's local time with the zone label. The list is ordered by name for display (the response is in form-key order; sorting the received list is presentation, not a new operation). No counts, no ballot data, no personal data.
 
 **States.**
 - **Loading:** "Voting forms" heading and "Loading voting forms…".
 - **Ready:** the list. Each row links to S2.
 - **Empty:** "No voting forms have been created yet." For an administrator: a link "Create the first voting form" (S5).
 - **Fault/offline:** "The voting forms could not be loaded. Try again." with a retry that repeats operation 5. If the retry fails, S10 explains the server or network problem.
-- **No refusal:** operation 5 has no refusal code (`docs/08-api.md` §4.5).
+- **No refusal:** operation 5 has no refusal code.
 
-**Administrator shortcuts.** Shown only when the client remembers an administrator sign-in: "Create a voting form" (S5), "Create a voter account" (S8), "Re-issue a sign-in code" (S9), and a "Manage" link on each row (S6). They are shortcuts, not enforcement; a stale memory is corrected by `not_administrator` on the target screen.
+**Create your account.** A public link, "Create your account", shown whether or not anyone is signed in, to **S11**. It is the second entry to the registration route (the first is S3's `account_not_found` message).
 
-**Sign-in state.** The header shows "Signed in as administrator" or "Signed in to the account ending ••••42" from the client's memory, or the links "Voter sign-in" (S3) and "Administrator sign-in" (S4). It never asserts that the person is not signed in when it does not know; the signed-out state is the two links.
+**Administrator shortcuts.** Shown only when the client remembers an administrator sign-in: "Create a voting form" (S5), "Create a voter account" (S8; the same public operation with third-person wording, no special privilege), "Re-issue a sign-in code" (S9), and a "Manage" link on each row (S6). They are shortcuts, not enforcement; a stale memory is corrected by whatever the operation returns (for account creation the only requirement refusal is `phone_taken`, because the operation is public).
+
+**Sign-in state.** The header shows "Signed in as administrator" or "Signed in to the account ending ••••42" from the client's memory, or the links "Voter sign-in" (S3) and "Administrator sign-in" (S4). It never asserts that the person is not signed in when it does not know; the signed-out state is the links.
+
+**Back control.** None. S1 is the root; every other screen has one (§3.6). The header's product name is the home link from every screen.
 
 **Never shows.** Counts of any kind; the full phone number; any account's data; a who-voted state; a "has voted" marker; test controls.
 
@@ -198,59 +285,51 @@ There is no operation that asks "who am I?" (`docs/08-api.md` §5). The client k
 
 ### S2 — Voting form
 
-**Purpose.** Show a voting form's name, phase, countdown and options; let a signed-in voter cast one ballot; let the administrator see the live count while open; let any completed sign-in see the final count after closing. UC-9, UC-10 (which includes UC-9), UC-11 and UC-12 all live here.
+**Purpose.** Show a voting form's name, phase, countdown and options; let a signed-in voter cast one ballot; let the administrator see the live count while open; let any completed sign-in see the final count after closing. UC-9, UC-10 (which includes UC-9), UC-11 and UC-12 live here.
 
-**Actor.** Anyone may view. Casting needs a completed voter sign-in. The live count needs a completed administrator sign-in and the open phase. The final count needs a completed sign-in of either kind and the closed phase (`docs/08-api.md` §4.8).
+**Actor.** Anyone may view. Casting needs a completed voter sign-in. The live count needs a completed administrator sign-in and the open phase. The final count needs a completed sign-in of either kind and the closed phase.
 
-**Operations called.** 6 — `GET /api/voting-forms/{form_ref}` when the page loads and when the person asks to refresh. 13 — `POST /api/voting-forms/{form_ref}/ballots` to cast. 7 — `GET /api/voting-forms/{form_ref}/live-count` when an administrator asks for the live count. 8 — `GET /api/voting-forms/{form_ref}/final-count` when any completed sign-in views a closed form.
+**Operations called.** 6 — view the voting form when the page loads and when the person asks to refresh. 13 — cast a ballot. 7 — view the live count (administrator, open). 8 — view the final count (completed sign-in, closed).
 
-**What it shows (operation 6).** The form's `name`; its `phase`; its `opens_at` and `closes_at` in the person's local time with the zone label; while open, the `remaining_ms` countdown; its `options` in `position` order, each with its label; the option `option_ref` values are used only to cast and never displayed.
+**What it shows (operation 6).** The form's name; its phase **in words, never the raw phase value**; its opening and closing times in the person's local time with the zone label; while open, the countdown from the response's remaining interval; its options in presentation order, each with its label. The option references are used only to cast and never displayed.
 
 **The three phase states.**
-- **Not open.** "Voting on this form has not opened yet." The opening time is shown; the closing time is also shown as it stands. **No countdown value** is shown anywhere (FR-15). The options are shown as a list so the voter can see what will be voted on. No cast control.
+- **Not open.** "Voting on this form has not opened yet." The opening time and the closing time are shown. **No countdown value** is shown (FR-15). The options are listed so the voter can see what will be voted on. No cast control.
 - **Open.** "Voting on this form is open." The countdown, the closing time, the options. A signed-in voter sees the cast control; a person without a completed voter sign-in sees "Sign in to cast a ballot" with a link to S3 that returns here; an administrator sees the live-count panel and the "Manage this voting form" link.
-- **Closed.** "Voting on this form has closed." The closing time. No countdown; no positive remaining time (FR-16 AC-16.4). The options are listed. No cast control. A completed sign-in sees the final count; a person without one sees "Sign in to see the final count" with both sign-in links.
+- **Closed.** "Voting on this form has closed." The closing time. No countdown; no positive remaining time (FR-16). The options are listed. No cast control. A completed sign-in sees the final count; a person without one sees "Sign in to see the final count" with both sign-in links.
 
-**The countdown.** The client shows `remaining_ms` as a countdown: `HH:MM:SS` under 24 hours, `D days, HH:MM:SS` at 24 hours or more; it updates every second without reloading the page; it shows `00:00:00` at the closing instant and never a positive value after the server says closed. The countdown is **a display**: the note next to it says "The countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted." When the countdown reaches zero the client reads operation 6 again; if the form is closed the screen shows the closed state, if the form is still open the countdown restarts from the new `remaining_ms`, and if the read fails the screen says "The countdown has reached zero. Reload to check whether voting is still open." The client never assumes the form closed without the server saying so, and never assumes it open.
+**The countdown.** The client shows the remaining interval as a countdown: hours, minutes and seconds under 24 hours; days, hours, minutes and seconds at 24 hours or more; it updates every second without reloading the page; it shows zero at the closing instant and never a positive value after the server says closed. The countdown is **a display**: the note next to it says "The countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted." When the countdown reaches zero the client reads the form again; if the form is closed the screen shows the closed state, if the form is still open the countdown restarts from the new remaining interval, and if the read fails the screen says "The countdown has reached zero. Reload to check whether voting is still open." The client never assumes the form closed without the server saying so, and never assumes it open.
 
 **Casting a ballot.**
-- The cast control is a list of the form's options with exactly one selectable (a radio group), and the "Cast ballot" button.
+- The cast control is a list of the form's options with exactly one selectable, and the "Cast ballot" button.
 - It is shown only when: the phase is open, the form has at least one option, and the client remembers a completed voter sign-in.
 - A voter with a completed sign-in but no option selected who presses the button is told "Choose one option first." The interface does not send a ballot naming no option or two options.
-- The ballot carries exactly one `option_ref` from the options just read. If the person has a stale page and the form's options changed before it opened, the read before display refreshed them; after opening the options cannot change (FR-11).
-- **After a successful cast (201):** the cast control is replaced by the confirmation (below) for this response. The countdown stays. The confirmation is not a stored state and is not shown again after leaving the page.
-- **The confirmation.** "Your ballot was recorded." / "There is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed." The confirmation also notes that the account can cast only one ballot on this form. It does **not** say the person "has voted" as a standing state.
-- **The vote is one ballot per account per form.** The page does not show whether the account has already cast a ballot; there is no operation that exposes it. The cast section says, before the button: "You can cast one ballot on this voting form. This page cannot show whether this account has already cast one; if it has, the system will refuse a second ballot." The `already_voted` refusal is the only statement that a ballot was already recorded.
+- The ballot carries exactly one option reference from the options just read.
+- **After a successful cast:** the cast control is replaced by the confirmation for this response. The countdown stays. The confirmation is not a stored state and is not shown again after leaving the page. The back control stays visible (§3.6), so the screen is not a dead end.
+- **The confirmation.** "Your ballot was recorded." / "There is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed." The confirmation does not say the person "has voted" as a standing state.
+- **The one-ballot rule.** The page does not show whether the account has already cast a ballot; there is no operation that exposes it. The cast section says, before the button: "You can cast one ballot on this voting form. This page cannot show whether this account has already cast one; if it has, the system will refuse a second ballot." The `already_voted` refusal is the only statement that a ballot was already recorded.
 
-**The live-count panel (administrator, open phase only).**
-- Shows the count from operation 7: each option's label and the number of recorded ballots naming it. It shows the phase from that response; if the response says the form is not open (`count: null`), the panel says "There is no live count because voting on this form is not open." — the request itself is not a refusal for that case (`docs/08-api.md` §4.7; specification gap G-9).
-- A "Refresh" action reads operation 7 again. The panel says "These counts are read from the system when the panel loads or when you refresh them; they do not update by themselves."
-- The panel is absent for a voter or a person not signed in.
-- `not_administrator` → the panel is replaced by "The live count is only available to a signed-in administrator." with a link to S4. The client forgets the administrator memory.
-- `form_not_found` → S10.
+**The live-count panel (administrator, open phase only).** Shows each option's label and the number of recorded ballots naming it from operation 7. If the response says the form is not open, the panel says "There is no live count because voting on this form is not open." A "Refresh" action reads operation 7 again; the panel says "These counts are read from the system when the panel loads or when you refresh them; they do not update by themselves." The panel is absent for a voter or a person not signed in. `not_administrator` → "The live count is only available to a signed-in administrator." with a link to S4; the client forgets the administrator memory. `form_not_found` → S10.
 
-**The final-count panel (closed phase, any completed sign-in).**
-- Shows operation 8's per-option counts with labels. It says "These are the system's counts of recorded ballots." It makes no claim of cryptographic verifiability (out of scope).
-- `not_signed_in` → "Sign in to see the final count." with both sign-in links; the client forgets the voter memory.
-- `final_count_not_available` (defensive; see §5.4) → "The final count is not available until voting on this form has stopped."
-- `form_not_found` → S10.
-- The panel is shown to an administrator too: a completed administrator sign-in is a completed sign-in for operation 8 (`docs/08-api.md` §4.8).
+**The final-count panel (closed phase, any completed sign-in).** Shows operation 8's per-option counts with labels and says "These are the system's counts of recorded ballots." It makes no claim of cryptographic verifiability. `not_signed_in` → "Sign in to see the final count." with both sign-in links; the client forgets the voter memory. `final_count_not_available` (defensive) → "The final count is not available until voting on this form has stopped. Check again after the closing time." `form_not_found` → S10. An administrator sees it too: a completed administrator sign-in is a completed sign-in for this operation.
 
 **Refusals on S2.**
 
 | Refusal | When it reaches S2 | The interface response |
 |---|---|---|
-| `form_not_found` | Operation 6, 7, 8 or 13 for a form that does not exist (deleted while the page was open, or a stale link). | S10: "This voting form does not exist. It may have been deleted." For a cast attempt, add "No ballot was recorded." A link back to S1. |
-| `not_signed_in` | Operation 13 (stale voter memory) or 8 (stale/absent sign-in). | Mail: "You are not signed in to an account. Sign in to cast a ballot." / "Sign in to see the final count." The client forgets the voter state and offers S3. |
-| `form_not_open` | Operation 13 only under a backwards clock (the page said open, the server now says before opening). Defensive. | "Voting on this form has not opened yet. No ballot was cast." Re-read the form. |
-| `form_closed` | Operation 13 when the form closed between the page read and the cast, or the closing time was moved earlier. | "Voting on this form has closed. No ballot was cast." Re-read the form; show the closed state. |
+| `form_not_found` | Operation 6, 7, 8 or 13 for a form that does not exist. | S10: "This voting form does not exist. It may have been deleted. Go back to the voting forms list." For a cast attempt, add "No ballot was recorded." |
+| `not_signed_in` | Operation 13 (stale voter memory) or 8 (stale/absent sign-in). | Cast: "You are not signed in to an account. Sign in to cast a ballot." Final count: "Sign in to see the final count." The client forgets the voter state and offers S3. |
+| `form_not_open` | Operation 13 only under a backwards clock (the page said open, the server now says before opening). Defensive. | "Voting on this form has not opened yet. No ballot was cast. Wait until the opening time; this page shows the countdown when it opens." |
+| `form_closed` | Operation 13 when the form closed between the page read and the cast, or the closing time was moved earlier. | "Voting on this form has closed. No ballot was cast. Reload the form to see its closed state." |
 | `invalid_option` | Operation 13 only if the client sends no option or a foreign option — the interface does not do this. Defensive. | "The ballot was not accepted because the option was not one of this voting form's options. No ballot was recorded. Reload the form and try again." |
-| `multiple_options` | Operation 13 only if the client sends more than one distinct option — the interface does not do this. Defensive. | "The ballot was not accepted because it named more than one option. No ballot was recorded." |
-| `already_voted` | Operation 13 when the account already cast a ballot on this form (including a lost simultaneous attempt). | "This account has already cast a ballot on this voting form. Only one ballot per account is allowed on each voting form. No second ballot was recorded." No "voted" state is added to the page. |
+| `multiple_options` | Operation 13 only if the client sends more than one distinct option — the interface does not do this. Defensive. | "The ballot was not accepted because it named more than one option. No ballot was recorded. Choose exactly one option and try again." |
+| `already_voted` | Operation 13 when the account already cast a ballot on this form (including a lost simultaneous attempt). | "This account has already cast a ballot on this voting form. Only one ballot per account is allowed on each voting form. No second ballot was recorded. You can see the final count after the voting form closes." No "voted" state is added to the page. |
 | `not_administrator` | Operation 7 when the administrator memory is stale. | "The live count is only available to a signed-in administrator. Sign in as administrator." The client forgets the administrator state. |
 | `final_count_not_available` | Operation 8 only under a backwards clock or a client bug. Defensive. | "The final count is not available until voting on this form has stopped. Check again after the closing time." |
 
-**Faults and transport errors.** If operation 6 fails (network or `500 fault`), S10 says the form could not be loaded and offers retry. If operation 13 fails without a refusal (network/fault), the screen says: "The request did not complete. We cannot tell whether the ballot was recorded. If you try again, the system will refuse a second ballot when one was already recorded." This is safe because the single-ballot rule is enforced by the system; the message does not claim a result. If operation 7 or 8 fails, the count panel says the count could not be read and offers retry; the last number is not presented as current.
+**Faults and transport errors.** If operation 6 fails (network or a server fault), S10 says the form could not be loaded and offers retry. If operation 13 fails without a refusal, the screen says: "The request did not complete. We cannot tell whether the ballot was recorded. If you try again, the system will refuse a second ballot when one was already recorded." This is safe because the single-ballot rule is enforced by the system; the message does not claim a result. If operation 7 or 8 fails, the count panel says the count could not be read and offers retry; the last number is not presented as current.
+
+**Back control.** "Back to voting forms" (S1). It stays visible in every phase and in the confirmation state.
 
 **Never shows.** The live count to a voter; any count before the form is closed to a voter; a "you have voted" or "already voted" state; a receipt or ballot reference; the full phone number; another account's data; a count history; the code.
 
@@ -258,41 +337,44 @@ There is no operation that asks "who am I?" (`docs/08-api.md` §5). The client k
 
 ### S3 — Voter sign-in
 
-**Purpose.** Start a voter sign-in with the account's phone number, present the sign-in code by the configured route, complete the sign-in with the code. UC-8.
+**Purpose.** Start a voter sign-in with the account's calling code and national number, present the sign-in code by the configured route, complete the sign-in with the code, and offer the registration route if the person has no account. UC-8.
 
 **Actor.** Voter.
 
-**Operations called.** 2 — `POST /api/voter/sign-in/start` with `phone_number`. 3 — `POST /api/voter/sign-in/complete` with `code`.
+**Operations called.** 2 — start voter sign-in with `calling_code` and `national_number`; the server normalises them to the canonical `+<calling-code><national-number>`. 3 — complete voter sign-in with the code.
 
 **What it shows: the two steps.**
 
 **Step 1 — the phone number.**
 - Heading "Voter sign-in"; step text "Step 1: the phone number on your account".
-- A labelled field "Phone number on your account", with the helper: "Type the number exactly as it was entered when your account was created. The system compares it exactly, including spaces and symbols." (exact-text matching, T-9; no format rule is invented, G-11).
-- A "Start sign-in" button.
+- The **calling-code selector** and the **national-number field** as one group with the legend "Phone number" (§3.7). Helper: "Choose the calling code, then type the national number. Spaces, hyphens, brackets and dots are ignored; leading zeros are significant. The system matches the number in its stored form."
+- The phone entry and the "Start sign-in" button are **one form**: pressing Enter in the national-number field starts the sign-in (the delivered client's IF-2 finding, `docs/09-verification.md` §8.4, was that the fields sat outside their form and Enter did not submit).
 - The honesty note, next to this step (not in a footnote): "This step checks the sign-in code. It does not verify that the phone number belongs to you. Anyone who can see the screen can complete the step if the code is shown on the screen in this prototype." (§7.1.)
 - A link: "Are you an administrator? Administrator sign-in."
+- A link: "No account? Create your account" (S11), which carries the chosen code and national number.
 - If the client remembers an administrator sign-in, a warning before starting: "You are signed in as administrator in this browser. Signing in as a voter will replace that sign-in."
-- **Success (200):** the response carries `signed_in: false`, `subject: "account"`, `masked_phone`, and (simulated composition only) `sign_in_code`. The screen moves to step 2 and shows the masked phone. The client remembers "voter sign-in started".
-- **Refusal `account_not_found`:** "No account has that exact phone number. Check the number and type it exactly as it was entered for your account." The typed number stays in the field.
-- **Refusal `code_delivery_failed`:** "The sign-in code could not be delivered. The system has recorded the failure and the administrator can re-issue the code. Start the sign-in again; if it fails again, ask the administrator." The typed number stays; the screen offers "Start sign-in again" and the link to the administrator sign-in is not relevant to the voter; the screen explains the administrator path in words. The client does not claim a code exists.
-- **Fault/offline:** "The request did not complete. Try again." The typed number stays.
+- **Success:** the response carries the masked phone number and (simulated composition only) the sign-in code. The screen moves to step 2 and shows the masked phone. The client remembers "voter sign-in started".
+- **Refusal `account_not_found`:** "No account matches the calling code +852 and the national number 9123 4567. Check the calling code and the number. If you have no account, create one." Both controls keep the values; the message has the link to S11 (§3.7).
+- **Refusal `code_delivery_failed`:** "The sign-in code could not be delivered. The system has recorded the failure and the administrator can re-issue the code. Start the sign-in again; if it fails again, ask the administrator." The values stay; the client does not claim a code exists.
+- **Fault/offline:** "The request did not complete. Try again." The values stay.
 
 **Step 2 — the code.**
-- Heading "Step 2: the sign-in code"; "Signing in to the account with the phone number ending ••••42" using the response's `masked_phone` (the masked value exactly as the API returns it).
-- **Simulated composition** (`sign_in_code` present): a box "Sign-in code: {code}" with the note: "This code is shown on the screen because delivery is simulated in this prototype. Anyone who can see this screen can complete this step." The code is displayed as the API returned it; it is never sent anywhere else.
-- **Release composition** (`sign_in_code` absent): "A sign-in code has been sent as a text message to the phone number on the account. Enter it below." No code is displayed, and the client must not display one.
-- The labelled code field; the "Complete sign-in" button; a "Start again" action that returns to step 1.
+- Heading "Step 2: the sign-in code"; "Signing in to the account with the phone number ending ••••42" using the response's masked value exactly as the server returns it.
+- **Simulated composition** (the code is present): a box "Sign-in code: {code}" with the note: "This code is shown on the screen because delivery is simulated in this prototype. Anyone who can see this screen can complete this step." The code is displayed as the server returned it; it is never sent anywhere else.
+- **Release composition** (the code is absent): "A sign-in code has been sent as a text message to the phone number on the account. Enter it below." No code is displayed, and the client must not display one.
+- The labelled code field; the "Complete sign-in" button; a "Start again" action that returns to step 1. The code field and the button are one form; pressing Enter completes the sign-in.
 - The honesty note again, next to the code entry: "This checks the code; it does not prove that the phone number belongs to you."
-- A note: "You stay signed in until you close the browser. There is no sign-out." (T-11.)
-- **Success (200):** `signed_in: true, subject: "account"`. The client remembers the completed voter sign-in and the masked phone. The screen shows "You are signed in to the account ending ••••42." and a "Continue" action that returns to the voting form the person came from (or S1). The confirmation is a message, not a standing page.
-- **Refusal `wrong_sign_in_code`:** "That sign-in code is not correct. If you have not started the sign-in in this browser, start it again." The code field is kept so a single character can be corrected. The client keeps the started state (the API says the sign-in stays started, so a correct code can still be presented, `docs/08-api.md` §4.3).
-- **Refusal `code_delivery_failed`:** the same delivery-failure message as step 1: start the sign-in again; if it fails again, ask the administrator. The code field is shown but cannot succeed while the recorded failure stands; the screen says so plainly.
+- A note: "You stay signed in until you close the browser. There is no sign-out."
+- **Success:** the client remembers the completed voter sign-in and the masked phone. The screen shows "You are signed in to the account ending ••••42." and a "Continue" action that returns to the screen the person came from (a voting form, or S1). The confirmation is a message, not a standing page.
+- **Refusal `wrong_sign_in_code`:** "That sign-in code is not correct. If you have not started the sign-in in this browser, start it again." The code field is kept so a single character can be corrected. The client keeps the started state; the API says the sign-in stays started, so a correct code can still be presented.
+- **Refusal `code_delivery_failed`:** the same delivery-failure message as step 1: start the sign-in again; if it fails again, ask the administrator. The screen says plainly that the code cannot succeed while the recorded failure stands.
 - **Fault/offline:** the request did not complete; try again; the typed code stays.
 
-**Reload and lost memory.** If the client loses the started state (a reload without the remembered state, or a new tab), the screen shows step 1 again. Starting again creates a new sign-in and replaces the previous one; a code from the previous sign-in will not complete it. The screen says: "If you reload or open a new tab, you may need to start the sign-in again." The API has no operation to read a started sign-in (`docs/08-api.md` §5), so the interface cannot recover the step for the person.
+**Reload and lost memory.** If the client loses the started state, the screen shows step 1 again. Starting again creates a new sign-in and replaces the previous one; a code from the previous sign-in will not complete it. The screen says: "If you reload or open a new tab, you may need to start the sign-in again." There is no operation that reads a started sign-in.
 
-**Never shows.** A code in the release composition; a code to anyone but the voter's own screen (simulated); the full phone number; a countdown or validity time for the code (none exists, ADR-010); a claim that the phone is verified; any administrator operation; a "resend code" button (the voter cannot re-issue; the administrator does, operation 4).
+**Back control.** "Back to the voting form" if the sign-in was started from a voting form; "Back to create your account" if the person came from S11; otherwise "Back to voting forms" (the parent, S1). Unsigned work is not discarded silently: the phone values stay until the screen is left.
+
+**Never shows.** A code in the release composition; a code to anyone but the voter's own screen (simulated); the full phone number; a countdown or validity time for the code (none exists); a claim that the phone is verified; any administrator operation; a "resend code" button (the voter cannot re-issue; the administrator does).
 
 ---
 
@@ -302,16 +384,18 @@ There is no operation that asks "who am I?" (`docs/08-api.md` §5). The client k
 
 **Actor.** Administrator.
 
-**Operations called.** 1 — `POST /api/administrator/sign-in` with `secret`.
+**Operations called.** 1 — administrator sign-in with the secret.
 
-**What it shows.** Heading "Administrator sign-in". A labelled secret field ("Administrator secret"); a "Sign in as administrator" button. Helper: "The administrator secret is set when the system is installed. There is no reset; if it is lost, the person who installed the system must set it again." (T-12.) A note: "Administrator sign-in and voter sign-in are separate. Signing in here replaces any sign-in in this browser." T-11: "You stay signed in until you close the browser. There is no sign-out." A link to S3.
+**What it shows.** Heading "Administrator sign-in". A labelled secret field ("Administrator secret"); a "Sign in as administrator" button. Helper: "The administrator secret is set when the system is installed. There is no reset; if it is lost, the person who installed the system must set it again." A note: "Administrator sign-in and voter sign-in are separate. Signing in here replaces any sign-in in this browser." A note: "You stay signed in until you close the browser. There is no sign-out." A link to S3.
 
 **States.**
-- **Success (200):** `signed_in: true, subject: "administrator"`. The client remembers the administrator sign-in; the screen shows "Signed in as administrator." and returns to the screen that asked for the sign-in (or S1). The administrator actions appear on S1 and the "Manage" links on S1.
-- **Refusal `wrong_credentials`:** "That administrator secret is not correct. Nothing was signed in." The secret field is cleared for a fresh attempt (a secret that was wrong cannot be reused; clearing it is the one exception to keeping input, §7.6).
+- **Success:** the client remembers the administrator sign-in; the screen shows "Signed in as administrator." and returns to the screen that asked for the sign-in (or S1).
+- **Refusal `wrong_credentials`:** "That administrator secret is not correct. Nothing was signed in. Check the secret and try again; it is set when the system is installed and has no reset." The secret field is cleared for a fresh attempt (a secret that was wrong cannot be reused; clearing it is the one exception to keeping input, §7.6).
 - **Fault/offline:** the request did not complete; try again; the entered secret is cleared.
 - If the client remembers a voter sign-in, a warning before the attempt: "You are signed in to the account ending ••••42 in this browser. Signing in as administrator will replace that sign-in."
 - If the client remembers an administrator sign-in, the screen does not ask again; it shows "You are signed in as administrator." with a link to S1.
+
+**Back control.** The screen that asked for the sign-in, if it is known and usable; otherwise "Back to voting forms" (S1).
 
 **Never shows.** The secret; any account data; a name for the administrator (the system stores none); a "reset" or "forgot secret" control; a second-administrator control.
 
@@ -323,21 +407,22 @@ There is no operation that asks "who am I?" (`docs/08-api.md` §5). The client k
 
 **Actor.** Administrator.
 
-**Operations called.** 9 — `POST /api/voting-forms` with `name`, `opens_at`, `closes_at`, `options`.
+**Operations called.** 9 — create a voting form with the name, opening time, closing time and options.
 
-**What it shows.**
-- Heading "Create a voting form".
+**What it shows.** Heading "Create a voting form".
 - **Name** (text, required). Helper: "The name is shown to voters. Names do not have to be unique."
 - **Opening time** (a date-and-time field, required). Helper: "The voting form starts accepting ballots at this moment. It cannot be changed after creation."
-- **Closing time** (a date-and-time field, required). Helper: "The countdown runs to this moment. A closing time in the past closes the form as soon as it is created. A closing time at or before the opening time means the form never opens. The closing time can be changed later while the form has not closed." This is a warning about a value the requirements do not refuse (`docs/08-api.md` §4.9; gap G-6), not a refusal.
+- **Closing time** (a date-and-time field, required). Helper: "The countdown runs to this moment. A closing time in the past closes the form as soon as it is created. A closing time at or before the opening time means the form never opens. The closing time can be changed later while the form has not closed." This is a warning about a value the requirements do not refuse, not a refusal.
 - **Options** (zero or more text fields, in order). "Add an option" adds a field; each row has a label field, "Move up", "Move down" and "Remove". Helper: "The order is the order voters see. A voting form may be created with no options, but no ballot can be cast on it."
-- The times are entered in the person's local time with the zone shown; the client sends the absolute instant as the API requires (`docs/08-api.md` §2.1). No format rule for the name or option labels is invented; the API's text limits are stated only if a value is too long (input error, not a refusal).
-- "Create voting form" button; "Cancel and return to the voting forms" link.
-- **Success (201):** the response is the created form in the operation-6 shape. The screen shows "Voting form created." with the name, the phase and the times, and links "View this voting form" (S2) and "Manage this voting form" (S6).
-- **Refusal `not_administrator`:** "This action needs an administrator sign-in. Sign in as administrator and try again. Nothing was created." The client forgets the administrator state; the screen offers S4 and returns here after a successful sign-in (the client can keep the return path).
-- **Transport input error (400):** "The system did not accept one of the values. Check the name, the times and the option labels." The fields are kept. The API's `detail` is not shown as jargon.
+- The times are entered in the person's local time with the zone shown; the client sends the absolute instant as the operation requires.
+- "Create voting form" button; a "Cancel and return to the voting forms" link.
+- **Success:** the response is the created form in the form-view shape. The screen shows "Voting form created." with the name, the phase and the times, and links "View this voting form" (S2) and "Manage this voting form" (S6).
+- **Refusal `not_administrator`:** "This action needs an administrator sign-in. Sign in as administrator and try again. Nothing was created." The client forgets the administrator state; the screen offers S4 and returns here after a successful sign-in.
+- **Transport input error:** "The system did not accept one of the values. Check the name, the times and the option labels." The fields are kept.
 - **Fault/offline after submitting:** "The request did not complete. We cannot tell whether the voting form was created. Check the voting forms list before trying again." The fields are kept.
-- An empty options list is valid and is sent as an empty array; the created form then has no options and no ballot can be cast on it.
+- An empty options list is valid and is sent as an empty list; the created form then has no options and no ballot can be cast on it.
+
+**Back control.** "Back to voting forms" (S1). If there are unsaved edits, it asks "You have unsaved changes. Leave without saving? Leave / Stay" before leaving.
 
 **Never shows.** A count; a description or instructions field (the model stores none); an "active" switch; any account data.
 
@@ -349,26 +434,26 @@ There is no operation that asks "who am I?" (`docs/08-api.md` §5). The client k
 
 **Actor.** Administrator.
 
-**Operations called.** 6 — `GET /api/voting-forms/{form_ref}` to display the form; 10 — `PUT /api/voting-forms/{form_ref}/options`; 11 — `PUT /api/voting-forms/{form_ref}/closing-time`. The delete screen (S7) calls operation 12.
+**Operations called.** 6 — view the form; 10 — change the options; 11 — change the closing time. The delete screen (S7) calls operation 12.
 
-**What it shows.**
-- Heading "Manage: {name}"; the phase, the opening time and the closing time, read-only.
-- The note "The name and the opening time cannot be changed." (No operation changes them.)
-- **Options region.** Before opening: an editable list of options (label fields with add/remove/move up/move down) and a "Save options" button. After opening but not closed: the saved options read-only and "Voting has started, so the options can no longer be changed." (FR-11). Closed: the saved options read-only and "The voting form has closed, so its options can no longer be changed." The screen knows the phase from its read; a page that has gone stale is corrected by the refusal.
-- **Closing-time region.** While not closed: a date-and-time field pre-filled with the stored closing time, a "Save closing time" button, and the helper: "The countdown and the moment ballots stop being accepted both follow this closing time. A closing time in the past closes the form immediately. To close the form now, set a closing time that has already passed: the system's clock decides when the form closes. A closing time at or before the opening time means the form never opens." Closed: the closing time read-only and "The voting form has closed, so its closing time can no longer be changed." (FR-12, FR-22; the copy avoids claiming permanent closure, §2.3 T-17.)
+**What it shows.** Heading "Manage: {name}"; the phase in words, the opening time and the closing time, read-only. The note "The name and the opening time cannot be changed."
+- **Options region.** Before opening: an editable list of options (label fields with add/remove/move up/move down) and a "Save options" button. After opening but not closed: the saved options read-only and "Voting has started, so the options can no longer be changed." Closed: the saved options read-only and "The voting form has closed, so its options can no longer be changed."
+- **Closing-time region.** While not closed: a date-and-time field pre-filled with the stored closing time, a "Save closing time" button, and the helper: "The countdown and the moment ballots stop being accepted both follow this closing time. A closing time in the past closes the form immediately. To close the form now, set a closing time that has already passed: the system's clock decides when the form closes. A closing time at or before the opening time means the form never opens." Closed: the closing time read-only and "The voting form has closed, so its closing time can no longer be changed."
 - **Delete region:** a link "Delete this voting form…" (S7) and the note "A voting form that holds recorded ballots cannot be deleted."
-- A "Refresh" action re-reads operation 6.
+- A "Refresh" action re-reads the form.
 - **Success messages.** Save options: "Options changed." with the new list. Save closing time: "Closing time changed to {local time} ({zone}). Voting on this form is now {not yet open / open / closed}." If the new closing time is in the past or at/before the opening time, the message says which state follows ("The voting form is now closed." / "The voting form will never open because its closing time is not after its opening time."). The screen re-reads the form after the save and shows the phase from its own read.
 - **Refusals.**
 
 | Refusal | When it reaches S6 | The interface response |
 |---|---|---|
 | `not_administrator` | Any save or read when the administrator memory is stale. | "This action needs an administrator sign-in. Sign in as administrator and try again. Nothing was changed." The client forgets the administrator state; offers S4. |
-| `form_not_found` | The form was deleted while the page was open. | S10: "This voting form does not exist. It may have been deleted. Nothing was changed." |
-| `form_closed` | The closing time passed before the save, or the form was already closed (price order: the change operations return `form_closed` before `options_frozen`, `docs/08-api.md` §4.10–4.11). | For options: "The voting form has closed, so its options cannot be changed. Nothing was changed." For the closing time: "The voting form has closed, so its closing time cannot be changed. Nothing was changed." Re-read the form; show the closed state; the edit controls are withdrawn. |
-| `options_frozen` | The form opened before the options save. | "Voting has started, so the options can no longer be changed. Nothing was changed." The edited labels stay on screen but the save is withdrawn; a "Reload the saved options" action restores the read-only list. |
+| `form_not_found` | The form was deleted while the page was open. | S10: "This voting form does not exist. It may have been deleted. Nothing was changed. Go back to the voting forms list." |
+| `form_closed` | The closing time passed before the save, or the form was already closed (the change operations return it before `options_frozen`). | For options: "The voting form has closed, so its options cannot be changed. Nothing was changed. Re-read the form to see its closed state." For the closing time: "The voting form has closed, so its closing time cannot be changed. Nothing was changed. Re-read the form to see its closed state." |
+| `options_frozen` | The form opened before the options save. | "Voting has started, so the options can no longer be changed. Nothing was changed. The options stay as they are when voting starts." The edited labels stay on screen; the save is withdrawn; a "Reload the saved options" action restores the read-only list. |
 
 - **Fault/offline:** "The request did not complete. We cannot tell whether the change was saved. Reload the form to see its current state before trying again." The edited values stay.
+
+**Back control.** "Back to the voting form" (the parent, S2) when the person came from the form; "Back to voting forms" when they came from the list's Manage link. If there are unsaved edits, it asks before leaving.
 
 **Never shows.** A count (the live count is on S2); a who-voted state; a full phone number; an account's data; a way to change the name or opening time; a "reopen" control; a claim that a closed form can never be reopened (T-17).
 
@@ -380,37 +465,41 @@ There is no operation that asks "who am I?" (`docs/08-api.md` §5). The client k
 
 **Actor.** Administrator.
 
-**Operations called.** 6 — read the form (to show its name and phase, and to correct a stale link); 12 — `DELETE /api/voting-forms/{form_ref}`.
+**Operations called.** 6 — read the form (to show its name and phase, and to correct a stale link); 12 — delete the voting form.
 
-**What it shows.** Heading "Delete this voting form?"; the form name and phase; "This cannot be undone. If the voting form holds recorded ballots, it cannot be deleted and every recorded ballot remains recorded." A "Delete the voting form" button (the danger style) and a "Cancel" link back to S6.
+**What it shows.** Heading "Delete this voting form?"; the form name and phase; "This cannot be undone. If the voting form holds recorded ballots, it cannot be deleted and every recorded ballot remains recorded." A "Delete the voting form" button and a "Cancel" link back to S6.
 
 **States.**
-- **Success (200):** `deleted: true`. The screen shows "The voting form was deleted." and a link to S1.
-- **Refusal `form_has_ballots`:** "This voting form holds recorded ballots, so it cannot be deleted. Recorded ballots are permanent, and nothing was deleted." A link back to the form and to S6.
+- **Success:** "The voting form was deleted." and a link to S1.
+- **Refusal `form_has_ballots`:** "This voting form holds recorded ballots, so it cannot be deleted. Recorded ballots are permanent, and nothing was deleted. No further action is possible for this form."
 - **Refusal `not_administrator`:** the administrator sign-in prompt; nothing deleted.
-- **Refusal `form_not_found`:** S10 "This voting form does not exist. Nothing was deleted."
+- **Refusal `form_not_found`:** S10 "This voting form does not exist. Nothing was deleted. Go back to the voting forms list."
 - **Fault/offline:** "The request did not complete. We cannot tell whether the voting form was deleted. Check the voting forms list before trying again."
+
+**Back control.** "Back to managing this voting form" (S6).
 
 **Never shows.** A ballot count or whether the form holds ballots (the screen does not know; the refusal is the only answer); account data; a full phone number.
 
 ---
 
-### S8 — Create a voter account
+### S8 — Create a voter account (administrator convenience; the same public operation)
 
-**Purpose.** Create an account with a name and exactly one phone number. UC-7.
+**Purpose.** Create an account for a voter with a name and exactly one phone number, using third-person wording for an administrator who is creating an account for someone else. UC-7. `ADR-012`'s amendment makes account creation **public** and gives the administrator **no special privilege**; S8 calls the same operation as S11 and exists as a convenience. If the owner prefers a single public screen, S8 and its S1 shortcut can be removed without changing S11.
 
 **Actor.** Administrator.
 
-**Operations called.** 14 — `POST /api/accounts` with `name`, `phone_number`.
+**Operations called.** 14 — create a voter account with the name, `calling_code` and `national_number`; the amended API makes it public.
 
-**What it shows.** Heading "Create a voter account". A **name** field (required; helper: "Names do not have to be unique"). A **phone number** field (required; helper: "Enter the number exactly as it should be stored. The voter must type it exactly the same way to sign in; the system compares it exactly. Each phone number belongs to exactly one account."). The note: "The system uses this number to deliver sign-in codes. It does not verify that the number belongs to the voter. One phone number belongs to one account, but the system cannot tell whether two accounts belong to the same person." (§7.1 and §2.3.) A "Create account" button.
-- **Success (201):** the response is `{account: {name, masked_phone}}`. The screen shows "Account created: {name}" and "The phone number, shown masked, is {masked_phone}." The masked value is the only phone representation; the full number is never displayed after the request (the administrator typed it into the field; the field is cleared on success).
-- **Refusal `phone_taken`:** "That phone number already belongs to another account. The account was not created. Enter a different phone number." The name is kept; the phone field is cleared (the taken number cannot be reused; §7.6).
+**What it shows.** Heading "Create a voter account". A **name** field (required; helper: "Names do not have to be unique"). The **calling-code selector** and **national-number field** as one group (§3.7); helper: "Choose the calling code, then type the national number. Spaces, hyphens, brackets and dots are ignored; leading zeros are significant. The voter must sign in with the same number. Each phone number belongs to exactly one account." The note: "The system uses this number to deliver sign-in codes. It does not verify that the number belongs to the voter. One phone number belongs to one account, but the system cannot tell whether two accounts belong to the same person." A "Create account" button.
+- **Success:** the response carries the name and the masked phone. The screen shows "Account created: {name}" and "The phone number, shown masked, is {masked_phone}." The masked value is the only phone representation; the full number is never displayed after the request.
+- **Refusal `phone_taken`:** "That phone number already belongs to another account. The account was not created. Enter a different phone number." The name is kept; the number fields stay for correction, so the administrator can see what was refused.
 - **Refusal `not_administrator`:** the administrator sign-in prompt; nothing created.
-- **Transport input error (400):** "The system did not accept one of the values. Check the name and the phone number." The fields are kept.
-- **Fault/offline:** "The request did not complete. We cannot tell whether the account was created. Check with the voter before trying again; if the account exists, the same phone number will be refused as already in use." (A retry with the same number is safe and informative.)
+- **Transport input error:** "The system did not accept one of the values. Check the name and the phone number." The fields are kept.
+- **Fault/offline:** "The request did not complete. We cannot tell whether the account was created. Try again with the same number; if the account exists, the same phone number will be refused as already in use." (A retry is safe and informative.)
 
-**Never shows.** The full phone number as a displayed value; the sign-in code; another account's data; an account list (there is no operation for one); a sign-in link to the new account.
+**Back control.** "Back to voting forms" (S1).
+
+**Never shows.** The full phone number as a displayed value; the sign-in code; another account's data; an account list; a signed-in state for the new account.
 
 ---
 
@@ -420,31 +509,33 @@ There is no operation that asks "who am I?" (`docs/08-api.md` §5). The client k
 
 **Actor.** Administrator.
 
-**Operations called.** 4 — `POST /api/administrator/sign-in-codes/reissue` with `phone_number`.
+**Operations called.** 4 — re-issue a sign-in code, addressing the account by `calling_code` and `national_number`, normalised to the canonical form.
 
 **What it shows.**
 - Heading "Re-issue a sign-in code".
-- Explanation: "Use this when a voter says the sign-in code did not arrive. There is no list of failed sign-ins: enter the phone number of the account whose sign-in failed, exactly as it was entered when the account was created. The new code is not shown to you."
-- A labelled phone-number field; a "Re-issue the sign-in code" button.
-- A note about the two compositions: "At release, the new code is sent as a text message. In this prototype, delivery is simulated: if the voter does not see a code, ask them to start the sign-in again so a code appears on their screen." This wording is true in both compositions and does not claim the voter sees the re-issued code.
-- **Success (200) with `delivery_state: "delivered"`:** "A new sign-in code was generated and delivered. At release it arrives as a text message; in this prototype, ask the voter to start the sign-in again if no code appears."
-- **Success (200) with `delivery_state: "failed"`:** "The new sign-in code could not be delivered either. The failure is recorded and the request can be repeated. Nothing else changed." This is a successful operation with a failed delivery, not a refusal (`docs/08-api.md` §4.4; journal entry 024).
-- **Transport-level errors (400)** — not refusal codes, and each has its own words:
+- Explanation: "Use this when a voter says the sign-in code did not arrive. There is no list of failed sign-ins: choose the calling code and enter the national number of the account whose sign-in failed, as it was stored when the account was created. The new code is not shown to you."
+- The **calling-code selector** and **national-number field** (§3.7), and a "Re-issue the sign-in code" button.
+- A note about the two compositions: "At release, the new code is sent as a text message. In this prototype, delivery is simulated: if the voter does not see a code, ask them to start the sign-in again so a code appears on their screen."
+- **Success with a delivered code:** "A new sign-in code was generated and delivered. At release it arrives as a text message; in this prototype, ask the voter to start the sign-in again if no code appears."
+- **Success with a failed delivery:** "The new sign-in code could not be delivered either. The failure is recorded and the request can be repeated. Nothing else changed." This is a successful operation with a failed delivery, not a refusal.
+- **Transport-level errors** — not refusal codes, and each has its own words:
 
-| `detail` from the API | The interface response |
+| The server's target error | The interface response |
 |---|---|
-| `reissue_target_account_not_found` | "No account has that exact phone number. Check the number and type it exactly as it was entered when the account was created." |
-| `reissue_target_not_found` | "That account has no failed sign-in waiting for a new code. The voter should start the sign-in again." |
-| `reissue_target_ambiguous` | "That account has more than one failed sign-in and the system cannot tell which one is meant. Nothing was changed. Ask the voter to start the sign-in again so that only one failed sign-in remains." |
-| `reissue_target_no_longer_started` | "That sign-in was completed or replaced before the code was re-issued. Nothing was changed." |
-| any other input error | "The system did not accept the request. Check the phone number and try again." |
+| no account for that number | "No account has that calling code and national number. Check both and enter them as they were stored when the account was created." |
+| no failed sign-in for that account | "That account has no failed sign-in waiting for a new code. The voter should start the sign-in again." |
+| more than one failed sign-in for the account | "That account has more than one failed sign-in and the system cannot tell which one is meant. Nothing was changed. Ask the voter to start the sign-in again so that only one failed sign-in remains." |
+| the sign-in was completed or replaced | "That sign-in was completed or replaced before the code was re-issued. Nothing was changed." |
+| any other input error | "The system did not accept the request. Check the calling code and the national number and try again." |
 
 - **Refusal `not_administrator`:** the administrator sign-in prompt; no code generated.
-- **Fault/offline:** "The request did not complete. We cannot tell whether the code was re-issued. Reload the page before trying again." (A repeat re-issue is allowed while a failed sign-in exists; the words do not claim it failed.)
+- **Fault/offline:** "The request did not complete. We cannot tell whether the code was re-issued. Reload the page before trying again."
 
-**The honest limits of this screen.** The administrator must know the voter's phone number: there is no account list and no failed-sign-in list (`docs/08-api.md` §5; ADR-011 amendment). If an account has two failed sign-ins, the system cannot choose between them and the request is refused with the ambiguity message; the administrator cannot resolve which is which through the interface. The code is never shown to the administrator.
+**The honest limits of this screen.** The administrator must know the voter's phone number: there is no account list and no failed-sign-in list. If an account has two failed sign-ins, the system cannot choose between them and the request is refused with the ambiguity message; the administrator cannot resolve which is which through the interface. The code is never shown to the administrator.
 
-**Never shows.** The sign-in code; the full phone number; a list of failed sign-ins (no operation); a list of accounts (no operation); a success claim when the delivery failed.
+**Back control.** "Back to voting forms" (S1).
+
+**Never shows.** The sign-in code; the full phone number; a list of failed sign-ins; a list of accounts; a success claim when the delivery failed.
 
 ---
 
@@ -459,77 +550,116 @@ There is no operation that asks "who am I?" (`docs/08-api.md` §5). The client k
 **What it shows.**
 - A heading naming the case: "Voting form not found", "Page not found", or "The system could not answer".
 - A short reason in plain words:
-  - missing voting form (operation 6 or any form operation returned `form_not_found`): "This voting form does not exist. It may have been deleted." If it was a cast, "No ballot was recorded." If it was a change or delete, "Nothing was changed."
-  - unknown page (a client route that does not exist): "That page does not exist."
-  - server fault (`{error:{kind:"fault"}}`, HTTP 500): "The system hit an unexpected error. We cannot tell whether the action was applied. Reload the page or go back to the voting forms list before trying again."
+  - missing voting form: "This voting form does not exist. It may have been deleted. Go back to the voting forms list." If it was a cast, "No ballot was recorded." If it was a change or delete, "Nothing was changed."
+  - unknown page: "That page does not exist. Go back to the voting forms list."
+  - server fault: "The system hit an unexpected error. We cannot tell whether the action was applied. Reload the page or go back to the voting forms list before trying again."
   - network failure: "The system could not be reached. Check the connection and try again."
 - A "Try again" action where retrying is safe (a read), a "Voting forms" link, and a note that nothing is claimed about the outcome where the client cannot know it.
 
-**Never shows.** A guess at what happened; a claim that nothing changed after a fault (the client cannot know); a raw error code or stack; account data.
+**Back control.** "Back to voting forms" (the parent, S1). The came-from is not used: the previous screen may be the one that failed; the "Try again" action handles the retry.
+
+**Never shows.** A guess at what happened; a claim that nothing changed after a fault; a raw error code or stack; account data.
+
+---
+
+### S11 — Create your account (public self-registration, new for `CR-16`)
+
+**Purpose.** Let a person who is not signed in create their own account, then send them to sign in. `CR-16`: "A person who is not signed in can create an account by supplying a name and a phone number, and can then sign in to it." One phone number still yields exactly one account.
+
+**Actor.** Anyone who is not signed in. This is the only route to an account; no administrator is involved.
+
+**Operations called.** 14 — create a voter account with `name`, `calling_code` and `national_number`. The amended API makes this operation **public** (`docs/08-api.md` v1.2; `CR-16`), and its only requirement refusal is `phone_taken`. The screen does **not** call the administrator sign-in and does not need the cookie; a signed-in administrator is not required.
+
+**What it shows.**
+- Heading "Create your account".
+- Intro: "You need an account to sign in and cast a ballot. Your account holds your name and one phone number."
+- **Name** field (required). Helper: "The name shown on your account."
+- **Calling-code selector** and **national-number field** as one group with the legend "Phone number" (§3.7). Helper: "Choose the calling code, then type the national number. Spaces, hyphens, brackets and dots are ignored; leading zeros are significant. You will sign in with the same number; the system matches it in its stored form."
+- The honesty note, **at the point of registration, not in a footnote**: "The system does not verify that the phone number belongs to you. When you sign in, it checks the code, not who owns the phone. Anyone can create an account with any phone number, and the system cannot tell whether two accounts belong to the same person."
+- The one-account note: "One phone number belongs to one account."
+- A "Create account" button.
+- A link: "Already have an account? Sign in." (S3), carrying the calling code and national number if they are filled in.
+- **Success:** the account is created; **the person is not signed in**. The screen shows "Your account was created." and "The phone number, shown masked, is {masked_phone}." It then shows "Now sign in with a sign-in code." and a "Continue to sign in" button to S3, carrying the calling code and national number so the person does not retype them.
+- **Refusal `phone_taken`:** "That phone number already belongs to an account. Sign in with it instead." The values are kept; the message offers "Sign in with this number" (S3 with the fields prefilled). The person is not stuck: the account exists, and signing in is the next step.
+- **Refusal `not_administrator`:** the amended API's only requirement refusal for the account-creation operation is `phone_taken` (`docs/08-api.md` v1.2); if the server returns `not_administrator`, the public audience has not been implemented. The screen shows a fault-style message: "Your account could not be created. The system refused the request unexpectedly. Try again; if it keeps happening, report it." It reports the event (§11.3, finding 1).
+- **Transport input error:** "The system did not accept one of the values. Check the name, the calling code and the national number." The fields are kept.
+- **Fault/offline:** "The request did not complete. We cannot tell whether the account was created. Try again with the same number: if the account was created, the number will be refused as already in use, which means it exists — then sign in." (A retry is safe and informative, and the refusal leads to the sign-in route.)
+
+**Back control.** "Back to sign in" if the person came from S3's `account_not_found` message; otherwise "Back to voting forms" (S1). If the person has typed values and leaves, the values stay if the screen is returned to; the page does not silently submit or save.
+
+**Never shows.** A password field (accounts sign in with a code, not a password); the full phone number after creation; the sign-in code; a signed-in state (the account exists but the person has not signed in); an account list; a claim that the account is verified or that the person is the owner of the number.
 
 ---
 
 ## 5. The voter's path, end to end
 
-Each step names the screen, the operation and the words that matter; the branches are the refusals the person can actually meet.
+Each step names the screen, the operation and the words that matter; the branches are the refusals a person can actually meet. The path now starts either at an account the person already has or at **S11 Create your account**.
 
-1. **Open the system.** The voter opens the browser client; **S1** loads and calls operation 5. The page shows the voting forms with their phases. If the list fails to load, S1 shows the retry; if the server cannot be reached, S10 says so.
-2. **Choose a voting form.** The voter selects one; **S2** calls operation 6 and shows the form's name, phase, times and options.
-   - **Not open:** the screen says "Voting on this form has not opened yet", shows the opening time and closing time, and shows no countdown value.
-   - **Open:** the screen shows the countdown and the options.
-   - **Closed:** the screen says "Voting on this form has closed" and shows the final count if the client remembers a completed sign-in, or a sign-in prompt if it does not.
-3. **Sign in (if needed).** On an open form without a remembered voter sign-in, the screen says "Sign in to cast a ballot" and links to **S3**, remembering the form to return to.
-   1. **S3 step 1** calls operation 2 with the account's phone number.
-      - `account_not_found`: "No account has that exact phone number…" — the voter corrects the number.
-      - `code_delivery_failed`: "The sign-in code could not be delivered… Start the sign-in again; if it fails again, ask the administrator." The voter may start again, or ask the administrator to use **S9** (operation 4); in the simulated prototype, starting again puts a new code on the screen; at release, the administrator's re-issue sends a text message.
+1. **Open the system.** The voter opens the browser client; **S1** loads and calls the list operation. The page shows the voting forms with their phases. If the list fails to load, S1 shows the retry; if the server cannot be reached, S10 says so.
+2. **Choose a voting form.** The voter selects one; **S2** reads the form and shows its name, phase, times and options.
+   - **Not open:** "Voting on this form has not opened yet", the opening time and closing time, and no countdown value.
+   - **Open:** the countdown and the options.
+   - **Closed:** "Voting on this form has closed" and the final count if the client remembers a completed sign-in, or a sign-in prompt if it does not.
+3. **Sign in, or create the account first.** On an open form without a remembered voter sign-in, the screen says "Sign in to cast a ballot" and links to **S3**, remembering the form to return to.
+   1. **S3 step 1** calls the sign-in-start operation with the selected calling code and national number.
+      - `account_not_found`: "No account matches the calling code … and the national number … Check the calling code and the number. If you have no account, create one." The person can correct one part, or choose "Create your account" (S11) with the values carried over. **This is the route that did not exist before `CR-16`**: the message is no longer a dead end.
+      - `code_delivery_failed`: "The sign-in code could not be delivered… Start the sign-in again; if it fails again, ask the administrator." The voter may start again, or ask the administrator to use **S9** (the re-issue operation); in the simulated prototype, starting again puts a new code on the screen; at release, the administrator's re-issue sends a text message.
       - Success: the screen moves to step 2 and shows the masked phone; the code appears on the screen only in the simulated composition, with the words "This code is shown on the screen because delivery is simulated in this prototype. Anyone who can see this screen can complete this step."
-   2. **S3 step 2** calls operation 3 with the code.
+   2. **S3 step 2** calls the sign-in-complete operation with the code.
       - `wrong_sign_in_code`: "That sign-in code is not correct. If you have not started the sign-in in this browser, start it again." The voter retries or starts again.
       - `code_delivery_failed`: the same delivery-failure message; the voter starts again or asks the administrator.
       - Success: "You are signed in to the account ending ••••42." The voter continues to **S2**.
-4. **Choose one option and cast.** On **S2** the voter selects exactly one option and presses "Cast ballot"; the screen calls operation 13 with that one option reference.
-   - Success (201): the cast control is replaced by **"Your ballot was recorded."** and the no-receipt statement: "There is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed." The countdown stays. The voter has now seen that the ballot was recorded — that is the confirmation the system gives, and it is all it gives.
-   - `already_voted`: "This account has already cast a ballot on this voting form. Only one ballot per account is allowed on each voting form. No second ballot was recorded." The page does not add a "voted" marker; the refusal is the only statement.
-   - `not_signed_in`: the voter's remembered sign-in was stale; the screen offers **S3** again.
-   - `form_closed`: the form closed before the cast; the screen says "Voting on this form has closed. No ballot was cast." and re-reads to show the closed state.
-   - `form_not_found`: the form was deleted; **S10** says so and that no ballot was recorded.
+   3. **If the person has no account, from S3's `account_not_found` message:** **S11 Create your account** opens with the calling code and national number carried over.
+      - The person supplies a name; the phone is already entered.
+      - `phone_taken`: "That phone number already belongs to an account. Sign in with it instead." → **S3** with the values prefilled.
+      - Success: "Your account was created." + the masked phone + "Now sign in with a sign-in code." → **S3** with the values carried over, step 1 ready to start. **The registration does not sign the person in**; the sign-in step is still required, and it is the same two-step sign-in.
+      - Input error or fault: the values are kept and the message says what to check or that the outcome is unknown.
+4. **Choose one option and cast.** On **S2** the voter selects exactly one option and presses "Cast ballot"; the screen calls the cast operation with that one option reference.
+   - Success: the cast control is replaced by **"Your ballot was recorded."** and the no-receipt statement: "There is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed." The countdown stays; the back control stays visible.
+   - `already_voted`: "This account has already cast a ballot on this voting form. Only one ballot per account is allowed on each voting form. No second ballot was recorded. You can see the final count after the voting form closes." The page does not add a "voted" marker.
+   - `not_signed_in`: the remembered sign-in was stale; the screen offers **S3** again.
+   - `form_closed`: "Voting on this form has closed. No ballot was cast. Reload the form to see its closed state."
+   - `form_not_found`: **S10** says so and that no ballot was recorded.
    - `form_not_open`, `invalid_option`, `multiple_options`: defensive messages (§4.2); the interface does not normally produce these.
    - Fault/offline: "The request did not complete. We cannot tell whether the ballot was recorded. If you try again, the system will refuse a second ballot when one was already recorded." (A safe retry: the single-ballot rule decides.)
-5. **After voting.** The voter may stay and watch the countdown, or leave. The page never shows a "you have voted" state; if the account has already voted, only the `already_voted` refusal says so. There is no receipt, no ballot reference and no history.
-6. **After the form closes.** On **S2**, the closed state shows "Voting on this form has closed." A completed sign-in (voter or administrator) sees the final count from operation 8; a person without one sees "Sign in to see the final count." The count is the per-option count of recorded ballots; no claim of independent verification is made.
+5. **After voting.** The voter may stay and watch the countdown, use the back control to return to the list, or leave. The page never shows a "you have voted" state; if the account has already voted, only the `already_voted` refusal says so. There is no receipt, no ballot reference and no history.
+6. **After the form closes.** On **S2**, the closed state shows "Voting on this form has closed." A completed sign-in (voter or administrator) sees the final count; a person without one sees "Sign in to see the final count." The count is the per-option count of recorded ballots; no claim of independent verification is made.
 
-**The voter's honest limits.** The phone number is not verified; in the simulated composition the code is on the screen, so anyone who can see the screen can complete the sign-in. The countdown is a display. A cast ballot cannot be changed and there is no receipt. The page cannot show whether the account has already voted.
+**Back navigation on the path.** Every screen has its back control (§3.6): S2 → S1; S3 → the form it came from (or S1); S11 → S3 or S1; the confirmation on S2 keeps "Back to voting forms". The person is never stranded on the confirmation, the sign-in screens, or the registration screen.
+
+**The voter's honest limits.** The phone number is not verified; in the simulated composition the code is on the screen, so anyone who can see the screen can complete the sign-in. Anyone can create an account with any phone number, so the number of accounts is not bounded by an administrator (`CR-16`'s accepted consequence). The countdown is a display. A cast ballot cannot be changed and there is no receipt. The page cannot show whether the account has already voted.
 
 ---
 
 ## 6. The administrator's path, end to end
 
-1. **Sign in.** The administrator opens **S4** and calls operation 1 with the secret.
-   - `wrong_credentials`: "That administrator secret is not correct. Nothing was signed in." The field is cleared; the administrator tries again.
+1. **Sign in.** The administrator opens **S4** and calls the administrator sign-in operation with the secret.
+   - `wrong_credentials`: "That administrator secret is not correct. Nothing was signed in. Check the secret and try again; it is set when the system is installed and has no reset." The field is cleared; the administrator tries again.
    - Success: "Signed in as administrator." The client remembers it; the administrator actions appear on **S1**.
-2. **See the forms.** **S1** calls operation 5 and lists the voting forms with their phases. The administrator's shortcuts are shown.
-3. **Create a voting form.** **S5** calls operation 9 with the name, opening time, closing time and options.
+2. **See the forms.** **S1** calls the list operation and lists the voting forms with their phases. The administrator's shortcuts are shown.
+3. **Create a voting form.** **S5** calls the create operation with the name, opening time, closing time and options.
    - Success: "Voting form created." with links to **S2** and **S6**.
    - `not_administrator`: the sign-in prompt; nothing created.
    - Input error or fault: the values are kept and the screen says what to check or that the outcome is unknown.
-4. **Set the form up before it opens.** **S6** calls operation 6 and shows the phase and the two editable regions. Before the opening time:
-   - options are edited and saved with operation 10; success "Options changed.";
-   - the closing time is set with operation 11; success states the new time and phase.
+4. **Set the form up before it opens.** **S6** reads the form and shows the phase and the two editable regions. Before the opening time: options are edited and saved; the closing time is set.
    - `options_frozen` if the form opened before the options save: "Voting has started, so the options can no longer be changed. Nothing was changed."
    - `form_closed` on either save: "The voting form has closed, so … cannot be changed. Nothing was changed."
    - `not_administrator`: the sign-in prompt; nothing changed.
-5. **Watch while it is open.** The administrator opens **S2**; while the form is open and the client remembers an administrator sign-in, the live-count panel calls operation 7. The panel shows the per-option counts and the "Refresh" action; it does not update by itself. If the response says `count: null` the panel says there is no live count while the form is not open. `not_administrator` puts the sign-in prompt in the panel.
-6. **Close the form.** In **S6**, the administrator sets the closing time to a time that has already passed (operation 11). The response returns the form with `phase: "closed"`, and the screen shows "Closing time changed to … Voting on this form is now closed." The form stops accepting ballots with no further action. (Letting the closing time arrive does the same; the interface never claims a separate "close" operation.)
+5. **Watch while it is open.** The administrator opens **S2**; while the form is open and the client remembers an administrator sign-in, the live-count panel reads operation 7. The panel shows the per-option counts and the "Refresh" action; it does not update by itself. If the response says the count is not available, the panel says there is no live count while the form is not open. `not_administrator` puts the sign-in prompt in the panel.
+6. **Close the form.** In **S6**, the administrator sets the closing time to a time that has already passed (operation 11). The response returns the form with the phase closed, and the screen shows "Closing time changed to … Voting on this form is now closed." The form stops accepting ballots with no further action. (Letting the closing time arrive does the same; the interface never claims a separate "close" operation.)
    - `form_closed` if the form had already closed: the screen says the closing time cannot be changed and shows the closed state.
    - `not_administrator`, `form_not_found`: the sign-in prompt or S10.
 7. **See the final count.** On **S2** for the closed form, a completed sign-in (the administrator's counts) reads operation 8 and shows the final per-option counts.
-8. **Delete if needed.** **S7** calls operation 12 after reading the form with operation 6.
+8. **Delete if needed.** **S7** reads the form with operation 6 and calls the delete operation.
    - Success: "The voting form was deleted." link to S1.
-   - `form_has_ballots`: "This voting form holds recorded ballots, so it cannot be deleted. Recorded ballots are permanent. Nothing was deleted."
+   - `form_has_ballots`: "This voting form holds recorded ballots, so it cannot be deleted. Recorded ballots are permanent. Nothing was deleted. No further action is possible for this form."
    - `not_administrator`, `form_not_found`: the sign-in prompt or S10.
 9. **Side tasks.**
-   - **S8** creates a voter account with operation 14: success shows the name and the **masked** phone; `phone_taken` says the number is already used; `not_administrator` prompts the sign-in.
-   - **S9** re-issues a code with operation 4 after a voter reports a failed delivery: success reports `delivered`; a failed re-delivery reports `delivery_state: "failed"` honestly; the four target errors say which case occurred; `not_administrator` prompts the sign-in. The administrator must type the exact phone number; there is no list of failed sign-ins and the code is never shown to the administrator.
+   - **S11 is public**, so the administrator does not need it as an administrator; if the administrator also holds a voter account, they can reach it like anyone else. It does not create the account under the administrator's sign-in; it creates the account the person will sign in to.
+   - **S8** (the administrator's convenience entry; the same public operation, no special privilege) creates an account for a voter: success shows the name and the masked phone; `phone_taken` says the number is already used. The operation has no entitlement condition, so `not_administrator` is not expected on it.
+   - **S9** re-issues a code after a voter reports a failed delivery: success reports delivered; a failed re-delivery is reported honestly; the four target errors say which case occurred; `not_administrator` prompts the sign-in. The administrator must enter the calling code and national number; there is no list of failed sign-ins, and the code is never shown to the administrator.
+
+**Back navigation on the path.** S4 → the screen that asked for the sign-in; S5/S8/S9 → S1; S6 → S2 or S1 depending on where the person came from; S7 → S6. Every screen has one back control with a destination label (§3.6).
 
 **The administrator's honest limits.** One administrator secret, no reset; one sign-in per browser, so signing in as an administrator replaces a voter sign-in in that browser; no account list and no failed-sign-in list; a form holding recorded ballots can never be deleted; the live count is administrator-only; a closed form cannot be changed; the countdown and the closing instant are the server's.
 
@@ -537,25 +667,27 @@ Each step names the screen, the operation and the words that matter; the branche
 
 ## 7. The honesty the interface must carry
 
-These are requirements, not niceties. Each has a place on the screen, exact words, and a rule for what must never be said. The message table in §7.7 is the only source of interface wording; the client implementer must not invent messages.
+These are requirements, not niceties. Each has a place on the screen, exact words, and a rule for what must never be said. The message table in §7.7 is the only source of interface wording; the client implementer must not invent messages. The restyle (§9) must not move any of these statements out of the place fixed here (§7.8).
 
-### 7.1 The phone number is not verified — at the code entry
+### 7.1 The phone number is not verified — at the code entry and at registration
 
-**Where.** On **S3**, both steps: the phone step (before the person types the number) and the code step (next to the code field). Not in a footnote, not only in a footer.
+**Where.** On **S3**, both steps: the phone step (before the person enters the number) and the code step (next to the code field). On **S11**, at the registration form (the phone entry is where an account is created with a number). Not in a footnote, not only in a footer.
 
-**The words (both compositions).** "This step checks the sign-in code. It does not verify that the phone number belongs to you."
+**The words on S3 (both compositions).** "This step checks the sign-in code. It does not verify that the phone number belongs to you."
+
+**The words on S11 (registration).** "The system does not verify that the phone number belongs to you. When you sign in, it checks the code, not who owns the phone. Anyone can create an account with any phone number, and the system cannot tell whether two accounts belong to the same person."
 
 **The simulated composition adds, next to the code itself:** "This code is shown on the screen because delivery is simulated in this prototype. Anyone who can see this screen can complete this step."
 
 **The release composition says:** "A sign-in code has been sent as a text message to the phone number on the account." It does not call the phone verified.
 
-**What must never be said.** "Phone verified", "we confirmed your number", "your number is safe", "ownership proven", "2FA", "second factor". The step is called the sign-in code check, never phone verification. The interface must not imply the code reached a handset when it is displayed on the screen.
+**What must never be said.** "Phone verified", "we confirmed your number", "your number is safe", "ownership proven", "2FA", "second factor". The step is called the sign-in code check, never phone verification. The interface must not imply the code reached a handset when it is displayed on the screen. The registration screen must not imply that creating an account proves anything about the person or the number.
 
-**Audit set (TST-28).** Every message in this section, every S3 message in §7.7, and the footer line "the phone number is not verified" are in the set the message audit reads. The audit checks the words, not the word "verified" alone: the phrase "does not verify" is the required negative, not a claim.
+**Audit set (TST-28 and the message audit).** Every message in this section, every S3 and S11 message in §7.7, the S11 registration note, and the footer line "the phone number is not verified" are in the set the message audit reads. The audit checks the words, not the word "verified" alone: the phrase "does not verify" is the required negative, not a claim.
 
 ### 7.2 No "already voted" state
 
-The system can tell that an account has cast a ballot (the server keeps the FR-36 record), but **no operation exposes it** (`docs/08-api.md` §5; `docs/04-architecture.md` §6). The interface therefore:
+The system can tell that an account has cast a ballot (the server keeps the record of which accounts have cast), but **no operation exposes it**. The interface therefore:
 
 - shows no "you have voted" badge, tick, disabled cast button or remembered state anywhere;
 - shows the confirmation only for the response that recorded the ballot; if the person leaves or reloads, the form is shown normally, with no marker;
@@ -569,8 +701,8 @@ The client must not store a "voted" flag, in memory, in the browser session, or 
 **Where.** On **S2**, next to the countdown: "The countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted."
 
 **The rules.**
-- The countdown starts from the `remaining_ms` in the operation-6 response and ticks locally, once a second, without reloading the page.
-- At the closing instant it reads zero and the client reads operation 6 again. If the form is closed, the screen shows the closed state; if the closing time moved, the countdown restarts from the new `remaining_ms`; if the read fails, the screen says "The countdown has reached zero. Reload to check whether voting is still open." — it does not claim either state.
+- The countdown starts from the remaining interval in the form-view response and ticks locally, once a second, without reloading the page.
+- At the closing instant it reads zero and the client reads the form again. If the form is closed, the screen shows the closed state; if the closing time moved, the countdown restarts from the new interval; if the read fails, the screen says "The countdown has reached zero. Reload to check whether voting is still open." — it does not claim either state.
 - The client never shows a positive remaining time after the server says closed, and never shows a countdown value before the opening time.
 - If a cast is refused `form_closed`, the message says no ballot was cast and the screen re-reads the form; the countdown is not evidence and is not treated as one.
 
@@ -578,7 +710,7 @@ The client must not store a "voted" flag, in memory, in the browser session, or 
 
 ### 7.4 There is no receipt after casting
 
-**Where.** On **S2**, in the confirmation that replaces the cast control after a successful operation 13. The words:
+**Where.** On **S2**, in the confirmation that replaces the cast control after a successful cast. The words:
 
 > "Your ballot was recorded."
 >
@@ -595,46 +727,50 @@ The interface does not recite the limitations, but it must not contradict them (
 - **`T-4` (the live count and observation).** The interface makes no anonymity claim about the live count; it is the administrator's per-option count, nothing more.
 - **`T-11` (no sign-out, no expiry).** The sign-in screens say "You stay signed in until you close the browser. There is no sign-out." No screen shows a sign-out control.
 - **`T-12` (the administrator secret has no reset).** S4 says so in plain words. There is no reset link.
+- **`CR-16`'s open account creation.** The registration screen states the consequence (§7.1): anyone can create an account with any phone number. The interface never claims that account creation is bounded, gated or verified.
 
 ### 7.6 The rules for every message
 
 1. **Placement.** A message appears next to the control or the region that caused it; a page-level case goes to S10. It is never only at the top of the page.
 2. **Focus.** A refusal takes focus, so a person using the keyboard or a screen reader hears it; a success is announced politely.
-3. **Content.** Every message says what happened, what did **not** happen, and what the person can do next. It never claims the server did something it did not return.
-4. **Input.** The person's valid input is kept. The two exceptions, each stated: the administrator secret is cleared after `wrong_credentials` (a wrong secret is not reusable and should not stay on the screen), and the phone field is cleared after `phone_taken` (the taken number cannot be reused). Every other refusal keeps the input.
+3. **Content.** Every message says what happened, what did **not** happen, and what the person can do next. It never claims the server did something it did not return. The seven messages that the delivered-client measurement found without a next step (`docs/09-verification.md` §8.3, A29) now carry one, and the re-measurement must check them again.
+4. **Input.** The person's valid input is kept. The two exceptions, each stated: the administrator secret is cleared after `wrong_credentials` (a wrong secret is not reusable and should not stay on the screen), and the administrator's phone fields are cleared on the S8 `phone_taken` only if the administrator must enter a different number; on the public S11 the values are kept so the person can sign in instead. Every other refusal keeps the input.
 5. **No raw codes.** The refusal code is not shown as jargon to the person; the message is the interface. The client may log the code for the verification group but the person never sees it.
 6. **No claim of success from a fault.** A network or server fault says the outcome is unknown, unless the operation is a read, where it says the read failed.
+7. **One script.** The client does not use a floating pop-up or a temporary notification for a refusal or a success: the message sits in the page next to its cause and is announced. A message that disappears cannot be re-read.
 
 ### 7.7 The complete message table
 
-The codes are the delivered API's (`docs/08-api.md` §2.3); the messages are the interface's only wording for them. "Reach" says whether the interface can produce the case normally (see §10.2 for the unreachable ones).
+The codes are the delivered interface's; the messages are the interface's only wording for them. "Reach" says whether the interface can produce the case normally (see §11.2 for the unreachable ones). The messages marked with a next step were amended after the delivered-client measurement found seven without one (A29); the rebuild must re-check every row.
 
 | Code | Screen and case | The message the interface shows | Reach |
 |---|---|---|---|
 | `not_administrator` | Any administrator operation whose client memory is stale; S2 live count | "This action needs an administrator sign-in. Sign in as administrator and try again. Nothing was changed." For the live count: "The live count is only available to a signed-in administrator. Sign in as administrator." | Reachable (stale memory or another tab replaced the sign-in) |
-| `wrong_credentials` | S4 | "That administrator secret is not correct. Nothing was signed in." | Reachable |
+| `wrong_credentials` | S4 | "That administrator secret is not correct. Nothing was signed in. Check the secret and try again; it is set when the system is installed and has no reset." | Reachable |
 | `not_signed_in` | S2 cast; S2 final count | Cast: "You are not signed in to an account. Sign in to cast a ballot." Final count: "Sign in to see the final count." | Reachable (stale memory) |
 | `wrong_sign_in_code` | S3 code step | "That sign-in code is not correct. If you have not started the sign-in in this browser, start it again." | Reachable |
 | `code_delivery_failed` | S3 (start or complete) | "The sign-in code could not be delivered. The system has recorded the failure and the administrator can re-issue the code. Start the sign-in again; if it fails again, ask the administrator." | Reachable (release; and the failing-delivery composition) |
-| `account_not_found` | S3 phone step | "No account has that exact phone number. Check the number and type it exactly as it was entered for your account." | Reachable |
-| `form_not_found` | S2, S6, S7; any form operation | S10: "This voting form does not exist. It may have been deleted. Nothing was changed." For a cast: add "No ballot was recorded." | Reachable (deleted form, stale link) |
-| `form_not_open` | S2 cast | "Voting on this form has not opened yet. No ballot was cast." | Unreachable in normal operation (§10.2) |
-| `form_closed` | S2 cast; S6 options; S6 closing time | Cast: "Voting on this form has closed. No ballot was cast." Options: "The voting form has closed, so its options can no longer be changed. Nothing was changed." Closing time: "The voting form has closed, so its closing time can no longer be changed. Nothing was changed." | Reachable |
-| `invalid_option` | S2 cast | "The ballot was not accepted because the option was not one of this voting form's options. No ballot was recorded. Reload the form and try again." | Unreachable through the interface (§10.2) |
-| `multiple_options` | S2 cast | "The ballot was not accepted because it named more than one option. No ballot was recorded." | Unreachable through the interface (§10.2) |
-| `already_voted` | S2 cast | "This account has already cast a ballot on this voting form. Only one ballot per account is allowed on each voting form. No second ballot was recorded." | Reachable |
-| `form_has_ballots` | S7 delete | "This voting form holds recorded ballots, so it cannot be deleted. Recorded ballots are permanent, and nothing was deleted." | Reachable |
-| `options_frozen` | S6 options | "Voting has started, so the options can no longer be changed. Nothing was changed." | Reachable (a page opened before the opening time, then saved after it) |
-| `phone_taken` | S8 | "That phone number already belongs to another account. The account was not created. Enter a different phone number." | Reachable |
-| `final_count_not_available` | S2 final count | "The final count is not available until voting on this form has stopped. Check again after the closing time." | Unreachable in normal operation (§10.2) |
-| transport error `reissue_target_account_not_found` | S9 | "No account has that exact phone number. Check the number and type it exactly as it was entered when the account was created." | Reachable |
-| transport error `reissue_target_not_found` | S9 | "That account has no failed sign-in waiting for a new code. The voter should start the sign-in again." | Reachable |
-| transport error `reissue_target_ambiguous` | S9 | "That account has more than one failed sign-in and the system cannot tell which one is meant. Nothing was changed. Ask the voter to start the sign-in again so that only one failed sign-in remains." | Reachable |
-| transport error `reissue_target_no_longer_started` | S9 | "That sign-in was completed or replaced before the code was re-issued. Nothing was changed." | Reachable |
+| `account_not_found` | S3 phone step | "No account matches the calling code {code} and the national number {number}. Check the calling code and the number. If you have no account, create one." + the S11 link. Both values stay. | Reachable |
+| `form_not_found` | S2, S6, S7; any form operation | S10: "This voting form does not exist. It may have been deleted. Go back to the voting forms list." For a cast: add "No ballot was recorded." | Reachable (deleted form, stale link) |
+| `form_not_open` | S2 cast | "Voting on this form has not opened yet. No ballot was cast. Wait until the opening time; this page shows the countdown when it opens." | Unreachable in normal operation (§11.2) |
+| `form_closed` | S2 cast; S6 options; S6 closing time | Cast: "Voting on this form has closed. No ballot was cast. Reload the form to see its closed state." Options: "The voting form has closed, so its options cannot be changed. Nothing was changed. Re-read the form to see its closed state." Closing time: "The voting form has closed, so its closing time cannot be changed. Nothing was changed. Re-read the form to see its closed state." | Reachable |
+| `invalid_option` | S2 cast | "The ballot was not accepted because the option was not one of this voting form's options. No ballot was recorded. Reload the form and try again." | Unreachable through the interface (§11.2) |
+| `multiple_options` | S2 cast | "The ballot was not accepted because it named more than one option. No ballot was recorded. Choose exactly one option and try again." | Unreachable through the interface (§11.2) |
+| `already_voted` | S2 cast | "This account has already cast a ballot on this voting form. Only one ballot per account is allowed on each voting form. No second ballot was recorded. You can see the final count after the voting form closes." | Reachable |
+| `form_has_ballots` | S7 delete | "This voting form holds recorded ballots, so it cannot be deleted. Recorded ballots are permanent, and nothing was deleted. No further action is possible for this form." | Reachable |
+| `options_frozen` | S6 options | "Voting has started, so the options can no longer be changed. Nothing was changed. The options stay as they are when voting starts." | Reachable (a page opened before the opening time, then saved after it) |
+| `phone_taken` | S8 (administrator) | "That phone number already belongs to another account. The account was not created. Enter a different phone number." | Reachable (S8 only) |
+| `phone_taken` | S11 (public registration) | "That phone number already belongs to an account. Sign in with it instead." + the S3 link with the values prefilled. | Reachable |
+| `not_administrator` | S11 (defensive; **cannot occur** under the amended API — operation 14's only requirement refusal is `phone_taken`) | "Your account could not be created. The system refused the request unexpectedly. Try again; if it keeps happening, report it." | Not expected; a server defect if it does (§11.3) |
+| `final_count_not_available` | S2 final count | "The final count is not available until voting on this form has stopped. Check again after the closing time." | Unreachable in normal operation (§11.2) |
+| transport error: no account for the re-issue number | S9 | "No account has that calling code and national number. Check both and enter them as they were stored when the account was created." | Reachable |
+| transport error: no failed sign-in | S9 | "That account has no failed sign-in waiting for a new code. The voter should start the sign-in again." | Reachable |
+| transport error: more than one failed sign-in | S9 | "That account has more than one failed sign-in and the system cannot tell which one is meant. Nothing was changed. Ask the voter to start the sign-in again so that only one failed sign-in remains." | Reachable |
+| transport error: sign-in no longer started | S9 | "That sign-in was completed or replaced before the code was re-issued. Nothing was changed." | Reachable |
 | transport input error (400) | Any screen that sends a form | "The system did not accept one of the values. Check the fields and try again." | Rare; the client validates first |
 | fault (500) | Any screen | "The system hit an unexpected error. We cannot tell whether the action was applied. Reload the page or go back to the voting forms list before trying again." | Reachable |
 | network failure | Any screen | "The system could not be reached. Check the connection and try again." | Reachable |
-| unknown page | The client's own routing | S10: "That page does not exist." | Reachable (a typed URL) |
+| unknown page | The client's own routing | S10: "That page does not exist. Go back to the voting forms list." | Reachable (a typed URL) |
 
 **Success and state messages (selected; the full set is the screen sections).**
 
@@ -647,11 +783,24 @@ The codes are the delivered API's (`docs/08-api.md` §2.3); the messages are the
 | Options changed | "Options changed." |
 | Closing time changed | "Closing time changed to {local time} ({zone}). Voting on this form is now {not yet open / open / closed}." |
 | Voting form deleted | "The voting form was deleted." |
-| Account created | "Account created: {name}. The phone number, shown masked, is {masked_phone}." |
+| Account created (S8) | "Account created: {name}. The phone number, shown masked, is {masked_phone}." |
+| Account created (S11), not signed in | "Your account was created. The phone number, shown masked, is {masked_phone}. Now sign in with a sign-in code." + "Continue to sign in" |
 | Code re-issued, delivered | "A new sign-in code was generated and delivered." |
 | Code re-issued, delivery failed | "The new sign-in code could not be delivered either. The failure is recorded and the request can be repeated. Nothing else changed." |
 | Counts read (live) | "These counts are read from the system when the panel loads or when you refresh them; they do not update by themselves." |
 | Final count | "These are the system's counts of recorded ballots." |
+
+### 7.8 The honesty statements survive the restyle
+
+The restyle is the single most likely way for the honesty statements to become small print. This is a rule, not advice:
+
+- **The phone-not-verified statement** stays **next to the code field on S3** and **on the registration form on S11**, in body text, visible without an expander, a tooltip, a hover card or a scroll. It may also appear in the footer, but the footer is not sufficient.
+- **The no-receipt statement** stays **inside the cast confirmation on S2**, in body text, immediately after "Your ballot was recorded." It may also appear in the footer, but the footer is not sufficient.
+- **The countdown-is-a-display note** stays **next to the countdown on S2**, in body text, and is not replaced by a tooltip or an information icon.
+- **The no-already-voted statement** stays **in the cast section on S2**, before the button.
+- **The registration consequence** (§7.1) stays on S11 in body text.
+- **A restyle may change the type, colour, spacing and surface of these statements only within the rules of §9; it may not demote them to a footnote, a footer alone, a tooltip, a disclosure that starts closed, or a temporary message that disappears.**
+- The message audit and the re-measurement must check the **presence and position** of these statements on the rebuilt screens, not only their wording.
 
 ---
 
@@ -661,41 +810,45 @@ The codes are the delivered API's (`docs/08-api.md` §2.3); the messages are the
 
 **Standard.** WCAG 2.1 Level AA (the Level A criteria and the Level AA criteria that AA conformance requires).
 
-**What is measured.** The **design specification** in this document, because the interface does not exist yet. That is the honest object of measurement in this round: the design's palette, text rules, wording, control rules and interaction rules. It is not a measurement of a delivered client.
+**What is measured now.** The **delivered client `v0.5.0-beta.1`** was measured by the verification group against these 33 checks in a real browser: 29 pass, 3 partial, 1 fail (`docs/09-verification.md` §8.3; report `tests/browser/evidence/a11y-report.json`). The measurement used real keyboard events, browser zoom to 200%, injected text-spacing overrides, a 320-pixel viewport, computed colour pairs with the WCAG formula, and the accessibility tree (`docs/09-verification.md` §8.1).
 
-**Statuses.**
-- **Pass** — the design settles the check with evidence that can be produced now (a computed contrast ratio, or a design rule whose object is the design's own text or colours).
-- **Partial** — the design meets part of the check and the part it does not meet is stated.
-- **Fail** — the check is not attempted by the design, **or** it cannot be verified because no built interface exists. Per the project's evidence rule, an unverified check is a fail, not a blank (`process/prompts/dg-ux.md`; the contract's evidence standard).
+**What is not measured.** The **rebuilt client** does not exist yet. This document cannot mark the rebuilt client. It keeps the 33-check list, records the old client's measured result as history, and names in §8.7 the checks the new screens and the new visual design put most at risk, so the verifier knows where to look first. The rebuild must re-measure all 33 checks and replace the old result with the new one.
 
-**No conformance claim.** This section reports what the design does and does not meet. It does not say the interface "meets WCAG", and no screen may say so (`docs/01-requirements.md` §4.3; C-2). The client round will convert the unverified fails into measured pass/partial/fail with the delivered interface as evidence.
+**Statuses (as used for the delivered client).**
+- **Pass** — the check was measured against the delivered client and met.
+- **Partial** — the check is met in part and the part that is not met is stated.
+- **Fail** — the check was measured and not met, or it cannot be measured against the rebuilt client. Per the project's evidence rule, an unverified check is a fail, not a blank.
 
-### 8.2 The design tokens the measurement uses
+**No conformance claim.** This section reports what the delivered client measured and what the design specifies. It does not say the interface "meets WCAG", and no screen may say so (`docs/01-requirements.md` §4.3; C-2). The rebuilt client's measurement is the next round's evidence.
 
-**Colours** (design values; the client uses these exact values):
+### 8.2 The design values the measurement uses
 
-| Token | Value | Used for |
+These are the values the delivered client measured (A1–A3 in `docs/09-verification.md` §8.3) and the values the rebuild must preserve or improve. §9 turns them into a visual system.
+
+**Colours.**
+
+| Role | Value | Used for |
 |---|---|---|
-| Page background | `#FFFFFF` | every page |
+| Page surface | `#FFFFFF` | every page |
 | Body text | `#1A1D21` | body, headings, control labels |
 | Secondary text | `#3F464E` | helper text and read-only values |
-| Meta text | `#5B6472` | the least-emphasis text that still carries meaning |
+| Meta text | `#5B6472` | the least-emphasis text that still carries meaning; **the lowest text pair is this colour on white at 5.98:1** |
 | Link | `#0B5FA5` | links, underlined at rest |
 | Primary button | `#0B5FA5` background, `#FFFFFF` text | the main action |
 | Danger button | `#A32A1E` background, `#FFFFFF` text | delete |
-| Error text / error panel | `#A32A1E` on `#FDECEA` | refusals |
-| Success text / panel | `#1B5E20` on `#E8F5E9` | confirmations |
-| Warning text / panel | `#7A4F01` on `#FFF4D6` | warnings |
-| Panel | `#F5F7F9` | grouped content and the count panels |
-| Note panel | `#EEF4FB` | the honesty notes |
+| Error text / error surface | `#A32A1E` on `#FDECEA` | refusals |
+| Success text / surface | `#1B5E20` on `#E8F5E9` | confirmations |
+| Warning text / surface | `#7A4F01` on `#FFF4D6` | warnings |
+| Panel surface | `#F5F7F9` | grouped content and count panels |
+| Note surface | `#EEF4FB` | the honesty notes |
 | Control border | `#6B7480` | the visible boundary of every input and button |
-| Focus ring | `#0B5FA5` | the visible focus indicator; a white inner ring on the blue and red buttons |
+| Focus ring | `#0B5FA5` | the visible focus indicator, **3 pixels** wide, with a white inner ring on the blue and red buttons |
 
-**Type.** Body text 16px; small text 14px; no text smaller than 14px; headings proportionally larger; the countdown is the largest text on S2 (at least 32px). Text sizes are in relative units so the browser's text-size setting and zoom work.
+**Type.** Body text 16 px; small text 14 px; no text smaller than 14 px; the countdown is the largest text on S2 (32 px in the delivered client; the visual design raises it to 40 px and keeps it the largest). All text sizes are relative so the browser's text-size setting and zoom work.
 
-**Controls and focus.** Buttons and inputs are at least 44px high; the option rows are large enough to click as a whole; every focusable control shows a visible focus ring of at least 3:1 against what it sits on (the computed values are in §8.3); there is a skip link; no control is hover-only; no control uses colour as the only signal.
+**Controls and focus.** Buttons and inputs are at least 44 px high; the option rows are large enough to click as a whole; every focusable control shows a **3-pixel focus ring** of at least 3:1 against what it sits on (the measured values are in §8.3), with a white inner ring on coloured buttons; there is a skip link; no control is hover-only; no control uses colour as the only signal.
 
-**Layout.** A single column, desktop-first, with a readable maximum line length; the layout is designed for a desktop browser and does **not** claim a mobile layout (§9).
+**Layout.** A single column, desktop-first, with a readable maximum line length; the layout is designed for a desktop browser and does **not** claim a mobile layout (§10). The delivered client measured a pass at 320 px (A16); that is a fact about that build, not a mobile design claim, and the rebuild must not claim one.
 
 ### 8.3 Contrast arithmetic (computed evidence)
 
@@ -726,162 +879,337 @@ The WCAG 2.1 relative-luminance formula is used: each 8-bit sRGB channel `c` is 
 |---|---|---|---|---|
 | `#1A1D21` on `#FFFFFF` | body text, headings | **16.91:1** | 4.5 | Pass |
 | `#3F464E` on `#FFFFFF` | secondary text | **9.56:1** | 4.5 | Pass |
-| `#5B6472` on `#FFFFFF` | meta text | **5.98:1** | 4.5 | Pass |
+| `#5B6472` on `#FFFFFF` | meta text; **the lowest text pair in the system** | **5.98:1** | 4.5 | Pass |
 | `#0B5FA5` on `#FFFFFF` | links | **6.57:1** | 4.5 | Pass |
 | `#FFFFFF` on `#0B5FA5` | primary button text | **6.57:1** | 4.5 | Pass |
 | `#FFFFFF` on `#A32A1E` | danger button text | **7.22:1** | 4.5 | Pass |
 | `#A32A1E` on `#FFFFFF` | error text | **7.22:1** | 4.5 | Pass |
-| `#A32A1E` on `#FDECEA` | error on its panel | **6.32:1** | 4.5 | Pass |
-| `#1B5E20` on `#E8F5E9` | success on its panel | **7.00:1** | 4.5 | Pass |
-| `#7A4F01` on `#FFF4D6` | warning on its panel | **6.50:1** | 4.5 | Pass |
+| `#A32A1E` on `#FDECEA` | error on its surface | **6.32:1** | 4.5 | Pass |
+| `#1B5E20` on `#E8F5E9` | success on its surface | **7.00:1** | 4.5 | Pass |
+| `#7A4F01` on `#FFF4D6` | warning on its surface | **6.50:1** | 4.5 | Pass |
 | `#1A1D21` on `#F5F7F9` | body on a panel | **15.75:1** | 4.5 | Pass |
 | `#5B6472` on `#F5F7F9` | meta on a panel | **5.57:1** | 4.5 | Pass |
 | `#0B5FA5` on `#F5F7F9` | link on a panel | **6.12:1** | 4.5 | Pass |
-| `#0B5FA5` on `#FDECEA` | link on an error panel | **5.75:1** | 4.5 | Pass |
-| `#0B5FA5` on `#EEF4FB` | link on a note panel | **5.94:1** | 4.5 | Pass |
-| `#1A1D21` on `#EEF4FB` | body on a note panel | **15.28:1** | 4.5 | Pass |
+| `#0B5FA5` on `#FDECEA` | link on an error surface | **5.75:1** | 4.5 | Pass |
+| `#0B5FA5` on `#EEF4FB` | link on a note surface | **5.94:1** | 4.5 | Pass |
+| `#1A1D21` on `#EEF4FB` | body on a note surface | **15.28:1** | 4.5 | Pass |
 | `#6B7480` on `#FFFFFF` | control boundary | **4.74:1** | 3.0 | Pass |
 | `#0B5FA5` on `#FFFFFF` | focus ring | **6.57:1** | 3.0 | Pass |
 | `#FFFFFF` on `#0B5FA5` | inner focus ring, primary | **6.57:1** | 3.0 | Pass |
 | `#FFFFFF` on `#A32A1E` | inner focus ring, danger | **7.22:1** | 3.0 | Pass |
 
-**Result.** Every text pair the design uses meets 4.5:1; every non-text boundary and focus ring meets 3:1. The measurement produces **no contrast failure**; the contrast is the one part of the accessibility measurement that can be fully computed in this round.
+**Result.** Every text pair the design uses meets 4.5:1; every non-text boundary and focus ring meets 3:1. The delivered client measured the same floor: 25 text-bearing elements, the lowest 5.98:1, none below 4.5:1 (`docs/09-verification.md` §8.3, A1). The restyle must not lower it.
 
-### 8.4 The measurement table
+### 8.4 The 33-check measurement (delivered client, `v0.5.0-beta.1`)
 
-One row per named check. "Evidence" is what can be produced in this round; where no built interface exists, the evidence is that absence, and the status is fail. The last column is what the client round must measure.
+The table is the check list and the delivered client's measured result (`docs/09-verification.md` §8.3). The **rebuilt client must re-measure every row**; this table is not its result.
 
-| # | Check | WCAG 2.1 clause | Evidence now | Status | The client round must measure |
-|---|---|---|---|---|---|
-| A1 | Text contrast | 1.4.3 Contrast (Minimum), AA | §8.3: every text pair ≥ 4.5:1; the lowest is 5.57:1 | **Pass (computed)** | Recompute from the delivered colours; measure rendered text |
-| A2 | Large-text contrast (the countdown) | 1.4.3, AA | 16.91:1 against the page in §8.3 | **Pass (computed)** | Recompute against the delivered page |
-| A3 | Non-text contrast: control boundaries and focus ring | 1.4.11, AA | §8.3: boundaries 4.74:1; focus ring 6.57:1 on the page, 6.57:1/7.22:1 inner on buttons | **Pass (computed)** | Measure every control boundary and focus indicator in the built client |
-| A4 | Colour is not the only means of information | 1.4.1, A | Every phase, refusal and success also has text; §7.7 | **Pass (design)** | Inspect the delivered screens for any colour-only cue |
-| A5 | Instructions do not rely on shape, size or position | 1.3.3, A | §4 and §7.7 name the control and the value in words | **Pass (design)** | Read every instruction in the built client |
-| A6 | Link purpose | 2.4.4, A | Every link has descriptive text in §4 (§3.1, §4.9) | **Pass (design)** | Audit every link's accessible name |
-| A7 | No non-text content (images, icons) | 1.1.1, A | The design contains no images or icons; all cues are text | **Pass (design)** | Confirm the client adds none without a text alternative |
-| A8 | No images of text | 1.4.5, AA | The design contains none | **Pass (design)** | Confirm none is added |
-| A9 | No time-based media | 1.2.1–1.2.5, A/AA | None designed | **Pass (design)** | Confirm none is added |
-| A10 | No audio | 1.4.2, A | None designed | **Pass (design)** | Confirm none is added |
-| A11 | No flashing | 2.3.1, A | No animation or flashing is designed | **Pass (design)** | Confirm no animation was added |
-| A12 | Auto-updating countdown can be paused, stopped or hidden | 2.2.2, A | The countdown updates every second and has no pause; it is essential to the countdown requirement (FR-16) | **Partial** — the essential-content exception is claimed; no pause is designed | Decide whether the exception is accepted; if not, add a way to freeze the display without changing the phase |
-| A13 | Error prevention | 3.3.4, AA | Casting has a review step; deletion has a confirmation page; a ballot is permanent and cannot be undone | **Partial** — the review and confirm steps exist; no reversal is possible by design | Record the review/confirm steps and the permanence |
-| A14 | Text can be resized | 1.4.4, AA | The design specifies relative text sizes and no fixed heights; resize is unverified | **Fail (not verified)** — no built interface exists in this round | Set the browser text to 200%; record clipping or overlap |
-| A15 | Text spacing | 1.4.12, AA | Relative sizes and no fixed line boxes specified; unverified | **Fail (not verified)** | Apply the text-spacing overrides; record clipping |
-| A16 | Reflow | 1.4.10, AA | **Not attempted** — desktop-first; a mobile layout is out of scope | **Fail (not attempted)** | Record the failure; do not claim a reflow design |
-| A17 | Multiple ways to find the pages | 2.4.5, AA | **Not attempted** — no search, sitemap or second route; the list is the only way to a form | **Fail (not attempted)** | Record the failure |
-| A18 | Keyboard operability | 2.1.1, A | The design uses native controls and no pointer-only action; unverified | **Fail (not verified)** | Complete every task with the keyboard alone |
-| A19 | No keyboard trap | 2.1.2, A | No modal dialogs are designed; unverified | **Fail (not verified)** | Tab through every screen and state |
-| A20 | Focus order | 2.4.3, A | Document order specified; unverified | **Fail (not verified)** | Tab through each flow; record the order |
-| A21 | Focus visible | 2.4.7, AA | A focus ring is specified with computed contrast (§8.3); its rendered visibility is unverified | **Fail (not verified)** | Measure the focus ring on every control and surface |
-| A22 | Bypass blocks (skip link) | 2.4.1, A | A skip link is specified as the first focusable element; unverified | **Fail (not verified)** | Confirm the skip link works on every screen |
-| A23 | Page titles | 2.4.2, A | Titles are specified per screen; unverified | **Fail (not verified)** | Read every delivered page title |
-| A24 | Headings and labels | 2.4.6, AA | Descriptive headings and labels are specified; unverified | **Fail (not verified)** | Audit the delivered headings and labels |
-| A25 | Information and relationships | 1.3.1, A | Structure is specified; unverified | **Fail (not verified)** | Inspect the delivered structure and associations |
-| A26 | Meaningful sequence | 1.3.2, A | Document order is specified; unverified | **Fail (not verified)** | Read each page in document order |
-| A27 | Error identification | 3.3.1, A | Messages are specified; their rendered association is unverified | **Fail (not verified)** | Provoke each refusal; measure position, focus and input kept |
-| A28 | Labels or instructions | 3.3.2, A | Every field has a visible label in the design; unverified | **Fail (not verified)** | Audit every field in the client |
-| A29 | Error suggestion | 3.3.3, AA | Every message states what to do next; unverified | **Fail (not verified)** | Audit every message |
-| A30 | Name, role, value | 4.1.2, A | Native controls specified; unverified | **Fail (not verified)** | Inspect the accessibility tree |
-| A31 | Status messages | 4.1.3, AA | Refusals are announced as alerts and successes politely; unverified | **Fail (not verified)** | Force each message; observe the announcement |
-| A32 | Language of the page | 3.1.1, A | The page is in English; the delivered declaration is unverified | **Fail (not verified)** | Inspect the delivered language declaration |
-| A33 | Identify input purpose | 1.3.5, AA | Fields are labelled and their purpose is stated; unverified | **Fail (not verified)** | Inspect the delivered fields |
+| # | Check | WCAG 2.1 clause | Delivered client's measured result | Status |
+|---|---|---|---|---|
+| A1 | Text contrast | 1.4.3 AA | 25 text-bearing elements; lowest 5.98:1; 0 below 4.5:1 | **Pass** |
+| A2 | Large-text contrast (countdown) | 1.4.3 AA | countdown 32 px, 16.91:1 | **Pass** |
+| A3 | Non-text contrast: boundaries, focus ring | 1.4.11 AA | borders 4.74:1/6.57:1; focus 3 px, ring 6.57:1 (white inner 6.57:1/7.22:1); 60 focus stops, 0 failures | **Pass** |
+| A4 | Colour not the only means | 1.4.1 A | every phase, refusal and success carries text | **Pass** |
+| A5 | Instructions not shape/size/position | 1.3.3 A | every field's purpose in words; 0 unlabelled | **Pass** |
+| A6 | Link purpose | 2.4.4 A | 5 visible links on S2, all descriptive | **Pass** |
+| A7 | No non-text content | 1.1.1 A | no images, graphics or media in the interface | **Pass** |
+| A8 | No images of text | 1.4.5 AA | no images | **Pass** |
+| A9 | No time-based media | 1.2.1–1.2.5 A/AA | none | **Pass** |
+| A10 | No audio | 1.4.2 A | none | **Pass** |
+| A11 | No flashing | 2.3.1 A | 0 animations; countdown changes as text | **Pass** |
+| A12 | Auto-updating countdown can be paused/stopped/hidden | 2.2.2 A | no pause/stop control; the essential-content exception is claimed for the countdown | **Partial** |
+| A13 | Error prevention | 3.3.4 AA | single selection before the cast; a separate delete confirmation; no reversal by design | **Partial** |
+| A14 | Text can be resized | 1.4.4 AA | 200% zoom: no overflow, no clipped areas | **Pass** |
+| A15 | Text spacing | 1.4.12 AA | WCAG overrides: no overflow, no clipping | **Pass** |
+| A16 | Reflow | 1.4.10 AA | 320 CSS px: 305 ≤ 320, no horizontal overflow | **Pass (measured)** — not a mobile design claim |
+| A17 | Multiple ways to find pages | 2.4.5 AA | a form is reachable only from the list or a typed URL; no search/sitemap/second path | **Fail** |
+| A18 | Keyboard operability | 2.1.1 A | 8 keyboard-only steps completed | **Pass** (the IF-2 field/form defect is recorded) |
+| A19 | No keyboard trap | 2.1.2 A | 60 stops, no trap | **Pass** |
+| A20 | Focus order | 2.4.3 A | keyboard order equals document order | **Pass** |
+| A21 | Focus visible | 2.4.7 AA | 60 focused stops, all with the 3 px ring, ≥3:1 | **Pass** |
+| A22 | Bypass blocks | 2.4.1 A | skip link works on the measured screens | **Pass** |
+| A23 | Page titles | 2.4.2 A | 12 screens, every title non-empty and unique | **Pass** |
+| A24 | Headings and labels | 2.4.6 AA | one h1 per screen, no skipped level | **Pass** |
+| A25 | Information and relationships | 1.3.1 A | header/main/footer; 10/10 fields labelled; options in a group with a legend | **Pass** |
+| A26 | Meaningful sequence | 1.3.2 A | document order equals visual order | **Pass** |
+| A27 | Error identification | 3.3.1 A | four refusals measured: announced, focused, in the design's words | **Pass** |
+| A28 | Labels or instructions | 3.3.2 A | 10 visible fields, 0 unlabelled | **Pass** |
+| A29 | Error suggestion | 3.3.3 AA | 27 messages; **7 carried no next step** (`wrong_credentials`, `form_not_found`, `form_not_open`, `form_closed` on a cast, `multiple_options`, `already_voted`, `final_count_not_available`) | **Partial** — this amendment adds the next step to all seven; the rebuild must re-measure |
+| A30 | Name, role, value | 4.1.2 A | 20 controls named; radio roles and checked state exposed | **Pass** |
+| A31 | Status messages | 4.1.3 AA | refusals announced as alerts, successes politely | **Pass** |
+| A32 | Language of the page | 3.1.1 A | English declared | **Pass** |
+| A33 | Identify input purpose | 1.3.5 AA | input-purpose tokens on all identity fields | **Pass** |
 
 ### 8.5 The counts, and the failures
 
-**33 checks: 11 pass, 2 partial, 20 fail.**
+**33 checks measured against the delivered client: 29 pass, 3 partial, 1 fail** (`docs/09-verification.md` §8.3; `a11y-report.json` → counts).
 
-- **Pass (11):** A1, A2, A3 (computed); A4–A11 (design-level facts: no images, no media, no flashing, text as the cue, link text, instructions in words).
-- **Partial (2):** A12 (the countdown has no pause; the essential-content exception is claimed), A13 (review and confirmation exist; no reversal by design).
-- **Fail (20):** A14, A15 and A18–A33 (18 checks that need the built interface and cannot be verified in this round) and A16, A17 (2 checks the design does not attempt).
+- **Pass (29):** every check except A12, A13, A17 and A29.
+- **Partial (3):** A12 (the countdown has no pause; the essential-content exception is claimed, not met by a control); A13 (a review and a confirmation exist, but a cast or a deletion cannot be reversed); A29 (seven messages had no next step — this amendment adds one to all seven, so the rebuild should pass this check if it is built to §7.7).
+- **Fail (1):** A17 Multiple ways — a voting form is reachable only from the list or a typed URL; the interface has no search, sitemap or second path. This is a consequence of the fixed scope, recorded rather than dressed up.
 
-**Every failure, stated.**
-- **18 checks fail because the interface does not exist in this round.** The design specifies the behaviour (labels, focus, keyboard, resize, structure, messages), but a specification is not evidence of the delivered interface. The project's evidence rule says an unverified check is a fail, and this measurement follows it. The client round must measure each one; if any cannot be measured there, it stays a fail.
-- **2 checks fail because the design does not attempt them.** A16 Reflow: a mobile layout is out of scope by the customer's decision, so the desktop layout is not a reflow design. A17 Multiple ways: the interface has no search, sitemap or second route to a voting form; a person who cannot use the list has no other route. Both are consequences of the fixed scope, recorded rather than dressed up.
-- **No contrast failure.** All text pairs pass 4.5:1 and all component boundaries and focus rings pass 3:1 (§8.3). That is the only part of the measurement that is complete.
+**What the delivered-client measurement also found, and this amendment fixes in the design.**
+- **IF-1** — the raw phase value `not_open` was rendered instead of the words. §3.3 and §4.2 now say the phase is always in words; the rebuild must map the value to the words.
+- **IF-2** — S3's phone and code fields sat outside their form, so Enter did not submit. §4.3 now requires each step's field and button to be one form and Enter to submit.
+- **A29** — seven messages had no next step; §7.7 now gives every message a next step.
+- **A16** — the delivered client measured a pass at 320 px, although the design had recorded "not attempted". The measurement stands; the design still does not claim a mobile layout (§10).
 
-### 8.6 What the client round must measure
+### 8.6 What the rebuilt client must measure
 
-The client round must take the 20 fails and turn each into a measured pass, partial or fail against the delivered interface: the 200% text check, the text-spacing check, the keyboard walkthrough, the keyboard-trap check, the focus order and focus visibility checks, the skip link, page titles, headings and labels, structure, sequence, error identification, field labels, error suggestions, name/role/value, status announcements, the page language, and input purposes. It must also re-run the contrast computation from the delivered colours and compare it with §8.3; a difference is a finding against the client or against this document. It must record the failures it still finds, not only the passes.
+The rebuilt client must re-measure all 33 checks against the delivered screens and record the result with the evidence, replacing the delivered client's table. The re-measurement must include, at minimum:
+
+- the contrast recomputation from the delivered colours, compared with §8.3; the floor (5.98:1 for text) must not drop;
+- the 3-pixel focus ring on every control and surface (A21/A3), including the new selector and the back control;
+- keyboard operation of the new registration screen, the selector, the back control and the sign-in steps (A18/A19/A20);
+- labels, structure and headings on S11 and on the changed phone entry (A24/A25/A28);
+- the seven amended messages' next steps (A29);
+- the phase in words on S2 (IF-1) and the fields inside their form on S3 (IF-2);
+- 200% text, text spacing, the 320-pixel check (A14/A15/A16) and the multiple-ways check (A17, expected still to fail);
+- the page titles on the eleven screens (A23);
+- the status announcements for refusals and successes (A31).
+
+### 8.7 What the rebuild puts at risk, and where the verifier should look first
+
+The rebuilt screens and the visual design change the things the delivered client measured. The table lists the checks the design puts at risk, with the reason and the first place to look. **The three most endangered are marked ★** — they are the ones most likely to regress silently.
+
+| # | Check / statement | Why the rebuild puts it at risk | Where to look first |
+|---|---|---|---|
+| ★1 | **A21 Focus visible / A3 focus-ring contrast** (2.4.7, 1.4.11) | A framework's default focus styling, a reset of outlines, or a new component (the selector, the back control) can replace or clip the measured 3-pixel ring; the delivered client measured 60/60 focus stops passing, and a restyle is the classic way to lose them. | Every focusable control on S3, S11, S6 and the back control, in every state; the ring must remain 3 px and ≥3:1 on every surface. |
+| ★2 | **A1/A3 contrast and A4 colour-not-only** (1.4.3, 1.4.11, 1.4.1) | New surfaces, borders, pointer-over/selected states and the selector can introduce pairs below the measured floor (lowest text pair 5.98:1; 4.74:1 boundaries) or make the selected option colour-only. | The selector's selected and pointer-over states; the new surfaces; the phase and status colours; measure every new pair, not only the old palette. |
+| ★3 | **The honesty statements** (FR-28, NFR-5; §7.1, §7.4, §7.8) | The restyle will want a cleaner screen; the phone-not-verified note and the no-receipt confirmation are the first things to become small print, a footer, a tooltip or a temporary message. That is a regression against `FR-28` and the customer's decisions, not a style choice. | S3 next to the code field; S11 at registration; S2 in the cast confirmation and next to the countdown. Check presence, position and body-size text, not only wording. |
+| 4 | A12 countdown pause (2.2.2) | A progress bar, ring or animation can replace the plain countdown; the check is already partial. | The countdown display on S2; no animation; the display-only note stays. |
+| 5 | A14/A15 resize and text spacing (1.4.4, 1.4.12) | Fixed-height controls, clipped overflow or a framework reset can break the measured pass. | 200% zoom and the text-spacing overrides on S3, S11, S6. |
+| 6 | A16 reflow (1.4.10) | A framework's responsive layout may reflow or may not; the delivered client passed at 320 px and the design does not claim a mobile layout. | The 320-pixel viewport; record the fact without turning it into a mobile claim. |
+| 7 | A18/A20 keyboard and focus order (2.1.1, 2.4.3) | The new selector, the back control and route changes can break keyboard order or trap focus. | Tab through S11 → S3 → S2 and the administrator screens; the selector must be fully keyboard-operable. |
+| 8 | A24/A25/A28 structure, labels, instructions (2.4.6, 1.3.1, 3.3.2) | The registration form and the two-part phone entry add labels and a group; a custom selector can lose its accessible name. | S11 and the phone entry; one label per control, one legend per group. |
+| 9 | A27/A29/A31 error identification, suggestion, status (3.3.1, 3.3.3, 4.1.3) | A framework's notification pattern can turn an inline message into a floating or temporary one; the amended seven messages must be re-audited. | Every refusal on the changed screens; messages must be inline, focused/announced and carry a next step. |
+| 10 | A30/A33 name, role, value; input purpose (4.1.2, 1.3.5) | The calling-code selector must be a real, named, keyboard-operable control; the national-number field must keep its purposeful input token. | The selector and the national-number field; the accessibility tree. |
+| 11 | A23 page titles (2.4.2) | A single-page router must update the title on each route, including the new S11. | Every screen's title after navigation, including Back. |
+| 12 | A17 multiple ways (2.4.5) | The new registration route does not add a second way to a voting form; this remains the one expected fail. | Record it as a fail, not a regression. |
+
+**The three the restyle most endangers** are the three marked ★: the **focus ring**, the **contrast and colour-not-only rules on the new surfaces and the selector's states**, and the **honesty statements** (the phone-not-verified note and the no-receipt confirmation). The verifier should measure those three first.
 
 ---
 
-## 9. What the interface deliberately does not do
+## 9. Visual design
+
+### 9.1 What this section is for, and what it is not
+
+The first client was plain. The Customer asked for an interface that "既要好看也要用框架" — good to look at, and built on a framework. This section supplies the **visual design**: the type scale, the spacing rhythm, the colour roles beyond contrast, the component treatment, and the values that a restyle must not lose. It is deliberately **framework-neutral**: the client may be rebuilt on any framework, and this design names none. It contains no code and no framework component names; the client implementer maps these rules to the framework.
+
+The visual design does not replace the measured rules of §8; it sits on top of them. Where the two meet, §9.7 wins: the measured contrast floor, the 3-pixel focus ring, the text sizes, the control sizes and the honesty statements are the non-negotiable part.
+
+### 9.2 Visual principles
+
+1. **Calm and trustworthy, not decorative.** A voting interface should look like a public service: quiet surfaces, clear type, no illustration, no icon that carries meaning without a word, no motion. The honesty notes are content, not decoration.
+2. **Hierarchy by type and space, not by colour and boxes.** The page title, the section headings, the body and the meta text are distinguished by size, weight and spacing first; colour and surfaces support them.
+3. **One primary action per region.** The main action is the filled primary button; secondary actions are the bordered or text button; the destructive action is the filled danger button and is always alone.
+4. **States are visible and explained.** Pointer-over, focus, selected, disabled and loading states are visible; every disabled control has a stated reason in normal text; no state is colour-only.
+5. **The honesty notes look like content.** The phone-not-verified, no-already-voted, countdown-is-a-display and no-receipt statements use the note style at body size, in the normal reading flow — not a fine-print style, not a banner that can be dismissed.
+
+### 9.3 Type scale
+
+A modular scale of six steps. The smallest is 14 px; nothing is smaller. Line lengths are limited to 68–72 characters for prose. The countdown uses tabular figures; every number in a count uses tabular figures. Headings are sentence case.
+
+| Token | Size | Line height | Weight | Use |
+|---|---|---|---|---|
+| Display | 40 px | 44 px (1.1) | 700 | The countdown on S2 only; the largest text in the interface |
+| Heading 1 | 32 px | 38 px (1.2) | 700 | The one page heading |
+| Heading 2 | 24 px | 31 px (1.3) | 700 | Section headings inside a page |
+| Heading 3 | 18 px | 25 px (1.4) | 600 | Sub-headings and card titles |
+| Body | 16 px | 24 px (1.5) | 400 | Body text, control labels, buttons, inputs |
+| Small | 14 px | 20 px (1.45) | 400 | Helper text, meta text, footer, badges |
+
+- Field labels are Body size at weight 600; the helper text below a field is Small at 400.
+- The countdown's label is Small; the digits are Display.
+- No text is smaller than 14 px anywhere, including the footer and the badges.
+- All sizes are specified in relative units at implementation so the browser's text-size setting and zoom work; the sizes above are the desktop reference.
+
+### 9.4 Spacing rhythm
+
+A 4 px base unit, with 8 px as the dominant rhythm. The spacing scale is 4, 8, 12, 16, 24, 32, 48, 64 px. Every gap in the interface is one of these values; no arbitrary values.
+
+| Use | Space |
+|---|---|
+| Within a control (pad) | 8–12 px |
+| Label to its field | 8 px |
+| Field to its helper text | 8 px |
+| Between fields in one group | 16 px |
+| Between groups in a form | 32 px |
+| Between a page's sections | 48 px |
+| Above the page heading and below the last section | 64 px |
+| Page side gutter (desktop) | 32 px |
+| Panel padding | 24 px |
+| List row vertical padding | 16 px |
+
+- **Layout.** One column. The content column is at most 720 px for prose and forms; lists and count panels may use up to 960 px. The page is centred with 32 px side gutters on a desktop viewport.
+- **Vertical rhythm.** A page reads: back control (16 px below the header), page heading (32 px), sections separated by 48 px; within a section, groups separated by 32 px and fields by 16 px. The rhythm is the same on every screen, so the eye learns it.
+- **Alignment.** One left alignment for text and controls; the primary action is at the end of the region it belongs to, left-aligned with the content; the destructive action is separated by 48 px and never next to the primary action.
+- **No two-column forms.** The registration and sign-in forms are one column; the calling-code selector and the national-number field sit as one horizontal group because they are one value, not two independent fields.
+
+### 9.5 Colour roles beyond contrast
+
+The palette in §8.2 is the contrast floor. The visual design adds roles, not new values unless a new value is measured. Every new colour pair must be measured with the same formula; no text pair may fall below 4.5:1, no control boundary or focus ring below 3:1, and no pair may make a state colour-only.
+
+| Role | Value | Use |
+|---|---|---|
+| Page surface | `#FFFFFF` | the page |
+| Panel surface | `#F5F7F9` | grouped content, count panels, read-only regions |
+| Note surface | `#EEF4FB` | the honesty notes |
+| Error surface | `#FDECEA` | a refusal region |
+| Success surface | `#E8F5E9` | a success region |
+| Warning surface | `#FFF4D6` | a warning |
+| Strong border | `#6B7480` | the visible boundary of every input and button |
+| Divider border | a measured light grey, at least 3:1 against the surface if it is the only boundary of a control; decorative dividers may be lighter but never carry meaning | separators between regions |
+| Primary action | `#0B5FA5` fill, white text | the main button |
+| Primary pointer-over | `#084A80` fill, white text | the main button's pointer-over state (9.12:1) |
+| Link | `#0B5FA5`, underlined at rest | all links |
+| Link pointer-over | `#084A80`, underlined | links |
+| Danger action | `#A32A1E` fill, white text | delete |
+| Focus | `#0B5FA5` 3 px ring; white 2 px inner ring on coloured buttons | every focusable control |
+| Phase: not yet open | warning surface and warning text | the phase badge, with the words |
+| Phase: open | success surface and success text | the phase badge, with the words |
+| Phase: closed | panel surface and body text | the phase badge, with the words |
+| Selected option | the radio itself shows the selection; a border and the radio's checked state, not a colour fill alone | the ballot options and the selector |
+
+- **States, not just colours.** The pointer-over state changes the fill and keeps the text contrast; the selected state changes the radio/box and the border and adds a visible check, not only a tint; the disabled state is avoided except while a request is in flight, where the control's label says what is happening in normal contrast; the loading state is a label change, not a spinner.
+- **No gradient, no shadow as meaning, no colour as the only cue.** A subtle shadow may separate a panel from the page, but every state that matters is also text or a shape.
+- **The three phase badges carry text** ("Not yet open", "Open for voting", "Closed"), so the colour is a support, not the signal.
+- **The honesty notes keep the note surface and body text**; they are not tinted as warnings or errors, because they are facts, not alarms (§5 of the first design; kept).
+
+### 9.6 Component treatment
+
+Plain descriptions; the implementer maps them to the framework.
+
+- **Page header.** The product name at Heading 3 weight, a link to S1; the sign-in state in Small; a divider below. Not sticky, so it never covers a focused control.
+- **Back control.** A text link at the top of the main content, above the heading, with an optional decorative arrow before the destination words. Body size, weight 600, link colour, underlined at rest; a 3 px focus ring; the label names the destination (§3.6).
+- **Page heading block.** The one Heading 1, with a Small guard line if the screen has a phase (for example "Open for voting"), and a one-sentence introduction where the screen needs one (S11).
+- **Panels.** A panel surface with a 1 px strong border, 10 px radius and 24 px padding; a Heading 2 inside; 24 px between the panel's content blocks. No heavy shadow.
+- **Forms.** One column; a visible label above every field; helper text below; the field 44 px high, 1 px strong border, 6 px radius; 16 px between fields in a group, 32 px between groups. The submit button is the primary action at the end of the form. An input error is a text message above the field with the field's border in the error colour and a text description, never colour alone.
+- **The phone group.** The calling-code selector and the national-number field share one legend "Phone number" and one row on desktop: the selector is a compact control of about 160 px, the national number fills the rest, with 8 px between them. On a narrow viewport they stack, in the same reading order.
+- **Buttons.** 44 px high, 20 px horizontal padding, 6 px radius, Body size at weight 600. Primary filled; secondary with a strong border and dark text; danger filled; a text link as the tertiary action. Pointer-over darkens the fill; focus adds the 3 px ring; pressed darkens further; no button is icon-only.
+- **Choice list (ballot options).** Each option is a full-width row, at least 44 px high, with a 20 px radio and a 16 px label; the whole row is the target; the selected row shows the radio checked and a border, not only a tint.
+- **Inline status.** A refusal or success region inside the content flow, with a 4 px left border in the status colour, the status surface, 16 px padding and Body text; it is placed next to the control that caused it and is announced. No floating pop-up; no temporary message.
+- **Countdown block.** The Display digits and a Small label, on the page surface; a Small note beneath with the display-only statement; no ring, bar or animation.
+- **Count list.** A simple two-column list or table with the option label and the number, tabular figures at Heading 3 size for the number; a caption that says what the count is and when it was read.
+- **Phase badge.** A small rounded label with the phase words, the phase surface and the phase text; used on S1 rows and on S2.
+- **Skip link and focus.** The skip link is the first visible control when focused; every focusable control shows the 3 px ring; the ring is never clipped.
+- **Empty state.** One short sentence and, for an administrator, one action. No illustration.
+
+### 9.7 The restyle guardrails
+
+The delivered client passed 29 of 33 checks, and the restyle is where those passes can be lost. These values and rules are not style choices; they are the measured floor. A restyle may change anything else.
+
+| Must not change | Value | Why |
+|---|---|---|
+| Text contrast | Every text pair ≥ 4.5:1; the lowest used pair stays at least **5.98:1** | The delivered client measured 5.98:1 as its lowest and passed A1; a lower pair would be a regression even if it were still 4.5:1. |
+| Focus ring | **3 px**, at least 3:1 against every surface it sits on, with a white inner ring on coloured buttons; never removed, never clipped | A21/A3 passed on 60 focus stops; a framework's default focus styling is the most likely silent regression. |
+| Non-text contrast | Every control boundary and focus indicator ≥ 3:1; every state that matters also has text or shape | A3 and A4. |
+| Text sizes | Body 16 px; no text below 14 px; the countdown stays the largest text | A14/A15 passed; small text and fixed heights are the usual regression. |
+| Control sizes | At least 44 px high for buttons and inputs; the whole option row is the target | The measured keyboard and pointer operability. |
+| Honesty statements | The phone-not-verified, no-already-voted, countdown-is-a-display and no-receipt statements stay in body text at the point of use (§7.1–§7.4, §7.8) | FR-28, NFR-5 and the customer's decisions; the restyle is the likely way they become fine print. |
+| Message behaviour | Refusals inline, next to the cause, announced, focused; no floating or temporary messages | A27/A29/A31 and §7.6. |
+| The phase in words | The phase is words, never the raw value | IF-1. |
+| The countdown | A text countdown; no animation, no progress ring replacing the number; the display-only note stays | A12 and FR-16. |
+| No mobile claim | The layout is desktop-first; the measured 320 px pass is not a mobile design claim | The customer's out-of-scope list (§10). |
+| No dark mode, no animation, no localisation | Not designed; not claimed | §10. |
+
+### 9.8 What the visual design does not specify
+
+- **The framework.** It is the implementer's choice and, if it changes the delivery properties, a recorded decision of its own. This design is framework-neutral.
+- **The code, the stylesheet and the component names.** The implementer maps these rules; this document names no framework component.
+- **Images, illustrations, icons, photography or a logo.** None is designed; the interface is text-first. A decorative arrow in the back control is the only mark, and it carries no meaning on its own.
+- **Web fonts.** The design uses the platform's system font stack; it does not add a network font dependency the customer did not ask for.
+- **Dark mode, a theme switcher, animation or a mobile layout.** Not designed (§10).
+
+---
+
+## 10. What the interface deliberately does not do
 
 Plain language, so that no one is surprised by an absence.
 
-- **It is not designed for a phone.** The layout is desktop-first; the customer put a mobile layout out of scope. It may still reflow on a narrow window, but it does not claim a phone design.
+- **It is not designed for a phone.** The layout is desktop-first; the customer put a mobile layout out of scope. It may reflow on a narrow window, but it does not claim a phone design.
 - **It has no dark mode, no themes, no animations and no sounds.** Selecting a voting form is text and clicks.
 - **It is English only.** There is no localisation and no second language.
 - **It has no sign-out.** A sign-in lasts until the browser session ends; the sign-in screens say so.
-- **It cannot create, change or delete an account, reset an administrator secret, or sign up a voter.** Only an administrator creates accounts; there is no self-registration.
+- **It does not let a voter create an account for someone else, and it does not let anyone change, reset or delete an account.** A voter creates their own account (S11); the account-creation operation is the only account operation.
 - **It does not show whether an account has already voted.** No operation exposes that; the `already_voted` refusal is the only statement, and the page never shows a "voted" marker.
 - **It does not give a receipt, a confirmation number, a ballot reference, a print-out or a history of votes.** A cast ballot cannot be changed or checked later.
 - **It does not prove the final count is correct.** The count is the system's own count of recorded ballots; there is no cryptographic verification.
 - **It does not show the live count to a voter, and it does not show any count before the final count after closing.**
-- **It does not list accounts, failed sign-ins or who voted.** The administrator re-issues a code by typing the account's exact phone number; there is no account list and no failed-sign-in list.
+- **It does not list accounts, failed sign-ins or who voted.** The administrator re-issues a code by entering the account's calling code and national number; there is no account list and no failed-sign-in list.
 - **It does not show a full phone number, or a voter's sign-in code to the administrator.** Only masked phone numbers appear.
 - **It does not refresh counts by itself.** The live count is a snapshot read when the panel loads or when the administrator refreshes it; the countdown is the only thing that updates on its own.
 - **It does not close a form with a "close" button.** The closing time decides; the administrator may change the closing time to a time that has passed, and the system's clock closes the form.
 - **It does not let anyone change a ballot, delete a ballot, reopen a closed form, or delete a form that holds recorded ballots.**
 - **It does not send text messages.** The server does, at release; until release the delivery is simulated and the code is shown on the screen.
-- **It does not claim the phone is verified or that one person has one vote.** The sign-in step checks the code; one account has one ballot on a form, and one phone number belongs to one account.
+- **It does not claim the phone is verified or that one person has one vote.** The sign-in step checks the code; one account has one ballot on a form, and one phone number belongs to one account. Account creation is open: anyone can create an account with any phone number, and the number of accounts is not bounded by an administrator.
 - **It does not remember a vote after a reload.** The confirmation is shown when the server says the ballot was recorded; it is not stored.
+- **It does not name or require a framework, and it makes no build-step claim of its own.** The framework is the implementer's choice; the visual design is framework-neutral.
 - **It does not expose raw error codes, server internals, test controls or settings.** The messages are human words; the codes are for the system and the tests.
-- **It does not make an accessibility conformance claim.** It has been measured against named checks, and the measurement is reported with its failures.
+- **It does not make an accessibility conformance claim.** It has been measured against named checks, and the measurement is reported with its failures. The rebuilt client must be measured again.
 
 ---
 
-## 10. What the client round must do, and what this design found
+## 11. What the client round must do, and what this design found
 
-### 10.1 The client implementer's obligations
+### 11.1 The rebuilt client's obligations
 
-1. **Build exactly the ten screens** in §3.1 and §4, with the states of §3.3 and the phase states of S2 and S6.
-2. **Call only the fourteen documented operations** (`docs/08-api.md` §3), with the documented request shapes. Do not add an operation; if a screen seems to need one, report it rather than inventing it. In particular, there is **no operation to read the sign-in state** and **no operation that lists failed sign-ins**; the client remembers the sign-in results it was given, and the administrator addresses a re-issue with the phone number.
-3. **Use the message table in §7.7 as the only source of interface wording.** Do not invent messages. The message audit (TST-28) reads the messages the interface defines; a message added without being in this document is a gap.
-4. **Carry the honesty rules** of §7: the phone note where the code is entered, no "already voted" state, the countdown-is-a-display note, the no-receipt confirmation, and the `T-2`/`T-17` copy constraints.
-5. **Keep the client's sign-in memory as §3.4 describes**, and correct it on every refusal; never treat it as an entitlement; warn before replacing a sign-in.
-6. **Do not remember whether the account voted**, and do not show a "voted" state after a reload.
-7. **Implement the accessibility rules as far as this design specifies them**, and record what the client actually does for every check in §8.6. Do not claim conformance.
-8. **The desktop-first decision is not a mobile design.** Do not claim the client is designed for a phone; do not add a mobile claim to the round report.
-9. **The two accepted limitations stay unclaimed.** Do not write "cannot be reopened for ever" and do not write an absolute unlinkability claim; the interface's strongest statement is the record-level one in §2.3.
+1. **Build exactly the eleven screens** in §3.1 and §4, with the states of §3.3, the back control of §3.6 and the phase states of S2 and S6.
+2. **Call only the documented operations**, with the documented request shapes. Do not add an operation; if a screen seems to need one, report it rather than inventing it. In particular: there is **no operation to read the sign-in state** and **no operation that lists failed sign-ins**; the client remembers the sign-in responses it was given; the administrator addresses a re-issue with the calling code and national number. The **account-creation operation is public** in the amended API (`docs/08-api.md` v1.2; `ADR-012` amendment); S11 and S8 both call it, and the server round must implement the public audience.
+3. **Use the message table in §7.7 as the only source of interface wording**, including the seven amended next-step messages. Do not invent messages.
+4. **Carry the honesty rules** of §7: the phone note where the code is entered and where the account is created, no "already voted" state, the countdown-is-a-display note, the no-receipt confirmation, and the `T-2`/`T-17` copy constraints. The restyle must not move them (§7.8).
+5. **Implement the back control** of §3.6 on every screen except the home, with the "came from" versus "parent" rule and the destination-name label; no dead ends.
+6. **Implement the country-code entry** of §3.7 on S3, S8, S9 and S11; do not add a format rule of the client's own; display the server's masked value exactly.
+7. **Implement the visual design of §9**, including its guardrails. The implementer may choose any framework; the design names none.
+8. **Keep the client's sign-in memory as §3.4 describes**, and correct it on every refusal; never treat it as an entitlement; warn before replacing a sign-in. Do not remember whether the account voted; do not show a "voted" state after a reload.
+9. **Re-measure the 33 accessibility checks** against the rebuilt client and record the evidence; start with the three endangered checks of §8.7. Do not claim conformance.
+10. **Keep the desktop-first decision.** Do not claim the client is designed for a phone; the measured 320 px pass is not a mobile design claim.
+11. **Keep the two accepted limitations unclaimed.** Do not write "cannot be reopened for ever" and do not write an absolute unlinkability claim; the interface's strongest statement is the record-level one in §2.3.
+12. **Report the server-side dependencies** below; do not work around them.
 
-### 10.2 Refusal codes the interface cannot reach, and why
+### 11.2 Refusal codes the interface cannot reach, and why
 
 Every refusal code is mapped in §7.7 because the client can receive it; these four cannot be produced by a correct interface in normal operation, and their messages exist only as defensive wording. They are listed here so the verifier can tell a defensive message from a reachable path.
 
-1. **`invalid_option`** — the cast control sends exactly one `option_ref` taken from the form's own option list just read. There is no free-text option, no multi-select and no cross-form option, so the interface cannot name no option or an option of another form. The refusal is mapped defensively.
+1. **`invalid_option`** — the cast control sends exactly one option reference taken from the form's own option list just read. There is no free-text option, no multi-select and no cross-form option, so the interface cannot name no option or an option of another form.
 2. **`multiple_options`** — the same reason: the control selects exactly one option, and the API treats a repeated option as one. The interface cannot send two distinct options.
-3. **`form_not_open`** — the cast control is shown only when the last successful read said `open`. While the server clock is monotonic, the phase cannot go from `open` back to `not_open`; only a backwards clock adjustment (the condition accepted as `T-17`) could produce it. The refusal is mapped defensively.
-4. **`final_count_not_available`** — the final count is requested only after a fresh form read says `closed`; while the clock is monotonic the server cannot then report that the closing instant has not arrived. A backwards clock or a client bug could produce it; the message is defensive.
+3. **`form_not_open`** — the cast control is shown only when the last successful read said open. While the server clock is monotonic, the phase cannot go from open back to not-open; only a backwards clock adjustment (the condition accepted as `T-17`) could produce it.
+4. **`final_count_not_available`** — the final count is requested only after a fresh form read says closed; while the clock is monotonic the server cannot then report that the closing instant has not arrived. A backwards clock or a client bug could produce it; the message is defensive.
 
-**Not refusal codes, but also unreachable with a correct client:** a transport input error for the create/options/closing-time/account/cast requests (the client validates the required fields and the documented text bounds before sending); and the unmatched-route `not_found` error (the client calls only the fourteen documented operations). The **re-issue target errors are reachable** and are mapped in §7.7. The refusal codes `not_administrator` and `not_signed_in` **are reachable** through stale client memory (another tab replaced the sign-in), so they are not in this list.
+**Also defensive or unreachable with a correct client:** `not_administrator` on **S11** cannot occur under the amended API (operation 14's only requirement refusal is `phone_taken`); if the server returns it, the public account-creation audience has not been implemented, S11 shows a fault-style message and the event is reported. A transport input error for the create/options/closing-time/account/cast requests is rare because the client validates first; the unmatched-route error is unreachable if the client calls only the documented operations. The **re-issue target errors are reachable** and are mapped in §7.7. The refusal codes `not_administrator` and `not_signed_in` **are reachable** through stale client memory (another tab replaced the sign-in), so they are not in this list.
 
-### 10.3 What this design found while being written
+### 11.3 What this design found while being amended
 
 Reported rather than patched around; the owners of the documents named should decide.
 
-1. **A re-issued code in the simulated composition is not shown to the voter by any operation.** Operation 4 returns `{reissued, delivery_state}` with no code field (`docs/08-api.md` §4.4). The acceptance test obtains the new code from the audit trail (`tests/acceptance/tst-23-28-sign-in.test.js`, TST-27), but the browser client has no operation for the audit trail. In the simulated composition the voter's practical recovery is to start the sign-in again, which generates a *new* code and shows it; the re-issued code is not visible to them. At release the re-issued code is sent as a text message and the problem does not arise. The interface is designed around this honestly (§4.9, §5 step 3.1); the owners should confirm whether the simulated re-issue is meant to expose the code to the voter (for example in the re-issue response, or through a code-read operation) or whether "start again" is the accepted simulated recovery. The same gap means AC-27.2's "the voter can complete sign-in by presenting the new sign-in code" is demonstrated only through the audit trail, not through the interface.
-2. **There is no operation to read the requester's sign-in state** (`docs/08-api.md` §5). The client must remember; after a reload or in a new tab it cannot know, and the interface shows the sign-in links rather than a claim. This is deliberate in the API, but it has a consequence a person sees: a person with a valid session who opens a new tab is offered the sign-in again, and signing in replaces the previous sign-in. The design handles it (§3.4); the cost a person sees should be in the round report.
-3. **The re-issue target is the exact phone text, and there is no account or failed-sign-in list.** The administrator must know the number; if an account has two failed sign-ins the system refuses as ambiguous. The interface can only report the ambiguity and ask the voter to start again (§4.9). This is a consequence of the fourteen-operation catalogue that the UX cannot remove; it should be in the report's limitations.
-4. **The list operation returns form-key order (random).** The client sorts by name for display (presentation only); no operation returns a sorted list. Not a defect, but the client implementer should not assume the response is in a useful order (`docs/08-api.md` §4.5).
-5. **The `wrong_sign_in_code` code covers both "wrong code" and "no started sign-in in this browser"** (`docs/08-api.md` §4.3). The message therefore has to say both and offer "start again" (§7.7). The client cannot distinguish the two cases from the code alone.
-6. **The live count outside the open phase is a success with `count: null`, not a refusal** (`docs/08-api.md` §4.7; gap G-9). The interface must not treat it as an error; it says there is no live count while the form is not open (§4.2).
-7. **The administrator sign-in and the voter sign-in share one cookie and replace each other** (`docs/08-api.md` §2.2). The interface warns; a person who is both must use two browsers to stay signed in as both. This is an accepted consequence of the one-session model, but it belongs in the report.
-8. **A cast response lost in transit cannot be checked by the voter**, because there is no receipt and no state operation. The interface says the outcome is unknown and that a retry is safe because a second ballot would be refused if the first was recorded (§4.2). This is the honest consequence of the no-receipt rule.
+1. **The API amendment exists in the working copy and must be committed and implemented with the rebuild.** `docs/08-api.md` v1.2 (uncommitted when this document was amended) makes operation 14 public, changes the phone fields of operations 2, 4 and 14 to `calling_code` + `national_number`, normalises them to `+<calling-code><national-number>`, and changes the mask example to `+************34`. The working tree now carries `decisions/ADR-011.md` Amendment 2, `decisions/ADR-012.md`'s public-account amendment and `docs/05-data-model.md`'s canonical phone form alongside the API amendment (all uncommitted when this document was amended); they must be committed and implemented together with the rebuild. The server round must implement the amended contract and the client round must build against it; the client must not invent an operation. This is the owner's item, reported rather than worked around.
+2. **The canonical phone form and the mask are settled in the amended API.** The design follows it: the two fields are sent, the server normalises and matches the canonical form, and the client displays the server's `masked_phone` (for example `+************34`). No format rule is invented on the client. If the amendment later changes the canonical form or the mask, the request fields and the displayed value follow the server; the screens do not change.
+3. **The administrator's account-creation power is settled by `ADR-012`'s amendment.** The operation is public, the administrator has no special privilege and may use it while signed in; the design keeps S11 as the public route and S8 as a third-person convenience entry for an administrator creating an account for a voter. If the owner prefers a single public screen, S8 and its shortcut can be removed; S11 and every other screen stay unchanged.
+4. **`CR-D1`'s draft acceptance criterion says "each of the ten screens", which includes the home.** The home cannot have a useful back control: there is nowhere to go back to. This design defines S1 as the root and puts the back control on every other screen (ten of the eleven). The acceptance criterion should read "every screen except the home", or the home's control should be explicitly excluded.
+5. **A29 is a design-document finding, not only a client finding.** The delivered-client measurement found seven messages with no next step, and the design's own message table had the same gap. §7.7 now adds a next step to all seven; the rebuild's re-measurement of A29 is the evidence that the fix reached the screen.
+6. **IF-1 and IF-2 are fixed in the design, and the rebuild must show it.** IF-1 (the raw `not_open` token) is answered by the phase-in-words rule in §3.3 and §4.2; IF-2 (fields outside their form) is answered by the one-form-per-step rule in §4.3. The rebuild must measure both, and the old finding stays in `docs/09-verification.md` as history.
+7. **The framework and the "no build step" promise are the implementer's decisions, not this design's.** The customer accepted the framework and the property is being deliberately replaced (journal entry 030): the README's "no build step" line must be updated by its owner, and the framework choice belongs in a decision record with its rejected alternative. This design names no framework so the two decisions are not conflated.
+8. **The delivered client's 29/33 is the measurement of the old client.** The rebuild invalidates it. §8.7 lists the checks the rebuild puts at risk; the verifier should start with the three marked ★.
+9. **The re-issued code in the simulated composition is still not shown to the voter by any operation** (the finding from the first design, unchanged by the changes). The acceptance test reads the audit trail; the browser client cannot. In the simulated composition the voter's practical recovery is to start the sign-in again; at release the re-issued code arrives as a text message. The interface keeps the honest wording of §4.9.
+10. **The re-issue target is the account's phone number, and there is no account or failed-sign-in list.** The administrator must know the number; two failed sign-ins for one account are ambiguous and refused. The interface can only report the ambiguity and ask the voter to start again. This is a consequence of the operation catalogue that the redesign cannot remove.
+11. **One cookie means the administrator and voter sign-ins replace each other.** The interface warns; a person who is both must use two browsers to stay signed in as both. This is an accepted consequence of the one-session model and belongs in the round report.
+12. **A cast response lost in transit cannot be checked by the voter**, because there is no receipt and no state operation. The interface says the outcome is unknown and that a retry is safe because a second ballot would be refused if the first was recorded.
 
 ---
 
-## 11. Dated note and evidence limits
+## 12. Dated note and evidence limits
 
-**1 December 2026.** This design is written against the delivered server (`docs/08-api.md`, prototype `v0.1.0`) and the delivered documents. The **interface it describes does not exist** at this date. Therefore:
+**1 December 2026, version 2.0.** This document designs the rebuilt browser client against the delivered server, the delivered documents and the Customer's four accepted change requests. It is an amendment of version 1.0, not a rewrite: the screens, the words, the honesty rules and the 33-check list are extended, and the changed parts are the registration screen, the back navigation, the country-code entry, the visual design and the re-measurement risks.
 
-- **No screenshot of the interface is cited**: none exists. (Screenshots of the server demonstration and the review harness are not the interface and are not used here.)
-- **The accessibility measurement is a measurement of this design specification**, not of a built interface. It says so, it counts its failures, and it makes no conformance claim. The client round must measure the built client and replace the "fail (not verified)" rows with measured evidence; the document will be **extended, not rewritten**.
-- **The two accepted limitations stay accepted**: `T-2` (the raw database file may show a pairing) and `T-17` (a backwards clock can reopen a closed form). The interface makes no claim that contradicts them (§2.3, §7.5). They are in the round evidence and the customer's acceptance; this document does not convert them into a stronger claim.
-- **The interface is measured, not asserted.** Every check in §8 has an evidence line; the failures are listed; the contrast arithmetic is shown; and the checks that the client round must run are named.
-- **A gap or a contradiction found by the client round must be reported to the document's owner**, not worked around. The design already names seven consequences of the delivered operation catalogue in §10.3; a new one is a finding, not a silent addition.
+- **The delivered client's measurement is history, not the rebuilt client's result.** `v0.5.0-beta.1` measured 29 pass, 3 partial, 1 fail (`docs/09-verification.md` §8.3). The rebuilt client must be measured again; this document cannot mark it and does not claim its result.
+- **No screenshot of the rebuilt client is cited.** It does not exist. The screenshots of the delivered client (`process/review/screens-v0.5.0-beta.1/`, sixteen screens and states) are the old client's evidence; they are not used here as a claim about the rebuild.
+- **The two accepted limitations stay accepted:** `T-2` (the raw database file may show a pairing) and `T-17` (a backwards clock can reopen a closed form). The interface makes no claim that contradicts them (§2.3, §7.5). `CR-16`'s consequence — open, unbounded account creation because the phone is not verified — is recorded in the requirements and stated on the registration screen (§7.1).
+- **The honesty statements are placed, not merely worded.** §7.1–§7.4 fix where each statement sits, and §7.8 forbids the restyle from demoting them to a footer, a tooltip, a closed disclosure or a temporary message.
+- **The visual design is framework-neutral.** It names no framework and no code; the implementer may map it to whatever framework the delivery decision records.
+- **The server-side dependencies are reported, not worked around** (§11.3): the public account-creation audience and the canonical phone form are in the amended API working copy, with the `ADR-011`/`ADR-012` amendments and the data model's canonical form in the same working tree; they must be committed and implemented with the rebuild.
+- **The measurement is honest about its gaps.** The rebuilt client's accessibility is not yet measured; §8.7 names the checks the rebuild puts at risk and the three places to look first. A check the next measurement cannot verify is a fail, not a blank.
 
 ---
 
-**End of the UX design.** The screens are the interface; the fourteen operations are its whole command set; the words in §7.7 are the only words it uses; and the measurement in §8 is honest about what does not exist yet.
+**End of the UX design.** The screens are the interface; the documented operations (with the account-creation operation reachable to a person who is not signed in) are its whole command set; the words in §7.7 are the only words it uses; the visual design in §9 is what it looks like; and the measurement in §8 is honest about what the delivered client measured and what the rebuild must measure again.

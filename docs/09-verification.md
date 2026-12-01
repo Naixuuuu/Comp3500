@@ -77,7 +77,7 @@ acceptance criteria are the AC bullets in §3.1–§3.13; 73 exist, 72 are autom
 | CR-9 | FR-21, FR-22 | TST-21, TST-22 | AC-21.1–21.2; AC-22.1–22.2 | `tst-15-22-time.test.js` |
 | CR-10 | FR-23 … FR-28 | TST-23 … TST-28 | AC-23.1–23.3; AC-24.1–24.2; AC-25.1–25.2; AC-26.1–26.2; AC-27.1–27.2; AC-28.1 | `tst-23-28-sign-in.test.js` |
 | CR-11 | FR-29, FR-30 | TST-29, TST-30 | AC-29.1–29.3; AC-30.1–30.4 | `tst-29-33-counts-privacy.test.js` |
-| CR-12 | FR-31, FR-32, FR-33, FR-34 | TST-31, TST-32, TST-33; **TST-34 untested** | AC-31.1–31.4; AC-32.1; AC-33.1 | `tst-29-33-counts-privacy.test.js` |
+| CR-12 + CR-16 | FR-31, FR-32, FR-33, FR-34 | TST-31, TST-32, TST-33; **TST-34 untested** | AC-31.1–31.4; AC-32.1; AC-33.1 | `tst-29-33-counts-privacy.test.js` |
 | CR-13 | FR-35, FR-36 | TST-35, TST-36 (+TST-19 shared) | AC-35.1; AC-36.1–36.3 | `tst-35-36-unlinkability.test.js` |
 | CR-14 | platform constraint | **TST-37** | C-3 evidence | `tests/checks/tst-37-platform.test.js` |
 | CR-15 | architecture constraint | **TST-38** | C-4 evidence | `tests/checks/tst-38-check-a.test.js`, `tests/checks/tst-38-check-b.test.js` |
@@ -482,3 +482,24 @@ The client round does not change the requirement traceability: all 14 requiremen
 executable evidence, 72 of 73 acceptance criteria are automated, and AC-34.1 remains the one
 inspection-only criterion. `M12 = 165` automated tests. The previous round's count of 155 is preserved in
 the session log as the server-round measurement; this section records the current tree.
+
+### TST-31 — restated for `CR-16` (self-registration)
+
+`CR-16` makes account creation a **public** operation, so the previous TST-31 no longer describes the system: it asserted
+that a person who is not an administrator is refused with `not_administrator`, and that refusal no longer applies to
+account creation.
+
+| Test | What it must now assert |
+|---|---|
+| **TST-31 — AC-31.1** | a person, **signed in or not**, creates an account and it holds the name and one phone number |
+| **TST-31 — AC-31.2** | a second creation with the **same canonical phone number** is refused `phone_taken`, and the existing account is unchanged |
+| **TST-31 — AC-31.3** | each account record holds exactly one phone number and no account holds more |
+| **TST-31 — AC-31.4** | a caller **signed in as administrator** gets the same behaviour as anyone else — **no** `not_administrator` |
+
+**The canonical form is part of the assertion, not a detail of it:** two different spellings of one number must collapse to
+one account (`ADR-011`, amendment 2), so TST-31 must create with one spelling and attempt the second with another.
+
+**Still owed by the verification role.** These are restatements of a design, not evidence: the tests in
+`tests/acceptance/tst-29-33-counts-privacy.test.js` still assert the administrator-only behaviour and will fail against a
+`CR-16` build. They must be rewritten with the rebuild, and the failure of the old ones is the correct first signal that
+the requirement changed.

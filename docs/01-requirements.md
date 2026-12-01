@@ -250,7 +250,7 @@ At release, real delivery is used, and a failed delivery is handled openly: it i
 
 **What this does and does not guarantee.** It guarantees one account per phone number. It does **not** guarantee one account per person: a person who controls two phone numbers can hold two accounts, and — with CR-6 — cast one ballot with each on the same voting form. It also does not prove that the phone number belongs to the person the account names, because delivery is simulated (CR-10, §4.2).
 
-**How we will check it works.** (a) The administrator creates an account with a name and a phone number; the account exists and that number belongs to it. (b) A second account is offered the same phone number; the system refuses and the second account does not get that number. (c) No account holds more than one phone number. (d) An inspection of the account record finds a name and one phone number and no other personal data. (e) Every interface that shows the phone number shows it masked; no interface shows the full number. (f) A check of every use the system makes of the phone number finds that it is used only to deliver the sign-in code.
+**How we will check it works.** (a) A person creates an account with a name and a phone number; the account exists and that number belongs to it. (b) A second account is offered the same phone number; the system refuses and the second account does not get that number. (c) No account holds more than one phone number. (d) An inspection of the account record finds a name and one phone number and no other personal data. (e) Every interface that shows the phone number shows it masked; no interface shows the full number. (f) A check of every use the system makes of the phone number finds that it is used only to deliver the sign-in code.
 
 **What the Customer has decided.** One phone number per account (journal entry 005, D-IDENTITY); the number only, used only for the sign-in code, masked in every interface, and no other personal data beyond a name and the number (journal entry 006, answer 7).
 
@@ -348,8 +348,9 @@ The Customer was told this and accepted it. **The risk is recorded rather than r
 able to see it was raised before the decision. If it becomes unacceptable, the named reversal path is to require an
 administrator to activate a newly created account before it can vote.
 
-**Not decided here.** Whether an administrator may *also* create accounts, and what happens to the existing
-administrator-only operation that does so. That is a design decision and belongs in a decision record.
+**Decided on the design side, 1 December 2026** (`ADR-012`, amendment): account creation becomes a **public operation**;
+the administrator keeps the capability by using the same public operation and has no separate privileged route. Creating
+an account does **not** sign the person in. See `ADR-012` for the rejected alternative and its reversal condition.
 
 ---
 

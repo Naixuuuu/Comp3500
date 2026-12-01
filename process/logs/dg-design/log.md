@@ -353,3 +353,47 @@ All eight PNGs were regenerated from `process/build/build_diagrams.py`; no PNG w
 **Test evidence.** `TST-27` (FR-27): a single failed sign-in is re-issued by phone, delivered, audited and completed with the new code; a two-failure run for one account records the transport-level input error and no state change; the FR-34 inspection lists use (f) as the administrator's delivery addressing, with no other administrator lookup.
 
 **No code was written and no test was run.** `docs/01`–`docs/03`, the contract, `src/` and `tests/` were not touched.
+
+---
+
+## 2026-12-01 — CR-D2 country-code selector and CR-D4/CR-16 public self-registration
+
+The Customer ruled on four change requests. Two are this role's: the country-code selector (CR-D2, `ADR-011` amendment, **M3 unchanged**) and public self-registration (CR-D4, now `CR-16`, **M3 = 3**). Both are amended into existing decision records; no new ADR was created.
+
+### Country-code selector — `ADR-011` Amendment 2
+
+**Decision: normalise and store one canonical form, not the typed form.** A phone number is entered as `calling_code` (1–3 digits, no `+`) plus `national_number` (2–15 digits after removing spaces, hyphens, parentheses and dots; leading zeros significant), and is stored/matched as `+<calling-code><national-number>` with a 4–15 digit total. The canonical value is what the `UNIQUE` constraint covers and what every lookup, insert and mask uses.
+
+**One-line justification:** normalising is what makes the match reliable and the `UNIQUE` constraint mean one phone number per account; keeping the typed form would preserve exactly the exact-text fragility the selector exists to remove.
+
+**Exact replacement wording:** "Voter sign-in is started by supplying the account's calling code and national number; the system normalises them to the canonical stored phone text `+<calling-code><national-number>` and matches that canonical text exactly. No free-text phone format is accepted in the interface."
+
+**Rejected alternative:** keep the typed form — no transformation, no mask change, no migration, and a legacy store works unchanged; it loses because the same number expressed differently remains different and the selector does not deliver its purpose. The amendment records this as the reversal path.
+
+**Mask:** `+` followed by twelve `*` and the last two national digits, e.g. `+************34`; the full canonical value never leaves the rule part (FR-33, ADR-007's value type unchanged).
+
+**Existing store:** a pre-selector free-text store is migrated once at open, in one transaction: strip separators; if the value begins with `+`, keep the digits as the international number (the legacy value is not re-split, so only the total 4–15 rule is checked); otherwise prefix the operator-supplied `ELECTION_LEGACY_CALLING_CODE`; if any value is empty, invalid or collapses with another to the same canonical value, abort and refuse to start with an operator-readable message and no partial change. A store with no legacy value is a no-op. `ELECTION_LEGACY_CALLING_CODE` is documented in `docs/08` §1.2.
+
+**Docs changed for the selector:** `decisions/ADR-011.md` (Amendment 2; original exact-text wording and decision line superseded); `docs/05-data-model.md` (phone value convention, mask, canonical `account.phone_number`, unique index, migration rule, format row, traceability); `docs/08-api.md` (operations 2, 4 and 14 request shapes, canonical refusal conditions, mask samples, migration env and operating condition); `docs/04-architecture.md` (phone input/canonical note, FR-27/FR-31 rows, T-9 accepted limitation, ADR summary). The operation count is unchanged.
+
+**Test evidence:** TST-23/TST-24 (same number with separators reaches one account; unknown canonical is `account_not_found`), TST-31 (canonical account creation and `phone_taken`), TST-27 (canonical re-issue and its ambiguity run), TST-33 (mask `+************<last two>` and no full value). The legacy migration is a recorded operator-set-up run on a copy of a legacy store; a fixture with an unmigratable value must fail to start with no partial change. It has no new TST id because it is not a customer-visible operation.
+
+### CR-16 — operation 14 becomes public; no fifteenth operation
+
+**Decision: operation 14 "Create a voter account" becomes public.** Audience `Anyone`; no entitlement condition; ordered refusal list **`phone_taken` only**; `not_administrator` is removed from this operation and remains the first refusal on the administrator-only operations. The catalogue stays at **fourteen**; `TST-37` reads the same fourteen-operation list, with operation 14 public. The administrator can create an account by using the same public operation, but has no separate privileged route. Creation does **not** sign the person in; the account is then used by signing in with the phone and code (CR-16 acceptance).
+
+**Rejected alternative:** add a fifteenth public operation and keep the administrator-only operation 14. It costs a fifteenth route and response shape, a duplicated account-creation/refusal surface, a changed `TST-37` operation list, and `docs/04`/`docs/07`/`docs/08` churn; it adds no capability the Customer asked for, because the administrator can use the public operation. It is the fallback only if the Customer requires administrator-only creation to remain. Keeping only the administrator operation (C) fails CR-16.
+
+**Docs changed for CR-16:** `decisions/ADR-012.md` (amended in place: public operation 14, refusal list, no sign-in on creation, rejected 15th, matrix, accepted risk, reversal; `M3 = 3` recorded); `docs/04-architecture.md` (operation catalogue row 14, §2.5 public note, §3.6 row 14, FR-31 enforcement row, T-18 accepted limitation, ADR summaries, traceability CR-16 row, source-restatement note, §9 obligation); `docs/07-software-specification.md` (operation row/notes, traceability to fifteen, header); `docs/08-api.md` (operation table, §4.14, §1.3 public note, global `phone_taken` condition, version 1.2); `docs/06-system-specification.md` (scope/counts M1=15/M2=15/M3=3, T-18, CR-16 acceptance note, version). `docs/05` adds no registration field: the account record is unchanged; the public operation only removes the entitlement.
+
+**What still needs restating by its owner (reported, not edited):** `docs/02` FR-31/AC-31.4 and §6.2 still say administrator-only creation and no self-registration; `docs/03` UC-7/its table/exception still take the Administrator actor; `docs/09` TST-31 still encodes `not_administrator` on account creation. `docs/10` v2.0 already designs the public S11 registration screen and the country-code entry (modified concurrently by the UX owner); it keeps S8 "only while the decision keeps that power", and this decision removes that power, so S8 must be dropped from the rebuild. `src/` still implements the delivered v1.1 exact-text, administrator-only account creation and has no selector or phone migration. These are outside this role's edit scope and are called out in the report.
+
+### Things in `docs/01`'s CR-16 that are under-specified or inconsistent (reported, not edited)
+
+- CR-16's acceptance says a person **not signed in** can create an account, but does not say whether a **signed-in** person may create another account; this design allows it (the operation is public to anyone).
+- CR-16 does not say whether creation **also signs the person in**; this design says it does not (the acceptance says "can then sign in", and the API returns the account without a session).
+- CR-16 explicitly defers **whether the administrator may also create accounts and what happens to operation 14**; this design makes operation 14 public and removes the separate administrator-only power, keeping the capability through the same route.
+- CR-16 does not state any **rate limit, verification or abuse bound** on public creation; the accepted consequence is unbounded accounts and a public `phone_taken` probe. T-18 records it, and `ca` is told.
+- Source inconsistencies in `docs/01`: the actor table still says the Administrator creates voter accounts; CR-12 still says accounts are created by an administrator; the numbering paragraph still says "Fourteen are requirements… (`M1 = 14`)"; the M3 header sentence explains only the two platform requirements and not CR-16. These are owner restatements, not our edits.
+
+**No code was written and no test was run.** `docs/01`–`docs/03`, `docs/09`, the contract, `src/`, `tests/` and `process/` were not touched; `docs/10` was modified concurrently by its owner during this work and was not edited here. The only edits are `decisions/ADR-011.md`, `decisions/ADR-012.md`, `docs/04`, `docs/05`, `docs/06`, `docs/07`, `docs/08` and this log.

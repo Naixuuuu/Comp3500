@@ -25,7 +25,7 @@
 
 ### 1.1 What this document is
 
-This document turns the 14 frozen requirements into requirements that can be **built against and verified**: each functional requirement states what must be true, the frozen requirement it derives from, acceptance criteria observable from outside the system, and the test that will demonstrate it. It also states the non-functional requirements that can be evidenced, the constraints imposed from outside the team, what is out of scope, and the traceability from every requirement of record to a test.
+This document turns the 15 frozen requirements into requirements that can be **built against and verified**: each functional requirement states what must be true, the frozen requirement it derives from, acceptance criteria observable from outside the system, and the test that will demonstrate it. It also states the non-functional requirements that can be evidenced, the constraints imposed from outside the team, what is out of scope, and the traceability from every requirement of record to a test.
 
 It is the document `dg-design` designs against, `dv-impl` implements against, and `dv-verify` tests against. The 36 functional requirements state *what* must be true, never *how* to make it true. The customer has also fixed two constraints on how the system is built — Node.js with Express (`CR-14`) and an architecture chosen, recorded and checkable (`CR-15`). Those are **constraints imposed from outside** (§5, C-3 and C-4), not functional requirements; this document records them there rather than turning them into behaviour. Where the customer left a choice open, §1.4 lists it as a design matter and this document does not decide it.
 
@@ -129,7 +129,8 @@ Where a requirement says a request is **refused** with a code, it means: the req
 2. **Administrator changes a voting form:** `not_administrator` → `form_not_found` → `form_closed` → `options_frozen`.
 3. **Administrator deletes a voting form:** `not_administrator` → `form_not_found` → `form_has_ballots`. Deletion is not a change, and the requirements restrict it only through the protection on recorded ballots: a closed voting form that holds no recorded ballots is not protected from deletion by any stated rule.
 4. **Voter sign-in:** `account_not_found` → `code_delivery_failed` → `wrong_sign_in_code`.
-5. **Account creation:** `not_administrator` → `phone_taken`.
+5. **Account creation:** `phone_taken` only. `CR-16` makes account creation public, so `not_administrator` no longer
+   applies to it and has been removed from its ordered list (`ADR-012`, amendment).
 6. **Final count:** `not_signed_in` → `form_not_found` → `final_count_not_available`.
 7. **Live count:** `not_administrator` → `form_not_found`.
 
@@ -447,14 +448,14 @@ Where a requirement says a request is **refused** with a code, it means: the req
 
 ### 3.12 CR-12 — One phone number per account, and no other personal data beyond a name and the number
 
-#### FR-31 — An administrator creates voter accounts, each with a name and exactly one phone number that no other account holds
+#### FR-31 — A person creates an account, each with a name and exactly one phone number that no other account holds
 **Derives from:** CR-12.
-**Statement.** Accounts are created by an administrator; a voter does not create their own account. Each account holds a name and exactly one phone number, and each phone number belongs to exactly one account. When a phone number is offered that already belongs to another account, the account is not created and no account changes.
+**Statement.** Accounts are created by the person who wants one; self-registration is in scope (`CR-16`). Each account holds a name and exactly one phone number, and each phone number belongs to exactly one account. When a phone number is offered that already belongs to another account, the account is not created and no account changes.
 **Acceptance criteria.**
-- **AC-31.1** Given an administrator signed in as administrator, when the administrator creates an account supplying a name and a phone number, then the account exists with that name and that one phone number, and that phone number belongs to it. → **TST-31**
-- **AC-31.2** Given an account holding a phone number, when an administrator attempts to create another account with the same phone number, then the request is refused with `phone_taken`, no account is created, and the existing account is unchanged. → **TST-31**
+- **AC-31.1** Given a person, signed in or not, when they create an account supplying a name and a phone number, then the account exists with that name and that one phone number, and that phone number belongs to it. → **TST-31**
+- **AC-31.2** Given an account holding a phone number, when anyone attempts to create another account with the same phone number, then the request is refused with `phone_taken`, no account is created, and the existing account is unchanged. → **TST-31**
 - **AC-31.3** Given accounts created through the system, when each account record is inspected, then each account holds exactly one phone number and no account holds more than one. → **TST-31**
-- **AC-31.4** Given a person not signed in as administrator — including a voter with a completed sign-in — when they attempt to create an account, then the request is refused with `not_administrator` and no account is created. → **TST-31**
+- **AC-31.4** Given any person, signed in or not, when they attempt to create an account with a telephone number that already belongs to an account, then the system refuses with `phone_taken` and creates no account. REWRITTEN BY CR-16: the criterion previously asserted `not_administrator`, which no longer applies to account creation. eate an account, then the request is refused with `not_administrator` and no account is created. → **TST-31**
 **Test.** TST-31. **Use cases.** UC-7.
 **Notes.** The format of a phone number, and whether two accounts may share a name, are not stated by the requirements; this specification invents neither a format rule nor a name-uniqueness rule (see gap G-11 in §7.3). Accounts are created by an administrator; self-registration is an out-of-scope boundary (§6.2).
 
@@ -612,7 +613,7 @@ Carried unchanged in meaning from `docs/01-requirements.md` §4.3, which the cus
 
 | Boundary | What it means |
 |---|---|
-| No self-registration | A voter cannot create an account; an administrator creates it (CR-12). |
+| ~~No self-registration~~ | **Withdrawn on 1 December 2026** by `CR-16`: a person creates their own account. The consequence is recorded under `CR-16`. |
 | No identity proofing | The system cannot prove an account belongs to the person it names; one ballot is per account, not per person. |
 | No mobile-specific layout | The system makes no claim that it is designed for a particular screen size or device. |
 | No formal accessibility conformance claim | The system may not say it conforms to an accessibility standard. This excludes a claim, not a measurement: accessibility is measured and reported (constraint C-2). |

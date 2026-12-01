@@ -53,7 +53,7 @@ Each use case names the functional requirements it realises, so the chain is `CR
 | UC-4 | Administrator changes a voting form | Administrator | FR-10 (refusals: FR-11, FR-12, FR-14; extended by UC-5) |
 | UC-5 | Administrator changes the countdown (extends UC-4) | Administrator | FR-20 (refusals: FR-12, FR-14, FR-22) |
 | UC-6 | Administrator deletes a voting form | Administrator | FR-13, FR-7 (refusal: FR-14) |
-| UC-7 | Administrator creates a voter account | Administrator | FR-31, FR-32, FR-33 |
+| UC-7 | A voter creates their own account | Voter | FR-31, FR-32, FR-33 |
 | UC-8 | Voter signs in | Voter | FR-23, FR-24, FR-26, FR-27, FR-28, FR-33, FR-34 (extended by UC-13) |
 | UC-9 | View a voting form's options, phase and countdown | Voter | FR-2, FR-15, FR-16 |
 | UC-10 | Cast a ballot | Voter | FR-3, FR-4, FR-5, FR-6, FR-7, FR-17, FR-18, FR-19, FR-21, FR-25, FR-35, FR-36 (includes UC-9) |
@@ -265,38 +265,43 @@ Each use case names the functional requirements it realises, so the chain is `CR
 
 ---
 
-### UC-7 — Administrator creates a voter account
+### UC-7 — A voter creates their own account
+
+*Rewritten for `CR-16` (self-registration), 1 December 2026. The previous version made this an administrator use case; that
+assumption is what `CR-16` withdrew.*
 
 | Field | Value |
 |---|---|
-| Primary actor | Administrator |
+| Primary actor | **Voter** |
 | Supporting actor | None |
-| Trigger | A voter needs an account, and the administrator is the only actor who may create one. |
-| Preconditions | The person is signed in as administrator (UC-1). |
-| Requirements realised | FR-31, FR-32, FR-33. |
-| Related use cases | None. |
-| Postconditions | **Success:** the account exists with the name and the one phone number supplied; that phone number belongs to it; every interface that shows the phone number shows it masked. **Failure:** no account is created and no account changes. |
+| Trigger | A person needs an account so that they can vote. |
+| Preconditions | None. The person need not be signed in — that is the point of the requirement. |
+| Requirements realised | **`CR-16`**, FR-31, FR-32, FR-33. |
+| Related use cases | **UC-8** follows: the person signs in to the account they just made. |
+| Postconditions | **Success:** the account exists with the name and the one phone number supplied; that phone number belongs to it; every interface that shows the phone number shows it masked. **Failure:** no account is created and no account changes. **The person is not signed in by creating the account** — signing in is UC-8. |
 
 **Main success scenario.**
 
-1. The administrator selects the action that creates a voter account.
-2. The administrator supplies a name and one phone number.
-3. The system checks that the phone number belongs to no other account.
+1. The person selects the action that creates an account.
+2. The person supplies a name, a **calling code**, and a **national number**.
+3. The system normalises the number to its canonical form and checks that no other account holds it.
 4. The system creates the account with that name and that one phone number.
-5. The account exists; the phone number belongs to it; every interface that shows the number shows a masked phone number (FR-33).
+5. The account exists; the phone number belongs to it; every interface that shows the number shows a **masked** phone number (`FR-33`). The person is offered the sign-in step.
 
 **Alternate flows.**
 
-- **A1 — a further account is created.** The administrator repeats the scenario with a different phone number. Both accounts exist, each with one phone number; no refusal code is returned.
+- **A1 — a person already signed in creates another account.** The operation is public, so this is allowed; the account is created and the existing sign-in is unchanged. *(A consequence of `CR-16`, recorded in `ADR-012`.)*
+- **A2 — a further account is created with a different number.** Both accounts exist, each with one phone number; no refusal code is returned.
 
 **Exception flows.**
 
-- **E1 — the phone number already belongs to another account.** The system refuses the request with exactly **`phone_taken`**, creates no account, and leaves the existing account unchanged. *(FR-31)*
-- **E2 — the person is not signed in as administrator, including a voter attempting self-registration.** The system refuses the request with exactly **`not_administrator`** and creates no account. *(FR-31; self-registration is an out-of-scope boundary)*
+- **E1 — the phone number already belongs to another account.** The system refuses with exactly **`phone_taken`**, creates no account, and leaves the existing account unchanged. *(FR-31)*
 
-**Notes.** The format of a phone number and whether account names must be unique are not stated by the requirements; this use case invents neither rule (gap G-11 in `docs/02-specification.md` §7.3). Whether accounts are created through the interface or by another route the design provides is a design matter (`contract/01-specification-negotiation.md` §3 item 3). Accounts are created by an administrator; the only personal data held is a name and one phone number (FR-32).
-
----
+**Notes.** The format of a phone number is now **not** free text: the number is supplied as a calling code and a national
+number and normalised to one canonical form before the `UNIQUE` comparison (`ADR-011`, amendment 2). Whether two accounts
+may share a name is not stated by the requirements; this specification does not forbid it, because no requirement does. The
+phone number is **not verified** (`CR-10`) and the interface says so. **Open registration admits unbounded account
+creation** — the accepted consequence of `CR-16`, recorded there and in `ADR-012`.
 
 ### UC-8 — Voter signs in
 
@@ -546,7 +551,7 @@ Each use case is an ellipse containing the use case id and name, on two lines if
 | UC-3 | UC-3 Administrator views voting forms | 30, 36 |
 | UC-11 | UC-11 View the live count | 42, 36 |
 | UC-6 | UC-6 Administrator deletes a voting form | 54, 36 |
-| UC-7 | UC-7 Administrator creates a voter account | 66, 36 |
+| UC-7 | UC-7 A voter creates their own account | 66, 36 |
 | UC-13 | UC-13 Administrator re-issues a sign-in code after a delivery failure | 30, 58 |
 | UC-8 | UC-8 Voter signs in | 58, 58 |
 | UC-12 | UC-12 View the final count | 72, 58 |
@@ -615,7 +620,7 @@ A legend box in the bottom-right corner of the canvas, outside the system bounda
 | UC-4 Administrator changes a voting form | Yes | Behaviour only; the change operations are described as goals, not as routes. |
 | UC-5 Administrator changes the countdown | Yes | Behaviour only; the countdown and its refusals are unchanged by the platform. |
 | UC-6 Administrator deletes a voting form | Yes | Behaviour only; the protection on recorded ballots is unchanged. |
-| UC-7 Administrator creates a voter account | Yes | Behaviour only; whether the form is a screen or another route is already a design matter (`contract/01`, §3 item 3). |
+| UC-7 A voter creates their own account | Yes | Behaviour only; whether the form is a screen or another route is already a design matter (`contract/01`, §3 item 3). |
 | UC-8 Voter signs in | Yes — unchanged by the platform constraints | The flow is behaviour only. Its identification step was already recorded per journal-009 ruling (typing the account's phone number), which is independent of, and predates, `CR-14`/`CR-15`; journal entry 010 accepted the reading of `FR-34`. Nothing in the flow depends on, or is changed by, the framework or the architecture boundary. |
 | UC-9 View a voting form's options, phase and countdown | Yes | Behaviour only; the countdown phases and refusal codes are unchanged. |
 | UC-10 Cast a ballot | Yes | Behaviour only; the ballot, duplicate-refusal and unlinkability behaviours are unchanged, and the architecture boundary check (C-4) does not change any response or refusal code. |
