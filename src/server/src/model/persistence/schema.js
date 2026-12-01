@@ -95,6 +95,28 @@ export const SCHEMA_STATEMENTS = Object.freeze([
      (settings_key, mode, provider_account_identifier, provider_auth_token, sender)
    VALUES ('delivery', 'simulated', NULL, NULL, NULL)`,
 
+  // ------------------------------------------------------------------ pending_registration
+  // A registration that has not yet proved control of its phone number (operation 19, CR-D30). The
+  // row holds a code digest, exactly like a started sign-in; completion consumes the row atomically
+  // and creates the account. There is no time expiry, the same rule as a started sign-in (ADR-010):
+  // a newer registration for the same number supersedes an older one, and a completed row is deleted.
+  `CREATE TABLE IF NOT EXISTS pending_registration (
+     registration_ref TEXT PRIMARY KEY,
+     name TEXT NOT NULL,
+     phone_number TEXT NOT NULL,
+     code_digest TEXT NOT NULL,
+     delivery_state TEXT NOT NULL CHECK (delivery_state IN ('delivered', 'failed'))
+   )`,
+  `CREATE INDEX IF NOT EXISTS pending_registration_by_phone ON pending_registration (phone_number)`,
+
+  // ------------------------------------------------------------------ seed_marker
+  // Records that this store has already been through the first-start seed decision (CR-D33). It
+  // survives deletion of the demo form, so a deleted demo is never re-created; a store that already
+  // had forms when first opened gets the marker without demo data.
+  `CREATE TABLE IF NOT EXISTS seed_marker (
+     seed_key TEXT PRIMARY KEY
+   )`,
+
   // ------------------------------------------------------------------ sign_in
   // S-14: the shape must be consistent with the kind and state. A started account sign-in has a code
   // digest and a delivery outcome; an administrator sign-in is created completed and has neither; a

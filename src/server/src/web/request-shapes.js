@@ -163,11 +163,18 @@ const PARSERS = Object.freeze({
       optionRefs: requireTextArray(body.option_refs, 'body.option_refs'),
     };
   },
-  createVoterAccount: (context) => {
+  startRegistration: (context) => {
     const body = requireBody(context);
     return {
       name: requireText(body.name, 'body.name', MAXIMUM_LONG_TEXT),
       ...requirePhoneParts(body),
+    };
+  },
+  createVoterAccount: (context) => {
+    const body = requireBody(context);
+    return {
+      registrationRef: requireText(body.registration_ref, 'body.registration_ref', MAXIMUM_SHORT_TEXT),
+      code: requireText(body.code, 'body.code', MAXIMUM_SECRET_TEXT),
     };
   },
   viewDeliverySettings: () => ({}),

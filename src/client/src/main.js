@@ -20,7 +20,10 @@ async function restoreSession() {
       return;
     }
     if (result.data.subject === 'account') {
-      restoreVoterSignIn(result.data.masked_phone);
+      restoreVoterSignIn({
+        maskedPhone: result.data.masked_phone,
+        name: result.data.name,
+      });
     }
   } catch {
     // Leave the memory at its initial signed-out state; no screen claims a session it could not read.

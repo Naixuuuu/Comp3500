@@ -123,6 +123,54 @@ export function createStore({ path, legacyCallingCode }) {
     throw error;
   }
 
+  // The first-start demo content (CR-D33). It is decided once: a fresh empty store gets one clearly
+  // labelled demo form and three options; a store that already has forms gets only the marker, so an
+  // operator's data is never joined by demo content; a deleted demo is never re-created because the
+  // marker survives it. The window is computed from the store's wall clock at open only because this
+  // is seed content, not a phase decision (the rule parts never read this clock).
+  function seedFirstStartData() {
+    connection.exec('BEGIN IMMEDIATE');
+    try {
+      const marker = connection
+        .prepare("SELECT seed_key FROM seed_marker WHERE seed_key = 'demo-form-v1'")
+        .get();
+      if (marker !== undefined) {
+        connection.exec('COMMIT');
+        return;
+      }
+      const existing = connection.prepare('SELECT COUNT(*) AS count FROM voting_form').get();
+      if (existing.count === 0) {
+        connection
+          .prepare(
+            `INSERT INTO voting_form (form_ref, name, opens_at, closes_at)
+             VALUES ('demo-form-v1', 'Demo: Student Union Election (sample data)',
+                     strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 hour'),
+                     strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '+1 day'))`,
+          )
+          .run();
+        const insertOption = connection.prepare(
+          'INSERT INTO option (option_ref, form_ref, label, position) VALUES (?, ?, ?, ?)',
+        );
+        insertOption.run('demo-option-v1-a', 'demo-form-v1', 'Sample option A', 1);
+        insertOption.run('demo-option-v1-b', 'demo-form-v1', 'Sample option B', 2);
+        insertOption.run('demo-option-v1-c', 'demo-form-v1', 'Sample option C', 3);
+      }
+      connection
+        .prepare("INSERT INTO seed_marker (seed_key) VALUES ('demo-form-v1')")
+        .run();
+      connection.exec('COMMIT');
+    } catch (error) {
+      try {
+        connection.exec('ROLLBACK');
+      } catch {
+        // The engine may already have rolled back; the original failure is the one that matters.
+      }
+      throw error;
+    }
+  }
+
+  seedFirstStartData();
+
   return Object.freeze({
     path: absolutePath,
     repositories,

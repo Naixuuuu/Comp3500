@@ -13,7 +13,10 @@
           </button>
         </template>
         <template v-else-if="memory.voterSignedIn">
-          <span>{{ M.signedInAsAccount(memory.voterMaskedPhone) }}</span>
+          <span v-if="memory.voterName !== null" class="signed-in-name" :title="memory.voterName">
+            {{ M.signedInAsName(memory.voterName) }}
+          </span>
+          <span v-else>{{ M.signedInAsAccount(memory.voterMaskedPhone) }}</span>
           <button type="button" class="header-sign-out" :disabled="signingOut" @click="signOut">
             {{ signingOut ? 'Signing out…' : 'Sign out' }}
           </button>

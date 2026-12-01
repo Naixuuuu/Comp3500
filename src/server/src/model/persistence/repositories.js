@@ -310,7 +310,46 @@ export function createRepositories(connection) {
     },
   };
 
-  return Object.freeze({ form, option, account, ballot, accountRight, signIn, auditEvent, deliverySettings });
+  // ------------------------------------------------------------------------- pending_registration
+  const pendingRegistration = {
+    get(registrationRef) {
+      return connection
+        .prepare(
+          `SELECT registration_ref, name, phone_number, code_digest, delivery_state
+             FROM pending_registration WHERE registration_ref = ?`,
+        )
+        .get(registrationRef);
+    },
+    findByPhone(phoneNumber) {
+      return connection
+        .prepare(
+          `SELECT registration_ref, name, phone_number, code_digest, delivery_state
+             FROM pending_registration WHERE phone_number = ?`,
+        )
+        .get(phoneNumber);
+    },
+    insert({ registrationRef, name, phoneNumber, codeDigest, deliveryState }) {
+      connection
+        .prepare(
+          `INSERT INTO pending_registration
+             (registration_ref, name, phone_number, code_digest, delivery_state)
+           VALUES (?, ?, ?, ?, ?)`,
+        )
+        .run(registrationRef, name, phoneNumber, codeDigest, deliveryState);
+    },
+    delete(registrationRef) {
+      return connection
+        .prepare('DELETE FROM pending_registration WHERE registration_ref = ?')
+        .run(registrationRef).changes;
+    },
+    deleteByPhone(phoneNumber) {
+      return connection
+        .prepare('DELETE FROM pending_registration WHERE phone_number = ?')
+        .run(phoneNumber).changes;
+    },
+  };
+
+  return Object.freeze({ form, option, account, ballot, accountRight, signIn, auditEvent, deliverySettings, pendingRegistration });
 }
 
 /** Exposed for the tests' inspection, not for any delivered path. */

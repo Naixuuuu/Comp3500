@@ -138,5 +138,12 @@ export const OPERATION_CATALOGUE = Object.freeze(
       request: 'readSession',
       invoke: { part: 'identity', action: 'readSession' },
     },
+    {
+      operation: OPERATION.START_REGISTRATION,
+      method: 'POST',
+      path: '/api/registration/start',
+      request: 'startRegistration',
+      invoke: { part: 'accounts', action: 'startRegistration' },
+    },
   ].map((descriptor) => Object.freeze(descriptor)),
 );

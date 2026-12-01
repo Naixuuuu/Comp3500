@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { httpCall, sessionReference, signInAsAdministrator, startTestServer } from './http-helpers.mjs';
+import { createVoterAccount, httpCall, sessionReference, signInAsAdministrator, startTestServer } from './http-helpers.mjs';
 
 test('session state: anonymous, administrator and the masked voter answer', async () => {
   const server = await startTestServer();
@@ -21,9 +21,7 @@ test('session state: anonymous, administrator and the masked voter answer', asyn
     assert.deepEqual(adminState.body, { signed_in: true, subject: 'administrator' });
     assert.equal(adminState.text.includes(server.secret), false);
 
-    await httpCall(server.base, 'POST', '/api/accounts', {
-      body: { name: 'Session Voter', calling_code: '852', national_number: '9000 9982' },
-    });
+    await createVoterAccount(server.base, { name: 'Session Voter', nationalNumber: '9000 9982' });
     const start = await httpCall(server.base, 'POST', '/api/voter/sign-in/start', {
       body: { calling_code: '852', national_number: '9000 9982' },
     });
@@ -44,6 +42,7 @@ test('session state: anonymous, administrator and the masked voter answer', asyn
       signed_in: true,
       subject: 'account',
       masked_phone: '+************82',
+      name: 'Session Voter',
     });
     assert.equal(voter.text.includes('9000 9982'), false, 'the full phone number is never returned');
 

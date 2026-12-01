@@ -30,7 +30,8 @@ test('transaction: a throw after a write rolls the whole operation back', () => 
         throw new Error('operation failed after the write');
       }),
     );
-    assert.equal(inspect(store, 'SELECT COUNT(*) AS count FROM voting_form')[0].count, 0);
+    // The store opens with the one demo form (CR-D33); the rolled-back write must add nothing.
+    assert.equal(inspect(store, 'SELECT COUNT(*) AS count FROM voting_form')[0].count, 1);
   });
 });
 
@@ -44,7 +45,7 @@ test('transaction: a callback that returns a promise is rejected and rolled back
         }),
       /must be synchronous/,
     );
-    assert.equal(inspect(store, 'SELECT COUNT(*) AS count FROM voting_form')[0].count, 0);
+    assert.equal(inspect(store, 'SELECT COUNT(*) AS count FROM voting_form')[0].count, 1);
   });
 });
 
@@ -113,7 +114,7 @@ test('transaction: a commit survives close and reopen (FR-6/NFR-3)', () => {
       const row = reopened.repositories.form.get('f1');
       assert.equal(row.name, 'Survivor');
       const tables = inspect(reopened, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
-      assert.equal(tables.length, 9, 'reopening applies no duplicate schema');
+      assert.equal(tables.length, 11, 'reopening applies no duplicate schema');
     } finally {
       reopened.close();
     }

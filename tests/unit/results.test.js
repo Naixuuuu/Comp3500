@@ -36,6 +36,12 @@ test('results: the rounding remainder goes to the largest count', () => {
   assert.equal(remainder[0].leading, true);
 });
 
+test('results: a tie has no winning row, so no row is accented', () => {
+  const tied = rows([2, 2, 1]);
+  assert.deepEqual(tied.map((row) => row.leading), [false, false, false]);
+  assert.equal(tied.reduce((sum, row) => sum + row.percentage, 0), 100);
+});
+
 test('results: zero total is 0% and zero votes, never a division', () => {
   const zero = rows([0, 0, 0]);
   assert.deepEqual(zero.map((row) => row.percentage), [0, 0, 0]);

@@ -30,18 +30,16 @@ export const PURPOSE = Object.freeze({
 
 // --- honesty statements, at the points of use §7 and §14.2 fix --------------------------------
 
-// REMOVED AT THE CUSTOMER'S REQUEST ON 1 DECEMBER 2026 — the final version of the interface says nothing
-// about verification and nothing about the 000000 code. Three statements were deleted here:
-//
-//   CODE_NOT_OWNER            "The system checks the code, not who owns the phone."
-//   DEFAULT_CODE_DISCLOSURE   "No text-message provider is set, so the code is 000000 — anyone who knows a
-//                              phone number can sign in to it."
-//   STORED_INACTIVE_CODE_DISCLOSURE  the same warning for the stored-but-inactive state.
-//
-// `FR-28` still holds and is still tested: it requires that the interface never PRESENT the phone as verified,
-// which is a prohibition on claiming, not a duty to disclose. What is gone is a disclosure that went beyond
-// the requirement's letter. The customer was told what removing it means and decided; the decision and its
-// consequence are recorded in docs/10 §16 and process/change-requests.md (CR-D22), not in a code comment alone.
+// CR-D22 removed the third-party warning from the 000000 disclosure. CR-D31 brings back the plain
+// fact ("no provider is set, so the code is 000000") and adds an administrator instruction in a
+// dedicated attention colour. The warning about what a third party could do remains removed.
+// FR-28 is still met by making no verification claim at all.
+
+export const DEFAULT_CODE_STATEMENT = 'No text-message provider is set, so the code is 000000.';
+/** The stored-but-inactive configuration: a provider exists, but it is not the active route. */
+export const STORED_INACTIVE_CODE_STATEMENT =
+  'No text-message provider is active, so the code is 000000.';
+export const ADMIN_ATTENTION = 'Administrator: set the text-message API in Delivery settings.';
 
 /**
  * A truthful fallback for a test composition that binds a delivery adapter directly and shows a
@@ -174,6 +172,11 @@ export function signedInAsAccount(maskedPhone) {
   return `You are signed in to the account ending ${maskedPhone}.`;
 }
 
+/** The header's name form (CR-D32); the fallback above remains for a session without a name. */
+export function signedInAsName(name) {
+  return `You are signed in as ${name}.`;
+}
+
 export function accountCreatedThirdPerson(name, maskedPhone) {
   return `Account created: ${name}. The phone number, shown masked, is ${maskedPhone}.`;
 }
@@ -181,6 +184,13 @@ export function accountCreatedThirdPerson(name, maskedPhone) {
 export function accountCreatedOwn(maskedPhone) {
   return `Your account was created. The phone number, shown masked, is ${maskedPhone}. Now sign in with a sign-in code.`;
 }
+
+export function registrationCodeTo(maskedPhone) {
+  return `Enter the code for the account being created with the phone number ending ${maskedPhone}.`;
+}
+
+export const RELEASE_REGISTRATION_CODE_SENT =
+  'A code has been sent as a text message to the phone number on the account.';
 
 export function closingTimeChanged(localTime, zone, phase) {
   return `Closing time changed to ${localTime} (${zone}). Voting on this form is now ${phase}.`;

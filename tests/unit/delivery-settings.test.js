@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { httpCall, signInAsAdministrator, startTestServer } from './http-helpers.mjs';
+import { createVoterAccount, httpCall, signInAsAdministrator, startTestServer } from './http-helpers.mjs';
 
 const TOKEN = 'unit-test-provider-token';
 const ACCOUNT_IDENTIFIER = 'ACunit1234567890';
@@ -47,9 +47,7 @@ test('delivery settings: administrator-only, masked read, token never returned, 
     });
 
     // The unconfigured code is the fixed 000000 and is returned for display.
-    await httpCall(base, 'POST', '/api/accounts', {
-      body: { name: 'Ada', calling_code: '852', national_number: '9000 9901' },
-    });
+    await createVoterAccount(base, { name: 'Ada', nationalNumber: '9000 9901' });
     // A provider is stored all-or-none, in either mode: a partial write is refused and changes nothing.
     const partial = await httpCall(base, 'PUT', '/api/administrator/delivery-settings', {
       sessionRef: admin.sessionRef,

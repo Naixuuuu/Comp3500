@@ -56,6 +56,12 @@
       <p>Signing in to the account with the phone number ending {{ started.maskedPhone }}.</p>
 
       <p v-if="started.signInCode" class="code-box">Sign-in code: {{ started.signInCode }}</p>
+      <template v-if="started.signInCode === '000000'">
+        <p class="note">
+          {{ started.providerStored === true ? M.STORED_INACTIVE_CODE_STATEMENT : M.DEFAULT_CODE_STATEMENT }}
+        </p>
+        <p class="attention-line">{{ M.ADMIN_ATTENTION }}</p>
+      </template>
       <p v-else>{{ M.RELEASE_CODE_SENT }}</p>
 
       <form class="card card--primary" @submit.prevent="completeSignIn">
@@ -91,6 +97,7 @@ import {
   completeVoterSignIn,
   forgetStartedSignIn,
   memory,
+  setVoterName,
   startedVoterSignIn,
 } from '../lib/memory.js';
 import * as M from '../lib/messages.js';
@@ -168,6 +175,10 @@ async function completeSignIn() {
   busy.value = false;
   if (result.kind === 'success') {
     doneMaskedPhone.value = memory.startedSignIn?.maskedPhone ?? '';
+    // The completion response carries no name; operation 18 is the read that has it (CR-D32). A
+    // failure to read it leaves the masked-phone fallback, never a made-up name.
+    const session = classify(await operations.readSession());
+    if (session.kind === 'success' && session.data.subject === 'account') setVoterName(session.data.name);
     completeVoterSignIn();
     done.value = true;
     return;

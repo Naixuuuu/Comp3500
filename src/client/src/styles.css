@@ -17,6 +17,7 @@
   --amber: #7a4f01; /* not-yet-open phase and caution */
   --neutral: #5a6474; /* closed phase and secondary text */
   --danger: #a32a1e; /* delete confirmation only */
+  --attention: #9b1c31; /* CR-D31's administrator reminder: red-adjacent, not the destruction colour */
 
   /* the tinted surface the white cards sit on - light blue at the customer's request. Chosen so
      white cards still read as objects on it while the surface itself is clearly blue; every text
@@ -274,6 +275,18 @@ h2:focus {
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
   align-items: center;
+  min-width: 0;
+}
+
+/* CR-D32: a long name is truncated visually; the full name stays in the DOM (and in the title), so
+   assistive technology reads it in full and the header does not break. */
+.signed-in-name {
+  display: inline-block;
+  max-width: min(22rem, 42vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 /* The band's one control: a stronger white outline and a larger target. It is the only control on the
@@ -316,6 +329,15 @@ h2:focus {
   font-size: var(--font-small);
   font-weight: 700;
   color: #ffd9a8;
+}
+
+/* CR-D31: an instruction to the administrator, in its own attention colour. It is not an error and
+   not a refusal: no alert role, no error surface, no destructive styling. */
+.attention-line {
+  color: var(--attention);
+  font-weight: 700;
+  margin: 0 0 var(--space-4);
+  max-width: var(--content-width);
 }
 
 /* On the deep-blue band the accent ring has too little contrast; white is the focus indicator there.

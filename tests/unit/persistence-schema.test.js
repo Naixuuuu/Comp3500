@@ -1,5 +1,5 @@
 /**
- * Unit tests for the schema itself: the nine records, the keys and constraints the data model
+ * Unit tests for the schema itself: the eleven records, the keys and constraints the data model
  * defines, the two `WITHOUT ROWID` tables, and the append-only rules. These are the tests that make
  * the design's "second line" a property of the delivered store rather than a paragraph.
  */
@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import { SCHEMA_STATEMENTS } from '../../src/server/src/model/persistence/schema.js';
 import { attemptWrite, inspect, seedAccount, seedForm, withStore } from './helpers.mjs';
 
-test('schema: the nine records exist', () => {
+test('schema: the eleven records exist', () => {
   withStore((store) => {
     const tables = inspect(store, "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
       .map((row) => row.name)
@@ -22,14 +22,29 @@ test('schema: the nine records exist', () => {
       'audit_event',
       'delivery_settings',
       'option',
+      'pending_registration',
       'recorded_ballot',
+      'seed_marker',
       'sign_in',
       'voting_form',
     ]);
   });
 });
 
-test('schema: recorded_ballot and account_right are WITHOUT ROWID; the other seven are ordinary tables', () => {
+test('schema: the first-start demo content is seeded once and never re-created', () => {
+  withStore((store) => {
+    const forms = inspect(store, 'SELECT form_ref, name FROM voting_form');
+    assert.equal(forms.length, 1);
+    assert.equal(forms[0].form_ref, 'demo-form-v1');
+    assert.match(forms[0].name, /^Demo: .*\(sample data\)$/);
+    const options = inspect(store, 'SELECT option_ref FROM option ORDER BY position');
+    assert.equal(options.length, 3);
+    const marker = inspect(store, "SELECT seed_key FROM seed_marker WHERE seed_key = 'demo-form-v1'");
+    assert.equal(marker.length, 1);
+  });
+});
+
+test('schema: recorded_ballot and account_right are WITHOUT ROWID; the other nine are ordinary tables', () => {
   withStore((store) => {
     const definitions = inspect(
       store,
@@ -38,7 +53,17 @@ test('schema: recorded_ballot and account_right are WITHOUT ROWID; the other sev
     const byName = new Map(definitions.map((row) => [row.name, row.sql]));
     assert.match(byName.get('recorded_ballot'), /WITHOUT ROWID/i);
     assert.match(byName.get('account_right'), /WITHOUT ROWID/i);
-    for (const name of ['voting_form', 'option', 'account', 'administrator_identity', 'sign_in', 'audit_event']) {
+    for (const name of [
+      'voting_form',
+      'option',
+      'account',
+      'administrator_identity',
+      'delivery_settings',
+      'sign_in',
+      'audit_event',
+      'pending_registration',
+      'seed_marker',
+    ]) {
       assert.doesNotMatch(byName.get(name), /WITHOUT ROWID/i, `${name} should be an ordinary table`);
     }
   });

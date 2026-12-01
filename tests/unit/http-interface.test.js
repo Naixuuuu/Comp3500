@@ -1,8 +1,7 @@
 /**
- * HTTP-level tests of the delivered interface: every one of the sixteen documented operations is
- * answered through the running Express application, with the documented success shapes and refusal
- * codes. Since `CR-16` operation 14 is public and the phone-taking operations use calling code plus
- * national number with canonical storage (`ADR-011` Amendment 2).
+ * HTTP-level tests of the delivered interface: all documented operations are answered through the
+ * running Express application, with the documented success shapes and refusal codes. Registration is
+ * two operations since CR-D30; operation 14 consumes a pending registration with its code.
  *
  * These are the implementer's own tests; the acceptance suite and the platform checks are
  * `dv-verify`'s.
@@ -13,6 +12,7 @@ import { test } from 'node:test';
 
 import { createControllableClock } from '../../src/server/src/adapters/clock.js';
 import {
+  createVoterAccount,
   startTestServer,
   httpCall,
   isoInstant,
@@ -24,7 +24,7 @@ const NOW = Date.UTC(2026, 11, 1, 9, 0, 0);
 const PHONE = { calling_code: '852', national_number: '9123 4567' };
 const MASKED = '+************67';
 
-test('all fourteen operations are answered over HTTP, with the documented shapes', async () => {
+test('the documented operations are answered over HTTP, with the documented shapes', async () => {
   const clock = createControllableClock(NOW);
   const server = await startTestServer({ clock });
   try {
@@ -54,24 +54,24 @@ test('all fourteen operations are answered over HTTP, with the documented shapes
     const formRef = form.form_ref;
     const optionRef = form.options[0].option_ref;
 
-    // 5 and 6.
+    // 5 and 6. The store opens with one demo form (CR-D33); the created form is the other one.
     const listed = await httpCall(base, 'GET', '/api/voting-forms');
     assert.equal(listed.status, 200);
-    assert.equal(listed.body.forms.length, 1);
-    assert.equal(listed.body.forms[0].phase, 'open');
+    assert.equal(listed.body.forms.length, 2);
+    const listedForm = listed.body.forms.find((entry) => entry.form_ref === formRef);
+    assert.equal(listedForm.phase, 'open');
     const viewed = await httpCall(base, 'GET', `/api/voting-forms/${formRef}`);
     assert.equal(viewed.status, 200);
     assert.deepEqual(viewed.body.form.options.map((option) => option.label), ['Yes', 'No']);
 
-    // 14. Create a voter account — public since CR-16 (no administrator sign-in).
-    const account = await httpCall(base, 'POST', '/api/accounts', {
-      body: { name: 'Ada', ...PHONE },
-    });
-    assert.equal(account.status, 201);
-    assert.equal(account.body.account.name, 'Ada');
-    assert.equal(account.body.account.masked_phone, MASKED);
-    assert.equal(account.text.includes('+85291234567'), false, 'the full canonical number must not cross');
-    assert.equal(account.text.includes('9123'), false);
+    // 14. Complete a registration — public since CR-16.
+    const account = await createVoterAccount(base, { name: 'Ada', nationalNumber: PHONE.national_number });
+    assert.equal(account.start.status, 200);
+    assert.equal(account.complete.status, 201);
+    assert.equal(account.complete.body.account.name, 'Ada');
+    assert.equal(account.complete.body.account.masked_phone, MASKED);
+    assert.equal(account.complete.text.includes('+85291234567'), false, 'the full canonical number must not cross');
+    assert.equal(account.complete.text.includes('9123'), false);
 
     // 2. Start voter sign-in with the calling code and national number.
     const started = await httpCall(base, 'POST', '/api/voter/sign-in/start', { body: PHONE });
@@ -184,30 +184,26 @@ test('all fourteen operations are answered over HTTP, with the documented shapes
   }
 });
 
-test('refusals come in the specification’s order, and operation 14 is public (only phone_taken)', async () => {
+test('refusals come in the specification’s order, and registration is public', async () => {
   const clock = createControllableClock(NOW);
   const server = await startTestServer({ clock });
   try {
     const { base } = server;
     const admin = await signInAsAdministrator(base);
 
-    // Operation 14 is public: an anonymous requester creates an account; no not_administrator exists.
-    const anonymousAccount = await httpCall(base, 'POST', '/api/accounts', {
-      body: { name: 'Public', calling_code: '852', national_number: '9000 0001' },
-    });
-    assert.equal(anonymousAccount.status, 201);
-    assert.equal(anonymousAccount.body.account.masked_phone, '+************01');
-    const duplicate = await httpCall(base, 'POST', '/api/accounts', {
+    // Registration is public: an anonymous requester starts and completes one; no not_administrator.
+    const anonymousAccount = await createVoterAccount(base, { name: 'Public', nationalNumber: '9000 0001' });
+    assert.equal(anonymousAccount.start.status, 200);
+    assert.equal(anonymousAccount.complete.status, 201);
+    assert.equal(anonymousAccount.complete.body.account.masked_phone, '+************01');
+    const duplicate = await httpCall(base, 'POST', '/api/registration/start', {
       body: { name: 'Duplicate', calling_code: '852', national_number: '90000001' },
     });
     assert.equal(duplicate.status, 409);
     assert.deepEqual(duplicate.body, { refusal: 'phone_taken' });
 
-    // A voter subject can create accounts too: no entitlement condition at all.
-    await httpCall(base, 'POST', '/api/accounts', {
-      sessionRef: admin.sessionRef,
-      body: { name: 'AdminCreated', calling_code: '852', national_number: '9000 0002' },
-    });
+    // A signed-in administrator uses the same public registration operations.
+    await createVoterAccount(base, { name: 'AdminCreated', nationalNumber: '9000 0002' });
 
     // The first condition of the administrator lists is still the entitlement state.
     const anonymousCreate = await httpCall(base, 'POST', '/api/voting-forms', {
@@ -235,10 +231,7 @@ test('refusals come in the specification’s order, and operation 14 is public (
     });
     const formRef = form.body.form.form_ref;
     const [optionA, optionB] = form.body.form.options.map((option) => option.option_ref);
-    await httpCall(base, 'POST', '/api/accounts', {
-      sessionRef: admin.sessionRef,
-      body: { name: 'Grace', calling_code: '852', national_number: '5552 0000' },
-    });
+    await createVoterAccount(base, { name: 'Grace', nationalNumber: '5552 0000' });
     const start = await httpCall(base, 'POST', '/api/voter/sign-in/start', {
       body: { calling_code: '852', national_number: '5552 0000' },
     });
@@ -327,7 +320,7 @@ test('transport-level input errors are not refusals, and the phone shape is the 
     assert.equal(badNational.status, 400);
     assert.equal(badNational.body.error.detail, 'body.national_number');
 
-    const badCalling = await httpCall(base, 'POST', '/api/accounts', {
+    const badCalling = await httpCall(base, 'POST', '/api/registration/start', {
       body: { name: 'X', calling_code: '1234', national_number: '123456' },
     });
     assert.equal(badCalling.status, 400);

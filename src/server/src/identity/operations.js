@@ -27,6 +27,7 @@ export const OPERATION = Object.freeze({
   DELETE_VOTING_FORM: 'delete-voting-form',
   CAST_BALLOT: 'cast-ballot',
   CREATE_VOTER_ACCOUNT: 'create-voter-account',
+  START_REGISTRATION: 'start-registration',
   VIEW_DELIVERY_SETTINGS: 'view-delivery-settings',
   UPDATE_DELIVERY_SETTINGS: 'update-delivery-settings',
   SIGN_OUT: 'sign-out',

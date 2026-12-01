@@ -11,6 +11,8 @@ export const memory = reactive({
   adminSignedIn: false,
   voterSignedIn: false,
   voterMaskedPhone: null,
+  /** The signed-in voter's own name (operation 18, CR-D32); null until read or after sign-in. */
+  voterName: null,
   /** `{ maskedPhone, signInCode? }` while a voter sign-in is started and not yet completed. */
   startedSignIn: null,
   /** The route to return to after a sign-in that was requested from a screen. */
@@ -29,6 +31,7 @@ export function forgetAdministrator() {
 export function forgetVoter() {
   memory.voterSignedIn = false;
   memory.voterMaskedPhone = null;
+  memory.voterName = null;
 }
 
 export function completeAdministratorSignIn() {
@@ -51,14 +54,20 @@ export function completeVoterSignIn() {
   memory.startedSignIn = null;
 }
 
+/** The name the server returned for this voter (operation 18), after sign-in or on restore. */
+export function setVoterName(name) {
+  memory.voterName = typeof name === 'string' && name.length > 0 ? name : null;
+}
+
 /**
- * Restore a session read from operation 18 on page load (CR-D25). This is the server's answer, not a
- * guess: the masked phone is exactly what operation 18 returned.
+ * Restore a session read from operation 18 on page load (CR-D25/CR-D32). This is the server's answer,
+ * not a guess: the masked phone and the name are exactly what operation 18 returned.
  */
-export function restoreVoterSignIn(maskedPhone) {
+export function restoreVoterSignIn({ maskedPhone, name }) {
   memory.adminSignedIn = false;
   memory.voterSignedIn = true;
   memory.voterMaskedPhone = maskedPhone ?? null;
+  memory.voterName = typeof name === 'string' && name.length > 0 ? name : null;
   memory.startedSignIn = null;
 }
 

@@ -22,6 +22,7 @@ import { createApp } from '../../src/server/src/web/create-app.js';
 import { OPERATION_CATALOGUE } from '../../src/server/src/web/catalogue.js';
 import { inspect } from './helpers.mjs';
 import {
+  createVoterAccount,
   httpCall,
   isoInstant,
   sessionReference,
@@ -45,15 +46,16 @@ function close(server) {
 }
 
 test('delivery failure is reported and recorded; re-issue recovers it (FR-27, UC-13)', async () => {
-  const delivery = createFailingDelivery({ failAttempts: [1, 2], delegate: createSimulatedDelivery() });
+  const delivery = createFailingDelivery({ failAttempts: [2, 3], delegate: createSimulatedDelivery() });
   const server = await startTestServer({ delivery });
   try {
     const { base } = server;
     const admin = await signInAsAdministrator(base);
     assert.equal(admin.call.status, 200);
 
-    // Operation 14 is public; the administrator uses the same operation.
-    await httpCall(base, 'POST', '/api/accounts', { body: { name: 'Ada', ...PHONE } });
+    // The registration's own code delivery is attempt 1 (delegated success); the sign-in start is
+    // attempt 2 and fails, and the first re-issue is attempt 3 and fails.
+    await createVoterAccount(base, { name: 'Ada', nationalNumber: '9123 4567' });
 
     const start = await httpCall(base, 'POST', '/api/voter/sign-in/start', { body: PHONE });
     assert.equal(start.status, 502);
@@ -126,15 +128,20 @@ test('the release composition never has a sign-in-code field and sends the docum
   try {
     const { base } = server;
     assert.equal(server.system.bindings.views, 'release');
-    await httpCall(base, 'POST', '/api/accounts', { body: { name: 'Ada', ...PHONE } });
+    await createVoterAccount(base, { name: 'Ada', nationalNumber: '9123 4567' });
     const started = await httpCall(base, 'POST', '/api/voter/sign-in/start', { body: PHONE });
     assert.equal(started.status, 200);
     assert.equal(started.body.masked_phone, '+************67');
     assert.equal(Object.hasOwn(started.body, 'sign_in_code'), false);
     assert.equal(started.text.includes('sign_in_code'), false);
 
-    assert.equal(transport.requests.length, 1);
-    const [request] = transport.requests;
+    // Registration sends the first release message; the sign-in start sends the second. Both use the
+    // documented release request shape.
+    assert.equal(transport.requests.length, 2);
+    const [registrationRequest, signInRequest] = transport.requests;
+    const encodedRegistration = new URLSearchParams(registrationRequest.body);
+    assert.equal(encodedRegistration.get('To'), '+85291234567');
+    const [request] = [signInRequest];
     const encoded = new URLSearchParams(request.body);
     assert.equal(encoded.get('To'), '+85291234567', 'the delivery target is the canonical number');
     assert.match(encoded.get('Body'), /^Your sign-in code: [0-9]{6}$/);

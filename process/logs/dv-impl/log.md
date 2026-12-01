@@ -1183,3 +1183,76 @@ session-read paragraph), `docs/07-modules.md` §14.6, `docs/10` §18 is the desi
 - Check A **PASS**; my new tests (`session-state.test.js`, `results.test.js`) pass, total unit 87.
 `docs/09-verification.md`'s operation history is verifier-owned and still says sixteen in the beta.5
 history; reported.
+
+---
+
+# Round 11 — `v0.9.0-rc.3`: phone-verified registration, the 000000 line, the header name, first-start demo content
+
+**Operation 19 + changed operation 14 (`CR-D30`).** Operation 19 `POST /api/registration/start` takes
+`{name, calling_code, national_number}`, checks `phone_taken`, asks the same code policy and delivery
+adapter as sign-in, delivers the code and stores a `pending_registration` row with the name, canonical
+phone and **code digest only**. Operation 14 `POST /api/accounts` now takes
+`{registration_ref, code}` and completes: wrong/missing/consumed registration or code →
+`wrong_sign_in_code`; a phone taken in the race → `phone_taken`, with the account created and the
+pending row deleted **in one transaction** on success. Refusal order op14: `wrong_sign_in_code` then
+`phone_taken`; op19: `phone_taken` then `code_delivery_failed`. No new refusal codes: **19 operations,
+16 codes**. The pending row has **no time expiry**, the same rule as a started sign-in: a newer start
+for the same canonical number supersedes it, a wrong code leaves it usable, and completion consumes it
+once. A delivery failure stores no pending row (`code_delivery_failed`). Creating the account does not
+sign the person in (`CR-16` ordering still holds). S11 is now two steps with the same step-strip
+pattern as S3; the unit tests `registration.test.js` cover start/wrong/complete/replay/phone_taken and
+supersede.
+
+**The 000000 line + attention reminder (`CR-D31`).** S3 step 2 and S11 step 2 show, only when the code
+is `000000`: **“No text-message provider is set, so the code is 000000.”** followed by
+**“Administrator: set the text-message API in Delivery settings.”** The second line is a plain
+paragraph in a dedicated attention colour **`#9B1C31`** (not the destruction `#A32A1E`, no error
+surface/role), measured **7.41:1** against its surface. The stored-but-inactive state uses the honest
+variant **“No text-message provider is active…”** so the screen does not claim none is stored; the
+third-party warning remains removed (`CR-D22`). When a provider is active the code is random and
+neither line appears.
+
+**The header name (`CR-D32`).** Operation 18's voter answer now carries `name` (the account's own
+name); operation 3 returns no name, so the client reads operation 18 once after completing sign-in and
+on load. The header shows **“You are signed in as <name>.”** The full string stays in the DOM and in
+the `title`; CSS truncates the visible line with `text-overflow: ellipsis` up to
+`min(22rem, 42vw)`, so assistive technology reads the full name and a long name cannot break the
+header. Browser measurement: long name client width 352 px vs scroll width 590 px, no horizontal
+overflow, sign-out control not overlapped.
+
+**First-start demo form (`CR-D33`).** `createStore` seeds, in one transaction on first open, one form
+`Demo: Student Union Election (sample data)` with three sample options and a window around the store
+clock, and writes `seed_marker('demo-form-v1')`. If forms already exist, only the marker is written;
+the marker survives deletion of the demo, so it is never re-created. `seed-demo.test.js` proves the
+fresh seed and the no-re-creation rule. Recorded as demo content, not election data, in `docs/05`
+§3.11 and `README.md`.
+
+**Evidence looked at:** `_build/rc3-flow.mjs` 6/6 and `process/review/screens-v0.9.0-rc.3/`:
+`s11-step1-details.png`, `s11-step2-code-and-reminder.png`, `s3-code-statement-and-reminder.png`,
+`header-long-name-truncated.png`, `s1-first-start-demo-form.png`, `s2-results-bar-closed.png`. The
+S11 strip advances 1→2; both code steps show the statement and the red line; the long name is
+truncated with the full name in the DOM; the fresh home shows only the demo form; the result bar
+shows 67/33/0 with a unique accent leader (a tie is left unaccented, added to the result-bar tests).
+
+**Documents corrected:** `README.md` (19 operations, 11 tables, two-step registration, 000000 +
+attention line, name, demo form, the old “anyone who knows the number” sentence removed),
+`docs/08-api.md` v1.9 (rows 14/19, §4.14 rewritten, §4.19, operation/refusal divergence, session
+`name`), `docs/04-architecture.md` v1.5 (rows 14/19, refusal rows, amendments 14/15), `docs/07-software-
+specification.md` v1.5 (19 operations, rows, registration/seed paragraphs), `docs/05-data-model.md` v1.3
+(entities 3.10/3.11, demo content, figure note, 11-table count), `docs/07-modules.md` §14.7.
+**Still saying the old thing (reported, not edited):** `docs/10-ux-design.md` has no rc.3 amendment and
+still describes the one-step S11, the removed 000000 warning, the masked-phone header and an empty
+first start; `docs/09-verification.md` and the verifier's acceptance/browser/check fixtures still use
+the one-call registration and the old operation counts.
+
+**Suite and checks.** Unit suite: **all pass** (new/updated `registration.test.js`,
+`seed-demo.test.js`, schema/transaction counts, session name, result tie, registration-based account
+helpers). Full suite: **200 tests, 133 pass, 67 fail**, every failure verifier-owned:
+- acceptance/checks helpers still create accounts with the old one-call operation 14 (now input errors)
+  and assert old form counts (the seed adds one form) — they need the two-step registration helper and
+  seed-aware fixtures;
+- `TST-37`/Check B parse `docs/08` and hard-code **eighteen** operations (docs now parses 19), their
+  probe switch/live count and Check B composition need operation 19;
+- interface honesty/TST-28-TST-31 fixtures still expect the old no-000000/no-attention screen, and the
+  “no 000000 warning” assertions must be updated to the reinstated plain statement.
+Check A **PASS**. `tests/checks/` not edited.

@@ -138,6 +138,12 @@ function releaseSuccessRenderers() {
     'create-voter-account': (view) => ({
       account: { name: view.account.name, masked_phone: maskedPhone(view.account.maskedPhone) },
     }),
+    'start-registration': (view) => ({
+      registration_ref: view.registrationRef,
+      masked_phone: maskedPhone(view.maskedPhone),
+      ...(view.signInCode === undefined ? {} : { sign_in_code: view.signInCode }),
+      ...(typeof view.providerStored === 'boolean' ? { provider_stored: view.providerStored } : {}),
+    }),
     'view-delivery-settings': deliverySettingsBody,
     'update-delivery-settings': deliverySettingsBody,
     'sign-out': () => ({ signed_in: false }),
@@ -145,6 +151,7 @@ function releaseSuccessRenderers() {
       signed_in: view.signedIn,
       ...(view.subject === undefined ? {} : { subject: view.subject }),
       ...(view.maskedPhone === undefined ? {} : { masked_phone: maskedPhone(view.maskedPhone) }),
+      ...(view.name === undefined ? {} : { name: view.name }),
     }),
   });
 }

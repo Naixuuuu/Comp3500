@@ -314,7 +314,7 @@ for a writing operation — and maps store facts to refusal codes. The cast path
 
 | | |
 |---|---|
-| Purpose | Operation 14: create a voter account (FR-31/32/33). |
+| Purpose | Operations 19 + 14: start and complete a voter registration (FR-31/32/33; CR-D30). |
 | Design rationale | Account creation is the one write that touches personal data; one module keeps the name/one-phone shape and the masked return in one place. |
 | Implementation | Administrator first, then one transaction inserts the account with a fresh opaque reference and one phone number; the unique rejection is mapped to `phone_taken`; the response carries the masked-phone value, never the stored text. |
 | Interface | `createAccountService({store, identity, mint, random}) → {createVoterAccount}`. |
@@ -418,7 +418,7 @@ access, no transaction, no second routing mechanism. It is the only part that im
 | Implementation | Maps `/` to `index.html` and other paths to `.html`/`.css`/`.js` files under the resolved client root; rejects traversal, unknown extensions and missing files by returning nothing (the edge then answers its transport 404); substitutes the version placeholder in the document with the version the composition root read from the package manifest. A missing client directory is not a start-up error — the recorded negative runs copy the server tree without the client and must still start. |
 | Interface | `createClientAssets({clientRoot?, version?}) → {version, lookup(requestUrl) → undefined | {status, contentType, cacheControl, body}}`. |
 | Depends on / must never do | Node built-ins only. Must never write a response, add a route, decide a rule, or import Express. |
-| Tests | The browser walkthrough recorded in the implementation log (document, CSS, JS, MIME types, version substitution, 404 for an unknown asset); `check-a-boundary.mjs` (classification and import edges); `tst-37` (the route table stays exactly the documented operations, now eighteen). |
+| Tests | The browser walkthrough recorded in the implementation log (document, CSS, JS, MIME types, version substitution, 404 for an unknown asset); `check-a-boundary.mjs` (classification and import edges); `tst-37` (the route table stays exactly the documented operations, now nineteen). |
 
 ---
 
@@ -1084,3 +1084,49 @@ and final-count note are kept.
 `s2-closed-results-bars.png`, `s2-zero-votes-results.png`, `header-signout-filled.png`,
 `header-admin-restored-after-refresh.png`; each looked at. **Suite/checks:** recorded in the
 implementation log; TST-37/Check B are the verifier's and still hard-code the old operation count.
+
+### 14.7 Amendment v3.6 — registration proves the phone, the 000000 statement returns, the name, and a demo form (`v0.9.0-rc.3`; `CR-D30` … `CR-D33`)
+
+**Two-step registration (operation 19 + changed operation 14).** S11 is now two steps mirroring S3:
+details with the calling-code selector → **Send the code**; code field → **Create my account**. The
+server stores a `pending_registration` row holding the **name, canonical phone and code digest only**,
+using the same code policy and delivery adapter as voter sign-in (`000000` while no provider is active,
+a texted random code otherwise). Operation 19 refuses `phone_taken` then `code_delivery_failed`; a
+failed delivery stores no row. Operation 14 now takes `registration_ref` + `code`, refuses
+`wrong_sign_in_code` then `phone_taken`, and creates the account **and deletes the pending row in one
+transaction**, so the code is consumable once. There is **no time expiry**, the same rule as a started
+sign-in (ADR-010): a newer start for the same canonical number supersedes the older pending row, a wrong
+code leaves the row usable, and the account exists only after the code; creation does not sign in
+(`CR-16` ordering). No new refusal codes; 19 operations, 16 codes.
+
+**The 000000 statement and the red reminder (`CR-D31`).** On S3 step 2 and S11 step 2, when and only
+when the code is `000000`, the screen states **“No text-message provider is set, so the code is
+000000.”** (stored-but-inactive uses the honest **“…is active…”** variant) followed by
+**“Administrator: set the text-message API in Delivery settings.”** in the dedicated attention colour
+**`#9B1C31`** — not the destruction red. Measured **7.41:1** against its surface. The line is a plain
+paragraph, not an error or refusal; the third-party warning stays removed (`CR-D22`). When a provider
+is active the code is random, not shown, and neither line appears.
+
+**The header name (`CR-D32`).** Operation 18's voter answer gained `name` (the account's own name) and
+the header shows **“You are signed in as <name>.”** The full name remains in the DOM and the `title`;
+CSS truncates the visible text with ellipsis up to `min(22rem, 42vw)`, so a long name cannot break the
+header and assistive technology still receives the full name. After a sign-in the client reads
+operation 18 to obtain the name (operation 3 returns no name); the masked-phone fallback remains for a
+session without a name.
+
+**First-start demo form (`CR-D33`).** On first open of an empty store, one transaction inserts
+`Demo: Student Union Election (sample data)` with three sample options and a window around the store
+clock, then writes the `demo-form-v1` `seed_marker` row. A store that already has forms gets the marker
+only; deleting the demo leaves the marker, so it is never re-created. The demo is recorded as **demo
+content, not election data** in `docs/05` §3.11 and `README.md`; the unit test `seed-demo.test.js`
+proves fresh seed and no re-creation after deletion.
+
+**Evidence looked at:** `_build/rc3-flow.mjs` 6/6 and `process/review/screens-v0.9.0-rc.3/`:
+`s11-step1-details.png`, `s11-step2-code-and-reminder.png`, `s3-code-statement-and-reminder.png`,
+`header-long-name-truncated.png`, `s1-first-start-demo-form.png`, `s2-results-bar-closed.png`. The S11
+step strip advances 1→2; the code step shows `000000`, the statement and the red line; S3 shows the same;
+the long name renders truncated with no horizontal overflow; the fresh home shows only the demo form;
+the result bar shows 67/33/0 with a unique accent leader.
+
+**Suite/checks:** recorded in the implementation log. New/updated unit tests: registration, seed,
+session name, results leading-tie, schema table count, registration-based account helpers.

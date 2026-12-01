@@ -91,7 +91,7 @@ The store starts empty. To try the whole thing in a couple of minutes:
 3. **or** create your own account from **No account? Create your account** on the voter sign-in screen
    (the public self-registration route),
    then sign in with it (a voter does not need an administrator to create the account);
-4. sign in as that voter (with no text-message provider configured the code is **000000**, shown on the screen, and the screen says anyone who knows the number can sign in — see below);
+4. sign in as that voter (with no text-message provider configured the code is **000000**, shown on the screen; the code step states that no provider is set and carries the administrator instruction to configure it in Delivery settings);
 5. cast a ballot, then try to cast a second one and watch it be refused.
 
 > **One session at a time.** The browser holds one session cookie, so signing in as a voter replaces the administrator's
@@ -113,7 +113,7 @@ All configuration other than the delivery settings is environment variables. The
 
 **A secret is now stored in the application's database.** The text-message provider's account identifier, **auth token** and sender are stored in the one SQLite file (`delivery_settings`) so the administrator can edit them on the Delivery settings screen (S12). The interface never returns the token and masks the account identifier, but **the token is data at rest in the same file as the ballots**: anyone who obtains the database file obtains the credential. This is accepted limitation **T-19**, decided in `decisions/ADR-013.md`, and the release build must move the token out of the store or encrypt it. The administrator secret itself is still never stored in plaintext — only its salted verifier is.
 
-**With no provider configured the sign-in code is `000000` and is shown on the sign-in screen**, and the screen states plainly that anyone who knows a phone number can sign in to it. When a provider is configured the code is random, sent by text message, and not shown.
+**With no provider configured the sign-in code is `000000` and is shown on the sign-in screen**, with the plain statement "No text-message provider is set, so the code is 000000." and the red administrator instruction to set the text-message API in Delivery settings. The earlier third-party warning remains removed (`CR-D22`). When a provider is configured the code is random, sent by text message, and not shown.
 
 ---
 
@@ -166,7 +166,7 @@ Both start the delivered server themselves and drive the delivered client in a r
 ## What is in the repository
 
 ```
-src/server/        the server — eight parts, eighteen operations, nine tables
+src/server/        the server — eight parts, nineteen operations, eleven tables
 src/client/        the browser client — Vue 3, bundled by Vite; `npm start` builds it into `src/client/dist/`
 tests/             unit, acceptance, boundary checks, browser measurements
 docs/              the engineering documents
@@ -186,7 +186,7 @@ process/review/    review material and the screenshot evidence packs
 | [`docs/03-use-cases.md`](docs/03-use-cases.md) | 13 use cases |
 | [`docs/04-architecture.md`](docs/04-architecture.md) | the settled architecture and the permitted import edges |
 | [`docs/05-data-model.md`](docs/05-data-model.md) | the eight records and what is deliberately not stored |
-| [`docs/08-api.md`](docs/08-api.md) | the eighteen operations, their shapes and their refusal codes |
+| [`docs/08-api.md`](docs/08-api.md) | the nineteen operations, their shapes and their refusal codes |
 | [`docs/10-ux-design.md`](docs/10-ux-design.md) | the ten screens and the accessibility measurement |
 | [`docs/09-verification.md`](docs/09-verification.md) | what was verified, how, and with what evidence |
 | [`process/rounds/`](process/rounds/) | the round reports handed to the Group Leader |
@@ -243,7 +243,17 @@ on a person is in the round report, [`process/rounds/round-02.md`](process/round
 - **The session survives a refresh (operation 18, `GET /api/session`).** The client reads the
   caller's own session on load and restores the signed-in header and memory, so a reload no longer
   shows Sign in over a live cookie. Anonymous is a successful answer; the operation has no refusal
-  code, so there are **eighteen operations and sixteen refusal codes**.
+  code, so there are **nineteen operations and sixteen refusal codes**. The voter answer now carries
+  the account's own name, which the header shows (visually truncated when long).
+- **Registration proves the phone first (operations 19 then 14).** S11 collects name and phone, sends
+  a code, then creates the account only when the code is verified; the pending registration is
+  single-use and has no time expiry, the same rule as a started sign-in.
+- **When no text-message provider is active, the code step carries the plain `000000` statement and a
+  red administrator instruction** to set the text-message API in Delivery settings. The third-party
+  warning remains removed (`CR-D22`); the administrator tone is an attention colour, not the delete
+  red or an error style.
+- **A fresh store starts with one demo voting form** (`Demo: Student Union Election (sample data)`),
+  seeded once and never re-created after deletion. It is demo content, not election data.
 - **The remembered choice is this browser's, not a record.** After a cast, S2 says "In this
   browser, you chose: …" directly under the heading; it is `localStorage`, keyed by form, never sent
   to the server and never in the audit log. It survives a refresh and a closed form. Another device

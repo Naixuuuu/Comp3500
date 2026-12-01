@@ -91,6 +91,21 @@ export async function signInAsAdministrator(base, secret = ADMIN_SECRET) {
   return { call, sessionRef: sessionReference(call) };
 }
 
+/**
+ * Create one voter account through the two-step registration (operations 19 then 14). Tests that used
+ * the old one-call operation must use this helper; the account exists only after the code step.
+ */
+export async function createVoterAccount(base, { name, callingCode = '852', nationalNumber }) {
+  const start = await httpCall(base, 'POST', '/api/registration/start', {
+    body: { name, calling_code: callingCode, national_number: nationalNumber },
+  });
+  if (start.status !== 200) return { start, complete: undefined };
+  const complete = await httpCall(base, 'POST', '/api/accounts', {
+    body: { registration_ref: start.body.registration_ref, code: start.body.sign_in_code },
+  });
+  return { start, complete };
+}
+
 /** New accounts, forms and sign-ins all use the real random source; tests only read the responses. */
 export function isoInstant(epochMilliseconds) {
   return new Date(epochMilliseconds).toISOString();

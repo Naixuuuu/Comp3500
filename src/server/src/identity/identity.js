@@ -365,6 +365,7 @@ export function createIdentityService({ store, random, delivery, mint, codePolic
           signedIn: true,
           subject: 'account',
           maskedPhone: maskPhoneNumber(account.phone_number),
+          name: account.name,
         });
       }
     }

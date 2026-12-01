@@ -93,7 +93,14 @@ export function createSystem(bindings = {}) {
     forms: createFormService({ store, clock, identity, mint: capability.mint, random }),
     balloting: createBallotService({ store, clock, identity, mint: capability.mint, random }),
     counts: createCountService({ store, clock, identity, mint: capability.mint }),
-    accounts: createAccountService({ store, identity, mint: capability.mint, random }),
+    accounts: createAccountService({
+      store,
+      identity,
+      mint: capability.mint,
+      random,
+      delivery,
+      codePolicy,
+    }),
     deliverySettings,
   };
   const views =

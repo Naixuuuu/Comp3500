@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document | A3 — the data model: the entities, keys, constraints and invariants, what the schema deliberately does not store, and the ordering/timing properties NFR-2 depends on |
-| Version | 1.2 — amended for `sign_in.ended_at` and operation 17 sign out (`CR-D24`) on 1 December 2026; earlier amendments: public account creation (`CR-16`) and the canonical phone form / legacy migration (ADR-011 Amendment 2) |
+| Version | 1.3 — amended for `pending_registration` (two-step registration, `CR-D30`), `seed_marker` and the first-start demo content (`CR-D33`), and the own `name` read by operation 18 (`CR-D32`) on 1 December 2026; earlier: `sign_in.ended_at` (operation 17), public account creation, the canonical phone form |
 | Status | **Settled; for implementation and verification.** The records and representation here are the ones the architecture's enforcement table, TST-35 and TST-36 describe. The 1.1 amendment adds the canonical phone value and the one-time legacy migration; it adds no field that holds additional personal data. |
 | Prepared by | `dg-design`, architect, design group |
 | Prepared for | `dv-impl` (schema and repositories), `dv-verify` (TST-32, TST-35, TST-36 and the inspections), `ca` (the inspection criteria FR-32, FR-34) |
@@ -45,10 +45,12 @@ This document defines the stored records. It states the entities, their keys, co
 | **sign_in** | A sign-in: the opaque reference the cookie carries, its subject kind, its state, and, for a voter sign-in, the current code digest and delivery outcome | CR-4, CR-10; FR-8, FR-23, FR-24, FR-27 |
 | **audit_event** | The recorded events the requirements name: sign-in-code generation, delivery failure, re-issue | CR-10; FR-23, FR-27 |
 | **delivery_settings** | The one row of text-message provider settings the administrator edits, including the stored auth token | CR-D15; `docs/10` §15.3; ADR-013 |
+| **pending_registration** | A registration that has not yet proved control of its phone number: name, canonical phone, code digest and delivery outcome; no account exists until the code is checked | CR-D30 |
+| **seed_marker** | The first-start seed decision: a key that survives deletion of the demo content, so the demo form is seeded once and never re-created | CR-D33 |
 
 ![Figure 9 — Entity-relationship model of the stored database](diagrams/fig9_er.png)
 
-**Figure 9 is this document drawn.** It is the database design as an ER diagram: the entities, their primary and foreign keys, and the cardinality of every relationship — with the relationships that **do not exist** marked rather than omitted, because for this schema an absence is a requirement. **The figure predates `delivery_settings` (CR-D15): it shows the eight earlier entities and needs the ninth added by its owner.** The UML class model (`docs/diagrams/fig5_class.png`) is the same records drawn as a structural model; the two are not duplicates in different notation, they answer different questions — the class model asks what the system's structures *are*, the ER model asks what the **database** stores and what may be joined to what.
+**Figure 9 is this document drawn.** It is the database design as an ER diagram: the entities, their primary and foreign keys, and the cardinality of every relationship — with the relationships that **do not exist** marked rather than omitted, because for this schema an absence is a requirement. **The figure predates `delivery_settings` (CR-D15), `pending_registration` (CR-D30) and `seed_marker` (CR-D33): it shows the eight earlier entities and needs the three added by its owner.** The UML class model (`docs/diagrams/fig5_class.png`) is the same records drawn as a structural model; the two are not duplicates in different notation, they answer different questions — the class model asks what the system's structures *are*, the ER model asks what the **database** stores and what may be joined to what.
 
 **Relationships.** A voting form has zero or more options, zero or more recorded ballots and zero or more FR-36 records. An option belongs to exactly one voting form. A recorded ballot belongs to exactly one voting form and names exactly one option of that form. An FR-36 record belongs to exactly one voting form and exactly one account. An account has zero or more FR-36 records and zero or more sign-ins. The administrator identity has zero or more administrator sign-ins. A sign-in has zero or more audit events.
 
@@ -177,6 +179,27 @@ This is the security-relevant record. Its definition is deliberately three colum
 | — | — | — | `CHECK`: mode = `simulated`, or all three provider values present and non-empty | An incomplete release row is unrepresentable |
 
 **Seed and read/write.** The row is inserted in the unconfigured (`simulated`) state at schema creation with `INSERT OR IGNORE`, so an edited row is never reset by reopening the store. Operations 15 and 16 read and write it; the read returns the account identifier masked and only `provider_auth_token_set` for the token. The table is not privacy-critical in the ballot sense — it holds provider configuration, not a person's ballot or phone number — but its `provider_auth_token` is a secret and the file's protection now covers a credential as well as the voting records (T-19).
+
+### 3.10 pending_registration
+
+| Column | Kind | Null | Constraint | Notes |
+|---|---|---|---|---|
+| `registration_ref` | opaque identifier | no | primary key | The reference held by S11 between the two registration steps; not a session cookie |
+| `name` | text | no | — | The name the person typed; it becomes the account's name only after the code check |
+| `phone_number` | text (canonical) | no | indexed | The canonical phone; uniqueness is not enforced here because the account table is the authority. A newer start for the same number supersedes the older pending row |
+| `code_digest` | opaque value | no | — | SHA-256 digest of the registration code; the plaintext is not stored. Same single-use mechanism as a started sign-in |
+| `delivery_state` | enum `delivered` \| `failed` | no | — | The delivery outcome of the current code. A failed delivery stores no row (operation 19 reports `code_delivery_failed`) |
+| — | — | — | no other column | **No time, expiry, sequence, account reference or session field.** There is no pending-registration listing and no operation that reads one |
+
+**Lifecycle and single use.** No time expiry, the same rule as a started sign-in (`ADR-010`). Operation 19 deletes an older pending row for the same canonical phone and inserts this one; operation 14 deletes this row **in the same transaction as the account insert**, so the code completes at most once. A wrong code leaves the row in place for another attempt. A valid registration whose phone was taken in the race is consumed because it can never complete.
+
+### 3.11 seed_marker
+
+| Column | Kind | Null | Constraint | Notes |
+|---|---|---|---|---|
+| `seed_key` | text | no | primary key | The seed decision. `demo-form-v1` means the first-start decision has been made |
+
+**First-start demo content (`CR-D33`).** When a store is opened for the first time, one transaction checks this marker. If it is absent: if `voting_form` is empty, one clearly labelled demo form (`Demo: Student Union Election (sample data)`) with three sample options and a window around the store clock is inserted; then the marker is written. If forms already exist, only the marker is written. The marker survives deletion of the demo form, so the demo is never re-created, and an operator's existing forms are never joined by demo content. **The seeded form is demo content, not election data**; its name says so.
 
 ---
 

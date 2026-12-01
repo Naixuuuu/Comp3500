@@ -99,8 +99,15 @@ export const operations = Object.freeze({
     return request('POST', formPath(formRef, '/ballots'), { option_refs: optionRefs });
   },
   // 14 — create a voter account (public since CR-16)
-  createVoterAccount({ name, callingCode, nationalNumber }) {
+  createVoterAccount({ registrationRef, code }) {
     return request('POST', '/api/accounts', {
+      registration_ref: registrationRef,
+      code,
+    });
+  },
+  // 19 — start a registration (CR-D30): sends/shows a code and stores a pending registration.
+  startRegistration({ name, callingCode, nationalNumber }) {
+    return request('POST', '/api/registration/start', {
       name,
       calling_code: callingCode,
       national_number: nationalNumber,

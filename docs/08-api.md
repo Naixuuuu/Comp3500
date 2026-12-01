@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Document | A6 — the interface reference: how to run the system, and the request and response of every delivered operation |
-| Version | 1.8 — delivered with `v0.9.0-rc.2`: operation 18 (read the session) takes the catalogue to **eighteen** while the refusal vocabulary stays at **sixteen** — an operation that is not an entitlement decision earns no refusal code. Earlier: operation 17 (sign out); operations 15/16 (delivery settings); the two sign-in disclosures removed by `CR-D22` |
+| Version | 1.9 — delivered with `v0.9.0-rc.3`: operation 19 (start a registration) takes the catalogue to **nineteen** while the refusal vocabulary stays at **sixteen**; operation 14 is changed to complete a registration by code; operation 18's voter answer gains the account's own `name`. Earlier: operation 18, operation 17, operations 15/16, the removed/reintroduced 000000 statement |
 | Status | **Amended for the next round.** `TST-37` reads the operation list below and matches it against the Express route table. The browser client (`src/client/`, served at `/`) calls these operations and none other. |
 | Prepared by | `dv-impl`, implementation (development group); amended by `dg-design` |
 | Prepared for | `dv-verify` (TST-37, the platform check), `ca`, the Customer, and any later browser client |
-| Input | `docs/07-software-specification.md` (the eighteen operations and the interface contract); `docs/04-architecture.md` §3.6 (the ordered refusal lists); `docs/05-data-model.md`; `ADR-001` … `ADR-013` |
+| Input | `docs/07-software-specification.md` (the nineteen operations and the interface contract); `docs/04-architecture.md` §3.6 (the ordered refusal lists); `docs/05-data-model.md`; `ADR-001` … `ADR-013` |
 | Date | 1 December 2026 |
 
 ---
@@ -43,7 +43,7 @@ no text-message provider is configured: the sign-in code is 000000 and is shown 
 ```
 
 The default address is `http://127.0.0.1:3000`; a person opens that address for the browser client
-(§1.4) and the eighteen operations are under `/api/`.
+(§1.4) and the nineteen operations are under `/api/`.
 
 ### 1.2 Environment
 
@@ -111,13 +111,13 @@ The browser client is the separate artefact of `docs/10-ux-design.md` v2.0: a Vu
 Vite into static files in `src/client/dist/`. `npm start` runs a **prestart build** (`scripts/build-client.mjs`,
 which runs Vite from the server package's single dev-dependency tree) and then serves the built files. A
 person opens `http://<host>:<port>/`; the edge serves the client from the same Express application and
-origin, and the client calls the eighteen operations below at `/api/…` with the session cookie of §2.2.
+origin, and the client calls the nineteen operations below at `/api/…` with the session cookie of §2.2.
 A server-only copy (the recorded negative runs) has no client source: the prestart step reports that and
 the server still starts, with no client assets.
 
 - **The operation list is unchanged.** Serving the client adds **no route and no operation**: the
   static files are transport-level delivery by the edge (the middleware `web/client-assets.js` plus
-  the terminal emitter), so the live Express route table is still exactly the eighteen operations in
+  the terminal emitter), so the live Express route table is still exactly the nineteen operations in
   §3. A request under `/api/` is never served as a static file; an unknown `/api` path stays the
   transport `404 not_found` of §2.5.
 - **Runtime dependencies stay at one.** Express is the only runtime dependency; Vue, Vite and the Vue
@@ -126,11 +126,11 @@ the server still starts, with no client assets.
   Operation 18 reads the session on load, so the client no longer has to guess a sign-in state that
   survives a refresh; the remembered choice (`CR-D23`) remains a browser `localStorage` fact and is
   not an operation.
-- **Operation count and refusal-code count diverge, deliberately.** There are **eighteen** operations
-  and **sixteen** refusal codes. Operation 17 (sign out) and operation 18 (read the session) are not
-  entitlement decisions: anonymous is a successful answer, so neither has a refusal code. This is the
-  same reason the counts first diverged at operation 14 and again at operation 17; it is stated here
-  because the two numbers are not interchangeable.
+- **Operation count and refusal-code count diverge, deliberately.** There are **nineteen** operations
+  and **sixteen** refusal codes. Operations 14, 17, 18 and 19 are public: anonymous is a successful
+  answer for the reads, and the two registration operations reuse the existing vocabulary, so none of
+  them adds a refusal code. This is the same reason the counts first diverged at operation 14 and
+  again at 17 and 18; it is stated here because the two numbers are not interchangeable.
 - **The shell states the hierarchy, and the operations do not change.** Since `docs/10-ux-design.md`
   v3.0 §13, the header carries one control while signed out (**Sign in**, to voter sign-in) and only
   state text while signed in; since `CR-D18` the control is absent on the account path (S3, S4 and
@@ -264,7 +264,7 @@ response that looks like a decision.
 
 ## 3. The operation list
 
-Eighteen operations (`docs/07-software-specification.md` §2), one Express route each. This table is the
+Nineteen operations (`docs/07-software-specification.md` §2), one Express route each. This table is the
 operation list the platform check reads.
 
 | # | Operation | Method | Path | Audience | Refusals |
@@ -282,11 +282,12 @@ operation list the platform check reads.
 | 11 | Change a voting form's closing time | `PUT` | `/api/voting-forms/:form_ref/closing-time` | Administrator, while not closed | `not_administrator`, `form_not_found`, `form_closed` |
 | 12 | Delete a voting form | `DELETE` | `/api/voting-forms/:form_ref` | Administrator | `not_administrator`, `form_not_found`, `form_has_ballots` |
 | 13 | Cast a ballot | `POST` | `/api/voting-forms/:form_ref/ballots` | Completed voter sign-in on an account | `not_signed_in`, `form_not_found`, `form_not_open`, `form_closed`, `invalid_option`, `multiple_options`, `already_voted` |
-| 14 | Create a voter account | `POST` | `/api/accounts` | Anyone | `phone_taken` |
+| 14 | Complete a registration (changed) | `POST` | `/api/accounts` | Anyone | `wrong_sign_in_code` → `phone_taken` |
 | 15 | Read the delivery settings | `GET` | `/api/administrator/delivery-settings` | Administrator | `not_administrator` |
 | 16 | Write the delivery settings | `PUT` | `/api/administrator/delivery-settings` | Administrator | `not_administrator` |
 | 17 | Sign out | `POST` | `/api/sign-out` | Anyone, with or without a session | None; idempotent |
 | 18 | Read the session | `GET` | `/api/session` | Anyone | None; anonymous is a successful answer |
+| 19 | Start a registration | `POST` | `/api/registration/start` | Anyone | `phone_taken` → `code_delivery_failed` |
 
 **Operation 14 is public.** It has no administrator entitlement condition; its only requirement
 refusal is `phone_taken` (CR-16; ADR-012 amendment). A signed-in administrator or voter gets the same
@@ -749,20 +750,21 @@ the account cannot cast a second accepted ballot on that form (`FR-18`).
 
 ---
 
-### 4.14 Create a voter account
+### 4.14 Complete a registration (changed by CR-D30)
 
-`POST /api/accounts` — `CR-16`, `FR-31` (restated for public creation), `FR-32`, `FR-33`, `UC-7`.
-**Anyone** may attempt it; no administrator sign-in is required. An account holds a name and exactly
-one phone number; no other personal data is held (`FR-32`). No account reference is exposed. Creation
-does **not** sign the person in; the account is then used through sign-in (CR-16).
+`POST /api/accounts` — `CR-16`, `CR-D30`, `FR-31` (restated for public creation), `FR-32`, `FR-33`,
+`UC-7`. **Anyone** may attempt it; no administrator sign-in is required. **Changed by `CR-D30`:** it no
+longer takes a name and phone number and creates the account immediately; it **completes a pending
+registration** started by operation 19. The account exists only after this code check, holds the name
+and the one canonical phone number from the pending row, and no other personal data (`FR-32`). No
+account reference is exposed. Completion does **not** sign the person in.
 
 **Request**
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `name` | string | yes | The voter's name. Names are not unique (no requirement states a rule). |
-| `calling_code` | string | yes | 1–3 digits, no `+`. |
-| `national_number` | string | yes | 2–15 digits after separator removal; leading zeros significant. The canonical value is what uniqueness applies to. |
+| `registration_ref` | string | yes | The opaque reference operation 19 returned. |
+| `code` | string | yes | The registration code; same code mechanism as voter sign-in (`000000` while no provider is active, a texted random code otherwise). |
 
 **Success — 201**
 
@@ -771,15 +773,18 @@ does **not** sign the person in; the account is then used through sign-in (CR-16
 ```
 
 The phone number is returned only as the domain's masked value (`FR-33`); the full number is never
-returned by any operation. No session cookie is set and any existing sign-in is unchanged.
+returned by any operation. No session cookie is set and any existing sign-in is unchanged. The pending
+registration row is deleted **in the same transaction as the account insert**, so a code completes at
+most once; a second use answers `wrong_sign_in_code`.
 
 **Refusals, in this order**
 
 | Code | Status | Condition |
 |---|---|---|
-| `phone_taken` | 409 | Another account already holds that canonical phone number. |
+| `wrong_sign_in_code` | 401 | No pending registration for the reference, an already-consumed one, or the code does not match. A wrong code leaves the pending registration usable. |
+| `phone_taken` | 409 | The registration was valid but an account for that canonical phone number appeared in the meantime. The pending row is consumed because it can never complete. |
 
-**Transport input errors** — `body.name`, `body.calling_code`, `body.national_number`.
+**Transport input errors** — `body.registration_ref`, `body.code`.
 
 ---
 
@@ -894,15 +899,66 @@ survives a refresh in the interface, instead of the header claiming "Sign in" ov
 **Success — 200, completed voter**
 
 ```json
-{ "signed_in": true, "subject": "account", "masked_phone": "+************82" }
+{ "signed_in": true, "subject": "account", "masked_phone": "+************82", "name": "Alice Example" }
 ```
 
-The masked phone is the same representation operation 3 returns: never the full number. The response
-carries no option data, ballot data, count or administrator secret. A started voter sign-in is not a
-signed-in session (`FR-25`), so it answers `signed_in: false`.
+The masked phone is the same representation operation 3 returns: never the full number. `name` is the
+account's own name, which the voter typed at registration; it is added by `CR-D32` for the header and is
+the only field this read adds. The response carries no option data, ballot data, count or administrator
+secret. A started voter sign-in is not a signed-in session (`FR-25`), so it answers `signed_in: false`.
 
 **Refusals** — none. This is not an entitlement decision; anonymous is a successful answer. The
 refusal-code vocabulary remains sixteen even though this is operation eighteen (§1.4).
+
+---
+
+### 4.19 Start a registration
+
+`POST /api/registration/start` — `CR-D30`, `docs/10` v3.6. **Anyone.** Begins the two-step registration:
+it validates the name and the calling-code/national-number pair, refuses a phone that already belongs
+to an account, asks the same code policy and delivery adapter as voter sign-in for a code, delivers it,
+and stores one pending registration holding the name, canonical phone and **code digest only**. The
+code appears in the response only on the simulated route; a provider-active delivery returns no code.
+
+**Request**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | string | yes | The voter's name as typed; it becomes the account's name only after completion. |
+| `calling_code` | string | yes | 1–3 digits, no `+`. |
+| `national_number` | string | yes | 2–15 digits after separator removal; leading zeros significant. The canonical value is what uniqueness applies to. |
+
+**Success — 200**
+
+```json
+{
+  "registration_ref": "<opaque-reference>",
+  "masked_phone": "+************34",
+  "sign_in_code": "000000",
+  "provider_stored": false
+}
+```
+
+`sign_in_code` is present only while the code is displayable (the simulated/unconfigured state, exactly
+as operation 2). When a provider is active, the random code is texted and the field is absent.
+`provider_stored` says whether provider settings are stored but inactive (the honest-copy case for the
+`000000` statement and the administrator reminder); it is omitted in a substituted-adapter test
+composition. Only the masked phone is returned.
+
+**Pending registration lifetime and single use.** The row has **no time expiry**, the same rule as a
+started sign-in (`ADR-010`): a newer start for the same canonical number supersedes the older pending
+row, and a successful operation 14 deletes the row atomically with the account insert, so a code is
+consumable once. A failed code check does not consume it. There is no pending-registration listing and
+no operation to inspect one.
+
+**Refusals, in this order**
+
+| Code | Status | Condition |
+|---|---|---|
+| `phone_taken` | 409 | An account already holds that canonical phone number. |
+| `code_delivery_failed` | 502 | The code could not be delivered. No pending registration is stored and the request changes nothing; the person can start again. |
+
+**Transport input errors** — `body.name`, `body.calling_code`, `body.national_number`.
 
 ---
 
@@ -910,7 +966,7 @@ refusal-code vocabulary remains sixteen even though this is operation eighteen (
 
 - **No operation that lists accounts, sessions or sign-ins.** Operation 18 answers only the caller's
   own session; it cannot enumerate anyone else, and there is no operation to read another person's
-  state. The design's operation catalogue is exactly the eighteen above.
+  state. The design's operation catalogue is exactly the nineteen above.
 - No operation exposing the clock, the delivery mode, the delivery adapter, the store, the transaction
   boundary or the refusal capability: those are composition bindings and process operations, never
   routes (`ADR-009`). There is no lockout and no rate limiting (ADR-010).

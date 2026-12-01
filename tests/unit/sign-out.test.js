@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { httpCall, sessionReference, signInAsAdministrator, startTestServer } from './http-helpers.mjs';
+import { createVoterAccount, httpCall, sessionReference, signInAsAdministrator, startTestServer } from './http-helpers.mjs';
 
 test('sign out: ends the administrator session on the server and clears the cookie', async () => {
   const server = await startTestServer();
@@ -51,9 +51,7 @@ test('sign out: ends the administrator session on the server and clears the cook
 test('sign out: a voter session that has started a sign-in is ended too', async () => {
   const server = await startTestServer();
   try {
-    await httpCall(server.base, 'POST', '/api/accounts', {
-      body: { name: 'Sign-out Voter', calling_code: '852', national_number: '9000 9961' },
-    });
+    await createVoterAccount(server.base, { name: 'Sign-out Voter', nationalNumber: '9000 9961' });
     const start = await httpCall(server.base, 'POST', '/api/voter/sign-in/start', {
       body: { calling_code: '852', national_number: '9000 9961' },
     });
