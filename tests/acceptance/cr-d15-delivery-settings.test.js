@@ -104,7 +104,7 @@ async function withNoBrowser() {
     assert.equal(simulated.body.settings.provider_configured, true, 'the stored provider stays stored');
     const started = await context.client().post('/api/voter/sign-in/start', {
       calling_code: '852',
-      national_number: '90007302',
+      national_number: '90007301',
     });
     expectSuccess(started, 200);
     assert.equal(started.body.sign_in_code, '000000');

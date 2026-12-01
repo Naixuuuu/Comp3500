@@ -10,13 +10,10 @@
 
 :root {
   /* Palette v3.1 §14.3: six colours, six jobs. Structure is not an action. */
-  --structure: #0b3d66; /* header band and dark structure */
-  --accent: #0b5fa5; /* the one primary action per screen */
+  --structure: #0b3d66; /* header band and dark structure, every heading and form title */
+  --accent: #0b5fa5; /* navigation (underlined) and the one primary action */
   --accent-hover: #084a80;
-  --navigation: #0f6e62; /* text links, underlined: the only teal and the only underline */
-  --navigation-on-page: #0d6156; /* the specified teal on the tinted page measures 5.70:1, below the project floor; this darker tone is 6.83:1 */
-  --navigation-hover: #0a574d;
-  --green: #12634a; /* open phase and a recorded ballot */
+  --green: #12634a; /* state only: phase badges and the recorded-ballot confirmation */
   --amber: #7a4f01; /* not-yet-open phase and caution */
   --neutral: #5a6474; /* closed phase and secondary text */
   --danger: #a32a1e; /* delete confirmation only */
@@ -26,8 +23,8 @@
   --text: #1a1d21;
   --text-secondary: #3f464e;
   --text-meta: #5a6474;
-  --link: var(--navigation-on-page);
-  --link-hover: var(--navigation-hover);
+  --link: var(--accent);
+  --link-hover: var(--accent-hover);
   --primary: var(--accent);
   --primary-hover: var(--accent-hover);
   --caution: var(--amber);
@@ -35,7 +32,6 @@
   --warning: var(--amber);
   --panel: #f4f7fa;
   --note: #e7f0f8;
-  --navigation-surface: #e3f1ee;
   --error-surface: #fdf1d6;
   --success-surface: #e3f1ea;
   --warning-surface: #fdf1d6;
@@ -169,20 +165,6 @@ a {
 a:hover {
   color: var(--link-hover);
   text-decoration-thickness: 0.12em;
-}
-
-/* A link on a white card can use the specified teal; a link on the tinted page uses the darker tone
-   above, because the specified teal measures 5.70:1 there and the project floor is 5.98:1. */
-.card a,
-.section a,
-.panel a {
-  color: var(--navigation);
-}
-
-.card a:hover,
-.section a:hover,
-.panel a:hover {
-  color: var(--navigation-hover);
 }
 
 a:not([href]) {
@@ -769,13 +751,13 @@ input:invalid {
 }
 
 .listbox-option--selected {
-  background: var(--navigation);
+  background: var(--accent);
   color: #ffffff;
   font-weight: 600;
 }
 
 .listbox-option--selected.listbox-option--active {
-  background: var(--navigation-hover);
+  background: var(--accent-hover);
 }
 
 .listbox-option__text {
@@ -811,15 +793,15 @@ input:invalid {
 }
 
 .choice:has(input:checked) {
-  border-color: var(--navigation);
-  background: var(--navigation-surface);
+  border-color: var(--accent);
+  background: var(--note);
 }
 
 .choice input {
   width: 1.25rem;
   height: 1.25rem;
   margin: 0;
-  accent-color: var(--navigation);
+  accent-color: var(--accent);
 }
 
 .choice input:focus-visible {

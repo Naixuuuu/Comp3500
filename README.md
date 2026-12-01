@@ -88,7 +88,8 @@ The store starts empty. To try the whole thing in a couple of minutes:
 
 1. sign in as administrator using the secret from step 2;
 2. create a voting form with two or three options and a window that includes now;
-3. **or** create your own account from **Create your account** on the home page (the public self-registration route),
+3. **or** create your own account from **No account? Create your account** on the voter sign-in screen
+   (the public self-registration route),
    then sign in with it (a voter does not need an administrator to create the account);
 4. sign in as that voter (with no text-message provider configured the code is **000000**, shown on the screen, and the screen says anyone who knows the number can sign in — see below);
 5. cast a ballot, then try to cast a second one and watch it be refused.

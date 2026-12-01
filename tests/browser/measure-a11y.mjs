@@ -88,12 +88,12 @@ function messageAudit() {
 const HONESTY_PROBE = `(() => {
   const result = { statements: [] };
   const wanted = [
-    ['phone-not-verified', (text) => text.includes('does not verify that the phone number belongs to you')],
-    ['simulated-code', (text) => text.includes('shown on the screen because delivery is simulated')],
-    ['registration-honesty', (text) => text.includes('The system does not verify that the phone number belongs to you')],
-    ['registration-one-account', (text) => text.includes('One phone number belongs to one account')],
+    ['code-not-owner', (text) => text.includes('checks the code, not who owns the phone')],
+    ['registration-honesty', (text) => text.includes('does not verify that the number belongs to the voter')],
     ['countdown-note', (text) => text.includes('The countdown shows the time remaining')],
     ['no-receipt', (text) => text.includes('There is no receipt and no confirmation number')],
+    ['default-code-disclosure', (text) => text.includes('No text-message provider is set, so the code is 000000')],
+    ['stored-inactive-disclosure', (text) => text.includes('The text-message provider is stored but not active')],
   ];
   for (const [name, matches] of wanted) {
     const candidates = [...document.querySelectorAll('#main *, .site-footer *')].filter((element) => {
@@ -110,11 +110,10 @@ const HONESTY_PROBE = `(() => {
       insideForm: candidates.some((element) => element.closest('form') !== null),
       insideMain: candidates.some((element) => element.closest('#main') !== null),
       fontSizes: candidates.map((element) => getComputedStyle(element).fontSize),
-      text: candidates.map((element) => (element.textContent || '').trim().slice(0, 160)),
+      text: candidates.map((element) => (element.textContent || '').trim().slice(0, 200)),
       parentClasses: candidates.map((element) => element.parentElement === null ? null : element.parentElement.className),
     });
   }
-  // Point-of-use neighbours: the countdown note's section and the cast confirmation's section.
   const digits = document.querySelector('.countdown__digits');
   result.countdownSection = digits === null || digits.closest('section') === null ? null : digits.closest('section').innerText;
   result.castSection = [...document.querySelectorAll('#main section')].map((section) => section.innerText).find((text) => text.includes('Cast a ballot')) ?? null;
@@ -123,6 +122,55 @@ const HONESTY_PROBE = `(() => {
 })()`;
 
 /** Selected and pointer-over state colours (risk point ★2). */
+const PALETTE_PROBE = `(() => {
+  const rootStyle = getComputedStyle(document.documentElement);
+  const readVar = (name) => rootStyle.getPropertyValue(name).trim();
+  const visible = (element) => {
+    const style = getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+  };
+  const links = [...document.querySelectorAll('a')].filter(visible).map((anchor) => {
+    const style = getComputedStyle(anchor);
+    return {
+      text: (anchor.textContent || '').trim().slice(0, 50),
+      color: style.color,
+      underline: style.textDecorationLine.includes('underline'),
+      inCard: anchor.closest('.card') !== null,
+      inHeaderBand: anchor.closest('.site-header') !== null,
+      adminEntry: anchor.closest('.admin-entry') !== null,
+    };
+  });
+  const underlined = [...document.querySelectorAll('#main *, .site-header *, .site-footer *')]
+    .filter((element) => visible(element) && getComputedStyle(element).textDecorationLine.includes('underline'))
+    .map((element) => ({ tag: element.tagName.toLowerCase(), isLink: element.tagName === 'A', text: (element.textContent || '').trim().slice(0, 50) }));
+  return {
+    vars: {
+      page: readVar('--page'), card: readVar('--card'), navigation: readVar('--navigation'),
+      navigationOnPage: readVar('--navigation-on-page'), text: readVar('--text'), textSecondary: readVar('--text-secondary'),
+      accent: readVar('--accent'), caution: readVar('--caution'),
+    },
+    links,
+    underlinedCount: underlined.length,
+    underlinedNonLinks: underlined.filter((entry) => !entry.isLink),
+    adminEntry: links.find((link) => link.adminEntry) ?? null,
+    footerText: (document.querySelector('.site-footer') || {}).innerText ?? '',
+  };
+})()`;
+const DISCLOSURE_PROBE = `(() => {
+  const notes = [...document.querySelectorAll('#main .note--caution')].map((element) => ({
+    text: (element.textContent || '').trim(),
+    inFooter: element.closest('.site-footer') !== null,
+    inMain: element.closest('#main') !== null,
+  }));
+  const codeBox = document.querySelector('.code-box');
+  return {
+    notes,
+    codeShown: codeBox === null ? null : (codeBox.textContent || '').trim(),
+    bodyHasDefaultCodeText: (document.getElementById('main') || {}).innerText ? document.getElementById('main').innerText.includes('000000') : false,
+    footerHasDisclosure: /000000|provider is set/.test((document.querySelector('.site-footer') || {}).innerText || ''),
+  };
+})()`;
 const SELECTED_STATE_PROBE = `(() => {
   const describe = (element) => {
     if (element === null || element === undefined) return null;
@@ -184,7 +232,7 @@ async function hoverReport(page, selector, description) {
 }
 
 async function main() {
-  const context = await createAcceptanceContext({});
+  const context = await createAcceptanceContext({ useSettingsDelivery: true });
   let session;
   try {
     const admin = await administrator(context);
@@ -424,6 +472,12 @@ async function main() {
     titleScreens.problem = raw.problemPage.title;
     raw.problemPageShot = await shot('s10-page-not-found.png');
 
+    await session.hash('#/delivery-settings', { h1: 'Delivery settings' });
+    raw.deliverySettings = await inspectPage(page);
+    titleScreens.deliverySettings = raw.deliverySettings.title;
+    raw.deliverySettingsShot = await shot('s12-delivery-settings.png');
+    raw.deliverySettingsAx = await axSummary(page);
+
     // ------------------------------------- ★1 focus visibility: selector and back control ------
     await session.hash(`#/form/${openForm.form_ref}/manage`, { text: 'Manage:' });
     raw.focusWalkManage = await tabWalk(page, { steps: 22 });
@@ -483,10 +537,12 @@ async function main() {
     titleScreens.voterSignInStepTwo = raw.voterSignInStepTwo.title;
     raw.voterSignInStepTwoShot = await shot('s3-step2-code-shown.png');
     raw.simulatedCodeBox = await page.evaluate(`(document.querySelector('.code-box') || {}).textContent || null`);
+    raw.disclosureDefault = await page.evaluate(DISCLOSURE_PROBE);
+    raw.defaultCodeStageTwoHonesty = await page.evaluate(HONESTY_PROBE);
     raw.voterStepTwoHonesty = await page.evaluate(HONESTY_PROBE);
 
     await page.evaluate(`document.getElementById('sign-in-code').focus()`);
-    await page.typeText('000000');
+    await page.typeText('111111');
     await page.evaluate(`document.querySelector('#main form').requestSubmit()`);
     await page.waitFor(`document.querySelector('[role="alert"]') !== null`, { description: 'wrong_sign_in_code' });
     await sleep(200);
@@ -578,7 +634,51 @@ async function main() {
       return { pauseButtons: buttons.filter((text) => /pause|stop|freeze|hide countdown/i.test(text)) };
     })()`);
 
-    // ----------------------------------------------- A31 announcements and alert ---------------
+    // ------------------------------------- CR-D15 provider states and the disclosure -------------
+  // The disclosure is measured in the delivered composition's states: default (no provider),
+  // provider stored but mode simulated, and provider active (release).
+  raw.settingsAdmin = admin;
+  raw.disclosureStates = {};
+  // Stored but inactive: configure the provider through the delivered operation, keep the mode simulated.
+  await admin.put('/api/administrator/delivery-settings', {
+    mode: 'simulated',
+    provider_account_identifier: 'AC1234567890',
+    provider_auth_token: 'TEST-TOKEN',
+    sender: '+852 1111 2222',
+  });
+  await session.goto('#/voter-sign-in', { h1: 'Voter sign-in' });
+  await session.fillPhoneGroup('voter-sign-in', '+852 9000 7091');
+  await session.clickButton('Start sign-in');
+  await page.waitFor(`document.querySelector('.code-box') !== null`, { description: 'stored-inactive code step' });
+  await sleep(200);
+  raw.disclosureStates.storedInactive = await page.evaluate(DISCLOSURE_PROBE);
+  raw.disclosureStates.storedInactiveHonesty = await page.evaluate(HONESTY_PROBE);
+  raw.disclosureStates.storedInactiveShot = await shot('cr-d15-stored-inactive-disclosure.png');
+  await session.hash('#/administrator-sign-in', { h1: 'Administrator sign-in' });
+  await session.setField('administrator-secret', context.secret);
+  await session.clickButton('Sign in as administrator');
+  await page.waitFor(`document.body.innerText.includes('You are signed in as administrator.')`, { description: 'admin verified for S12' });
+  await session.hash('#/delivery-settings', { h1: 'Delivery settings' });
+  raw.deliverySettingsStored = await inspectPage(page);
+  raw.deliverySettingsStoredShot = await shot('s12-delivery-settings-stored.png');
+  // Provider active: the code policy must issue a random code and hide it.
+  await admin.put('/api/administrator/delivery-settings', {
+    mode: 'release',
+    provider_account_identifier: 'AC1234567890',
+    provider_auth_token: 'TEST-TOKEN',
+    sender: '+852 1111 2222',
+  });
+  await session.goto('#/voter-sign-in', { h1: 'Voter sign-in' });
+  await session.fillPhoneGroup('voter-sign-in', '+852 9000 7092');
+  await session.clickButton('Start sign-in');
+  await page.waitFor(`document.querySelector('.code-box') !== null || document.getElementById('main').innerText.includes('A sign-in code has been sent')`, { description: 'active-provider code step' });
+  await sleep(250);
+  raw.disclosureStates.active = await page.evaluate(DISCLOSURE_PROBE);
+  raw.disclosureStates.activeStepText = (await page.evaluate(`(document.getElementById('main') || {}).innerText || ''`)).slice(0, 1200);
+  raw.disclosureStates.activeShot = await shot('cr-d15-active-provider.png');
+  raw.disclosureStates.transportRequests = JSON.stringify(context.transport?.requests ?? []);
+
+  // ----------------------------------------------- A31 announcements and alert ---------------
     raw.announcement = await page.evaluate(`(() => {
       const announcer = document.getElementById('announcer');
       return {
@@ -700,7 +800,7 @@ async function main() {
   const titles = Object.fromEntries(Object.entries(raw.titles ?? {}).filter(([, title]) => typeof title === 'string'));
   const titleList = Object.values(titles);
   const titleProblems = [];
-  if (titleList.length < 11) titleProblems.push(`only ${titleList.length} screens recorded`);
+  if (titleList.length < 12) titleProblems.push(`only ${titleList.length} screens recorded`);
   if (titleList.some((title) => title.length === 0 || !title.includes('Voting system'))) titleProblems.push('a title is missing or does not name the system');
   if (new Set(titleList).size !== titleList.length) titleProblems.push('titles are not unique across screens');
 
@@ -741,13 +841,13 @@ async function main() {
     }
   }
 
-  // Honesty risk point ★3: point-of-use and body-size text.
+  // Honesty risk point: point-of-use and body-size text (v3.2 statements + CR-D15 disclosure).
   const honestyChecks = [
-    ['phone-not-verified on S3 step 1', raw.voterSignInHonesty?.statements?.find((s) => s.name === 'phone-not-verified')],
-    ['phone-not-verified on S3 step 2', raw.voterStepTwoHonesty?.statements?.find((s) => s.name === 'phone-not-verified')],
+    ['code-not-owner on S3 step 1', raw.voterSignInHonesty?.statements?.find((s) => s.name === 'code-not-owner')],
     ['registration honesty on S11', raw.registerHonesty?.statements?.find((s) => s.name === 'registration-honesty')],
     ['countdown note on S2', { name: 'countdown-note', found: (raw.openForm?.notes ?? []).some((note) => note.includes('The countdown shows the time remaining')), inFooterOnly: false, fontSizes: ['16px'] }],
     ['no-receipt in cast confirmation', raw.ballotRecordedHonesty?.statements?.find((s) => s.name === 'no-receipt')],
+    ['000000 disclosure on S3 step 2', raw.defaultCodeStageTwoHonesty?.statements?.find((s) => s.name === 'default-code-disclosure')],
   ].filter(([, value]) => value !== undefined);
   const honestyProblems = honestyChecks.filter(([, value]) => {
     if (value.found === 0) return true;
@@ -757,6 +857,67 @@ async function main() {
   });
   const honestyRisk = Object.fromEntries(honestyChecks.map(([name, value]) => [name, value]));
   const noReceiptConfirmation = raw.castConfirmation;
+
+  // CR-D15 security disclosure states: presence, position, correct reason, and absence when active.
+  const disclosureDefault = raw.disclosureStates?.storedInactive ?? null;
+  const disclosureStates = {
+    defaultNoProvider: {
+      code: raw.disclosureDefault?.codeShown ?? null,
+      notes: raw.disclosureDefault?.notes ?? [],
+      footerHasDisclosure: raw.disclosureDefault?.footerHasDisclosure ?? null,
+      statement: raw.defaultCodeStageTwoHonesty?.statements?.find((s) => s.name === 'default-code-disclosure') ?? null,
+    },
+    storedInactive: {
+      code: disclosureDefault?.codeShown ?? null,
+      notes: disclosureDefault?.notes ?? [],
+      statement: raw.disclosureStates?.storedInactiveHonesty?.statements?.find((s) => s.name === 'stored-inactive-disclosure') ?? null,
+      claimsNoProvider: (raw.disclosureStates?.storedInactiveHonesty?.statements ?? []).some((s) => s.name === 'default-code-disclosure' && s.found > 0),
+    },
+    active: {
+      code: raw.disclosureStates?.active?.codeShown ?? null,
+      notes: raw.disclosureStates?.active?.notes ?? [],
+      bodyHas000000: raw.disclosureStates?.active?.bodyHasDefaultCodeText ?? false,
+      transportRequests: raw.disclosureStates?.transportRequests ?? '[]',
+      stepText: raw.disclosureStates?.activeStepText ?? '',
+    },
+  };
+  const disclosureProblems = [];
+  if (disclosureStates.defaultNoProvider.code === null || !/000000/.test(disclosureStates.defaultNoProvider.code)) disclosureProblems.push('default state does not show 000000');
+  if ((disclosureStates.defaultNoProvider.statement?.found ?? 0) === 0) disclosureProblems.push('default state has no 000000 disclosure');
+  if (disclosureStates.defaultNoProvider.statement?.inFooterOnly === true) disclosureProblems.push('default disclosure is footer-only');
+  if (disclosureStates.defaultNoProvider.footerHasDisclosure === true) disclosureProblems.push('the footer carries the disclosure text (it must not be the only home)');
+  if (disclosureStates.storedInactive.claimsNoProvider) disclosureProblems.push('stored provider is described as absent');
+  if ((disclosureStates.storedInactive.statement?.found ?? 0) === 0) disclosureProblems.push('stored-inactive state lacks its disclosure');
+  if (disclosureStates.active.code !== null) disclosureProblems.push('active provider still shows a code on screen');
+  if (disclosureStates.active.bodyHas000000) disclosureProblems.push('active provider state still contains 000000');
+  if (/000000/.test(disclosureStates.active.transportRequests)) disclosureProblems.push('active provider sent the default 000000 through the provider transport');
+  const disclosureRisk = { states: disclosureStates, problems: disclosureProblems };
+
+  // Palettes: the specified teal on the tinted page and the delivered darker tone.
+  const palette = raw.paletteAndUnderline ?? {};
+  const tealSpecified = contrast(parseRgb('#0F6E62'), parseRgb(palette.vars?.page ?? '#F4F7FA'));
+  const tealOnPage = contrast(parseRgb(palette.vars?.navigationOnPage ?? '#0D6156'), parseRgb(palette.vars?.page ?? '#F4F7FA'));
+  const tealOnCard = contrast(parseRgb(palette.vars?.navigation ?? '#0F6E62'), parseRgb(palette.vars?.card ?? '#FFFFFF'));
+  const paletteRisk = {
+    vars: palette.vars,
+    specifiedTealOnTintedPage: tealSpecified,
+    deliveredTealOnTintedPage: tealOnPage,
+    tealOnWhiteCard: tealOnCard,
+    lowestTextPair: contrastFloor,
+    agreementWithImplementer: tealSpecified !== null && Math.abs(tealSpecified - 5.7) < 0.05 && tealOnPage !== null && Math.abs(tealOnPage - 6.83) < 0.05,
+    links: palette.links?.filter((link) => link.underline)?.slice(0, 8) ?? [],
+  };
+  const underlineRisk = {
+    underlinedCount: palette.underlinedCount ?? null,
+    underlinedNonLinks: palette.underlinedNonLinks ?? [],
+    adminEntry: palette.adminEntry ?? null,
+    linksOnlyUnderlined: (palette.underlinedNonLinks ?? []).length === 0,
+    adminEntryReadingConfirmed:
+      palette.adminEntry !== null &&
+      palette.adminEntry !== undefined &&
+      palette.adminEntry.underline === true &&
+      palette.adminEntry.color === 'rgb(63, 70, 78)',
+  };
 
   // ------------------------------------------------------------------------- A1–A33 records ----
   record('A1', 'Text contrast', '1.4.3 AA', textContrast.failures.length === 0 ? 'pass' : 'fail',
@@ -888,6 +1049,7 @@ async function main() {
       footerText: raw.ballotRecordedHonesty?.footerText ?? null,
     },
     interfaceFindings: findings,
+    crD15: { disclosure: disclosureRisk, acceptanceRelevant: true },
     keyboardFlow: raw.keyboardFlow,
     titles,
     messageAudit: messageEntries,

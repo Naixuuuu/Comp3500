@@ -127,9 +127,10 @@ the server still starts, with no client assets.
   remembers what a sign-in response told it, in the tab, and corrects that memory on a refusal.
 - **The shell states the hierarchy, and the operations do not change.** Since `docs/10-ux-design.md`
   v3.0 §13, the header carries one control while signed out (**Sign in**, to voter sign-in) and only
-  state text while signed in; the administrator entrance is a plain link inside S3, and each screen
-  states its purpose in one sentence with at most one primary action. None of this changes an
-  operation, a request shape, a response, a refusal or a route.
+  state text while signed in; since `CR-D18` the control is absent on the account path (S3, S4 and
+  S11) because it would lead to the page already shown. The administrator entrance is a plain link
+  inside S3, and each screen states its purpose in one sentence with at most one primary action. None
+  of this changes an operation, a request shape, a response, a refusal or a route.
 - **Flag images are build output, not a new route.** The calling-code list's seven flags are
   committed SVGs under `src/client/src/assets/flags/`, imported by `lib/phone.js`; Vite inlines them
   as data URLs in the built JavaScript, so the edge serves no new file type and no operation or route

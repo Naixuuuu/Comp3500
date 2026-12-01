@@ -796,7 +796,7 @@ The Customer rejected the UX of `v0.6.0-beta.1`; the design amended it in `docs/
 (v3.0), and this increment changes **only the client** — no operation, response, refusal, route,
 storage or server part changed.
 
-- **Header (`CR-D5`).** The header carries one control while signed out — **Sign in**, to voter
+- **Header (`CR-D5`, `CR-D18`).** The header carries one control while signed out — **Sign in**, to voter
   sign-in — and only state text while signed in (`Signed in as account ending …` / `Signed in as
   administrator`). The administrator entrance is a plain text link inside S3: "Administrator? Sign in
   as administrator." The home screen shows administrator shortcuts only once an administrator is

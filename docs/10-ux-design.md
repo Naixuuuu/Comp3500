@@ -1672,3 +1672,51 @@ voting form who is not signed in must still be able to reach sign-in. The signed
 
 **This is the general rule the item establishes:** *a navigation control is not shown on the destination it leads to.*
 
+## 15.6 The sign-in link, the header control, and the guidance that was actually missing
+
+### 15.6.1 A navigation control is not repeated inside the page it duplicates (`CR-D19`)
+
+**The Customer:** the voting-form page does not need a **Sign in** link in the middle of its content; the button at the top
+right is enough.
+
+**§15.5.3 said a control is not shown on the destination it leads to. This is the same rule from the other side: a control
+is not repeated inside the page that already carries it.** The header owns the sign-in entry; a second one in the body is
+**not an affordance, it is a duplicate that competes with the page's own primary action.**
+
+**Exception, and it is a real one: a refusal that says "this needs an administrator sign-in" keeps its link**, because
+there the link is **the recovery action for a specific failure** rather than a copy of the header. The distinction is
+*does it answer a failure the person just met, or does it repeat a control that is already on screen.*
+
+### 15.6.2 The header control can afford presence (`CR-D20`)
+
+It is the **only** control on the band, so a faint white outline undersells it. **The Sign in control gets a stronger
+border**; it remains secondary to nothing, because there is nothing on the band to be secondary to. **The caution that
+applies to every other screen does not apply here: this is the one place where a control may be prominent without
+competing**, since it competes with no page action.
+
+### 15.6.3 Guidance is structure, not sentences (`CR-D21`)
+
+**The Customer asked for guidance, and it had been quietly removed.** The earlier rounds answered a narrower question — *a
+purpose sentence and one primary action tell a person what this page is* — and then the **notes audit cut the prose that
+had been doing the orienting without putting anything structural in its place.** That was correct about the notes and
+incomplete about the job.
+
+**Guidance is added as structure, because the reason the notes were cut still holds:**
+
+| screen | cue |
+|---|---|
+| **S1** | a one-line instruction under the heading, and **an empty state that says what to do next** — different for a signed-in administrator (create a form) and for anyone else |
+| **S2** | a **three-step strip** under the heading: **① Choose an option · ② Cast your ballot · ③ Done**, current step emphasised |
+| **S3** | the same step position made visible: **① the phone number · ② the code**, so step 2 is not a new page |
+| **S5, S11** | one line of "what will exist after this succeeds" |
+
+**Constraints, so the strip does not become the note that was cut:**
+
+- **At most three steps, no explanatory sentences inside it** — the strip is a position indicator, not prose;
+- **the current step is emphasised by more than colour**: weight, size and a text marker, so a colour-blind reader and a
+  screen-reader user get it too (and `aria-current="step"` for the latter);
+- **it appears only where there is a task path** — not on S4, S6, S7, S9, S10 or S12.
+
+**The rule this fixes, stated once: removing words without adding structure leaves the person with less than they had.**
+The notes audit removed load; this adds orientation. **They are two different jobs and only one of them was done.**
+

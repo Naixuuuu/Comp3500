@@ -12,7 +12,7 @@
         <template v-else-if="memory.voterSignedIn">
           <span>{{ M.signedInAsAccount(memory.voterMaskedPhone) }}</span>
         </template>
-        <template v-else>
+        <template v-else-if="!onAccountPath">
           <a class="header-sign-in" href="#/voter-sign-in" @click.prevent="goTo({ name: 'voter-sign-in' })">
             Sign in
           </a>
@@ -102,6 +102,10 @@ const leaveConfirmOpen = ref(false);
 const screenComponent = computed(() => SCREENS[router.current.name] ?? ScreenProblem);
 const backTarget = computed(() => backTargetFor(router.current, router.previous));
 const backHash = computed(() => (backTarget.value === null ? '#' : toHash(backTarget.value)));
+/** The account path: on these screens the header must not offer Sign in (CR-D18). */
+const onAccountPath = computed(() =>
+  ['voter-sign-in', 'administrator-sign-in', 'register'].includes(router.current.name),
+);
 
 function skipToMain() {
   main.value?.focus();

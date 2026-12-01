@@ -26,10 +26,6 @@
         </li>
       </ul>
 
-      <p class="public-entry">
-        <a href="#/register" @click.prevent="createAccount">Create your account</a>
-      </p>
-
       <template v-if="memory.adminSignedIn">
         <h2>Administrator actions</h2>
         <ul class="link-list">
@@ -79,10 +75,6 @@ function openForm(formRef) {
 
 function manageForm(formRef) {
   navigate({ name: 'manage', formRef });
-}
-
-function createAccount() {
-  navigate({ name: 'register' });
 }
 
 async function load() {

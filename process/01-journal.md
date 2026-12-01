@@ -1497,3 +1497,35 @@ interface that warns what **someone else** could do. **A warning styled as infor
 screen in each of the three states and look at it, because the sentence's existence was already asserted and the sentence
 was false.**
 
+---
+
+## 039 — 1 December 2026 — removing the words did not add the structure, and that is what "用户的引导呢" was asking
+
+**Three more items. Two are ordinary; the third names something I had been getting wrong for several rounds.**
+
+**`CR-D19`** — a sign-in link in the middle of the voting-form page. **§15.5.3 said a control is not shown on the destination
+it leads to; this is the same rule from the other side: a control is not repeated inside the page that already carries
+it.** The header owns that entry, and a second one in the body competes with the page's own primary action. **A refusal
+that says "this needs an administrator sign-in" keeps its link**, because there it is the recovery action for a failure the
+person just met rather than a copy of the header — and that distinction is the whole rule.
+
+**`CR-D20`** — the header button's border is too faint. **It is the only control on the band**, so it can afford presence
+without competing with anything.
+
+**`CR-D21` IS THE ONE THAT MATTERS.** The Customer asked **"用户的引导呢"** — where is the guidance. **It had been quietly
+removed, by me, two rounds ago.**
+
+The notes audit cut prose that added load, and it was right to. **But some of that prose had been doing the orienting**, and
+**nothing structural replaced it.** A purpose sentence and one primary action tell a person **what the page is**; they do not
+tell a person **where they are in the task or what happens next.** So the interface got quieter and, in the same movement,
+**less guided** — and the next review said so.
+
+**The correction is structure, not sentences:** a one-line instruction and a real **empty state** on S1; a **three-step
+strip** on S2 (① choose an option · ② cast your ballot · ③ done) and the step position made visible on S3, so step 2 stops
+feeling like a new page. **At most three steps, no prose inside it, the current step marked by more than colour**
+(`aria-current="step"`, weight and size), and **no strip on screens without a task path.**
+
+**The rule this adds, and it is the one that generalises:** *removing words without adding structure leaves the person with
+less than they had.* **The notes audit removed load and the guidance work adds orientation — two different jobs, and only
+one of them had been done.** A design that measures itself by how much it deleted will keep failing this way.
+
