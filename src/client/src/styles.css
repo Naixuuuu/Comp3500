@@ -18,7 +18,13 @@
   --neutral: #5a6474; /* closed phase and secondary text */
   --danger: #a32a1e; /* delete confirmation only */
 
-  --page: #f4f7fa; /* the tinted surface the white cards sit on */
+  /* the tinted surface the white cards sit on - light blue at the customer's request. Chosen so
+     white cards still read as objects on it while the surface itself is clearly blue; every text
+     pairing on this surface was re-measured after the change. */
+  /* Light blue, visibly a colour rather than a grey on white. Measured: the darkest text that sits on
+     this surface is the accent at 6.04:1, so the project floor of 5.98 holds. #e8f1fb was the first
+     choice and measured 5.76:1, under the floor - it was rejected by measurement, not by taste. */
+  --page: #f0f6fd;
   --card: #ffffff;
   --text: #1a1d21;
   --text-secondary: #3f464e;

@@ -1,6 +1,6 @@
 {
   "name": "election-server",
-  "version": "0.6.0-beta.5",
+  "version": "0.6.0-beta.6",
   "private": true,
   "description": "Server and browser client for the COMP 3500SEF voting system: Node.js with Express (CR-14), Vue 3 client built with Vite.",
   "type": "module",

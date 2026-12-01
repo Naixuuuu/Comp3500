@@ -61,8 +61,11 @@ export const RELEASE_CODE_SENT =
 export const NO_SIGN_OUT = 'You stay signed in until you close the browser. There is no sign-out.';
 
 export const COUNTDOWN_NOTE =
-  'The countdown shows the time remaining that the server reported when this page loaded. The server ' +
-  'decides whether a ballot is accepted.';
+  // The second sentence, 'The server decides whether a ballot is accepted', was removed at the customer's
+  // request. The first sentence still does FR-16's work: it says the countdown is a REPORT of what the
+  // server sent, not a timer that grants or refuses. Removing both would leave a person free to believe
+  // the number on the screen is what accepts the ballot.
+  'The countdown shows the time remaining that the server reported when this page loaded.';
 
 export const ONE_BALLOT_NOTE =
   'You can cast one ballot on this voting form. This page cannot show whether this account has ' +

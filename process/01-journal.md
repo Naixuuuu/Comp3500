@@ -1565,3 +1565,26 @@ A17, A12 and A13 the same recorded findings, and **the step strip cost no check*
 interface. It is a data-layer formatting choice, it fails nothing, and it is written down so it is a recorded defect rather
 than an unnoticed one.
 
+---
+
+## 041 — 1 December 2026 — a colour rejected by measurement, and half a sentence that had to stay
+
+**Two small requests, and one of them is a good example of why the floor is written down.**
+
+**The countdown note lost its second sentence.** *"The server decides whether a ballot is accepted"* is gone at the
+Customer's request; **"The countdown shows the time remaining that the server reported when this page loaded" stays**,
+because that sentence does `FR-16`'s work on its own — **it says the countdown is a report of what the server sent, not a
+timer that grants or refuses.** Removing both would have left a person free to believe the number on the screen is what
+accepts the ballot. **The cut was of a redundant sentence, not of the requirement.**
+
+**The page is now visibly light blue, and the first blue was rejected by the measurement.** `#e8f1fb` looked right and
+measured **5.76:1** for the darkest text on the surface — **under this project's own 5.98:1 floor.** `#f0f6fd` measures
+**6.04:1** and still reads as blue, so that is what shipped.
+
+**The rejected value is recorded, not discarded.** A colour that looks right and misses the floor by 0.22 is precisely the
+change that gets waved through when nobody re-measures — and **this is the second time in three rounds that a restyle moved
+a measured number.** The floor is only a floor if it is applied to the things that look fine.
+
+**Version `v0.6.0-beta.6`.** Tests 185 pass; the three checks pass; accessibility 30 pass / 2 partial / 1 fail, lowest text
+pair 6.04:1, nothing below 4.5:1.
+

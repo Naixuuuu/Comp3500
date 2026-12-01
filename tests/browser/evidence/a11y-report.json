@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-01T09:00:46.544Z",
+  "generatedAt": "2026-12-01T09:07:18.672Z",
   "build": "0.6.0-beta.5",
   "browser": "Edg/158.0.4370.45",
-  "baseUrl": "http://127.0.0.1:57311",
+  "baseUrl": "http://127.0.0.1:54201",
   "counts": {
     "pass": 30,
     "partial": 2,
@@ -14,7 +14,7 @@
       "check": "Text contrast",
       "clause": "1.4.3 AA",
       "status": "pass",
-      "evidence": "31 text-bearing elements; lowest pair 6.11:1 (Skip to main content); failures below 4.5:1: 0",
+      "evidence": "31 text-bearing elements; lowest pair 6.04:1 (Skip to main content); failures below 4.5:1: 0",
       "detail": "",
       "screenshots": []
     },
@@ -32,7 +32,7 @@
       "check": "Non-text contrast: boundaries, focus ring",
       "clause": "1.4.11 AA",
       "status": "pass",
-      "evidence": "5 controls; border failures 0; 44px-height failures 0; focus stops 123 with 0 ring failures (3 native datetime-local segment stops excluded, the control itself showing the 3px ring); calling-code selector focus {\"id\":\"voter-sign-in-calling-code\",\"outline\":\"rgb(11, 95, 165) solid 3px\",\"background\":\"rgb(255, 255, 255)\",\"focusVisible\":true} (6.57:1); back control {\"style\":\"solid\",\"width\":\"3px\",\"color\":\"rgb(11, 95, 165)\",\"offset\":\"2px\",\"boxShadow\":\"none\"} (6.11:1)",
+      "evidence": "5 controls; border failures 0; 44px-height failures 0; focus stops 123 with 0 ring failures (3 native datetime-local segment stops excluded, the control itself showing the 3px ring); calling-code selector focus {\"id\":\"voter-sign-in-calling-code\",\"outline\":\"rgb(11, 95, 165) solid 3px\",\"background\":\"rgb(255, 255, 255)\",\"focusVisible\":true} (6.57:1); back control {\"style\":\"solid\",\"width\":\"3px\",\"color\":\"rgb(11, 95, 165)\",\"offset\":\"2px\",\"boxShadow\":\"none\"} (6.04:1)",
       "detail": "[]",
       "screenshots": [
         "a21-focus-manage.png",
@@ -339,10 +339,10 @@
         "offset": "2px",
         "boxShadow": "none"
       },
-      "backControlContrast": 6.11
+      "backControlContrast": 6.04
     },
     "contrastAndSelectedStates": {
-      "lowestTextPair": 6.11,
+      "lowestTextPair": 6.04,
       "lowestText": [
         {
           "tag": "a",
@@ -351,8 +351,8 @@
           "fontSize": "16px",
           "fontWeight": "600",
           "color": "rgb(11, 95, 165)",
-          "background": "rgb(244, 247, 250)",
-          "ratio": 6.11
+          "background": "rgb(240, 246, 253)",
+          "ratio": 6.04
         },
         {
           "tag": "a",
@@ -361,8 +361,8 @@
           "fontSize": "16px",
           "fontWeight": "600",
           "color": "rgb(11, 95, 165)",
-          "background": "rgb(244, 247, 250)",
-          "ratio": 6.11
+          "background": "rgb(240, 246, 253)",
+          "ratio": 6.04
         },
         {
           "tag": "span",
@@ -371,8 +371,8 @@
           "fontSize": "16px",
           "fontWeight": "600",
           "color": "rgb(11, 95, 165)",
-          "background": "rgb(244, 247, 250)",
-          "ratio": 6.11
+          "background": "rgb(240, 246, 253)",
+          "ratio": 6.04
         },
         {
           "tag": "span",
@@ -391,8 +391,8 @@
           "fontSize": "16px",
           "fontWeight": "400",
           "color": "rgb(63, 70, 78)",
-          "background": "rgb(244, 247, 250)",
-          "ratio": 8.89
+          "background": "rgb(240, 246, 253)",
+          "ratio": 8.79
         },
         {
           "tag": "span",
@@ -401,8 +401,8 @@
           "fontSize": "16px",
           "fontWeight": "400",
           "color": "rgb(63, 70, 78)",
-          "background": "rgb(244, 247, 250)",
-          "ratio": 8.89
+          "background": "rgb(240, 246, 253)",
+          "ratio": 8.79
         },
         {
           "tag": "p",
@@ -411,8 +411,8 @@
           "fontSize": "16px",
           "fontWeight": "400",
           "color": "rgb(63, 70, 78)",
-          "background": "rgb(244, 247, 250)",
-          "ratio": 8.89
+          "background": "rgb(240, 246, 253)",
+          "ratio": 8.79
         },
         {
           "tag": "p",
@@ -421,8 +421,8 @@
           "fontSize": "14px",
           "fontWeight": "400",
           "color": "rgb(63, 70, 78)",
-          "background": "rgb(244, 247, 250)",
-          "ratio": 8.89
+          "background": "rgb(240, 246, 253)",
+          "ratio": 8.79
         }
       ],
       "hoverStates": [
@@ -442,7 +442,7 @@
           "description": "link",
           "found": true,
           "color": "rgb(11, 95, 165)",
-          "background": "rgb(244, 247, 250)",
+          "background": "rgb(240, 246, 253)",
           "borderColor": "rgb(11, 95, 165)",
           "text": "Skip to main content"
         },
@@ -568,7 +568,7 @@
       "announcement": ""
     },
     "castConfirmationPointOfUse": "Cast a ballot\n\nYour ballot was recorded.\n\nThere is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed.",
-    "footerText": "Voting system 0.6.0-beta.5"
+    "footerText": "Voting system 0.6.0-beta.6"
   },
   "interfaceFindings": [
     {
@@ -637,7 +637,7 @@
           "code": null,
           "notes": [],
           "bodyHas000000": false,
-          "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+085330\"}]",
+          "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+503312\"}]",
           "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nThe system checks the code, not who owns the phone.\nYou stay signed in until you close the browser. There is no sign-out.\nComplete sign-in\nStart again"
         }
       },
@@ -647,7 +647,7 @@
   },
   "paletteRoles": {
     "vars": {
-      "page": "#f4f7fa",
+      "page": "#f0f6fd",
       "card": "#fff",
       "navigation": "",
       "navigationOnPage": "",
@@ -659,7 +659,7 @@
     "specifiedTealOnTintedPage": null,
     "deliveredTealOnTintedPage": null,
     "tealOnWhiteCard": null,
-    "lowestTextPair": 6.11,
+    "lowestTextPair": 6.04,
     "agreementWithImplementer": false,
     "links": [
       {
@@ -904,7 +904,7 @@
     }
   ],
   "measuredEvidence": {
-    "lowestTextPair": 6.11,
+    "lowestTextPair": 6.04,
     "lowestText": [
       {
         "tag": "a",
@@ -913,8 +913,8 @@
         "fontSize": "16px",
         "fontWeight": "600",
         "color": "rgb(11, 95, 165)",
-        "background": "rgb(244, 247, 250)",
-        "ratio": 6.11
+        "background": "rgb(240, 246, 253)",
+        "ratio": 6.04
       },
       {
         "tag": "a",
@@ -923,8 +923,8 @@
         "fontSize": "16px",
         "fontWeight": "600",
         "color": "rgb(11, 95, 165)",
-        "background": "rgb(244, 247, 250)",
-        "ratio": 6.11
+        "background": "rgb(240, 246, 253)",
+        "ratio": 6.04
       },
       {
         "tag": "span",
@@ -933,8 +933,8 @@
         "fontSize": "16px",
         "fontWeight": "600",
         "color": "rgb(11, 95, 165)",
-        "background": "rgb(244, 247, 250)",
-        "ratio": 6.11
+        "background": "rgb(240, 246, 253)",
+        "ratio": 6.04
       },
       {
         "tag": "span",
@@ -953,8 +953,8 @@
         "fontSize": "16px",
         "fontWeight": "400",
         "color": "rgb(63, 70, 78)",
-        "background": "rgb(244, 247, 250)",
-        "ratio": 8.89
+        "background": "rgb(240, 246, 253)",
+        "ratio": 8.79
       },
       {
         "tag": "span",
@@ -963,8 +963,8 @@
         "fontSize": "16px",
         "fontWeight": "400",
         "color": "rgb(63, 70, 78)",
-        "background": "rgb(244, 247, 250)",
-        "ratio": 8.89
+        "background": "rgb(240, 246, 253)",
+        "ratio": 8.79
       },
       {
         "tag": "p",
@@ -973,8 +973,8 @@
         "fontSize": "16px",
         "fontWeight": "400",
         "color": "rgb(63, 70, 78)",
-        "background": "rgb(244, 247, 250)",
-        "ratio": 8.89
+        "background": "rgb(240, 246, 253)",
+        "ratio": 8.79
       },
       {
         "tag": "p",
@@ -983,8 +983,8 @@
         "fontSize": "14px",
         "fontWeight": "400",
         "color": "rgb(63, 70, 78)",
-        "background": "rgb(244, 247, 250)",
-        "ratio": 8.89
+        "background": "rgb(240, 246, 253)",
+        "ratio": 8.79
       }
     ],
     "countdown": {
@@ -1003,8 +1003,8 @@
         "text": "Skip to main content",
         "borderWidth": "2px",
         "borderColor": "rgb(11, 95, 165)",
-        "borderContrast": 6.11,
-        "textContrast": 6.11,
+        "borderContrast": 6.04,
+        "textContrast": 6.04,
         "height": 52,
         "width": 204
       },
@@ -1034,7 +1034,7 @@
         "borderWidth": "0px",
         "borderColor": "rgb(11, 95, 165)",
         "borderContrast": null,
-        "textContrast": 6.11,
+        "textContrast": 6.04,
         "height": 24,
         "width": 192
       },
@@ -1086,15 +1086,15 @@
         },
         {
           "text": "Accessibility closed form",
-          "href": "#/form/f021b56facc6c3c1270c07e3b3ffd281"
+          "href": "#/form/2f47536d6c114f7ab30446dd2779c6f9"
         },
         {
           "text": "Accessibility not-yet-open form",
-          "href": "#/form/b5ebf60adf5d8ceef67a2208bd79d717"
+          "href": "#/form/638788ec7c69d6bfd3cb80d3df5c821c"
         },
         {
           "text": "Accessibility open form",
-          "href": "#/form/4836619ac4729c390577f8c75175eda2"
+          "href": "#/form/5dd253606511b815eb13f097e4229526"
         }
       ]
     },
@@ -1113,7 +1113,7 @@
         "ok": true
       },
       {
-        "hash": "#/form/4836619ac4729c390577f8c75175eda2",
+        "hash": "#/form/5dd253606511b815eb13f097e4229526",
         "first": {
           "tag": "a",
           "text": "Skip to main content",
@@ -1187,8 +1187,8 @@
         "clipped": []
       },
       "snapshot": {
-        "url": "http://127.0.0.1:57311/#/form/4836619ac4729c390577f8c75175eda2",
-        "hash": "#/form/4836619ac4729c390577f8c75175eda2",
+        "url": "http://127.0.0.1:54201/#/form/5dd253606511b815eb13f097e4229526",
+        "hash": "#/form/5dd253606511b815eb13f097e4229526",
         "title": "Voting form: Accessibility open form — Voting system",
         "lang": "en",
         "h1": [
@@ -1328,7 +1328,7 @@
           }
         ],
         "notes": [
-          "The countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted."
+          "The countdown shows the time remaining that the server reported when this page loaded."
         ],
         "phase": "Open for voting",
         "countdown": "00:57:45",
@@ -1338,9 +1338,9 @@
           "fontSize": "40px",
           "fontWeight": "700"
         },
-        "footnote": "Voting system 0.6.0-beta.5",
+        "footnote": "Voting system 0.6.0-beta.6",
         "headerState": " Sign in ",
-        "version": "0.6.0-beta.5",
+        "version": "0.6.0-beta.6",
         "announcement": "",
         "announcementAttributes": {
           "role": "status",
@@ -1390,32 +1390,32 @@
           },
           {
             "tag": "section",
-            "top": 1343,
+            "top": 1247,
             "text": "OptionsFirst optionSecond option"
           },
           {
             "tag": "h2",
-            "top": 1368,
+            "top": 1272,
             "text": "Options"
           },
           {
             "tag": "ul",
-            "top": 1413,
+            "top": 1317,
             "text": "First optionSecond option"
           },
           {
             "tag": "section",
-            "top": 1534,
+            "top": 1438,
             "text": "Cast a ballotSign in to cast a ballot."
           },
           {
             "tag": "h2",
-            "top": 1559,
+            "top": 1463,
             "text": "Cast a ballot"
           },
           {
             "tag": "p",
-            "top": 1604,
+            "top": 1508,
             "text": "Sign in to cast a ballot."
           }
         ],
@@ -1435,8 +1435,8 @@
           "descriptor": "body",
           "role": null
         },
-        "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form",
-        "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.6.0-beta.5",
+        "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form",
+        "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.6.0-beta.6",
         "skipLink": "Skip to main content"
       }
     },
@@ -1466,7 +1466,7 @@
         "description": "link",
         "found": true,
         "color": "rgb(11, 95, 165)",
-        "background": "rgb(244, 247, 250)",
+        "background": "rgb(240, 246, 253)",
         "borderColor": "rgb(11, 95, 165)",
         "text": "Skip to main content"
       },
@@ -1636,13 +1636,13 @@
         "code": null,
         "notes": [],
         "bodyHas000000": false,
-        "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+085330\"}]",
+        "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+503312\"}]",
         "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nThe system checks the code, not who owns the phone.\nYou stay signed in until you close the browser. There is no sign-out.\nComplete sign-in\nStart again"
       }
     },
     "paletteRoles": {
       "vars": {
-        "page": "#f4f7fa",
+        "page": "#f0f6fd",
         "card": "#fff",
         "navigation": "",
         "navigationOnPage": "",
@@ -1654,7 +1654,7 @@
       "specifiedTealOnTintedPage": null,
       "deliveredTealOnTintedPage": null,
       "tealOnWhiteCard": null,
-      "lowestTextPair": 6.11,
+      "lowestTextPair": 6.04,
       "agreementWithImplementer": false,
       "links": [
         {

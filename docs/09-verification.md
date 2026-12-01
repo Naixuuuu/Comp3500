@@ -597,3 +597,17 @@ unchanged, `release` without a complete provider is refused, and the disclosure 
 (`2026年12月1日 21:00 (Asia/Shanghai)`) inside an English interface. It is a data-layer formatting decision, it affects no
 check, and it is listed here so it is a recorded defect rather than an unnoticed one.
 
+### 8.13 The page colour, chosen by measurement rather than by eye
+
+The Customer asked for a **light-blue** page. The first choice, `#e8f1fb`, measured **5.76:1** for the darkest text on that
+surface — **under this project's own 5.98:1 floor**, so it was rejected **by measurement, not by taste**. `#f0f6fd` measures
+**6.04:1** and is still visibly blue, and it is what shipped.
+
+**Recording the rejected value matters more than recording the accepted one:** a colour that looks right and fails the
+floor by 0.22 is exactly the kind of change that gets waved through when nobody re-measures, and this is the second time in
+three rounds that a restyle moved a measured number.
+
+**Result: 30 pass / 2 partial / 1 fail, lowest text pair 6.04:1, no pair below 4.5:1.** The countdown note lost its second
+sentence at the Customer's request; the first sentence still does `FR-16`'s work, because it says the countdown is a
+**report** of what the server sent rather than a timer that grants or refuses.
+
