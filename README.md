@@ -243,7 +243,7 @@ on a person is in the round report, [`process/rounds/round-02.md`](process/round
 - **The session survives a refresh (operation 18, `GET /api/session`).** The client reads the
   caller's own session on load and restores the signed-in header and memory, so a reload no longer
   shows Sign in over a live cookie. Anonymous is a successful answer; the operation has no refusal
-  code, so there are **nineteen operations and sixteen refusal codes**. The voter answer now carries
+  code, so there are **nineteen operations and seventeen refusal codes**. The voter answer now carries
   the account's own name, which the header shows (visually truncated when long).
 - **Registration proves the phone first (operations 19 then 14).** S11 collects name and phone, sends
   a code, then creates the account only when the code is verified; the pending registration is

@@ -1833,3 +1833,31 @@ would be the easiest wrong reading of the request.**
 
 **200 tests pass; nineteen operations, sixteen refusal codes; accessibility 30 / 2 / 1.**
 
+---
+
+## 049 — 2 December 2026 — THE CUSTOMER ACCEPTED THE SYSTEM. `v1.0.0`.
+
+**The Customer's words:** *"好这个项目ok了 我验收了"* — the project is acceptable; I have accepted it.
+
+**This is the first acceptance in this project's life**, and it is the only thing that turns a version number into a
+promise. `VERSIONS.md` says `1.0.0` is given **when a round is accepted**, and no round had been until now.
+
+**What was accepted: `v0.9.0-rc.9` at commit `ad1f8e7`** — nineteen operations, seventeen refusal codes, eleven screens,
+200 passing tests, both contract checks passing with recorded deliberate-violation runs, and an accessibility measurement
+of 30 pass / 2 partial / 1 fail with the three findings the design itself records.
+
+**What acceptance does NOT mean, and this is written down so nobody has to infer it:**
+
+| accepted | not accepted |
+|---|---|
+| the delivered behaviour, as the Customer met it | that `A17`, `A12` and `A13` are fixed — they are the design's recorded findings |
+| the two named limitations `T-2` and `T-17` | that the phone is verified, that a receipt exists, or that `T-19` (the stored provider token) is acceptable in a release build |
+| the customer-removed disclosures (`CR-D22`, `CR-D31`) | that the interface should keep saying nothing about verification — **`CR-D22` carries the reversal condition** |
+
+**The acceptance begins the contract's fulfilment phase**, which is what the Customer named next: *"后续合同履行bug修复"* — from
+here, the work is **contract-consistent bug fixing**, not scope change. **A new feature now needs a change request; a defect
+does not.**
+
+**What is released as `1.0.0`:** everything that exists at `ad1f8e7`, plus the documentation corrections made in the same
+commit as this entry. **Nothing about the code changes between `rc.9` and `1.0.0`.**
+

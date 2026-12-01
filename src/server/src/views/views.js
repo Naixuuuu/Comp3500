@@ -39,6 +39,9 @@ const STATUS_BY_REFUSAL = Object.freeze({
   options_frozen: 409,
   phone_taken: 409,
   final_count_not_available: 409,
+  // CR-D41: a closing instant that is not after the opening instant. 409 because it conflicts with
+  // the form's STORED opening time - the request itself was well formed.
+  closing_time_not_after_opening: 409,
 });
 
 /** The success status of the operations that create a record; every other success is 200. */

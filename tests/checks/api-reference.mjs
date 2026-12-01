@@ -53,7 +53,7 @@ export function parseRefusalStatuses(apiReference) {
     const match = /^\|\s*`([a-z_]+)`\s*\|\s*(\d{3})\s*\|/.exec(line);
     if (match !== null) statuses.set(match[1], Number(match[2]));
   }
-  assert.equal(statuses.size, 16, `docs/08-api.md §2.3 must list the sixteen refusal codes; parsed ${statuses.size}`);
+  assert.equal(statuses.size, 17, `docs/08-api.md §2.3 must list the seventeen refusal codes; parsed ${statuses.size}`);
   return statuses;
 }
 

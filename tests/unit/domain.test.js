@@ -39,9 +39,9 @@ test('remaining interval: none before opening is the caller’s decision; zero a
   assert.equal(remainingInterval(2_000, 2_500), 0);
 });
 
-test('refusal capability: the vocabulary is the specification’s sixteen codes, closed', () => {
-  assert.equal(REFUSAL_CODES.length, 16);
-  assert.equal(new Set(REFUSAL_CODES).size, 16);
+test('refusal capability: the vocabulary is the specification’s seventeen codes, closed', () => {
+  assert.equal(REFUSAL_CODES.length, 17);
+  assert.equal(new Set(REFUSAL_CODES).size, 17);
   assert.ok(isRefusalCode('already_voted'));
   assert.equal(isRefusalCode('made_up_code'), false);
 });

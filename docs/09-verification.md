@@ -180,7 +180,7 @@ and after is `check-a-0-pass-on-delivered.txt` and `check-a-4-restored-pass.txt`
    directions;
 2. drives **every operation through a success and through every refusal condition the interface
    reference names for it** — 54 driven responses on the simulated composition and 5 on the
-   failing-delivery composition. Every one of the sixteen stable refusal codes is exercised. Every
+   failing-delivery composition. Every one of the seventeen stable refusal codes is exercised. Every
    emitted refusal must have been accepted by the recording verifier, in response order, with the code
    the response carried; every driven response must have been rendered by the recording view (single
    emission path); a 500 fault where a documented answer is expected fails the check;

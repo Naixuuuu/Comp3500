@@ -576,3 +576,49 @@ in that round; metrics M9, M10, M13 and M4 are the gate checks.
 - `attempt-1-baseline` (git tag) — the archived first attempt; used as design knowledge and evidence
   in document 1 only.
 - `BRIEF.md` — the course's submission rules (deadline, one file, no multiple submission).
+
+---
+
+## 8. Acceptance of the final delivery — 2 December 2026
+
+**Dated record of the contract gate.**
+
+| | |
+|---|---|
+| **Version accepted** | `v1.0.0` — delivered as `v0.9.0-rc.9` at commit `ad1f8e7` |
+| **Accepted by** | **The Customer** — *"好这个项目ok了 我验收了"* |
+| **Date** | **2 December 2026** |
+| **Round** | the delivery round that followed the customer-driven review cycle (`CR-D5` … `CR-D42`) |
+| **Form of acceptance** | **in conversation, by the Customer, in the Customer's own words** — this record is the written form of it, made the same night |
+
+### 8.1 What the Customer accepted
+
+**The delivered behaviour, as the Customer met it**, against the requirements of record (sixteen) and the contract's
+presentation of scope. **The acceptance covers the whole delivery, not a subset**: the public registration path, the
+administrator's forms, the ballot, the results, the delivery settings, and the evidence that accompanies them.
+
+### 8.2 What acceptance does not do — recorded as the contract already requires
+
+Section 3 of this document makes the following part of *what is accepted*, not footnotes to it, and this record repeats them
+so the acceptance cannot be read as wider than it is:
+
+| not converted into a met requirement by this acceptance | why |
+|---|---|
+| **`T-2`** — strict unlinkability holds for the record surface, not raw database-file internals | accepted limitation, with its reversal condition in `ADR-004` |
+| **`T-17`** — `FR-22` holds only while the release clock is monotonic | accepted limitation, reversal condition in `ADR-008` |
+| **`T-19`** — the text-message provider token is stored, in the same SQLite file as the ballots | accepted limitation, reversal condition in `ADR-013` |
+| **`A17`, `A12`, `A13`** — one way to reach a form; no countdown pause; review without reversal | the design's own recorded accessibility findings, measured and reported |
+| **the removed disclosures** (`CR-D22`, `CR-D31`) | Customer decisions about the interface, each with a reversal condition |
+
+### 8.3 What follows for the working relationship
+
+The contract moves into **fulfilment**: from this date the delivery side fixes **defects** and leaves scope alone. **A new
+capability now requires a change request** under section 5; **a defect does not.** The paper that this project exists to
+support is written from the record, **and the record is not edited to make the paper read better** — that is the point of
+having kept it.
+
+### 8.4 The one thing that changed after the acceptance and would change the record
+
+**Nothing about the code changed between `v0.9.0-rc.9` and `v1.0.0`.** The only change is this record and the documentation
+corrections made in the same commit, which are listed in `process/01-journal.md` entry 049.
+

@@ -323,7 +323,7 @@ The identity part resolves the requester's sign-in state from the opaque referen
 
 ### 3.6 The ordered refusal rules for every operation
 
-The codes are the specification's sixteen stable codes (`docs/02-specification.md` §3.0). The order is the specification's precedence where it gives one; where it does not name an operation separately, the operation's list uses the codes that apply, in the same order. **A transport-level input error** (a malformed request body, a missing field, an instant that cannot be parsed, a re-issue addressed by a phone number that matches no current started voter sign-in with a recorded delivery failure or matches more than one such sign-in) is not one of the sixteen refusal codes, changes nothing, and is recorded in the interface reference; it is listed here so it is not confused with a requirement refusal.
+The codes are the specification's seventeen stable codes (`docs/02-specification.md` §3.0): sixteen from the specification and `closing_time_not_after_opening` added by `CR-D41`. The order is the specification's precedence where it gives one; where it does not name an operation separately, the operation's list uses the codes that apply, in the same order. **A transport-level input error** (a malformed request body, a missing field, an instant that cannot be parsed, a re-issue addressed by a phone number that matches no current started voter sign-in with a recorded delivery failure or matches more than one such sign-in) is not one of the sixteen refusal codes, changes nothing, and is recorded in the interface reference; it is listed here so it is not confused with a requirement refusal.
 
 | Operation | Ordered refusals |
 |---|---|

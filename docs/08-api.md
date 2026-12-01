@@ -232,6 +232,7 @@ wording: the wording a person reads is the UX design's.
 | `options_frozen` | 409 | The form has opened, so its options cannot change. |
 | `phone_taken` | 409 | The canonical phone number already belongs to another account. |
 | `final_count_not_available` | 409 | The final count was requested before the form closed. |
+| `closing_time_not_after_opening` | 409 | the new closing time is not after the voting form's stored opening time | `CR-D41`; operation 11 |
 
 ### 2.4 Transport-level input errors
 
@@ -463,7 +464,7 @@ supplied) when creating the account. The identity part resolves that account's r
 
 `delivery_state` is `delivered` or `failed`: a re-issued delivery that fails is reported in this view
 field, audited and still re-issuable, and is **not** a refusal — the ordered refusal list of this
-operation contains only `not_administrator`, and the specification's closed sixteen codes are not
+operation contains only `not_administrator`, and the specification's closed seventeen codes are not
 extended for a case it never wrote.
 
 **Refusals**

@@ -723,14 +723,14 @@ server-only copy (the recorded negative runs copy `src/server` alone) has no cli
 prestart step reports that and exits 0, and the server starts with no client assets. `README.md`'s
 earlier "no build step" claim is corrected to "one command, which builds the client".
 
-**The twelve screens and their hash routes.** S1 `#/`, S2 `#/form/<form_ref>`, S3 `#/voter-sign-in`,
+**The eleven screens and their hash routes.** S1 `#/`, S2 `#/form/<form_ref>`, S3 `#/voter-sign-in`,
 S4 `#/administrator-sign-in`, S5 `#/create-form`, S6 `#/form/<form_ref>/manage`,
-S7 `#/form/<form_ref>/delete`, S8 `#/create-account` (administrator convenience, the same public
-operation), S9 `#/reissue-sign-in-code`, S10 `#/problem/<case>`, S11 `#/register` (public
-self-registration), S12 `#/delivery-settings` (administrator delivery settings, added by `CR-D15`).
-Each calls only the documented operations; the client's routing adds no server
-route, so the Express route table stays exactly the documented operation list (sixteen after
-`CR-D15`).
+S7 `#/form/<form_ref>/delete`, S8 `#/reissue-sign-in-code`, S9 `#/register` (public self-registration),
+S10 `#/problem/<case>`, S11 `#/delivery-settings` (administrator delivery settings, added by `CR-D15`).
+**The administrator's `#/create-account` screen was removed by `CR-D34`** - registration is the public
+screen only, and the numbering above is the delivered one, not a renumbering of the old list.
+Each calls only the documented operations; the client's routing adds no server route, so the Express
+route table stays exactly the documented operation list (**nineteen** after `CR-D30`).
 
 **Back navigation.** `src/client/src/lib/back.js` implements the design's one rule: the control returns
 to the screen the person came from when that screen is known and usable, otherwise to the screen's fixed

@@ -7,9 +7,12 @@
  * like a refusal but was not minted by this capability is a fault, not a refusal — that is the
  * behavioural half of the C-4 boundary (B-1b).
  *
- * The codes are the sixteen stable codes of `docs/02-specification.md` §3.0. The vocabulary is
- * closed: minting an unknown code is a programming defect and throws, so no part can invent a
- * seventeenth code and have it reach a response.
+ * The codes are the seventeen stable codes of `docs/02-specification.md` §3.0. The vocabulary is
+ * closed: minting an unknown code is a programming defect and throws, so no part can invent an
+ * eighteenth code and have it reach a response. **A new code is therefore a five-place change** -
+ * this array, the status map in `views.js`, `docs/02` §3.0, `docs/08` §2.3, and the checks that
+ * count them - and `CR-D41` is the change that proved it, because the first attempt skipped this
+ * array and the refusal became a 500.
  */
 
 export const REFUSAL_CODES = Object.freeze([
@@ -29,6 +32,8 @@ export const REFUSAL_CODES = Object.freeze([
   'options_frozen',
   'phone_taken',
   'final_count_not_available',
+  // CR-D41: a closing instant that is not after the opening instant.
+  'closing_time_not_after_opening',
 ]);
 
 export function isRefusalCode(value) {

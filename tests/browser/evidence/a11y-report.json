@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-01T15:16:03.369Z",
+  "generatedAt": "2026-12-01T17:16:28.801Z",
   "build": "0.6.0-beta.5",
   "browser": "Edg/158.0.4370.45",
-  "baseUrl": "http://127.0.0.1:55727",
+  "baseUrl": "http://127.0.0.1:52554",
   "counts": {
     "pass": 30,
     "partial": 2,
@@ -135,7 +135,7 @@
       "check": "Text can be resized",
       "clause": "1.4.4 AA",
       "status": "pass",
-      "evidence": "method browser page zoom (Ctrl+= x5); viewport {\"innerWidth\":628,\"innerHeight\":404,\"scrollWidth\":620,\"horizontalScroll\":false,\"devicePixelRatio\":2}; beyond viewport 0; clipped 0",
+      "evidence": "method browser page zoom (Ctrl+= x5); viewport {\"innerWidth\":627,\"innerHeight\":403,\"scrollWidth\":619,\"horizontalScroll\":false,\"devicePixelRatio\":2}; beyond viewport 0; clipped 0",
       "detail": "[]",
       "screenshots": [
         "a11y-200-percent-text.png"
@@ -146,7 +146,7 @@
       "check": "Text spacing",
       "clause": "1.4.12 AA",
       "status": "pass",
-      "evidence": "WCAG overrides: viewport {\"innerWidth\":1256,\"innerHeight\":808,\"scrollWidth\":1241,\"horizontalScroll\":false,\"devicePixelRatio\":1}; beyond viewport 0; clipped 0",
+      "evidence": "WCAG overrides: viewport {\"innerWidth\":1254,\"innerHeight\":807,\"scrollWidth\":1239,\"horizontalScroll\":false,\"devicePixelRatio\":1}; beyond viewport 0; clipped 0",
       "detail": "[]",
       "screenshots": [
         "a11y-text-spacing.png"
@@ -541,7 +541,7 @@
       "announcement": ""
     },
     "castConfirmationPointOfUse": "Cast a ballot\n\nYour ballot was recorded.\n\nThere is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed.",
-    "footerText": "Voting system 0.9.0-rc.8"
+    "footerText": "Voting system 0.9.0-rc.9"
   },
   "interfaceFindings": [
     {
@@ -577,7 +577,7 @@
           "code": null,
           "notes": [],
           "bodyHas000000": false,
-          "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+872399\"}]",
+          "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+737852\"}]",
           "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nComplete sign-in\nStart again"
         }
       },
@@ -1032,15 +1032,15 @@
         },
         {
           "text": "Accessibility closed form",
-          "href": "#/form/4906c53daa4832fbe993eecdfc9ba343"
+          "href": "#/form/bf9c42e667c194e65205db4520304fb3"
         },
         {
           "text": "Accessibility not-yet-open form",
-          "href": "#/form/aba63fceafdbd70c19586d8591faec53"
+          "href": "#/form/4b93948e17a8b52f828bba9195c90bd7"
         },
         {
           "text": "Accessibility open form",
-          "href": "#/form/7f4cc87695648fbe04a86462c99ed5ca"
+          "href": "#/form/7f69548caeab5dbeb6c4e698b3308316"
         }
       ]
     },
@@ -1059,7 +1059,7 @@
         "ok": true
       },
       {
-        "hash": "#/form/7f4cc87695648fbe04a86462c99ed5ca",
+        "hash": "#/form/7f69548caeab5dbeb6c4e698b3308316",
         "first": {
           "tag": "a",
           "text": "Skip to main content",
@@ -1088,18 +1088,18 @@
     "zoom": {
       "method": "browser page zoom (Ctrl+= x5)",
       "before": {
-        "innerWidth": 1256,
+        "innerWidth": 1254,
         "dpr": 1
       },
       "after": {
-        "innerWidth": 628,
+        "innerWidth": 627,
         "dpr": 2
       },
       "report": {
         "viewport": {
-          "innerWidth": 628,
-          "innerHeight": 404,
-          "scrollWidth": 620,
+          "innerWidth": 627,
+          "innerHeight": 403,
+          "scrollWidth": 619,
           "horizontalScroll": false,
           "devicePixelRatio": 2
         },
@@ -1110,9 +1110,9 @@
     "textSpacing": {
       "report": {
         "viewport": {
-          "innerWidth": 1256,
-          "innerHeight": 808,
-          "scrollWidth": 1241,
+          "innerWidth": 1254,
+          "innerHeight": 807,
+          "scrollWidth": 1239,
           "horizontalScroll": false,
           "devicePixelRatio": 1
         },
@@ -1133,8 +1133,8 @@
         "clipped": []
       },
       "snapshot": {
-        "url": "http://127.0.0.1:55727/#/form/7f4cc87695648fbe04a86462c99ed5ca",
-        "hash": "#/form/7f4cc87695648fbe04a86462c99ed5ca",
+        "url": "http://127.0.0.1:52554/#/form/7f69548caeab5dbeb6c4e698b3308316",
+        "hash": "#/form/7f69548caeab5dbeb6c4e698b3308316",
         "title": "Voting form: Accessibility open form — Voting system",
         "lang": "en",
         "h1": [
@@ -1284,9 +1284,9 @@
           "fontSize": "40px",
           "fontWeight": "700"
         },
-        "footnote": "Voting system 0.9.0-rc.8",
+        "footnote": "Voting system 0.9.0-rc.9",
         "headerState": " Sign in ",
-        "version": "0.9.0-rc.8",
+        "version": "0.9.0-rc.9",
         "announcement": "",
         "announcementAttributes": {
           "role": "status",
@@ -1382,7 +1382,7 @@
           "role": null
         },
         "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 1 Dec 2026, 20:01 · Closes 1 Dec 2026, 21:00\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form",
-        "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 1 Dec 2026, 20:01 · Closes 1 Dec 2026, 21:00\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.9.0-rc.8",
+        "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 1 Dec 2026, 20:01 · Closes 1 Dec 2026, 21:00\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.9.0-rc.9",
         "skipLink": "Skip to main content"
       }
     },
@@ -1523,7 +1523,7 @@
         "code": null,
         "notes": [],
         "bodyHas000000": false,
-        "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+872399\"}]",
+        "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+737852\"}]",
         "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nComplete sign-in\nStart again"
       }
     },
