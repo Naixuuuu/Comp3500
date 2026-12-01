@@ -10,6 +10,7 @@
  * backwards can make a closed voting form return to the open phase.
  */
 
+import { providerConfigured } from './model/domain/delivery-settings.js';
 import { createSystem } from './composition/create-system.js';
 
 let system;
@@ -30,10 +31,23 @@ console.log(`browser client: ${base}/`);
 console.log(`api: ${base}/api/voting-forms`);
 console.log(`store: ${system.store.path}`);
 console.log(`delivery: ${system.bindings.delivery}; views: ${system.bindings.views}`);
-if (system.bindings.delivery === 'release') {
+console.log('delivery settings: stored in the store; edit them on the Delivery settings screen (S12).');
+const settings = system.store.repositories.deliverySettings.get();
+if (
+  providerConfigured({
+    mode: settings.mode,
+    providerAccountIdentifier: settings.provider_account_identifier,
+    providerAuthToken: settings.provider_auth_token,
+    sender: settings.sender,
+  })
+) {
   console.log(
     'release condition: FR-22 holds while the release host clock is monotonic; a backwards clock ' +
       'adjustment can reopen a closed voting form (accepted limitation T-17, ADR-008 amendment).',
+  );
+} else {
+  console.log(
+    'no text-message provider is configured: the sign-in code is 000000 and is shown on the sign-in screen.',
   );
 }
 

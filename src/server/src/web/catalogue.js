@@ -5,7 +5,7 @@
  * The edge registers exactly one Express route per descriptor through the one binder (ADR-006). The
  * table is data, not dispatch: every entry names the service object and method the binder calls, the
  * request shape the edge validates, and the path and method. `docs/08-api.md` documents the same
- * fourteen operations; TST-37 reads that document and matches it against this table's routes.
+ * sixteen operations; TST-37 reads that document and matches it against this table's routes.
  */
 
 import { OPERATION } from '../identity/operations.js';
@@ -109,6 +109,20 @@ export const OPERATION_CATALOGUE = Object.freeze(
       path: '/api/accounts',
       request: 'createVoterAccount',
       invoke: { part: 'accounts', action: 'createVoterAccount' },
+    },
+    {
+      operation: OPERATION.VIEW_DELIVERY_SETTINGS,
+      method: 'GET',
+      path: '/api/administrator/delivery-settings',
+      request: 'viewDeliverySettings',
+      invoke: { part: 'deliverySettings', action: 'readDeliverySettings' },
+    },
+    {
+      operation: OPERATION.UPDATE_DELIVERY_SETTINGS,
+      method: 'PUT',
+      path: '/api/administrator/delivery-settings',
+      request: 'updateDeliverySettings',
+      invoke: { part: 'deliverySettings', action: 'updateDeliverySettings' },
     },
   ].map((descriptor) => Object.freeze(descriptor)),
 );

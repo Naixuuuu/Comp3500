@@ -1,5 +1,5 @@
 /**
- * Unit tests for the schema itself: the eight records, the keys and constraints the data model
+ * Unit tests for the schema itself: the nine records, the keys and constraints the data model
  * defines, the two `WITHOUT ROWID` tables, and the append-only rules. These are the tests that make
  * the design's "second line" a property of the delivered store rather than a paragraph.
  */
@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import { SCHEMA_STATEMENTS } from '../../src/server/src/model/persistence/schema.js';
 import { attemptWrite, inspect, seedAccount, seedForm, withStore } from './helpers.mjs';
 
-test('schema: the eight records exist', () => {
+test('schema: the nine records exist', () => {
   withStore((store) => {
     const tables = inspect(store, "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
       .map((row) => row.name)
@@ -20,6 +20,7 @@ test('schema: the eight records exist', () => {
       'account_right',
       'administrator_identity',
       'audit_event',
+      'delivery_settings',
       'option',
       'recorded_ballot',
       'sign_in',
@@ -28,7 +29,7 @@ test('schema: the eight records exist', () => {
   });
 });
 
-test('schema: recorded_ballot and account_right are WITHOUT ROWID; the other six are ordinary tables', () => {
+test('schema: recorded_ballot and account_right are WITHOUT ROWID; the other seven are ordinary tables', () => {
   withStore((store) => {
     const definitions = inspect(
       store,

@@ -44,10 +44,11 @@ This document defines the stored records. It states the entities, their keys, co
 | **administrator_identity** | The one administrator identity: a fixed singleton row holding only a salted credential verifier | CR-4; FR-8 |
 | **sign_in** | A sign-in: the opaque reference the cookie carries, its subject kind, its state, and, for a voter sign-in, the current code digest and delivery outcome | CR-4, CR-10; FR-8, FR-23, FR-24, FR-27 |
 | **audit_event** | The recorded events the requirements name: sign-in-code generation, delivery failure, re-issue | CR-10; FR-23, FR-27 |
+| **delivery_settings** | The one row of text-message provider settings the administrator edits, including the stored auth token | CR-D15; `docs/10` §15.3; ADR-013 |
 
 ![Figure 9 — Entity-relationship model of the stored database](diagrams/fig9_er.png)
 
-**Figure 9 is this document drawn.** It is the database design as an ER diagram: the eight entities, their primary and foreign keys, and the cardinality of every relationship — with the relationships that **do not exist** marked rather than omitted, because for this schema an absence is a requirement. The UML class model (`docs/diagrams/fig5_class.png`) is the same records drawn as a structural model; the two are not duplicates in different notation, they answer different questions — the class model asks what the system's structures *are*, the ER model asks what the **database** stores and what may be joined to what.
+**Figure 9 is this document drawn.** It is the database design as an ER diagram: the entities, their primary and foreign keys, and the cardinality of every relationship — with the relationships that **do not exist** marked rather than omitted, because for this schema an absence is a requirement. **The figure predates `delivery_settings` (CR-D15): it shows the eight earlier entities and needs the ninth added by its owner.** The UML class model (`docs/diagrams/fig5_class.png`) is the same records drawn as a structural model; the two are not duplicates in different notation, they answer different questions — the class model asks what the system's structures *are*, the ER model asks what the **database** stores and what may be joined to what.
 
 **Relationships.** A voting form has zero or more options, zero or more recorded ballots and zero or more FR-36 records. An option belongs to exactly one voting form. A recorded ballot belongs to exactly one voting form and names exactly one option of that form. An FR-36 record belongs to exactly one voting form and exactly one account. An account has zero or more FR-36 records and zero or more sign-ins. The administrator identity has zero or more administrator sign-ins. A sign-in has zero or more audit events.
 
@@ -162,6 +163,19 @@ This is the security-relevant record. Its definition is deliberately three colum
 | — | — | — | no timestamp | No event time is stored. A time attached to a person's action is behavioural data about a person, and CR-12 limits personal data to the name and one phone number; the requirements ask for no event time. This also removes one theoretical ordering channel (ADR-004) |
 
 **Indexes.** Primary key `event_ref`; secondary index `sign_in_ref` (an inspection may look at one sign-in's events) and `event_kind` (the FR-34 and FR-28 audits enumerate kinds). No index on `account_ref` alone: no operation lists events per account.
+
+### 3.9 delivery_settings (single row)
+
+| Column | Kind | Null | Constraint | Notes |
+|---|---|---|---|---|
+| `settings_key` | text | no | primary key; `CHECK (settings_key = 'delivery')` | The singleton key: at most one row can exist |
+| `mode` | enum `simulated` \| `release` | no | — | `release` requires the complete provider (next columns) |
+| `provider_account_identifier` | text | yes | required when mode = release | The provider's account identifier; the read view masks it |
+| `provider_auth_token` | text | yes | required when mode = release | **Stored secret**: data at rest; accepted limitation T-19, ADR-013. Never returned by any operation |
+| `sender` | text | yes | required when mode = release | The number or name the message comes from |
+| — | — | — | `CHECK`: mode = `simulated`, or all three provider values present and non-empty | An incomplete release row is unrepresentable |
+
+**Seed and read/write.** The row is inserted in the unconfigured (`simulated`) state at schema creation with `INSERT OR IGNORE`, so an edited row is never reset by reopening the store. Operations 15 and 16 read and write it; the read returns the account identifier masked and only `provider_auth_token_set` for the token. The table is not privacy-critical in the ballot sense — it holds provider configuration, not a person's ballot or phone number — but its `provider_auth_token` is a secret and the file's protection now covers a credential as well as the voting records (T-19).
 
 ---
 

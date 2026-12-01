@@ -66,6 +66,7 @@ checked by `TST-38` Check A.
 | `model/domain/masked-phone.js` | domain | — |
 | `model/domain/ballot.js` | domain | — |
 | `model/domain/phone-number.js` | domain | — |
+| `model/domain/delivery-settings.js` | domain | — |
 | `model/persistence/schema.js` | persistence | — |
 | `model/persistence/migrate-phone-numbers.js` | persistence | domain (`phone-number.js`) |
 | `model/persistence/sqlite-errors.js` | persistence | — |
@@ -81,6 +82,7 @@ checked by `TST-38` Check A.
 | `services/balloting.js` | services | identity (`operations.js`), domain (`ballot.js`, `phase.js`), persistence (`retry.js`), same-part |
 | `services/counts.js` | services | identity (`operations.js`), domain (`phase.js`), same-part |
 | `services/accounts.js` | services | identity (`operations.js`), domain (`masked-phone.js`), persistence (`retry.js`), same-part |
+| `services/delivery-settings.js` | services | identity (`operations.js`), domain (`delivery-settings.js`), persistence (`retry.js`), same-part |
 | `views/views.js` | views | — |
 | `web/catalogue.js` | edge | identity (`operations.js`), Express is not imported here |
 | `web/request-shapes.js` | edge | — |
@@ -721,12 +723,14 @@ server-only copy (the recorded negative runs copy `src/server` alone) has no cli
 prestart step reports that and exits 0, and the server starts with no client assets. `README.md`'s
 earlier "no build step" claim is corrected to "one command, which builds the client".
 
-**The eleven screens and their hash routes.** S1 `#/`, S2 `#/form/<form_ref>`, S3 `#/voter-sign-in`,
+**The twelve screens and their hash routes.** S1 `#/`, S2 `#/form/<form_ref>`, S3 `#/voter-sign-in`,
 S4 `#/administrator-sign-in`, S5 `#/create-form`, S6 `#/form/<form_ref>/manage`,
 S7 `#/form/<form_ref>/delete`, S8 `#/create-account` (administrator convenience, the same public
 operation), S9 `#/reissue-sign-in-code`, S10 `#/problem/<case>`, S11 `#/register` (public
-self-registration). Each calls only the documented operations; the client's routing adds no server
-route, so the Express route table stays exactly fourteen.
+self-registration), S12 `#/delivery-settings` (administrator delivery settings, added by `CR-D15`).
+Each calls only the documented operations; the client's routing adds no server
+route, so the Express route table stays exactly the documented operation list (sixteen after
+`CR-D15`).
 
 **Back navigation.** `src/client/src/lib/back.js` implements the design's one rule: the control returns
 to the screen the person came from when that screen is known and usable, otherwise to the screen's fixed
@@ -906,3 +910,57 @@ error in `docs/10` §14.5.
   `#app` is a viewport-height column so the footer sits at the bottom on short screens.
 - **Version** `v0.6.0-beta.4` in package, lock, start banner and footer; the three checks were run
   unamended (server source unchanged) and the suite is green.
+
+### 14.4 Amendment v3.2 — separation, colour roles, delivery settings (`v0.6.0-beta.5`)
+
+The Customer's three observations (`CR-D13`…`CR-D15`; `docs/10` §15). Two are client, the third adds a
+stored secret and **two operations, taking the catalogue to sixteen**.
+
+- **The administrator entry leaves the voter's stack (`CR-D13`).** S3's administrator link is now a
+  small neutral text link at the bottom right of the main content, outside the card, below the voter's
+  own links and literally the last focusable element; its name is unchanged. `App.vue`/`back.js` are
+  unaffected.
+- **The colour roles split by hue (`CR-D14`).** Structure is deep navy `#0B3D66` (band, headings,
+  count numbers, code box and note structure); the action is the filled accent `#0B5FA5`; **navigation
+  is teal `#0F6E62`, underlined, and links are the only underlined text**; state stays green/amber/
+  neutral with words; destruction red only on S7; focus is the accent ring (white on the band). The
+  selected listbox row and the selected ballot row use the teal/navigation role rather than the action
+  accent. **Measured:** the specified teal on a white card is **6.13:1**, but on the tinted page it is
+  **5.70:1 — below the project 5.98 floor**, so text links on the tinted page use the darker same-hue
+  `#0D6156` (**6.83:1**); links on white cards keep the specified `#0F6E62` (**6.13:1**). The two
+  exceptions are reported to the design owner.
+- **Delivery settings (operations 15/16; `CR-D15`).** New modules: `model/domain/delivery-settings.js`
+  (provider-configured predicate, account-identifier mask, behaviour statement, `000000` constant),
+  `services/delivery-settings.js` (the two administrator operations and the sign-in code policy),
+  `adapters/delivery.js` `createSettingsDelivery` (reads the stored row per attempt), the
+  `delivery_settings` table and repository, the catalogue and request parsers for 15/16, views
+  (`createSettingsViews`), and composition wiring. The settings service and views are listed in the
+  module map; the operations' ordered refusal list is `not_administrator` only, with an incomplete
+  `release` provider a transport input error. The token is stored (accepted limitation T-19,
+  `ADR-013`) and never returned; the identifier is masked.
+- **The default code.** While no provider is configured the sign-in code is `000000`, shown on S3 with
+  the one-clause disclosure, and recorded on the simulated audit route; when a provider is configured
+  the code is random, sent, and absent from the response. The disclosure is the exact sentence in
+  `messages.js` `DEFAULT_CODE_DISCLOSURE`, rendered at the code step and in S12's behaviour paragraph.
+- **S12 Delivery settings (`#/delivery-settings`).** Administrator-only, reached from the
+  administrator actions on S1 (not the header); reads the stored row, masks the identifier and shows
+  the token as Set/Not set, lets the administrator write mode/identifier/token/sender, states the
+  current behaviour in plain words, and has one primary action **Save delivery settings** in an
+  accent-barred card. New client modules: `ScreenDeliverySettings.vue`, api operations 15/16, router
+  route/title, the S1 link, the message register entries.
+- **Records corrected by this round:** `README.md` (the "no secret is ever stored" promise replaced
+  with the stored-token statement and T-19; delivery env-variable table removed), `docs/08` §1.2/§1.3/
+  §3/§4.2/§4.15–4.16, `docs/04` (catalogue, refusal orders, T-19, ADR-013, amendment list),
+  `docs/05` §3.9 + entity list, `docs/07-software-specification` (sixteen operations),
+  `decisions/ADR-013.md` (new), and this section. Version `v0.6.0-beta.5` in package, lock, start banner
+  and footer.
+- **Evidence.** Browser walkthrough `_build/browser-walkthrough-v5.mjs` (local, screenshots
+  `_build/client-evidence-v7/` and committed `process/review/screens-v0.6.0-beta.5/`): the S3
+  bottom-right neutral link (last focusable, outside card, right-aligned), teal underlined links
+  measured, the `000000` code box with the exact disclosure, S12 in the simulated and configured
+  states (masked identifier, token Set, no secret shown), the colour roles, and the SVG-flag listbox.
+  **The three checks:** Check A passes; `TST-37` and Check B fail in the verifier's own
+  `tests/checks/api-reference.mjs`, which hard-codes `operations.length === 14` and whose TST-37 probe
+  switch has no cases 15/16; Check B's recording composition also does not build the delivery-settings
+  service. Those are verifier-owned and are reported with the exact required amendments; the manifest,
+  catalogue and live Express route table themselves carry sixteen.

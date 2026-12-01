@@ -145,6 +145,29 @@ export function createRepositories(connection) {
     },
   };
 
+  // ------------------------------------------------------------------------- delivery_settings
+  const deliverySettings = {
+    /** The one row (S12). The token is read only by the delivery adapter and the settings service. */
+    get() {
+      return connection
+        .prepare(
+          `SELECT mode, provider_account_identifier, provider_auth_token, sender
+             FROM delivery_settings WHERE settings_key = 'delivery'`,
+        )
+        .get();
+    },
+    /** Replace the one row. The caller has already validated the merged values. */
+    update({ mode, providerAccountIdentifier, providerAuthToken, sender }) {
+      connection
+        .prepare(
+          `UPDATE delivery_settings
+              SET mode = ?, provider_account_identifier = ?, provider_auth_token = ?, sender = ?
+            WHERE settings_key = 'delivery'`,
+        )
+        .run(mode, providerAccountIdentifier, providerAuthToken, sender);
+    },
+  };
+
   // ------------------------------------------------------------------------- recorded_ballot
   const ballot = {
     /**
@@ -273,7 +296,7 @@ export function createRepositories(connection) {
     },
   };
 
-  return Object.freeze({ form, option, account, ballot, accountRight, signIn, auditEvent });
+  return Object.freeze({ form, option, account, ballot, accountRight, signIn, auditEvent, deliverySettings });
 }
 
 /** Exposed for the tests' inspection, not for any delivered path. */

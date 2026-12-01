@@ -939,3 +939,90 @@ registration, sign-in).
 source unchanged → Check A, TST-37 and Check B all PASS unamended. Full suite: 178/178 after the
 final build. The verifier's current working-tree updates (interface wording for §14.2 and flag
 screenshots) are theirs and were not edited by me.
+
+---
+
+# Round 8 — CR-D13…CR-D15: separation, colour roles, delivery settings. Version `v0.6.0-beta.5`
+
+**Read first.** `docs/10-ux-design.md` §15 (v3.2), `process/change-requests.md` CR-D13…CR-D15.
+Client changes plus a server feature: **two operations (15/16), one stored row, one stored token, one
+new default code**. The catalogue is now **sixteen**.
+
+**1. Administrator entry (`CR-D13`, client).** S3's administrator link moved out of the voter's stack
+to the bottom right of the main content, outside the card: small (`14px`), neutral
+(`#3F464E`, not accent/teal), below the voter's links, and the last focusable element on the screen.
+Its name is unchanged. The walkthrough measured it outside the card, right-aligned with the card edge,
+last in the tab order.
+
+**2. Colour roles (`CR-D14`, client).** Navy `#0B3D66` structure (band, headings, count numbers, note
+and code-box structure); accent `#0B5FA5` for the one filled action only; **teal `#0F6E62` underlined
+for text links and nothing else underlined** (tertiary buttons lose their underline; the group buttons
+are not links); selected listbox/ballot rows now use the teal navigation role instead of the action
+accent; green/amber/neutral keep their words; red only on S7; accent focus ring (white on the band).
+**Measured:** specified teal on a white card **6.13:1**, on the tinted page **5.70:1 — under the
+5.98 floor**, so links on the tinted page use the darker same-hue `#0D6156` (**6.83:1**); links on
+white cards keep `#0F6E62`. This deviation from the exact value is reported.
+
+**3. Delivery settings and the default code (`CR-D15`, server + client).**
+- **Operations 15/16:** `GET`/`PUT /api/administrator/delivery-settings`, administrator-only,
+  ordered refusal list `not_administrator` only; an incomplete `release` provider is the documented
+  transport input error `delivery_settings_incomplete_provider`; the read masks the provider account
+  identifier and returns only `provider_auth_token_set`.
+- **Storage:** single-row `delivery_settings` (mode, identifier, **auth token**, sender), seeded to
+  `simulated` at schema creation, `CHECK` prevents an incomplete release row. The token is **data at
+  rest in the same SQLite file as the ballots** — accepted limitation **T-19**, new **ADR-013** with
+  rejected alternatives and the reversal condition (release must move the token out of the store or
+  encrypt it). The interface never returns the token; `README.md` and `docs/08`'s old "no secret is
+  ever stored" promise is corrected rather than dropped.
+- **Behaviour:** while no provider is configured the sign-in code is `000000`, shown on S3 with the
+  exact one-clause disclosure *"No text-message provider is set, so the code is 000000 — anyone who
+  knows a phone number can sign in to it."*; when a provider is configured the code is random, sent
+  through the provider, and absent from the response. The composition reads the stored row per
+  attempt (`createSettingsDelivery`, `createSignInCodePolicy`); the views have a settings table whose
+  sign_in_code member exists only when the operation's view model carries it. A substituted-adapter
+  test composition that still shows a random code gets a truthful fallback sentence, not the
+  `000000` disclosure (unreachable in the delivered build).
+- **S12:** new administrator screen `#/delivery-settings`, reached from the S1 administrator actions
+  (not the header): current mode, masked identifier, token Set/Not set, sender, a plain statement of
+  the behaviour, and a write form (mode, new identifier/token, sender; empty means unchanged) with one
+  primary **Save delivery settings** in an accent-barred card. The token field is an empty write-only
+  password input and the screen never receives the token.
+- **Records corrected:** `README.md` (secret promise, environment table, start output, table/operation
+  counts), `docs/08` (v1.6: sixteen-operation table, §4.15/4.16, stored settings environment note,
+  unconfigured/configured success shapes, §1.4 twelve routes), `docs/04` (catalogue rows, refusal
+  orders, T-19, ADR-013 row, amendment list, ADR references), `docs/05` (entity list, §3.9, ER-figure
+  note), `docs/07-software-specification` (sixteen), `docs/07-modules` (§14.4), `decisions/ADR-013.md`
+  (new). Version `v0.6.0-beta.5` in package, lock, README banner and footer.
+
+**Evidence (screenshots, looked at not only asserted).** `process/review/screens-v0.6.0-beta.5/`:
+- `s3-admin-bottom-right.png` — neutral administrator link bottom right, outside the card, below the
+  teal voter link; looked at it.
+- `s3-default-code-disclosure.png` — `Sign-in code: 000000`, the exact disclosure, the FR-28 clause,
+  the no-sign-out note, and one accent primary; looked at it.
+- `s12-delivery-settings.png` / `s12-delivery-settings-configured.png` — masked identifier, token
+  Set/Not set, plain behaviour statement, one accent primary; looked at both.
+- `listbox-svg-flags-open.png` — seven SVG flags visible, selected row in teal; looked at it.
+- Walkthrough `_build/browser-walkthrough-v5.mjs` 9/9: bottom-right geometry and tab order, teal link
+  measurements, the `000000` disclosure, S12 simulated save and configured read (masked/token set/no
+  secret), colour role measurements, screenshots. Contrast measured: body 15.73, back/body teal on
+  tint 6.83, specified teal on card 7.34 (later direct 6.13 on white), header 11.21, purpose 8.89,
+  count number 11.21, open badge 6.20; selected row white-on-teal 6.13 (design value).
+
+**Checks.** Check A **PASS** (services 7, domain 6; no boundary violation). `TST-37` and Check B
+**FAIL only in the verifier's own `tests/checks/api-reference.mjs`**, which hard-codes
+`operations.length === 14`: with `docs/08` now correctly listing sixteen it aborts at
+"parsed 16, expected 14" before testing the build. TST-37's probe switch also has no cases 15/16, and
+Check B's recording composition does not build `deliverySettings`; those amendments are the verifier's
+and are reported below. The delivered catalogue, manifest and live Express route table each carry 16.
+
+**Suite.** 180 tests: **178 pass, 2 fail**, both verifier-owned: `TST-37` and `TST-38 Check B`, for the
+hard-coded fourteen in `tests/checks/api-reference.mjs` (TST-23's old simulated-note assertion now
+passes with the fallback sentence). No server/operation/data test failed; my new
+`tests/unit/delivery-settings.test.js` covers 15/16, masking, the token never returned, the stored row,
+the incomplete-provider input error and the `000000` default.
+
+**Reported, not edited (verifier-owned):** `tests/checks/api-reference.mjs` line 42 (14 → 16);
+`tests/checks/tst-37-platform.test.js` probe switch (cases 15/16, refusals, success statuses) and its
+line ~357 live-route count 14 → 16; `tests/checks/tst-38-check-b.test.js` recording composition must
+add the delivery-settings service and drive operations 15/16 (or count them), and its expected counts
+move from 14 to 16; the acceptance/browser harness may still assert the old simulated-note wording.

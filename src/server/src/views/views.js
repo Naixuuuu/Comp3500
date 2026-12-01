@@ -94,6 +94,19 @@ function countBody(view) {
   };
 }
 
+function deliverySettingsBody(view) {
+  return {
+    settings: {
+      mode: view.settings.mode,
+      provider_account_identifier_masked: view.settings.providerAccountIdentifierMasked,
+      provider_auth_token_set: view.settings.providerAuthTokenSet,
+      sender: view.settings.sender,
+      provider_configured: view.settings.providerConfigured,
+      code_behaviour: view.settings.codeBehaviour,
+    },
+  };
+}
+
 /** The release table: no member exists for the sign-in code. */
 function releaseSuccessRenderers() {
   return Object.freeze({
@@ -125,6 +138,8 @@ function releaseSuccessRenderers() {
     'create-voter-account': (view) => ({
       account: { name: view.account.name, masked_phone: maskedPhone(view.account.maskedPhone) },
     }),
+    'view-delivery-settings': deliverySettingsBody,
+    'update-delivery-settings': deliverySettingsBody,
   });
 }
 
@@ -191,4 +206,25 @@ export function createSimulatedViews() {
 /** The release composition's views: no sign-in-code field exists anywhere in the table. */
 export function createReleaseViews() {
   return createViews(releaseSuccessRenderers());
+}
+
+/**
+ * The delivered composition's views (CR-D15): the sign-in code is a member only when the operation's
+ * safe view model carries one — that is, only while no provider is configured. When a provider is
+ * configured the field is absent and the response cannot carry a code. It is one table rather than
+ * two because the delivery mode is now stored and may change while the process runs.
+ */
+export function createSettingsViews() {
+  const release = releaseSuccessRenderers();
+  return createViews(
+    Object.freeze({
+      ...release,
+      'voter-sign-in-start': (view) => ({
+        signed_in: false,
+        subject: 'account',
+        masked_phone: maskedPhone(view.maskedPhone),
+        ...(view.signInCode === undefined ? {} : { sign_in_code: view.signInCode }),
+      }),
+    }),
+  );
 }

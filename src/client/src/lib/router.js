@@ -1,5 +1,5 @@
 /**
- * A hash router for the eleven screens.
+ * A hash router for the twelve screens.
  *
  * The routes are client-side only: `docs/08-api.md` v1.2 has no operation for a page and the server has
  * no route for one. The server sees `/` and the built asset paths and nothing else, so the operation
@@ -26,6 +26,7 @@ const SIMPLE_PATHS = Object.freeze({
   'create-form': 'create-form',
   'create-account': 'create-account',
   'reissue-sign-in-code': 'reissue-sign-in-code',
+  'delivery-settings': 'delivery-settings',
   register: 'register',
 });
 
@@ -66,6 +67,7 @@ const SCREEN_TITLES = Object.freeze({
   'create-form': 'Create a voting form — Voting system',
   'create-account': 'Create a voter account — Voting system',
   'reissue-sign-in-code': 'Re-issue a sign-in code — Voting system',
+  'delivery-settings': 'Delivery settings — Voting system',
   register: 'Create your account — Voting system',
 });
 

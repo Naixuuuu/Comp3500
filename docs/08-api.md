@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Document | A6 — the interface reference: how to run the system, and the request and response of every delivered operation |
-| Version | 1.5 — delivered with `v0.6.0-beta.4`: the client is rebuilt on Vue 3 + Vite and `npm start` builds it first; the operation list is unchanged at fourteen, operation 14 public and operations 2, 4 and 14 on the canonical phone form |
+| Version | 1.6 — delivered with `v0.6.0-beta.5`: operations 15 and 16 (delivery settings) take the catalogue to sixteen; the stored delivery settings replace the environment-selected composition; the token is stored (accepted limitation T-19, ADR-013) and the README/docs promise that it never is corrected |
 | Status | **Amended for the next round.** `TST-37` reads the operation list below and matches it against the Express route table. The browser client (`src/client/`, served at `/`) calls these operations and none other. `docs/10` v2.0 already designs the public registration screen and the calling-code selector; the client implementation still reflects the delivered v1.1 and is rebuilt against this document, not edited here. |
 | Prepared by | `dv-impl`, implementation (development group); amended by `dg-design` |
 | Prepared for | `dv-verify` (TST-37, the platform check), `ca`, the Customer, and any later browser client |
-| Input | `docs/07-software-specification.md` (the fourteen operations and the interface contract); `docs/04-architecture.md` §3.6 (the ordered refusal lists); `docs/05-data-model.md`; `ADR-001` … `ADR-012` |
+| Input | `docs/07-software-specification.md` (the sixteen operations and the interface contract); `docs/04-architecture.md` §3.6 (the ordered refusal lists); `docs/05-data-model.md`; `ADR-001` … `ADR-012` |
 | Date | 1 December 2026 |
 
 ---
@@ -37,11 +37,13 @@ election server v0.5.0-alpha.1 listening on http://127.0.0.1:3000
 browser client: http://127.0.0.1:3000/
 api: http://127.0.0.1:3000/api/voting-forms
 store: data/election.sqlite
-delivery: simulated; views: simulated
+delivery: settings; views: settings
+delivery settings: stored in the store; edit them on the Delivery settings screen (S12).
+no text-message provider is configured: the sign-in code is 000000 and is shown on the sign-in screen.
 ```
 
 The default address is `http://127.0.0.1:3000`; a person opens that address for the browser client
-(§1.4) and the fourteen operations are under `/api/`.
+(§1.4) and the sixteen operations are under `/api/`.
 
 ### 1.2 Environment
 
@@ -50,14 +52,23 @@ The default address is `http://127.0.0.1:3000`; a person opens that address for 
 | `ELECTION_STORE_PATH` | `data/election.sqlite` | The one SQLite database file. Created on first start. |
 | `ELECTION_HOST` | `127.0.0.1` | Listener host. |
 | `ELECTION_PORT` | `3000` | Listener port; `0` selects an ephemeral port (printed at start). |
-| `ELECTION_DELIVERY_MODE` | `simulated` | `simulated` (code shown on screen, nothing sent) or `release` (real text message). |
 | `ELECTION_ADMINISTRATOR_SECRET` | — | Required by `provision-administrator` only; never stored in plaintext and never printed. |
 | `ELECTION_LEGACY_CALLING_CODE` | — | Required only when a pre-selector store contains free-text national numbers and the phone migration runs (ADR-011 Amendment 2). 1–3 digits; not an interface value and never printed. |
-| `ELECTION_SMS_ACCOUNT_SID`, `ELECTION_SMS_AUTH_TOKEN`, `ELECTION_SMS_FROM`, `ELECTION_SMS_MESSAGE_TEMPLATE` | — | Required by the release composition; the message template must contain `{code}`. |
+| `ELECTION_SMS_MESSAGE_TEMPLATE` | `Your sign-in code: {code}` | Optional message text for a configured provider; must contain `{code}`. |
 | `ELECTION_SMS_ENDPOINT` | `https://api.twilio.com` | The text-message service endpoint. |
 
+**The delivery settings are stored, not read from the environment.** Operations 15 and 16 read and
+write the one `delivery_settings` row (`docs/10` §15.3; `CR-D15`): the mode, the provider account
+identifier, the **auth token** and the sender. **The auth token is therefore data at rest in the same
+SQLite file as the ballots** — accepted limitation `T-19`, decided in `ADR-013`, whose reversal
+condition is that the release build must move the token out of the store or encrypt it. The
+`ELECTION_SMS_*` provider variables of earlier builds are no longer the delivered configuration; the
+message template and endpoint remain operator settings because the settings screen does not edit them.
+`ELECTION_DELIVERY_MODE` is retained only so test compositions can select their binding; the delivered
+server ignores it and reads the stored row.
+
 The chosen text-message service is the delivery team's choice (`CR-10`; `docs/00-glossary.md`). Its
-documented message-creation request is what the release adapter builds: an HTTP `POST` to
+documented message-creation request is what the configured-provider adapter builds: an HTTP `POST` to
 `/2010-04-01/Accounts/{AccountSid}/Messages.json`, HTTP Basic authentication, and the form-encoded
 fields `To`, `From` and `Body`.
 
@@ -68,10 +79,12 @@ fields `To`, `From` and `Body`.
 - **FR-22 holds while the release host clock is monotonic.** The design stores no closing fact, so a
   backwards clock adjustment can make a closed voting form return to the open phase. This is accepted
   limitation `T-17` (`ADR-008` amendment); it is not claimed away.
-- **Simulated vs release composition.** In the simulated composition the sign-in code is shown on
-  screen and recorded (`FR-23`); in the release composition it is not shown and never stored. The
-  response of operation 2 below therefore has two shapes; the field exists only in the simulated
-  composition (`ADR-007`).
+- **No provider configured vs provider configured (stored).** The mode and provider live in the
+  `delivery_settings` row (operations 15/16). While **no provider is configured**, the sign-in code is
+  the fixed **`000000`**, is shown on the sign-in screen and is recorded in the simulated audit route;
+  the screen carries the required disclosure. When a **provider is configured**, the code is random,
+  sent through the provider and **not shown**; the response of operation 2 has no code field. The code
+  field is present in the response only in the unconfigured state (`ADR-007` as amended by `CR-D15`).
 - **Account creation is public.** Operation 14 requires no administrator sign-in and returns
   `phone_taken` as its only requirement refusal (`CR-16`; ADR-012 amendment). A signed-in administrator
   or voter may call the same operation; the operation does not sign anyone in.
@@ -94,13 +107,13 @@ The browser client is the separate artefact of `docs/10-ux-design.md` v2.0: a Vu
 Vite into static files in `src/client/dist/`. `npm start` runs a **prestart build** (`scripts/build-client.mjs`,
 which runs Vite from the server package's single dev-dependency tree) and then serves the built files. A
 person opens `http://<host>:<port>/`; the edge serves the client from the same Express application and
-origin, and the client calls the fourteen operations below at `/api/…` with the session cookie of §2.2.
+origin, and the client calls the sixteen operations below at `/api/…` with the session cookie of §2.2.
 A server-only copy (the recorded negative runs) has no client source: the prestart step reports that and
 the server still starts, with no client assets.
 
 - **The operation list is unchanged.** Serving the client adds **no route and no operation**: the
   static files are transport-level delivery by the edge (the middleware `web/client-assets.js` plus
-  the terminal emitter), so the live Express route table is still exactly the fourteen operations in
+  the terminal emitter), so the live Express route table is still exactly the sixteen operations in
   §3. A request under `/api/` is never served as a static file; an unknown `/api` path stays the
   transport `404 not_found` of §2.5.
 - **Runtime dependencies stay at one.** Express is the only runtime dependency; Vue, Vite and the Vue
@@ -117,7 +130,7 @@ the server still starts, with no client assets.
   committed SVGs under `src/client/src/assets/flags/`, imported by `lib/phone.js`; Vite inlines them
   as data URLs in the built JavaScript, so the edge serves no new file type and no operation or route
   is added (`docs/10-ux-design.md` §14.5; `docs/07-modules.md` §14.3).
-- **Routing is the client's.** The eleven screens are hash routes on the one page (`#/`,
+- **Routing is the client's.** The twelve screens are hash routes on the one page (`#/`,
   `#/form/<form_ref>`, `#/voter-sign-in`, `#/register` for public self-registration, …); an unknown
   hash renders the client's page-not-found screen. The server sees only `/` and the built asset paths.
 - **The footer shows the build version** (the same `v0.6.0-beta.4` the server prints at start-up), so a
@@ -221,7 +234,7 @@ response that looks like a decision.
 
 ## 3. The operation list
 
-Fourteen operations (`docs/07-software-specification.md` §2), one Express route each. This table is the
+Sixteen operations (`docs/07-software-specification.md` §2), one Express route each. This table is the
 operation list the platform check reads.
 
 | # | Operation | Method | Path | Audience | Refusals |
@@ -240,6 +253,8 @@ operation list the platform check reads.
 | 12 | Delete a voting form | `DELETE` | `/api/voting-forms/:form_ref` | Administrator | `not_administrator`, `form_not_found`, `form_has_ballots` |
 | 13 | Cast a ballot | `POST` | `/api/voting-forms/:form_ref/ballots` | Completed voter sign-in on an account | `not_signed_in`, `form_not_found`, `form_not_open`, `form_closed`, `invalid_option`, `multiple_options`, `already_voted` |
 | 14 | Create a voter account | `POST` | `/api/accounts` | Anyone | `phone_taken` |
+| 15 | Read the delivery settings | `GET` | `/api/administrator/delivery-settings` | Administrator | `not_administrator` |
+| 16 | Write the delivery settings | `PUT` | `/api/administrator/delivery-settings` | Administrator | `not_administrator` |
 
 **Operation 14 is public.** It has no administrator entitlement condition; its only requirement
 refusal is `phone_taken` (CR-16; ADR-012 amendment). A signed-in administrator or voter gets the same
@@ -296,27 +311,31 @@ canonical form `+<calling-code><national-number>` and matches that canonical tex
 | `calling_code` | string | yes | 1–3 digits, no `+`; the selector's country calling code. |
 | `national_number` | string | yes | 2–15 digits after removing spaces, hyphens, parentheses and dots; leading zeros are significant. |
 
-**Success — 200, simulated composition**
+**Success — 200, no provider configured (the default)**
 
 ```json
 {
   "signed_in": false,
   "subject": "account",
   "masked_phone": "+************34",
-  "sign_in_code": "123456"
+  "sign_in_code": "000000"
 }
 ```
 
-**Success — 200, release composition**
+The code is always `000000` in this state and the sign-in screen states plainly that anyone who knows
+a phone number can sign in to it (`CR-D15`). It is recorded in the audit event on the simulated route
+(`FR-23`).
+
+**Success — 200, provider configured**
 
 ```json
 { "signed_in": false, "subject": "account", "masked_phone": "+************34" }
 ```
 
-The `sign_in_code` field exists only while the simulated delivery route is bound (`FR-23`/`FR-26`;
-`ADR-007`): in the release composition it is absent from the serialiser, and the real text message is
-sent instead. Starting a voter sign-in is **not** a completed sign-in: a ballot still requires
-operation 3.
+The `sign_in_code` field is present only while no provider is configured (`FR-23`/`FR-26`;
+`ADR-007` as amended by `CR-D15`). When a provider is configured a random code is sent by text message,
+the field is absent from the response, and no plaintext code is stored. Starting a voter sign-in is
+**not** a completed sign-in: a ballot still requires operation 3.
 
 Sets the session cookie. The sign-in is `started` and has a current code (stored only as a digest)
 until it is completed or re-issued.
@@ -714,10 +733,76 @@ returned by any operation. No session cookie is set and any existing sign-in is 
 
 ---
 
+### 4.15 Read the delivery settings
+
+`GET /api/administrator/delivery-settings` — `CR-D15`, `docs/10` §15.3. **Administrator only.** Reads
+the one `delivery_settings` row: the mode, the provider account identifier **masked**, whether an auth
+token is **set**, the sender, whether a provider is configured, and which code behaviour follows. The
+auth token is **never returned, in any form** (`T-19`, `ADR-013`).
+
+**Request** — no body.
+
+**Success — 200**
+
+```json
+{
+  "settings": {
+    "mode": "simulated",
+    "provider_account_identifier_masked": null,
+    "provider_auth_token_set": false,
+    "sender": null,
+    "provider_configured": false,
+    "code_behaviour": "default_code_000000"
+  }
+}
+```
+
+`mode` is `simulated` or `release`; `code_behaviour` is `default_code_000000` or
+`random_code_texted`; `provider_account_identifier_masked` keeps at most two leading and two trailing
+characters and is `null` when none is stored; `provider_auth_token_set` is a boolean, never the value.
+
+**Refusals, in this order**
+
+| Code | Status | Condition |
+|---|---|---|
+| `not_administrator` | 403 | The requester has no completed administrator sign-in. |
+
+---
+
+### 4.16 Write the delivery settings
+
+`PUT /api/administrator/delivery-settings` — `CR-D15`, `docs/10` §15.3. **Administrator only.** Writes
+the one row and returns the same read model as 4.15. **The token is stored** (data at rest; `T-19`,
+`ADR-013`) and is read back only as `provider_auth_token_set`.
+
+**Request**
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `mode` | string | yes | `simulated` or `release`. `release` needs a complete provider (below). |
+| `provider_account_identifier` | string | no | The provider's account identifier. Omitted or empty **leaves the current value unchanged**; the response masks it. |
+| `provider_auth_token` | string | no | The provider's auth token. Omitted or empty **leaves the current value unchanged**; it is never returned. |
+| `sender` | string | no | The number or name the message comes from. Omitted or empty leaves the current value unchanged. |
+
+**Success — 200** — the same body as 4.15.
+
+**Refusals, in this order**
+
+| Code | Status | Condition |
+|---|---|---|
+| `not_administrator` | 403 | The requester has no completed administrator sign-in. |
+
+**Transport input errors** — `body.mode` when it is not one of the two values; `body.*.length` when a
+value is too long; and `{ "error": { "kind": "input_error", "detail": "delivery_settings_incomplete_provider" } }`
+(400) when `mode` is `release` and the merged row would not have a complete provider (account
+identifier, token and sender). A rejected write changes nothing.
+
+---
+
 ## 5. What this interface deliberately does not have
 
 - **No operation to read the requester's sign-in state**: the browser client remembers what it was
-  told; the design's operation catalogue is exactly the fourteen above.
+  told; the design's operation catalogue is exactly the sixteen above.
 - No operation exposing the clock, the delivery mode, the delivery adapter, the store, the transaction
   boundary or the refusal capability: those are composition bindings and process operations, never
   routes (`ADR-009`). There is no sign-out, no lockout and no rate limiting (ADR-010).

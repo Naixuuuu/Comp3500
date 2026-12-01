@@ -69,11 +69,13 @@ npm start
 You should see:
 
 ```
-election server v0.6.0-beta.4 listening on http://127.0.0.1:3000
+election server v0.6.0-beta.5 listening on http://127.0.0.1:3000
 browser client: http://127.0.0.1:3000/
 api: http://127.0.0.1:3000/api/voting-forms
 store: …\data\election.sqlite
-delivery: simulated; views: simulated
+delivery: settings; views: settings
+delivery settings: stored in the store; edit them on the Delivery settings screen (S12).
+no text-message provider is configured: the sign-in code is 000000 and is shown on the sign-in screen.
 ```
 
 `npm start` runs a `prestart` step that builds the client first; the output is the static client the server serves.
@@ -88,7 +90,7 @@ The store starts empty. To try the whole thing in a couple of minutes:
 2. create a voting form with two or three options and a window that includes now;
 3. **or** create your own account from **Create your account** on the home page (the public self-registration route),
    then sign in with it (a voter does not need an administrator to create the account);
-4. sign in as that voter (the code is shown on screen — delivery is simulated, see below);
+4. sign in as that voter (with no text-message provider configured the code is **000000**, shown on the screen, and the screen says anyone who knows the number can sign in — see below);
 5. cast a ballot, then try to cast a second one and watch it be refused.
 
 > **One session at a time.** The browser holds one session cookie, so signing in as a voter replaces the administrator's
@@ -96,19 +98,21 @@ The store starts empty. To try the whole thing in a couple of minutes:
 
 ### Configuration
 
-All configuration is environment variables. The defaults run a local prototype with no setup.
+All configuration other than the delivery settings is environment variables. The defaults run a local prototype with no setup. **The delivery settings are stored in the application and edited by the administrator on the Delivery settings screen (S12), not from the environment.**
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `ELECTION_PORT` | `3000` | Listener port. `0` picks a free port and prints it. |
 | `ELECTION_HOST` | `127.0.0.1` | Listener host. |
 | `ELECTION_STORE_PATH` | `data/election.sqlite` | The one SQLite file. Created on first start. |
-| `ELECTION_DELIVERY_MODE` | `simulated` | `simulated` shows the sign-in code on screen; `release` sends it by text message. |
 | `ELECTION_ADMINISTRATOR_SECRET` | — | Used only by `provision-administrator`. |
+| `ELECTION_SMS_MESSAGE_TEMPLATE` | `Your sign-in code: {code}` | Optional message text used when a provider is configured. |
+| `ELECTION_SMS_ENDPOINT` | `https://api.twilio.com` | The text-message service endpoint used when a provider is configured. |
 | `ELECTION_LEGACY_CALLING_CODE` | — | Only for opening a store written before the country-code selector: the calling code given to legacy national numbers during the one-time phone migration. A store that cannot be migrated refuses to start and is left unchanged. |
-| `ELECTION_SMS_ACCOUNT_SID`, `ELECTION_SMS_AUTH_TOKEN`, `ELECTION_SMS_FROM`, `ELECTION_SMS_MESSAGE_TEMPLATE`, `ELECTION_SMS_ENDPOINT` | — | Release delivery only. Never needed for the prototype. |
 
-**No secret is ever stored in the repository.** Release delivery settings come only from the environment.
+**A secret is now stored in the application's database.** The text-message provider's account identifier, **auth token** and sender are stored in the one SQLite file (`delivery_settings`) so the administrator can edit them on the Delivery settings screen (S12). The interface never returns the token and masks the account identifier, but **the token is data at rest in the same file as the ballots**: anyone who obtains the database file obtains the credential. This is accepted limitation **T-19**, decided in `decisions/ADR-013.md`, and the release build must move the token out of the store or encrypt it. The administrator secret itself is still never stored in plaintext — only its salted verifier is.
+
+**With no provider configured the sign-in code is `000000` and is shown on the sign-in screen**, and the screen states plainly that anyone who knows a phone number can sign in to it. When a provider is configured the code is random, sent by text message, and not shown.
 
 ---
 
@@ -161,7 +165,7 @@ Both start the delivered server themselves and drive the delivered client in a r
 ## What is in the repository
 
 ```
-src/server/        the server — eight parts, fourteen operations, eight tables
+src/server/        the server — eight parts, sixteen operations, nine tables
 src/client/        the browser client — Vue 3, bundled by Vite; `npm start` builds it into `src/client/dist/`
 tests/             unit, acceptance, boundary checks, browser measurements
 docs/              the engineering documents
@@ -181,7 +185,7 @@ process/review/    review material and the screenshot evidence packs
 | [`docs/03-use-cases.md`](docs/03-use-cases.md) | 13 use cases |
 | [`docs/04-architecture.md`](docs/04-architecture.md) | the settled architecture and the permitted import edges |
 | [`docs/05-data-model.md`](docs/05-data-model.md) | the eight records and what is deliberately not stored |
-| [`docs/08-api.md`](docs/08-api.md) | the fourteen operations, their shapes and their refusal codes |
+| [`docs/08-api.md`](docs/08-api.md) | the sixteen operations, their shapes and their refusal codes |
 | [`docs/10-ux-design.md`](docs/10-ux-design.md) | the ten screens and the accessibility measurement |
 | [`docs/09-verification.md`](docs/09-verification.md) | what was verified, how, and with what evidence |
 | [`process/rounds/`](process/rounds/) | the round reports handed to the Group Leader |

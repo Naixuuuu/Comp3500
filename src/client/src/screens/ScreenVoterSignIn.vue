@@ -35,17 +35,18 @@
       <p class="plain-links">
         <a href="#/register" @click.prevent="createAccount">No account? Create your account</a>
       </p>
-      <p class="plain-links">
+      <p class="admin-entry">
         <a href="#/administrator-sign-in" @click.prevent="adminSignIn">Administrator? Sign in as administrator.</a>
       </p>
     </template>
-
     <template v-else>
       <h2>Step 2: the sign-in code</h2>
       <p>Signing in to the account with the phone number ending {{ started.maskedPhone }}.</p>
 
       <p v-if="started.signInCode" class="code-box">Sign-in code: {{ started.signInCode }}</p>
-      <p v-if="started.signInCode" class="note">{{ M.SIMULATED_CODE }}</p>
+      <p v-if="started.signInCode" class="note">
+        {{ started.signInCode === '000000' ? M.DEFAULT_CODE_DISCLOSURE : M.SIMULATED_CODE_SHOWN }}
+      </p>
       <p v-else>{{ M.RELEASE_CODE_SENT }}</p>
 
       <form class="card card--primary" @submit.prevent="completeSignIn">

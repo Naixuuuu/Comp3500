@@ -26,8 +26,10 @@
  */
 
 import { DELIVERY_MODE, DELIVERY_OUTCOME } from '../ports/ports.js';
+import { providerConfigured } from '../model/domain/delivery-settings.js';
 
 const RELEASE_API_VERSION = '2010-04-01';
+const DEFAULT_MESSAGE_TEMPLATE = 'Your sign-in code: {code}';
 
 /** The simulated binding: delivery succeeds, nothing leaves the process, the code is displayable. */
 export function createSimulatedDelivery() {
@@ -42,6 +44,50 @@ export function createSimulatedDelivery() {
       };
     },
   });
+}
+
+/**
+ * The delivered composition's binding (CR-D15). It reads the stored `delivery_settings` row for every
+ * sign-in: with no provider configured nothing is sent and the code is reported as displayable (the
+ * default `000000`); with a provider configured the request is built from the stored identifier,
+ * token and sender and handed to the transport, and no plaintext code is returned. The reader is
+ * injected so this adapter does not import the persistence part.
+ *
+ * @param {{readSettings: Function, transport: {post: Function}, messageTemplate?: string,
+ *          endpoint?: string}} options
+ */
+export function createSettingsDelivery({ readSettings, transport, messageTemplate = DEFAULT_MESSAGE_TEMPLATE, endpoint = 'https://api.twilio.com' }) {
+  const adapter = {
+    kind: 'settings',
+    /** The composition report names the binding, not a fixed route: the route is the stored mode. */
+    mode: 'settings',
+    async deliver({ accountRef, phoneNumber, code, signInRef }) {
+      const settings = readSettings();
+      const configured = providerConfigured({
+        mode: settings.mode,
+        providerAccountIdentifier: settings.provider_account_identifier,
+        providerAuthToken: settings.provider_auth_token,
+        sender: settings.sender,
+      });
+      if (!configured) {
+        return {
+          outcome: DELIVERY_OUTCOME.DELIVERED,
+          mode: DELIVERY_MODE.SIMULATED,
+          displayCode: code,
+        };
+      }
+      const release = createReleaseDelivery({
+        transport,
+        accountSid: settings.provider_account_identifier,
+        authToken: settings.provider_auth_token,
+        fromNumber: settings.sender,
+        messageTemplate,
+        endpoint,
+      });
+      return release.deliver({ accountRef, phoneNumber, code, signInRef });
+    },
+  };
+  return Object.freeze(adapter);
 }
 
 /**

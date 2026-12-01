@@ -11,8 +11,11 @@
 :root {
   /* Palette v3.1 §14.3: six colours, six jobs. Structure is not an action. */
   --structure: #0b3d66; /* header band and dark structure */
-  --accent: #0b5fa5; /* primary action, links, selection */
+  --accent: #0b5fa5; /* the one primary action per screen */
   --accent-hover: #084a80;
+  --navigation: #0f6e62; /* text links, underlined: the only teal and the only underline */
+  --navigation-on-page: #0d6156; /* the specified teal on the tinted page measures 5.70:1, below the project floor; this darker tone is 6.83:1 */
+  --navigation-hover: #0a574d;
   --green: #12634a; /* open phase and a recorded ballot */
   --amber: #7a4f01; /* not-yet-open phase and caution */
   --neutral: #5a6474; /* closed phase and secondary text */
@@ -23,8 +26,8 @@
   --text: #1a1d21;
   --text-secondary: #3f464e;
   --text-meta: #5a6474;
-  --link: var(--accent);
-  --link-hover: var(--accent-hover);
+  --link: var(--navigation-on-page);
+  --link-hover: var(--navigation-hover);
   --primary: var(--accent);
   --primary-hover: var(--accent-hover);
   --caution: var(--amber);
@@ -32,6 +35,7 @@
   --warning: var(--amber);
   --panel: #f4f7fa;
   --note: #e7f0f8;
+  --navigation-surface: #e3f1ee;
   --error-surface: #fdf1d6;
   --success-surface: #e3f1ea;
   --warning-surface: #fdf1d6;
@@ -165,6 +169,24 @@ a {
 a:hover {
   color: var(--link-hover);
   text-decoration-thickness: 0.12em;
+}
+
+/* A link on a white card can use the specified teal; a link on the tinted page uses the darker tone
+   above, because the specified teal measures 5.70:1 there and the project floor is 5.98:1. */
+.card a,
+.section a,
+.panel a {
+  color: var(--navigation);
+}
+
+.card a:hover,
+.section a:hover,
+.panel a:hover {
+  color: var(--navigation-hover);
+}
+
+a:not([href]) {
+  text-decoration: none;
 }
 
 /* The heading receives programmatic focus when a screen opens; the visible ring belongs on controls. */
@@ -398,12 +420,26 @@ main {
 
 .note {
   background: var(--note);
-  border-left: 4px solid var(--accent);
+  border-left: 4px solid var(--neutral);
   border-radius: var(--radius-control);
   padding: var(--space-4);
   margin: 0 0 var(--space-4);
   max-width: var(--content-width);
   color: var(--text);
+}
+
+/* The administrator entry: the exception at the edge of the voter's screen (CR-D13). It is a small,
+   neutral text link at the bottom right, outside the card and after the voter's own reading order. */
+.admin-entry {
+  margin: var(--space-8) 0 0;
+  max-width: none;
+  text-align: right;
+}
+
+.admin-entry a {
+  color: var(--text-secondary);
+  font-size: var(--font-small);
+  font-weight: 500;
 }
 
 .helper {
@@ -464,7 +500,7 @@ main {
 
 .message--note {
   background: var(--note);
-  border-color: var(--accent);
+  border-color: var(--neutral);
   color: var(--text);
 }
 
@@ -618,8 +654,7 @@ input:invalid {
   background: transparent;
   border-color: transparent;
   color: var(--text-secondary);
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+  text-decoration: none;
   font-weight: 500;
   padding-left: var(--space-2);
   padding-right: var(--space-2);
@@ -727,13 +762,13 @@ input:invalid {
 }
 
 .listbox-option--selected {
-  background: var(--accent);
+  background: var(--navigation);
   color: #ffffff;
   font-weight: 600;
 }
 
 .listbox-option--selected.listbox-option--active {
-  background: var(--accent-hover);
+  background: var(--navigation-hover);
 }
 
 .listbox-option__text {
@@ -769,15 +804,15 @@ input:invalid {
 }
 
 .choice:has(input:checked) {
-  border-color: var(--primary);
-  background: var(--note);
+  border-color: var(--navigation);
+  background: var(--navigation-surface);
 }
 
 .choice input {
   width: 1.25rem;
   height: 1.25rem;
   margin: 0;
-  accent-color: var(--primary);
+  accent-color: var(--navigation);
 }
 
 .choice input:focus-visible {
@@ -961,7 +996,7 @@ input:invalid {
   font-size: 2rem;
   line-height: 1.1;
   font-weight: 800;
-  color: var(--accent);
+  color: var(--structure);
   font-variant-numeric: tabular-nums;
 }
 
@@ -970,7 +1005,7 @@ input:invalid {
   font-weight: 700;
   letter-spacing: 0.06em;
   background: var(--note);
-  border-left: 4px solid var(--accent);
+  border-left: 4px solid var(--structure);
   border-radius: var(--radius-control);
   padding: var(--space-4);
   max-width: var(--content-width);

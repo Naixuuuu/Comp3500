@@ -113,7 +113,7 @@ test('transaction: a commit survives close and reopen (FR-6/NFR-3)', () => {
       const row = reopened.repositories.form.get('f1');
       assert.equal(row.name, 'Survivor');
       const tables = inspect(reopened, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
-      assert.equal(tables.length, 8, 'reopening applies no duplicate schema');
+      assert.equal(tables.length, 9, 'reopening applies no duplicate schema');
     } finally {
       reopened.close();
     }

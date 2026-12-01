@@ -71,7 +71,6 @@
       <section class="section">
         <p class="plain-links">
           <a
-            class="link--caution"
             :href="`#/form/${encodeURIComponent(form.form_ref)}/delete`"
             @click.prevent="goDelete"
           >

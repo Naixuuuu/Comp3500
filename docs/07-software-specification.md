@@ -20,7 +20,7 @@
 | **The boundaries and the checks** | `docs/04-architecture.md` §4 | `B-1a`, `B-1b`, `B-2`, and `TST-37`/`TST-38` with their failure modes |
 | **The records** | `docs/05-data-model.md` | the entities, keys, constraints, what is deliberately not stored, and the ordering/timing properties |
 | **The decisions** | `decisions/ADR-001.md` … `ADR-012.md` | every architecturally significant choice, with its rejected alternative, trade-off, accepted risk and checkable reversal condition |
-| **The interface** | this document §2–§3 | the fourteen operations and the response boundary |
+| **The interface** | this document §2–§3 | the sixteen operations and the response boundary |
 | **The models** | `docs/diagrams/fig1…fig9` | context, use case, two sequences, class, states, activity, architecture |
 
 **Twelve decision records, and each one carries a rejected alternative and a checkable reversal condition.**
@@ -28,7 +28,7 @@ That is not decoration: it is the only way a reader can tell a considered decisi
 
 ---
 
-## 2. The operation catalogue — fourteen operations
+## 2. The operation catalogue — sixteen operations
 
 The catalogue is the design's command set, derived from the thirteen use cases and the functional
 requirements. **It adds no capability**: every operation traces back to a use case and a requirement, and an
@@ -50,8 +50,12 @@ operation that could not is a defect.
 | 12 | Delete a voting form | Administrator | `FR-13`; UC-6 |
 | 13 | Cast a ballot | Completed voter sign-in on an account | `FR-3`, `FR-4`, `FR-17`, `FR-18`, `FR-19`, `FR-21`, `FR-25`; UC-10 |
 | 14 | Create a voter account | Anyone | `CR-16`; `FR-31` (restated for public creation); UC-7 |
+| 15 | Read the delivery settings | Administrator | `CR-D15`; `docs/10` §15.3 |
+| 16 | Write the delivery settings | Administrator | `CR-D15`; `docs/10` §15.3 |
 
-**Operation 4's address.** The re-issue is addressed by the account's **canonical phone number** — the only addressable identifier the account record holds (a name and one number; CR-12), and the delivery address of the re-issued code. The administrator supplies `calling_code` and `national_number`; the system normalises them and exactly one current started voter sign-in for that account with a recorded delivery failure is the target; none, or more than one such failed sign-in, is a **transport-level input error**, changes nothing, and is not one of the sixteen refusal codes. This is the use added to `decisions/ADR-011.md` by Amendment 1: delivery addressing inside the sign-in/recovery step, not person identification or authorisation. It adds no fifteenth operation and no failed-sign-in listing.
+**Operation 4's address.** The re-issue is addressed by the account's **canonical phone number** — the only addressable identifier the account record holds (a name and one number; CR-12), and the delivery address of the re-issued code. The administrator supplies `calling_code` and `national_number`; the system normalises them and exactly one current started voter sign-in for that account with a recorded delivery failure is the target; none, or more than one such failed sign-in, is a **transport-level input error**, changes nothing, and is not one of the sixteen refusal codes. This is the use added to `decisions/ADR-011.md` by Amendment 1: delivery addressing inside the sign-in/recovery step, not person identification or authorisation. It adds no operation for the re-issue beyond operation 4 and no failed-sign-in listing.
+
+**The delivery settings and the default code.** Operations 15 and 16 (CR-D15) read and write the one stored provider row; they are administrator-only and their ordered refusal list is `not_administrator` alone. While **no provider is configured** the sign-in code is **`000000`**, is shown on the sign-in screen, and the screen discloses that anyone who knows a phone number can sign in to it; when a provider is configured the code is random, is sent by text message, and is not shown. The token is stored (accepted limitation T-19, `decisions/ADR-013.md`) and is never returned by any operation.
 
 **Phone input.** Operations 2, 4 and 14 take `calling_code` and `national_number`; the canonical form, mask and legacy migration are `decisions/ADR-011.md` Amendment 2 and `docs/05` §5.4.
 
@@ -61,7 +65,7 @@ operation that could not is a defect.
 refusal carrying one of the specification's codes. The edge does not catch business exceptions, because there
 are none to catch — that is what makes the ordered refusal list checkable.
 
-**The ordered refusal list is written for all fourteen operations** in `docs/04-architecture.md` §3.6. It is
+**The ordered refusal list is written for all sixteen operations** in `docs/04-architecture.md` §3.6. It is
 authoritative: an operation that returns the right set of refusals in the wrong order has failed.
 
 ---

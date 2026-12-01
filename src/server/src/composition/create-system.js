@@ -15,7 +15,7 @@
 
 import { createSystemClock } from '../adapters/clock.js';
 import { verifyCredential } from '../adapters/credential-verifier.js';
-import { createHttpTransport, createReleaseDelivery, createSimulatedDelivery } from '../adapters/delivery.js';
+import { createHttpTransport, createSettingsDelivery } from '../adapters/delivery.js';
 import { createRandomSource } from '../adapters/random.js';
 import { createIdentityService } from '../identity/identity.js';
 import { createRefusalCapability } from '../model/domain/refusals.js';
@@ -24,22 +24,16 @@ import { DELIVERY_MODE } from '../ports/ports.js';
 import { createAccountService } from '../services/accounts.js';
 import { createBallotService } from '../services/balloting.js';
 import { createCountService } from '../services/counts.js';
+import {
+  createDeliverySettingsService,
+  createSignInCodePolicy,
+} from '../services/delivery-settings.js';
 import { createFormService } from '../services/forms.js';
-import { createReleaseViews, createSimulatedViews } from '../views/views.js';
+import { createReleaseViews, createSettingsViews, createSimulatedViews } from '../views/views.js';
 import { createApp } from '../web/create-app.js';
 import { createClientAssets } from '../web/client-assets.js';
 import { loadConfig } from './config.js';
 import { readServerVersion } from './version.js';
-
-function deliveryForConfig(config) {
-  if (config.deliveryMode === DELIVERY_MODE.RELEASE) {
-    return createReleaseDelivery({
-      transport: createHttpTransport(),
-      ...config.release,
-    });
-  }
-  return createSimulatedDelivery();
-}
 
 /**
  * Build one system. All bindings are optional: a test passes the clock, random source or delivery
@@ -55,19 +49,44 @@ export function createSystem(bindings = {}) {
   const store = bindings.store ?? createStore({ path: config.storePath, legacyCallingCode: config.legacyCallingCode });
   const clock = bindings.clock ?? createSystemClock();
   const random = bindings.random ?? createRandomSource();
-  const delivery = bindings.delivery ?? deliveryForConfig(config);
+  // The delivered composition binds the settings-driven delivery (CR-D15): the stored row decides
+  // whether a provider is configured, so the sign-in code and the delivery route are read per attempt.
+  // A test composition may still inject a delivery adapter directly through the same binding point.
+  const injectedDelivery = bindings.delivery;
+  const delivery =
+    injectedDelivery ??
+    createSettingsDelivery({
+      readSettings: () => store.repositories.deliverySettings.get(),
+      transport: bindings.deliveryTransport ?? createHttpTransport(),
+      messageTemplate: config.release?.messageTemplate,
+      endpoint: config.release?.endpoint,
+    });
   const credentialVerification = bindings.verifyCredential ?? verifyCredential;
 
   // One mint/verify pair: the mint is injected into the identity part and the application services,
   // the verify-only function is given to the edge. Neither the token nor the mint reaches the edge.
   const capability = createRefusalCapability();
 
+  const codePolicy =
+    bindings.codePolicy ??
+    (injectedDelivery === undefined
+      ? createSignInCodePolicy({
+          readSettings: () => store.repositories.deliverySettings.get(),
+          random,
+        })
+      : undefined);
   const identity = createIdentityService({
     store,
     random,
     delivery,
+    codePolicy,
     mint: capability.mint,
     verifyCredential: credentialVerification,
+  });
+  const deliverySettings = createDeliverySettingsService({
+    store,
+    identity,
+    mint: capability.mint,
   });
   const operations = {
     identity,
@@ -75,9 +94,15 @@ export function createSystem(bindings = {}) {
     balloting: createBallotService({ store, clock, identity, mint: capability.mint, random }),
     counts: createCountService({ store, clock, identity, mint: capability.mint }),
     accounts: createAccountService({ store, identity, mint: capability.mint, random }),
+    deliverySettings,
   };
   const views =
-    delivery.mode === DELIVERY_MODE.RELEASE ? createReleaseViews() : createSimulatedViews();
+    bindings.views ??
+    (injectedDelivery === undefined
+      ? createSettingsViews()
+      : delivery.mode === DELIVERY_MODE.RELEASE
+        ? createReleaseViews()
+        : createSimulatedViews());
   const version = readServerVersion();
   const edge = createApp({
     operations,
@@ -127,8 +152,13 @@ export function createSystem(bindings = {}) {
     bindings: Object.freeze({
       clock: clock.kind,
       random: random.kind,
-      delivery: delivery.mode,
-      views: delivery.mode === DELIVERY_MODE.RELEASE ? 'release' : 'simulated',
+      delivery: injectedDelivery === undefined ? 'settings' : delivery.mode,
+      views:
+        injectedDelivery === undefined
+          ? 'settings'
+          : delivery.mode === DELIVERY_MODE.RELEASE
+            ? 'release'
+            : 'simulated',
       refusal: 'mint-injected-into-rule-parts',
     }),
     start,

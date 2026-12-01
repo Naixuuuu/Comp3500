@@ -23,6 +23,7 @@ export const PURPOSE = Object.freeze({
   delete: 'Confirm the deletion; it cannot be undone.',
   'create-account': 'Create an account for a voter.',
   'reissue-sign-in-code': 'Re-send a sign-in code for the account whose code did not arrive.',
+  'delivery-settings': 'Read or change the text-message provider settings.',
   problem: 'Something went wrong; this page gets you back to the voting forms.',
   register: 'Create your account so you can sign in and cast a ballot.',
 });
@@ -32,7 +33,17 @@ export const PURPOSE = Object.freeze({
 /** The one clause `FR-28` keeps after CR-D11: silence about verification reads as assurance. */
 export const CODE_NOT_OWNER = 'The system checks the code, not who owns the phone.';
 
-export const SIMULATED_CODE =
+/** The disclosure required while no text-message provider is configured (CR-D15; cannot be cut). */
+export const DEFAULT_CODE_DISCLOSURE =
+  'No text-message provider is set, so the code is 000000 — anyone who knows a phone number can sign in to it.';
+
+/**
+ * A truthful fallback for a test composition that binds a delivery adapter directly and shows a
+ * random code. The delivered composition has only two states: the unconfigured `000000` (the
+ * disclosure above) and a configured provider (no code on screen); this sentence is unreachable in
+ * the delivered build and exists so a substituted-adapter composition cannot make the screen lie.
+ */
+export const SIMULATED_CODE_SHOWN =
   'This code is shown on the screen because delivery is simulated in this prototype. Anyone who can ' +
   'see this screen can complete this step.';
 
@@ -65,6 +76,31 @@ export const FINAL_COUNT_NOTE = 'This is the count of recorded ballots.';
 export const THIRD_PERSON_HONESTY =
   'The system uses this number to deliver sign-in codes; it does not verify that the number belongs ' +
   'to the voter.';
+
+// --- delivery settings (S12; operations 15/16; CR-D15) ---------------------------------------
+
+export const DELIVERY_SETTINGS = Object.freeze({
+  readFault:
+    'The delivery settings could not be read. Reload the page and try again.',
+  saveFault:
+    'The request did not complete. We cannot tell whether the settings were saved. Reload the page ' +
+    'to see their current state before trying again.',
+  saved: 'Delivery settings saved.',
+  incompleteProvider:
+    'A text-message provider needs the provider account identifier, the auth token and the sender. ' +
+    'Nothing was saved.',
+  notAdministrator:
+    'This action needs an administrator sign-in. Sign in as administrator and try again. Nothing was changed.',
+  configured:
+    'A text-message provider is set: a random sign-in code is sent to the account phone number and ' +
+    'is not shown on the screen.',
+  unconfigured: DEFAULT_CODE_DISCLOSURE,
+  tokenSet: 'Set',
+  tokenNotSet: 'Not set',
+  leaveTokenEmpty: 'Leave empty to keep the current token.',
+  leaveIdentifierEmpty: 'Leave empty to keep the current provider account identifier.',
+  maskedIdentifierNone: 'None',
+});
 
 // --- generic failures ------------------------------------------------------------------------
 

@@ -95,6 +95,18 @@ function requirePhoneParts(body) {
   return { callingCode, nationalNumber };
 }
 
+function requireOptionalText(value, detail, maximumLength = MAXIMUM_LONG_TEXT) {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string') throw new TransportInputError(detail);
+  if (value.length > maximumLength) throw new TransportInputError(`${detail}.length`);
+  return value;
+}
+
+function requireDeliveryMode(value) {
+  if (value !== 'simulated' && value !== 'release') throw new TransportInputError('body.mode');
+  return value;
+}
+
 /**
  * The parser table. A parser receives the plain request context and returns the operation's typed
  * input; a missing or misshapen value throws `TransportInputError`.
@@ -156,6 +168,24 @@ const PARSERS = Object.freeze({
     return {
       name: requireText(body.name, 'body.name', MAXIMUM_LONG_TEXT),
       ...requirePhoneParts(body),
+    };
+  },
+  viewDeliverySettings: () => ({}),
+  updateDeliverySettings: (context) => {
+    const body = requireBody(context);
+    return {
+      mode: requireDeliveryMode(body.mode),
+      providerAccountIdentifier: requireOptionalText(
+        body.provider_account_identifier,
+        'body.provider_account_identifier',
+        MAXIMUM_LONG_TEXT,
+      ),
+      providerAuthToken: requireOptionalText(
+        body.provider_auth_token,
+        'body.provider_auth_token',
+        MAXIMUM_SECRET_TEXT,
+      ),
+      sender: requireOptionalText(body.sender, 'body.sender', MAXIMUM_SHORT_TEXT),
     };
   },
 });

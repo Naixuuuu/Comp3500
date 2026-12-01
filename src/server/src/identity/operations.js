@@ -1,5 +1,5 @@
 /**
- * The fourteen operation identities, in one place.
+ * The sixteen operation identities, in one place.
  *
  * A refusal carries its operation identity (ADR-006: "the code, the operation identity and an
  * unforgeable provenance marker"), and the HTTP edge's route catalogue needs the same names. Defining
@@ -27,6 +27,8 @@ export const OPERATION = Object.freeze({
   DELETE_VOTING_FORM: 'delete-voting-form',
   CAST_BALLOT: 'cast-ballot',
   CREATE_VOTER_ACCOUNT: 'create-voter-account',
+  VIEW_DELIVERY_SETTINGS: 'view-delivery-settings',
+  UPDATE_DELIVERY_SETTINGS: 'update-delivery-settings',
 });
 
 /** The 16 refusal codes are the domain's closed vocabulary (`docs/02-specification.md` §3.0). */

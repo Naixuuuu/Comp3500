@@ -40,6 +40,11 @@
               Re-issue a sign-in code
             </a>
           </li>
+          <li>
+            <a href="#/delivery-settings" @click.prevent="go({ name: 'delivery-settings' })">
+              Delivery settings
+            </a>
+          </li>
         </ul>
       </template>
     </template>

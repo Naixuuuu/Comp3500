@@ -65,13 +65,27 @@ function success(operation, view, sessionRef) {
 
 /**
  * @param {{store: object, random: object, delivery: object, mint: Function,
+ *          codePolicy?: {nextCode: Function},
  *          verifyCredential: (secret: string, storedVerifier: string) => boolean}} bindings
  */
-export function createIdentityService({ store, random, delivery, mint, verifyCredential }) {
+export function createIdentityService({ store, random, delivery, mint, codePolicy, verifyCredential }) {
   if (typeof verifyCredential !== 'function') {
     throw new Error('the identity part needs the credential-verifier port');
   }
   const repositories = store.repositories;
+
+  /**
+   * The code the next sign-in attempt uses, and whether the interface may show it. The delivered
+   * composition binds the delivery-settings policy (unconfigured → `000000`, visible; configured →
+   * random, not visible); a test composition that binds a delivery adapter directly keeps the
+   * original random-and-displayable behaviour.
+   */
+  async function nextSignInCode() {
+    if (codePolicy !== undefined && typeof codePolicy.nextCode === 'function') {
+      return codePolicy.nextCode();
+    }
+    return { code: random.signInCode(), visible: true, defaultCode: false };
+  }
 
   /** The one read the rest of the system gets: an opaque reference in, a requester value out. */
   function resolveRequester(signInRef) {
@@ -111,7 +125,8 @@ export function createIdentityService({ store, random, delivery, mint, verifyCre
       }
 
       const signInRef = random.opaqueRef();
-      const code = random.signInCode();
+      const issuedCode = await nextSignInCode();
+      const code = issuedCode.code;
       const outcome = await delivery.deliver({
         accountRef: account.account_ref,
         phoneNumber: account.phone_number,
@@ -158,7 +173,10 @@ export function createIdentityService({ store, random, delivery, mint, verifyCre
         {
           subject: 'account',
           maskedPhone: maskPhoneNumber(account.phone_number),
-          signInCode: outcome.displayCode,
+          // The code is shown only when the delivery policy says it is displayable. In the delivered
+          // composition that is the unconfigured `000000`; a configured provider never returns it.
+          signInCode: issuedCode.visible === true ? outcome.displayCode ?? code : undefined,
+          defaultCode: issuedCode.defaultCode === true,
         },
         signInRef,
       );
@@ -245,7 +263,8 @@ export function createIdentityService({ store, random, delivery, mint, verifyCre
       }
       const target = failedSignIns[0];
 
-      const code = random.signInCode();
+      const issuedCode = await nextSignInCode();
+      const code = issuedCode.code;
       const outcome = await delivery.deliver({
         accountRef: account.account_ref,
         phoneNumber: account.phone_number,

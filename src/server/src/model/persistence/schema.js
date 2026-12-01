@@ -62,6 +62,30 @@ export const SCHEMA_STATEMENTS = Object.freeze([
      credential_verifier TEXT NOT NULL
    )`,
 
+  // ------------------------------------------------------------------ delivery_settings
+  // The single row the administrator edits on S12 (CR-D15; docs/10 §15.3). The auth token is stored,
+  // so it is data at rest in this file: the accepted exposure T-19 and ADR-013. The read view masks
+  // the account identifier and never returns the token. The mode is `release` only when a complete
+  // provider is stored; the CHECK makes an incomplete release row unrepresentable.
+  `CREATE TABLE IF NOT EXISTS delivery_settings (
+     settings_key TEXT PRIMARY KEY CHECK (settings_key = 'delivery'),
+     mode TEXT NOT NULL CHECK (mode IN ('simulated', 'release')),
+     provider_account_identifier TEXT,
+     provider_auth_token TEXT,
+     sender TEXT,
+     CHECK (
+       mode = 'simulated'
+       OR (provider_account_identifier IS NOT NULL AND length(provider_account_identifier) > 0
+           AND provider_auth_token IS NOT NULL AND length(provider_auth_token) > 0
+           AND sender IS NOT NULL AND length(sender) > 0)
+     )
+   )`,
+  // The one row is seeded at schema creation. `IF NOT EXISTS` on the table plus `OR IGNORE` on the
+  // seed makes the open idempotent: an edited row is never reset.
+  `INSERT OR IGNORE INTO delivery_settings
+     (settings_key, mode, provider_account_identifier, provider_auth_token, sender)
+   VALUES ('delivery', 'simulated', NULL, NULL, NULL)`,
+
   // ------------------------------------------------------------------ sign_in
   // S-14: the shape must be consistent with the kind and state. A started account sign-in has a code
   // digest and a delivery outcome; an administrator sign-in is created completed and has neither; a

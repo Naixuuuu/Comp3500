@@ -1,7 +1,7 @@
 /**
  * The API client: one function per documented operation, and nothing else.
  *
- * The fourteen functions below are the whole command set of the browser client (`docs/08-api.md` v1.2).
+ * The sixteen functions below are the whole command set of the browser client (`docs/08-api.md` v1.6).
  * Operations 2, 4 and 14 take `calling_code` + `national_number`; the client sends the two fields and does
  * not normalise them (the server owns the canonical form). A response is returned as data; classifying it
  * as success, refusal, transport input error, fault or network failure is the caller's job.
@@ -104,6 +104,19 @@ export const operations = Object.freeze({
       name,
       calling_code: callingCode,
       national_number: nationalNumber,
+    });
+  },
+  // 15 — read the delivery settings (administrator only)
+  viewDeliverySettings() {
+    return request('GET', '/api/administrator/delivery-settings');
+  },
+  // 16 — write the delivery settings (administrator only)
+  updateDeliverySettings({ mode, providerAccountIdentifier, providerAuthToken, sender }) {
+    return request('PUT', '/api/administrator/delivery-settings', {
+      mode,
+      provider_account_identifier: providerAccountIdentifier,
+      provider_auth_token: providerAuthToken,
+      sender,
     });
   },
 });

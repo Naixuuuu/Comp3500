@@ -77,6 +77,7 @@ import ScreenManageForm from './screens/ScreenManageForm.vue';
 import ScreenDeleteForm from './screens/ScreenDeleteForm.vue';
 import ScreenCreateAccount from './screens/ScreenCreateAccount.vue';
 import ScreenReissue from './screens/ScreenReissue.vue';
+import ScreenDeliverySettings from './screens/ScreenDeliverySettings.vue';
 import ScreenProblem from './screens/ScreenProblem.vue';
 import ScreenRegister from './screens/ScreenRegister.vue';
 
@@ -90,6 +91,7 @@ const SCREENS = {
   delete: ScreenDeleteForm,
   'create-account': ScreenCreateAccount,
   'reissue-sign-in-code': ScreenReissue,
+  'delivery-settings': ScreenDeliverySettings,
   problem: ScreenProblem,
   register: ScreenRegister,
 };

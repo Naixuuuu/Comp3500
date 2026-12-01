@@ -1,5 +1,5 @@
 /**
- * HTTP-level tests of the delivered interface: every one of the fourteen documented operations is
+ * HTTP-level tests of the delivered interface: every one of the sixteen documented operations is
  * answered through the running Express application, with the documented success shapes and refusal
  * codes. Since `CR-16` operation 14 is public and the phone-taking operations use calling code plus
  * national number with canonical storage (`ADR-011` Amendment 2).
@@ -85,7 +85,7 @@ test('all fourteen operations are answered over HTTP, with the documented shapes
     // 3. Complete voter sign-in.
     const wrong = await httpCall(base, 'POST', '/api/voter/sign-in/complete', {
       sessionRef: voterRef,
-      body: { code: '000000' },
+      body: { code: '999999' },
     });
     assert.equal(wrong.status, 401);
     assert.deepEqual(wrong.body, { refusal: 'wrong_sign_in_code' });
