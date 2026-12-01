@@ -1385,3 +1385,38 @@ meets it** — the code step — which meant the test had to complete a sign-in 
 is asserting the sentence; a test that asserts a requirement has to survive the sentence changing.**
 
 **M3 = 3.** No requirement moved.
+
+---
+
+## 036 — 1 December 2026 — the flags render, and the screenshot pass found five more things no assertion would have raised
+
+**`v0.6.0-beta.4`: seven SVG flags, drawn for this project as simple geometry, inlined into the built client as data URLs.**
+The screenshot shows seven flags in the open list — Hong Kong, China, the United Kingdom, the United States, Australia,
+Singapore, Japan — with the selected row in the accent, and the single filled **Create my account** below.
+
+**Two constraints had to be discovered by breaking them.**
+
+1. **The flags cannot be served as files.** The edge serves only `.html/.css/.js/.mjs/.json` through its terminal static
+   middleware, deliberately, because widening the allowlist is a server change for a client asset. The first attempt
+   emitted `hk.svg` and produced **broken-image icons**. Inlining is not a preference; it is the only path that keeps the
+   server unchanged.
+2. **White flags disappear.** Japan's flag vanished against a white row until it got a 1 px neutral ring. **A ring is
+   spec, not polish.**
+
+**And the screenshot pass found three more layout defects that every assertion had passed:** seven rows did not fit at
+1280 px with Japan clipped behind a scrollbar; the trigger and row text wrapped; and the footer floated above an empty
+band on short pages — the fix for which introduced a *new* regression on the next screenshot, which is why the fix was
+screenshotted again rather than assumed.
+
+**THE RULE THIS ADDS, AND IT IS THE POINT OF THE ROUND:** **render-dependent content is verified by screenshot on the
+reviewer's platform, not by DOM and accessibility assertions.** Emoji, images, custom controls and font-dependent text all
+faux-pass every semantic check there is. The accessibility measurement is not extended to claim it can see rendering — it
+cannot, and pretending otherwise would be the same class of error as the original one. **Two kinds of evidence, and
+neither substitutes for the other.**
+
+**Verification unchanged where it should be:** 178 tests pass, `TST-37` and both `TST-38` checks pass unamended, no server
+source touched, and the accessibility measurement is still **30 pass / 2 partial / 1 fail** — A17, A12 and A13 remain the
+design's recorded findings.
+
+**M3 = 3.** No requirement moved.
+

@@ -1489,3 +1489,26 @@ without checking who was looking.
 fixed, and no country list is added. **What it got wrong:** "degrades gracefully" is not a design property when the
 degraded form is **what every reviewer sees**. A fallback is only a fallback if the primary path is the one in use.
 
+### 14.5.1 Two things the correction had to learn the hard way
+
+**The flags must be inlined into the built client, not emitted as served files.** The edge serves only `.html`, `.css`,
+`.js`, `.mjs` and `.json` through its terminal static middleware, deliberately, because widening that allowlist is a
+server change for a client asset. Emitting `hk.svg` and referencing it as a URL therefore produces **broken-image icons**,
+which is what the first attempt did. Vite inlines these small committed SVGs as data URLs, so the built client needs no new
+served file type and no route. **A design that says "a flag image" without saying how it is delivered has left the
+implementer to discover this.**
+
+**Rendering dimensions and the white-flag problem.** Flags render at **30×20 px** with a **1 px neutral ring**, because a
+white flag (Japan) vanishes against a white row. The ring is part of the spec, not a finishing touch.
+
+### 14.5.2 The rule this round adds to the design process
+
+**Render-dependent content must be verified by screenshot on the platform the reviewer uses, not by DOM and accessibility
+assertions alone.** The flag defect was invisible to `textContent`, to `aria-label`, to the accessibility tree and to the
+contrast measurement — **every one of them was answering a question the defect did not answer wrongly.** The same
+screenshot pass found five further defects that no assertion would have raised: broken images from the serving allowlist,
+seven rows not fitting at 1280 px, wrapped trigger text, an invisible white flag, and a footer floating above empty space.
+
+**So the design names it as a delivery obligation:** any screen containing emoji, an image, a custom control or
+font-dependent content is checked **in a screenshot, on Windows, at 1280 px**, before it is called done.
+

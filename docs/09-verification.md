@@ -547,3 +547,28 @@ screen on the sentence *"This cannot be undone"*, and the notes audit legitimate
 purpose sentence carries it now. The wait was changed to key on the screen's **`h1`**, because **a wait condition should
 target the screen's identity, not copy that design is allowed to change**; a check that breaks when wording improves is
 measuring the wording.
+
+### 8.11 The rendering gap — what the measurement could not see, and what now must be checked
+
+**The flag defect in `v0.6.0-beta.2` and `v0.6.0-beta.3` passed every measurement this project has.** The DOM carried the
+right text, the accessibility tree reported the right name and role, the option labels were correct, and no contrast pair
+failed. **All of it was true and the customer still saw the letters `HK` instead of a flag**, because Windows ships no
+flag-emoji font and renders regional-indicator pairs as letters.
+
+**This is a limitation of the evidence, not of the checks.** A measurement that reads semantics cannot find a rendering
+defect, and no amount of re-measuring the tree would have found this one. **What found it was a screenshot, taken and
+looked at.**
+
+**Therefore, from this build on:** any screen containing emoji, images, a custom control or font-dependent content is
+**verified in a screenshot on Windows at 1280 px** and the screenshot is committed with the evidence. The accessibility
+measurement stays what it is — **it is not extended to claim it can see rendering.** The two are separate evidence, and
+neither substitutes for the other.
+
+**What the screenshot pass of this round found, all fixed:** the letters-instead-of-flags defect; broken-image icons when
+the SVGs were first emitted as served files, because the edge serves only `.html/.css/.js/.mjs/.json`; seven rows not
+fitting at 1280 px with Japan clipped behind a scrollbar; wrapped trigger and row text; a white flag invisible against a
+white row; and a footer floating above an empty band on short pages.
+
+**Accessibility after all of it: unchanged — 30 pass, 2 partial, 1 fail.** The one failure (A17) and the two partials
+(A12, A13) remain the design's recorded findings.
+

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-01T07:53:51.752Z",
+  "generatedAt": "2026-12-01T08:02:10.785Z",
   "build": "0.6.0-beta.1",
   "browser": "Edg/158.0.4370.45",
-  "baseUrl": "http://127.0.0.1:54028",
+  "baseUrl": "http://127.0.0.1:63409",
   "counts": {
     "pass": 30,
     "partial": 2,
@@ -417,7 +417,7 @@
         {
           "tag": "span",
           "id": "app-version",
-          "text": "0.6.0-beta.3",
+          "text": "0.6.0-beta.4",
           "fontSize": "14px",
           "fontWeight": "400",
           "color": "rgb(63, 70, 78)",
@@ -563,7 +563,7 @@
       "announcement": ""
     },
     "castConfirmationPointOfUse": "Cast a ballot\n\nYour ballot was recorded.\n\nThere is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed.",
-    "footerText": "Voting system 0.6.0-beta.3"
+    "footerText": "Voting system 0.6.0-beta.4"
   },
   "interfaceFindings": [
     {
@@ -862,7 +862,7 @@
       {
         "tag": "span",
         "id": "app-version",
-        "text": "0.6.0-beta.3",
+        "text": "0.6.0-beta.4",
         "fontSize": "14px",
         "fontWeight": "400",
         "color": "rgb(63, 70, 78)",
@@ -978,15 +978,15 @@
         },
         {
           "text": "Accessibility closed form",
-          "href": "#/form/c52c519f8382c42c94c7774ad0863cef"
+          "href": "#/form/b4a5da7e7be23c45bf8e833e25e25f21"
         },
         {
           "text": "Accessibility not-yet-open form",
-          "href": "#/form/0dbd4c85474be3011bb53c6ee12f7b8f"
+          "href": "#/form/673e63ec975a0f016bb2763cb8de327a"
         },
         {
           "text": "Accessibility open form",
-          "href": "#/form/f1320e2121825b033f1d913ace8441a2"
+          "href": "#/form/098a5437f1b96fbd07fe77f99147e56a"
         },
         {
           "text": "Create your account",
@@ -1009,7 +1009,7 @@
         "ok": true
       },
       {
-        "hash": "#/form/f1320e2121825b033f1d913ace8441a2",
+        "hash": "#/form/098a5437f1b96fbd07fe77f99147e56a",
         "first": {
           "tag": "a",
           "text": "Skip to main content",
@@ -1083,8 +1083,8 @@
         "clipped": []
       },
       "snapshot": {
-        "url": "http://127.0.0.1:54028/#/form/f1320e2121825b033f1d913ace8441a2",
-        "hash": "#/form/f1320e2121825b033f1d913ace8441a2",
+        "url": "http://127.0.0.1:63409/#/form/098a5437f1b96fbd07fe77f99147e56a",
+        "hash": "#/form/098a5437f1b96fbd07fe77f99147e56a",
         "title": "Voting form: Accessibility open form — Voting system",
         "lang": "en",
         "h1": [
@@ -1249,9 +1249,9 @@
           "fontSize": "40px",
           "fontWeight": "700"
         },
-        "footnote": "Voting system 0.6.0-beta.3",
+        "footnote": "Voting system 0.6.0-beta.4",
         "headerState": " Sign in ",
-        "version": "0.6.0-beta.3",
+        "version": "0.6.0-beta.4",
         "announcement": "",
         "announcementAttributes": {
           "role": "status",
@@ -1352,7 +1352,7 @@
           "role": null
         },
         "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nSign in\n\nRefresh this voting form",
-        "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nSign in\n\nRefresh this voting form\n\nVoting system 0.6.0-beta.3",
+        "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nSign in\n\nRefresh this voting form\n\nVoting system 0.6.0-beta.4",
         "skipLink": "Skip to main content"
       }
     },
@@ -1364,7 +1364,7 @@
       },
       "alerts": []
     },
-    "simulatedCodeShown": "Sign-in code: 184102",
+    "simulatedCodeShown": "Sign-in code: 861972",
     "hoverStates": [
       {
         "description": "primary button",
