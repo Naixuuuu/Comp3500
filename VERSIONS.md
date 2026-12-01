@@ -69,9 +69,9 @@ growing, because the whole point of `beta` is that a reviewer knows what they ar
 
 | Version | What it is | Requirements met? |
 |---|---|---|
-| `v0.1.0-alpha.1` | the server: 14 operations, 8 tables, both boundary checks with recorded failing runs, 155 tests. **No interface.** | **No** — a person cannot vote |
-| `v0.5.0-alpha.N` | the interface exists and is being built | not yet |
-| `v0.5.0-beta.N` | the interface is feature complete and goes to the Group Leader and the reviewers | under review |
+| `v0.1.0-alpha.1` | the server only, no interface: 14 operations, 8 tables, both boundary checks with recorded failing runs, 155 tests. **No interface.** | **No** — a person cannot vote |
+| `v0.5.0-beta.1` | **delivered and tagged `prototype-1`** — the eleven-screen interface; this is the round-1 prototype | **yes, for the prototype** |
+| `v0.6.0-beta.N` | **in progress** — the Vue client and the four accepted customer changes: `CR-16` self-registration, back navigation, the calling-code selector, the visual design | under verification |
 | `v0.9.0-rc.N` | acceptance gaps closed, only blocking defects accepted | under review |
 | **`v1.0.0`** | **accepted** | **yes** |
 
