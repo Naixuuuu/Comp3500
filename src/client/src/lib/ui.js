@@ -18,13 +18,28 @@ export function phaseStatement(phase) {
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'local time';
 
+/**
+ * The interface is English, so the DATE is English too.
+ *
+ * `Intl.DateTimeFormat(undefined, …)` follows the operating system's locale, which on a Chinese
+ * Windows install renders "2026年12月1日 21:00" inside an English page - a real inconsistency, recorded
+ * in `docs/09` and fixed here. The format is explicit and the same on every machine:
+ * **1 Dec 2026, 21:00** - the year is always present, because "Opens 19:39" cannot tell a person
+ * whether that is today, tomorrow or last month (CR-D40).
+ */
+const DATE_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
 export function localTime(isoInstant) {
   const date = new Date(isoInstant);
   if (Number.isNaN(date.getTime())) return { text: isoInstant, zone: timeZone };
-  const text = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
-    date,
-  );
-  return { text, zone: timeZone };
+  return { text: DATE_TIME_FORMAT.format(date), zone: timeZone };
 }
 
 export function localTimeText(isoInstant) {
@@ -32,11 +47,16 @@ export function localTimeText(isoInstant) {
   return `${formatted.text} (${formatted.zone})`;
 }
 
-/** Just the local clock time, for S2's one-line "Opens … · Closes …" (CR-D29). */
+/**
+ * The local date AND time, for S2's one-line "Opens … · Closes …" (CR-D29).
+ *
+ * CR-D40: this used to be the clock time only, so "Opens 19:39 · Closes 20:39" left the person to
+ * guess the day. The date is now always shown, in the same English format as everywhere else.
+ */
 export function localClockText(isoInstant) {
   const date = new Date(isoInstant);
   if (Number.isNaN(date.getTime())) return isoInstant;
-  return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(date);
+  return DATE_TIME_FORMAT.format(date);
 }
 
 export function localInputValue(isoInstant) {

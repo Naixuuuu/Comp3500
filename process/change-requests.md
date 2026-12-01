@@ -840,3 +840,27 @@ disabled state is derived from the same `localStorage` memory as the marking (`C
 the form stays live and the server still decides** — which is why `already_voted` remains a real refusal and is still
 tested.
 
+---
+
+## CR-D40 — the date, everywhere, in one format
+
+**The Customer:** *"Opens 19:39 · Closes 20:39 写清年月日"* — write the year, month and day.
+
+**`CR-D29` folded two labelled rows into one line and lost the date doing it.** A line reading `Opens 19:39` cannot tell a
+person whether that is today, tomorrow or last month, and on a form that opens in two days it is actively misleading.
+
+**The fix is one formatter for the whole interface**, not a patch on one line:
+
+```
+Opens 1 Dec 2026, 20:54 · Closes 2 Dec 2026, 21:54
+Closing time: 2 Dec 2026, 21:54 (Asia/Shanghai)
+```
+
+**And it closes a defect that had been recorded and not fixed since the second round.** `localTime` used
+`Intl.DateTimeFormat(undefined, …)`, which follows the **operating system's locale** — so a Chinese Windows install rendered
+`2026年12月1日 21:00` **inside an English interface**, and `docs/09` had carried it as a known cosmetic inconsistency. The
+format is now **explicit** (`en-GB`, day/month-short/year, 24-hour) and identical on every machine.
+
+**A locale-derived format is not a neutral default; it is a decision made by the machine the page happens to run on**, and
+this interface had been making that decision differently on different machines since the interface existed.
+
