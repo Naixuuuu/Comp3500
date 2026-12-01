@@ -668,3 +668,31 @@ still invites a ballot the server would refuse. **The person is not misled about
 `already_voted` refusal both tell the truth), but the header overstates the person's signed-out state. It is listed here as
 the next defect rather than left to be discovered.
 
+### 8.16 `v0.9.0-rc.3` — the session read, the result bars, and a focus ring the measurement caught
+
+**Three things were verified by measurement rather than by assertion, and one of them found a real defect before release.**
+
+**1. Operation 18 exists, refuses nobody, and leaks nothing.** `GET /api/session` answered anonymously with
+`200 {"signed_in": false}` — **a successful answer, not a 401** — which is why **eighteen operations and sixteen refusal
+codes are both correct**. The read model carries the subject and **at most the masked phone**; no option, no ballot, no
+count, no full number. The client awaits it **before mounting**, so a refresh restores the signed-in header instead of
+claiming the person is signed out.
+
+**2. The result percentages are arithmetic, and the arithmetic is tested.** A bar chart of vote shares is not decoration: a
+display whose parts do not sum to the whole is a counting error shown to a person as fact. The unit tests pin **normal, tied,
+zero and many-row** distributions and assert **the displayed integers sum to exactly 100, are integers, and are never
+negative**; the remainder goes to the largest count. **A zero total renders `0%` and `(0 votes)`** — no division, no empty
+bar pretending to be data.
+
+**3. The focus ring on the new white sign-out control failed the measurement, and this is the reason the measurement exists.**
+`CR-D28` made the control white-filled with navy text; the header's focus styling is a **white** ring, and **a white ring on a
+white button is 1:1** — invisible. **A3 and A21 both failed, 15 of 125 focus stops.** The fix is a **two-tone** ring — a
+white 2 px gap and the structure-navy 3 px outline outside it — so the ring reads **against the button's own white fill and
+against the deep-blue band**. Re-measured: **A3 and A21 pass, 0 ring failures.**
+
+**A demo can pass every assertion and still hand a person an invisible focus ring**; the difference between the two is a
+measurement, and it is the third time this round that one caught something no assertion would have.
+
+**Result: 194 tests pass; `TST-37`, `TST-38` Check A and Check B pass; accessibility 30 pass / 2 partial / 1 fail, 0 focus-ring
+failures, lowest text pair 6.04:1** — A17, A12 and A13 the same recorded design findings.
+

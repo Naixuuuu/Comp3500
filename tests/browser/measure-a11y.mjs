@@ -356,13 +356,15 @@ async function main() {
     await session.goto(`#/form/${openForm.form_ref}`, { countdown: true });
 
     // ------------------------------------------ S2 not-open and closed states ------------------
-    await session.goto(`#/form/${notOpenForm.form_ref}`, { text: 'Voting on this form has not opened yet.' });
+    // CR-D29 removed the phase SENTENCE; the badge and its word are the statement now, so the wait keys on
+  // the screen's identity by heading and on the badge for the state.
+  await session.goto(`#/form/${notOpenForm.form_ref}`, { text: 'Not yet open' });
     raw.notOpenForm = await inspectPage(page);
     titleScreens.notOpen = raw.notOpenForm.title;
     raw.notOpenFormShot = await shot('s2-not-open-form.png');
     raw.notOpenHonesty = await page.evaluate(HONESTY_PROBE);
 
-    await session.goto(`#/form/${closedForm.form_ref}`, { text: 'Voting on this form has closed.' });
+    await session.goto(`#/form/${closedForm.form_ref}`, { text: 'Closed' });
     raw.closedForm = await inspectPage(page);
     titleScreens.closed = raw.closedForm.title;
     raw.closedFormShot = await shot('s2-closed-form.png');

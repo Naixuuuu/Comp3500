@@ -59,10 +59,11 @@ test('TST-15 — AC-15.1 (interface): before opening, the page states the form i
       return { future };
     },
     async (session, { future }) => {
-      await session.goto(`#/form/${future.form_ref}`, { text: 'Voting on this form has not opened yet.' });
+      // CR-D29 removed the phase SENTENCE; the badge and its words are the statement now.
+  await session.goto(`#/form/${future.form_ref}`, { text: 'Not yet open' });
       const screen = await session.screenText();
       assert.match(screen, /Not yet open/i, 'the phase is stated in words');
-      assert.match(screen, /Voting on this form has not opened yet\./i);
+      assert.match(screen, /Not yet open/i, 'the phase badge states the state in words');
       assert.equal(
         await session.page.evaluate(`document.querySelector('.countdown__digits')`),
         null,
@@ -149,7 +150,7 @@ test('TST-16 — AC-16.3 (interface): at the closing time the countdown reads ze
       })()`);
       await new Promise((resolveWait) => setTimeout(resolveWait, 1600));
       context.clock.set(closeAt + 500);
-      await session.page.waitFor(`(document.getElementById('main') || {}).innerText.includes('has closed')`, {
+      await session.page.waitFor(`(document.getElementById('main') || {}).innerText.includes('Closed')`, {
         description: 'closed state after the countdown reaches zero',
         timeout: 10_000,
       });
@@ -178,7 +179,7 @@ test('TST-16 — AC-16.4 (interface): after the closing time no positive time re
       return { form };
     },
     async (session, { form }) => {
-      await session.goto(`#/form/${form.form_ref}`, { text: 'Voting on this form has closed.' });
+      await session.goto(`#/form/${form.form_ref}`, { text: 'Closed' });
       const screen = await session.screenText();
       assert.match(screen, /Closed/i, 'the closed phase is stated in words');
       assert.equal(await session.page.evaluate(`document.querySelector('.countdown__digits')`), null);

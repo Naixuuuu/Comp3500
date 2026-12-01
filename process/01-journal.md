@@ -1734,3 +1734,34 @@ already accepted as a named limitation.** **`CR-D28`** fills the sign-out contro
 
 **`M3` stays 5.** Operations reach **eighteen**; refusal codes stay **sixteen**.
 
+---
+
+## 046 — 1 December 2026 — the measurement caught an invisible focus ring, which is exactly what it is for
+
+**`v0.9.0-rc.3`: operation 18, the result bars, the filled sign-out control, and the repetition pass.**
+
+**The one that matters is not a feature.** `CR-D28` made the sign-out control **white-filled with navy text** — the Customer
+asked for it and it looks right. The header's focus styling is a **white** ring. **A white ring on a white button is 1:1:
+invisible.** The accessibility measurement failed **A3 and A21, 15 of 125 focus stops**, and named the control.
+
+**No assertion would have found that.** The button existed, had the right label, sat in the right place, and answered a
+keyboard user on Enter. **What it did not do was show where the focus was** — which is the difference between usable and
+navigable for anyone who cannot see the cursor. The fix is a **two-tone ring**: a white 2 px gap and the structure-navy 3 px
+outline outside it, so it reads **against the button's own white fill and against the deep-blue band**. Re-measured: 0
+failures.
+
+**This is the third time in this round of work that a measurement caught what an assertion could not** — the flags rendered
+as letters, the settings screen stating a provider was absent while displaying it, and now a focus ring painted in the colour
+of the thing it was painted on. **Each was invisible to every check that asks "does this element exist and say the right
+thing".**
+
+**And the result bars are arithmetic, so they are tested as arithmetic.** A percentage display whose parts do not sum to the
+whole is **a counting error presented to a person as fact**, and nobody would spot it in a bar chart. The remainder goes to
+the largest count; the unit tests pin normal, tied, zero and many-row distributions and assert the displayed integers sum to
+exactly 100. **A zero total says `0%` and `(0 votes)`** — no division, no empty bar dressed as data.
+
+**Operation 18 makes the count divergence permanent and correct: eighteen operations, sixteen refusal codes**, because
+reading and ending a session are not entitlement decisions. **The tidy "they should match" change would break both.**
+
+**194 tests pass, the three checks pass, accessibility 30 / 2 / 1 with zero focus-ring failures.**
+

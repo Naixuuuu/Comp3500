@@ -318,10 +318,20 @@ h2:focus {
   color: #ffd9a8;
 }
 
-/* On the deep-blue band the accent ring has too little contrast; white is the focus indicator there. */
+/* On the deep-blue band the accent ring has too little contrast; white is the focus indicator there.
+   But a WHITE ring on the WHITE-FILLED sign-out control is 1:1 — invisible, and the accessibility
+   measurement caught exactly that. The fix is a two-tone ring: a white gap (box-shadow) and the
+   structure navy outline outside it, so the ring reads against the button's own white fill AND
+   against the deep-blue band. */
 .site-header :focus-visible {
   outline: 3px solid #ffffff;
   outline-offset: 2px;
+}
+
+.site-header .header-sign-out:focus-visible {
+  outline: 3px solid var(--structure);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff;
 }
 
 .purpose {

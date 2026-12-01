@@ -1,14 +1,14 @@
 {
   "setup": {
-    "baseUrl": "http://127.0.0.1:49932",
-    "openFormRef": "5c19642ec02b44f42ad1e38c6298feb3",
-    "notOpenFormRef": "c0f537b7cfa970bd304983f71ed54d9c",
-    "closedFormRef": "394651779431cdd9d222fa7304abcf4b",
+    "baseUrl": "http://127.0.0.1:52244",
+    "openFormRef": "bee7140d4fec380ac75b26b8b95fe2e1",
+    "notOpenFormRef": "4bfecb90bf281fcfb768c6869db63b17",
+    "closedFormRef": "87a2d43b1035e2ff5ef851a5d43ee648",
     "clock": 1796126530000
   },
   "browser": "Edg/158.0.4370.45",
   "home": {
-    "url": "http://127.0.0.1:49932/#/",
+    "url": "http://127.0.0.1:52244/#/",
     "hash": "#/",
     "title": "Voting forms — Voting system",
     "lang": "en",
@@ -49,19 +49,19 @@
       {
         "text": "Accessibility closed form",
         "aria": null,
-        "href": "#/form/394651779431cdd9d222fa7304abcf4b",
+        "href": "#/form/87a2d43b1035e2ff5ef851a5d43ee648",
         "visible": true
       },
       {
         "text": "Accessibility not-yet-open form",
         "aria": null,
-        "href": "#/form/c0f537b7cfa970bd304983f71ed54d9c",
+        "href": "#/form/4bfecb90bf281fcfb768c6869db63b17",
         "visible": true
       },
       {
         "text": "Accessibility open form",
         "aria": null,
-        "href": "#/form/5c19642ec02b44f42ad1e38c6298feb3",
+        "href": "#/form/bee7140d4fec380ac75b26b8b95fe2e1",
         "visible": true
       }
     ],
@@ -154,9 +154,9 @@
     "phase": "Closed",
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": " Sign in ",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -227,13 +227,13 @@
       "role": null
     },
     "screenText": "Voting forms\n\nChoose a voting form, then cast your ballot while it is open.\n\nAccessibility closed form\n\nClosed\n\nAccessibility not-yet-open form\n\nNot yet open\n\nAccessibility open form\n\nOpen for voting\nClosing time: 2026年12月1日 21:00 (Asia/Shanghai)",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\nVoting forms\n\nChoose a voting form, then cast your ballot while it is open.\n\nAccessibility closed form\n\nClosed\n\nAccessibility not-yet-open form\n\nNot yet open\n\nAccessibility open form\n\nOpen for voting\nClosing time: 2026年12月1日 21:00 (Asia/Shanghai)\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\nVoting forms\n\nChoose a voting form, then cast your ballot while it is open.\n\nAccessibility closed form\n\nClosed\n\nAccessibility not-yet-open form\n\nNot yet open\n\nAccessibility open form\n\nOpen for voting\nClosing time: 2026年12月1日 21:00 (Asia/Shanghai)\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "homeShot": "s1-home.png",
   "openForm": {
-    "url": "http://127.0.0.1:49932/#/form/5c19642ec02b44f42ad1e38c6298feb3",
-    "hash": "#/form/5c19642ec02b44f42ad1e38c6298feb3",
+    "url": "http://127.0.0.1:52244/#/form/bee7140d4fec380ac75b26b8b95fe2e1",
+    "hash": "#/form/bee7140d4fec380ac75b26b8b95fe2e1",
     "title": "Voting form: Accessibility open form — Voting system",
     "lang": "en",
     "h1": [
@@ -383,9 +383,9 @@
       "fontSize": "40px",
       "fontWeight": "700"
     },
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": " Sign in ",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -406,7 +406,7 @@
       {
         "tag": "section",
         "top": 305,
-        "text": "PhaseOpen for voting Voting on this form is open.Opening tim"
+        "text": "PhaseOpen for voting Opens 20:01 · Closes 21:00Time remainin"
       },
       {
         "tag": "h2",
@@ -416,51 +416,51 @@
       {
         "tag": "p",
         "top": 375,
-        "text": "Open for voting Voting on this form is open."
-      },
-      {
-        "tag": "dl",
-        "top": 419,
-        "text": "Opening time2026年12月1日 20:01 (Asia/Shanghai)Closing time2026"
+        "text": "Open for voting"
       },
       {
         "tag": "p",
-        "top": 539,
+        "top": 419,
+        "text": "Opens 20:01 · Closes 21:00"
+      },
+      {
+        "tag": "p",
+        "top": 459,
         "text": "Time remaining:00:57:50"
       },
       {
         "tag": "p",
-        "top": 616,
+        "top": 536,
         "text": "The countdown shows the time remaining that the server repor"
       },
       {
         "tag": "section",
-        "top": 761,
+        "top": 681,
         "text": "OptionsFirst optionSecond option"
       },
       {
         "tag": "h2",
-        "top": 786,
+        "top": 706,
         "text": "Options"
       },
       {
         "tag": "ul",
-        "top": 831,
+        "top": 751,
         "text": "First optionSecond option"
       },
       {
         "tag": "section",
-        "top": 952,
+        "top": 872,
         "text": "Cast a ballotSign in to cast a ballot."
       },
       {
         "tag": "h2",
-        "top": 977,
+        "top": 897,
         "text": "Cast a ballot"
       },
       {
         "tag": "p",
-        "top": 1022,
+        "top": 942,
         "text": "Sign in to cast a ballot."
       }
     ],
@@ -480,8 +480,8 @@
       "descriptor": "body",
       "role": null
     },
-    "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:50\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:50\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.9.0-rc.1",
+    "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:50\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:50\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "openFormShot": "s2-open-form.png",
@@ -490,7 +490,7 @@
     "after": "00:57:48"
   },
   "openFormContrast": {
-    "count": 31,
+    "count": 27,
     "lowest": [
       {
         "tag": "a",
@@ -646,7 +646,7 @@
       {
         "index": 2,
         "tag": "section",
-        "text": "PhaseOpen for voting Voting on this form is open.Opening tim",
+        "text": "PhaseOpen for voting Opens 20:01 · Closes 21:00Time remainin",
         "top": 305,
         "left": 172
       },
@@ -660,14 +660,14 @@
       {
         "index": 4,
         "tag": "p",
-        "text": "Open for voting Voting on this form is open.",
+        "text": "Open for voting",
         "top": 375,
         "left": 197
       },
       {
         "index": 5,
-        "tag": "dl",
-        "text": "Opening time2026年12月1日 20:01 (Asia/Shanghai)Closing time2026",
+        "tag": "p",
+        "text": "Opens 20:01 · Closes 21:00",
         "top": 419,
         "left": 197
       },
@@ -675,56 +675,56 @@
         "index": 6,
         "tag": "p",
         "text": "Time remaining:00:57:48",
-        "top": 539,
+        "top": 459,
         "left": 197
       },
       {
         "index": 7,
         "tag": "p",
         "text": "The countdown shows the time remaining that the server repor",
-        "top": 616,
+        "top": 536,
         "left": 197
       },
       {
         "index": 8,
         "tag": "section",
         "text": "OptionsFirst optionSecond option",
-        "top": 761,
+        "top": 681,
         "left": 172
       },
       {
         "index": 9,
         "tag": "h2",
         "text": "Options",
-        "top": 786,
+        "top": 706,
         "left": 197
       },
       {
         "index": 10,
         "tag": "ul",
         "text": "First optionSecond option",
-        "top": 831,
+        "top": 751,
         "left": 197
       },
       {
         "index": 11,
         "tag": "section",
         "text": "Cast a ballotSign in to cast a ballot.",
-        "top": 952,
+        "top": 872,
         "left": 172
       },
       {
         "index": 12,
         "tag": "h2",
         "text": "Cast a ballot",
-        "top": 977,
+        "top": 897,
         "left": 200
       },
       {
         "index": 13,
         "tag": "p",
         "text": "Sign in to cast a ballot.",
-        "top": 1022,
+        "top": 942,
         "left": 200
       }
     ],
@@ -736,15 +736,15 @@
       "name": "Skip to main content",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#main"
+        "url": "http://127.0.0.1:52244/#main"
       },
-      "nodeId": "10"
+      "nodeId": "11"
     },
     {
       "role": "banner",
       "name": "",
       "properties": {},
-      "nodeId": "12"
+      "nodeId": "13"
     },
     {
       "role": "main",
@@ -752,7 +752,7 @@
       "properties": {
         "focusable": true
       },
-      "nodeId": "5"
+      "nodeId": "7"
     },
     {
       "role": "contentinfo",
@@ -768,7 +768,7 @@
         "atomic": true,
         "relevant": "additions text"
       },
-      "nodeId": "7"
+      "nodeId": "9"
     },
     {
       "role": "heading",
@@ -776,13 +776,13 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "73"
+      "nodeId": "67"
     },
     {
       "role": "list",
       "name": "Voting form steps",
       "properties": {},
-      "nodeId": "75"
+      "nodeId": "69"
     },
     {
       "role": "button",
@@ -791,23 +791,23 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "126"
+      "nodeId": "114"
     },
     {
       "role": "link",
       "name": "Voting system",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/"
+        "url": "http://127.0.0.1:52244/#/"
       },
-      "nodeId": "15"
+      "nodeId": "10"
     },
     {
       "role": "link",
       "name": "Sign in",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/voter-sign-in"
+        "url": "http://127.0.0.1:52244/#/voter-sign-in"
       },
       "nodeId": "17"
     },
@@ -816,9 +816,9 @@
       "name": " Back to voting forms",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/"
+        "url": "http://127.0.0.1:52244/#/"
       },
-      "nodeId": "56"
+      "nodeId": "62"
     },
     {
       "role": "listitem",
@@ -826,7 +826,15 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "76"
+      "nodeId": "70"
+    },
+    {
+      "role": "listitem",
+      "name": "",
+      "properties": {
+        "level": 1
+      },
+      "nodeId": "75"
     },
     {
       "role": "listitem",
@@ -837,20 +845,12 @@
       "nodeId": "81"
     },
     {
-      "role": "listitem",
-      "name": "",
-      "properties": {
-        "level": 1
-      },
-      "nodeId": "87"
-    },
-    {
       "role": "heading",
       "name": "Phase",
       "properties": {
         "level": 2
       },
-      "nodeId": "68"
+      "nodeId": "56"
     },
     {
       "role": "heading",
@@ -858,13 +858,13 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "70"
+      "nodeId": "58"
     },
     {
       "role": "list",
       "name": "",
       "properties": {},
-      "nodeId": "115"
+      "nodeId": "103"
     },
     {
       "role": "heading",
@@ -872,7 +872,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "72"
+      "nodeId": "60"
     },
     {
       "role": "listitem",
@@ -880,7 +880,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "116"
+      "nodeId": "104"
     },
     {
       "role": "listitem",
@@ -888,7 +888,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "119"
+      "nodeId": "107"
     }
   ],
   "openFormSelectedStates": {
@@ -1040,8 +1040,8 @@
       "clipped": []
     },
     "snapshot": {
-      "url": "http://127.0.0.1:49932/#/form/5c19642ec02b44f42ad1e38c6298feb3",
-      "hash": "#/form/5c19642ec02b44f42ad1e38c6298feb3",
+      "url": "http://127.0.0.1:52244/#/form/bee7140d4fec380ac75b26b8b95fe2e1",
+      "hash": "#/form/bee7140d4fec380ac75b26b8b95fe2e1",
       "title": "Voting form: Accessibility open form — Voting system",
       "lang": "en",
       "h1": [
@@ -1191,9 +1191,9 @@
         "fontSize": "40px",
         "fontWeight": "700"
       },
-      "footnote": "Voting system 0.9.0-rc.1",
+      "footnote": "Voting system 0.9.0-rc.2",
       "headerState": " Sign in ",
-      "version": "0.9.0-rc.1",
+      "version": "0.9.0-rc.2",
       "announcement": "",
       "announcementAttributes": {
         "role": "status",
@@ -1214,7 +1214,7 @@
         {
           "tag": "section",
           "top": 527,
-          "text": "PhaseOpen for voting Voting on this form is open.Opening tim"
+          "text": "PhaseOpen for voting Opens 20:01 · Closes 21:00Time remainin"
         },
         {
           "tag": "h2",
@@ -1224,51 +1224,51 @@
         {
           "tag": "p",
           "top": 597,
-          "text": "Open for voting Voting on this form is open."
-        },
-        {
-          "tag": "dl",
-          "top": 689,
-          "text": "Opening time2026年12月1日 20:01 (Asia/Shanghai)Closing time2026"
+          "text": "Open for voting"
         },
         {
           "tag": "p",
-          "top": 905,
+          "top": 641,
+          "text": "Opens 20:01 · Closes 21:00"
+        },
+        {
+          "tag": "p",
+          "top": 705,
           "text": "Time remaining:00:57:45"
         },
         {
           "tag": "p",
-          "top": 982,
+          "top": 782,
           "text": "The countdown shows the time remaining that the server repor"
         },
         {
           "tag": "section",
-          "top": 1247,
+          "top": 1047,
           "text": "OptionsFirst optionSecond option"
         },
         {
           "tag": "h2",
-          "top": 1272,
+          "top": 1072,
           "text": "Options"
         },
         {
           "tag": "ul",
-          "top": 1317,
+          "top": 1117,
           "text": "First optionSecond option"
         },
         {
           "tag": "section",
-          "top": 1438,
+          "top": 1238,
           "text": "Cast a ballotSign in to cast a ballot."
         },
         {
           "tag": "h2",
-          "top": 1463,
+          "top": 1263,
           "text": "Cast a ballot"
         },
         {
           "tag": "p",
-          "top": 1508,
+          "top": 1308,
           "text": "Sign in to cast a ballot."
         }
       ],
@@ -1288,15 +1288,15 @@
         "descriptor": "body",
         "role": null
       },
-      "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form",
-      "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.9.0-rc.1",
+      "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form",
+      "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.9.0-rc.2",
       "skipLink": "Skip to main content"
     }
   },
   "reflowShot": "a11y-reflow-320.png",
   "notOpenForm": {
-    "url": "http://127.0.0.1:49932/#/form/c0f537b7cfa970bd304983f71ed54d9c",
-    "hash": "#/form/c0f537b7cfa970bd304983f71ed54d9c",
+    "url": "http://127.0.0.1:52244/#/form/4bfecb90bf281fcfb768c6869db63b17",
+    "hash": "#/form/4bfecb90bf281fcfb768c6869db63b17",
     "title": "Voting form: Accessibility not-yet-open form — Voting system",
     "lang": "en",
     "h1": [
@@ -1435,9 +1435,9 @@
     "phase": "Not yet open",
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": " Sign in ",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -1451,50 +1451,45 @@
         "text": "Voting form: Accessibility not-yet-open form"
       },
       {
-        "tag": "p",
-        "top": 213,
-        "text": "Cast your ballot while this voting form is open."
-      },
-      {
         "tag": "section",
-        "top": 261,
-        "text": "PhaseNot yet open Voting on this form has not opened yet.Ope"
+        "top": 221,
+        "text": "PhaseNot yet open Opens 20:10 · Closes 21:00"
       },
       {
         "tag": "h2",
-        "top": 286,
+        "top": 246,
         "text": "Phase"
       },
       {
         "tag": "p",
-        "top": 331,
-        "text": "Not yet open Voting on this form has not opened yet."
+        "top": 291,
+        "text": "Not yet open"
       },
       {
-        "tag": "dl",
-        "top": 375,
-        "text": "Opening time2026年12月1日 20:10 (Asia/Shanghai)Closing time2026"
+        "tag": "p",
+        "top": 335,
+        "text": "Opens 20:10 · Closes 21:00"
       },
       {
         "tag": "section",
-        "top": 544,
+        "top": 424,
         "text": "OptionsLater option"
       },
       {
         "tag": "h2",
-        "top": 569,
+        "top": 449,
         "text": "Options"
       },
       {
         "tag": "ul",
-        "top": 614,
+        "top": 494,
         "text": "Later option"
       }
     ],
     "viewport": {
       "innerWidth": 1254,
       "innerHeight": 807,
-      "scrollWidth": 1239,
+      "scrollWidth": 1254,
       "horizontalScroll": false,
       "devicePixelRatio": 1
     },
@@ -1503,12 +1498,12 @@
       "id": null,
       "type": null,
       "name": null,
-      "text": "Skip to main contentVoting system Sign in ← Back to voting formsVoting form: Accessibility not-yet-open formCast your ba",
+      "text": "Skip to main contentVoting system Sign in ← Back to voting formsVoting form: Accessibility not-yet-open formPhaseNot yet",
       "descriptor": "body",
       "role": null
     },
-    "screenText": "← Back to voting forms\nVoting form: Accessibility not-yet-open form\n\nCast your ballot while this voting form is open.\n\nPhase\n\nNot yet open Voting on this form has not opened yet.\n\nOpening time\n2026年12月1日 20:10 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\nOptions\nLater option\nRefresh this voting form",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility not-yet-open form\n\nCast your ballot while this voting form is open.\n\nPhase\n\nNot yet open Voting on this form has not opened yet.\n\nOpening time\n2026年12月1日 20:10 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\nOptions\nLater option\nRefresh this voting form\n\nVoting system 0.9.0-rc.1",
+    "screenText": "← Back to voting forms\nVoting form: Accessibility not-yet-open form\nPhase\n\nNot yet open\n\nOpens 20:10 · Closes 21:00\n\nOptions\nLater option\nRefresh this voting form",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility not-yet-open form\nPhase\n\nNot yet open\n\nOpens 20:10 · Closes 21:00\n\nOptions\nLater option\nRefresh this voting form\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "notOpenFormShot": "s2-not-open-form.png",
@@ -1557,11 +1552,11 @@
     ],
     "countdownSection": null,
     "castSection": null,
-    "footerText": "Voting system 0.9.0-rc.1"
+    "footerText": "Voting system 0.9.0-rc.2"
   },
   "closedForm": {
-    "url": "http://127.0.0.1:49932/#/form/394651779431cdd9d222fa7304abcf4b",
-    "hash": "#/form/394651779431cdd9d222fa7304abcf4b",
+    "url": "http://127.0.0.1:52244/#/form/87a2d43b1035e2ff5ef851a5d43ee648",
+    "hash": "#/form/87a2d43b1035e2ff5ef851a5d43ee648",
     "title": "Voting form: Accessibility closed form — Voting system",
     "lang": "en",
     "h1": [
@@ -1704,9 +1699,9 @@
     "phase": "Closed",
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": " Sign in ",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -1720,58 +1715,53 @@
         "text": "Voting form: Accessibility closed form"
       },
       {
-        "tag": "p",
-        "top": 213,
-        "text": "Cast your ballot while this voting form is open."
-      },
-      {
         "tag": "section",
-        "top": 261,
-        "text": "PhaseClosed Voting on this form has closed.Opening time2026年"
+        "top": 221,
+        "text": "PhaseClosed Opens 20:01 · Closes 20:02"
       },
       {
         "tag": "h2",
-        "top": 286,
+        "top": 246,
         "text": "Phase"
       },
       {
         "tag": "p",
-        "top": 331,
-        "text": "Closed Voting on this form has closed."
+        "top": 291,
+        "text": "Closed"
       },
       {
-        "tag": "dl",
-        "top": 375,
-        "text": "Opening time2026年12月1日 20:01 (Asia/Shanghai)Closing time2026"
+        "tag": "p",
+        "top": 335,
+        "text": "Opens 20:01 · Closes 20:02"
       },
       {
         "tag": "section",
-        "top": 544,
+        "top": 424,
         "text": "OptionsClosed option"
       },
       {
         "tag": "h2",
-        "top": 569,
+        "top": 449,
         "text": "Options"
       },
       {
         "tag": "ul",
-        "top": 614,
+        "top": 494,
         "text": "Closed option"
       },
       {
         "tag": "section",
-        "top": 703,
+        "top": 583,
         "text": "Final countSign in to see the final count."
       },
       {
         "tag": "h2",
-        "top": 728,
+        "top": 608,
         "text": "Final count"
       },
       {
         "tag": "p",
-        "top": 773,
+        "top": 653,
         "text": "Sign in to see the final count."
       }
     ],
@@ -1787,17 +1777,17 @@
       "id": null,
       "type": null,
       "name": null,
-      "text": "Skip to main contentVoting system Sign in ← Back to voting formsVoting form: Accessibility closed formCast your ballot w",
+      "text": "Skip to main contentVoting system Sign in ← Back to voting formsVoting form: Accessibility closed formPhaseClosed Opens ",
       "descriptor": "body",
       "role": null
     },
-    "screenText": "← Back to voting forms\nVoting form: Accessibility closed form\n\nCast your ballot while this voting form is open.\n\nPhase\n\nClosed Voting on this form has closed.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 20:02 (Asia/Shanghai)\nOptions\nClosed option\nFinal count\n\nSign in to see the final count.\n\nRefresh this voting form",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility closed form\n\nCast your ballot while this voting form is open.\n\nPhase\n\nClosed Voting on this form has closed.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 20:02 (Asia/Shanghai)\nOptions\nClosed option\nFinal count\n\nSign in to see the final count.\n\nRefresh this voting form\n\nVoting system 0.9.0-rc.1",
+    "screenText": "← Back to voting forms\nVoting form: Accessibility closed form\nPhase\n\nClosed\n\nOpens 20:01 · Closes 20:02\n\nOptions\nClosed option\nFinal count\n\nSign in to see the final count.\n\nRefresh this voting form",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility closed form\nPhase\n\nClosed\n\nOpens 20:01 · Closes 20:02\n\nOptions\nClosed option\nFinal count\n\nSign in to see the final count.\n\nRefresh this voting form\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "closedFormShot": "s2-closed-form.png",
   "register": {
-    "url": "http://127.0.0.1:49932/#/register",
+    "url": "http://127.0.0.1:52244/#/register",
     "hash": "#/register",
     "title": "Create your account — Voting system",
     "lang": "en",
@@ -1989,9 +1979,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": null,
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -2054,7 +2044,7 @@
       "role": null
     },
     "screenText": "← Back to voting forms\nCreate your account\n\nCreate your account so you can sign in and cast a ballot.\n\nAfter the account is created, the next step is signing in with a code.\n\nName\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nCreate my account\n\nAlready have an account? Sign in.",
-    "bodyText": "Skip to main content\n\nVoting system\n\n← Back to voting forms\nCreate your account\n\nCreate your account so you can sign in and cast a ballot.\n\nAfter the account is created, the next step is signing in with a code.\n\nName\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nCreate my account\n\nAlready have an account? Sign in.\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\n← Back to voting forms\nCreate your account\n\nCreate your account so you can sign in and cast a ballot.\n\nAfter the account is created, the next step is signing in with a code.\n\nName\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nCreate my account\n\nAlready have an account? Sign in.\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "registerShot": "s11-register.png",
@@ -2103,7 +2093,7 @@
     ],
     "countdownSection": null,
     "castSection": null,
-    "footerText": "Voting system 0.9.0-rc.1"
+    "footerText": "Voting system 0.9.0-rc.2"
   },
   "registerAx": [
     {
@@ -2111,15 +2101,15 @@
       "name": "Skip to main content",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#main"
+        "url": "http://127.0.0.1:52244/#main"
       },
-      "nodeId": "10"
+      "nodeId": "11"
     },
     {
       "role": "banner",
       "name": "",
       "properties": {},
-      "nodeId": "12"
+      "nodeId": "13"
     },
     {
       "role": "main",
@@ -2127,7 +2117,7 @@
       "properties": {
         "focusable": true
       },
-      "nodeId": "5"
+      "nodeId": "7"
     },
     {
       "role": "contentinfo",
@@ -2143,7 +2133,7 @@
         "atomic": true,
         "relevant": "additions text"
       },
-      "nodeId": "7"
+      "nodeId": "9"
     },
     {
       "role": "heading",
@@ -2153,31 +2143,31 @@
         "focused": true,
         "level": 1
       },
-      "nodeId": "207"
+      "nodeId": "176"
     },
     {
       "role": "form",
       "name": "",
       "properties": {},
-      "nodeId": "213"
+      "nodeId": "182"
     },
     {
       "role": "link",
       "name": "Voting system",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/"
+        "url": "http://127.0.0.1:52244/#/"
       },
-      "nodeId": "15"
+      "nodeId": "10"
     },
     {
       "role": "link",
       "name": " Back to voting forms",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/"
+        "url": "http://127.0.0.1:52244/#/"
       },
-      "nodeId": "56"
+      "nodeId": "62"
     },
     {
       "role": "textbox",
@@ -2191,7 +2181,7 @@
         "readonly": false,
         "required": false
       },
-      "nodeId": "202"
+      "nodeId": "170"
     },
     {
       "role": "group",
@@ -2199,7 +2189,7 @@
       "properties": {
         "invalid": "false"
       },
-      "nodeId": "218"
+      "nodeId": "187"
     },
     {
       "role": "button",
@@ -2208,16 +2198,16 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "237"
+      "nodeId": "206"
     },
     {
       "role": "link",
       "name": "Already have an account? Sign in.",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/voter-sign-in"
+        "url": "http://127.0.0.1:52244/#/voter-sign-in"
       },
-      "nodeId": "240"
+      "nodeId": "174"
     },
     {
       "role": "textbox",
@@ -2231,7 +2221,7 @@
         "readonly": false,
         "required": false
       },
-      "nodeId": "204"
+      "nodeId": "172"
     },
     {
       "role": "button",
@@ -2242,11 +2232,11 @@
         "hasPopup": "listbox",
         "expanded": false
       },
-      "nodeId": "201"
+      "nodeId": "169"
     }
   ],
   "registerSuccess": {
-    "url": "http://127.0.0.1:49932/#/register",
+    "url": "http://127.0.0.1:52244/#/register",
     "hash": "#/register",
     "title": "Create your account — Voting system",
     "lang": "en",
@@ -2376,9 +2366,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": null,
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -2424,7 +2414,7 @@
       "role": null
     },
     "screenText": "← Back to voting forms\nCreate your account\n\nCreate your account so you can sign in and cast a ballot.\n\nAfter the account is created, the next step is signing in with a code.\n\nYour account was created. The phone number, shown masked, is +************93. Now sign in with a sign-in code.\n\nContinue to sign in",
-    "bodyText": "Skip to main content\n\nVoting system\n\n← Back to voting forms\nCreate your account\n\nCreate your account so you can sign in and cast a ballot.\n\nAfter the account is created, the next step is signing in with a code.\n\nYour account was created. The phone number, shown masked, is +************93. Now sign in with a sign-in code.\n\nContinue to sign in\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\n← Back to voting forms\nCreate your account\n\nCreate your account so you can sign in and cast a ballot.\n\nAfter the account is created, the next step is signing in with a code.\n\nYour account was created. The phone number, shown masked, is +************93. Now sign in with a sign-in code.\n\nContinue to sign in\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "registerSuccessShot": "s11-register-success.png",
@@ -2471,7 +2461,7 @@
     }
   ],
   "adminSignIn": {
-    "url": "http://127.0.0.1:49932/#/administrator-sign-in",
+    "url": "http://127.0.0.1:52244/#/administrator-sign-in",
     "hash": "#/administrator-sign-in",
     "title": "Administrator sign-in — Voting system",
     "lang": "en",
@@ -2611,9 +2601,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": null,
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -2659,12 +2649,12 @@
       "role": null
     },
     "screenText": "← Back to voting forms\nAdministrator sign-in\n\nSign in as the administrator to create and manage voting forms.\n\nThe administrator secret is set when the system is installed; there is no reset.\n\nAdministrator secret\nSign in as administrator",
-    "bodyText": "Skip to main content\n\nVoting system\n\n← Back to voting forms\nAdministrator sign-in\n\nSign in as the administrator to create and manage voting forms.\n\nThe administrator secret is set when the system is installed; there is no reset.\n\nAdministrator secret\nSign in as administrator\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\n← Back to voting forms\nAdministrator sign-in\n\nSign in as the administrator to create and manage voting forms.\n\nThe administrator secret is set when the system is installed; there is no reset.\n\nAdministrator secret\nSign in as administrator\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "adminSignInShot": "s4-administrator-sign-in.png",
   "wrongCredentials": {
-    "url": "http://127.0.0.1:49932/#/administrator-sign-in",
+    "url": "http://127.0.0.1:52244/#/administrator-sign-in",
     "hash": "#/administrator-sign-in",
     "title": "Administrator sign-in — Voting system",
     "lang": "en",
@@ -2817,9 +2807,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": null,
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -2870,12 +2860,12 @@
       "role": "alert"
     },
     "screenText": "← Back to voting forms\nAdministrator sign-in\n\nSign in as the administrator to create and manage voting forms.\n\nThe administrator secret is set when the system is installed; there is no reset.\n\nAdministrator secret\n\nThat administrator secret is not correct. Nothing was signed in. Check the secret and try again; it is set when the system is installed and has no reset.\n\nSign in as administrator",
-    "bodyText": "Skip to main content\n\nVoting system\n\n← Back to voting forms\nAdministrator sign-in\n\nSign in as the administrator to create and manage voting forms.\n\nThe administrator secret is set when the system is installed; there is no reset.\n\nAdministrator secret\n\nThat administrator secret is not correct. Nothing was signed in. Check the secret and try again; it is set when the system is installed and has no reset.\n\nSign in as administrator\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\n← Back to voting forms\nAdministrator sign-in\n\nSign in as the administrator to create and manage voting forms.\n\nThe administrator secret is set when the system is installed; there is no reset.\n\nAdministrator secret\n\nThat administrator secret is not correct. Nothing was signed in. Check the secret and try again; it is set when the system is installed and has no reset.\n\nSign in as administrator\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "wrongCredentialsShot": "s4-refusal-wrong-credentials.png",
   "adminSignedIn": {
-    "url": "http://127.0.0.1:49932/#/administrator-sign-in",
+    "url": "http://127.0.0.1:52244/#/administrator-sign-in",
     "hash": "#/administrator-sign-in",
     "title": "Administrator sign-in — Voting system",
     "lang": "en",
@@ -3020,9 +3010,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "Signed in as administratorSign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -3063,12 +3053,12 @@
       "role": null
     },
     "screenText": "← Back to voting forms\nAdministrator sign-in\n\nSign in as the administrator to create and manage voting forms.\n\nYou are signed in as administrator.\n\nContinue",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nAdministrator sign-in\n\nSign in as the administrator to create and manage voting forms.\n\nYou are signed in as administrator.\n\nContinue\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nAdministrator sign-in\n\nSign in as the administrator to create and manage voting forms.\n\nYou are signed in as administrator.\n\nContinue\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "adminSignedInShot": "s4-signed-in.png",
   "homeAdministrator": {
-    "url": "http://127.0.0.1:49932/#/",
+    "url": "http://127.0.0.1:52244/#/",
     "hash": "#/",
     "title": "Voting forms — Voting system",
     "lang": "en",
@@ -3107,37 +3097,37 @@
       {
         "text": "Accessibility closed form",
         "aria": null,
-        "href": "#/form/394651779431cdd9d222fa7304abcf4b",
+        "href": "#/form/87a2d43b1035e2ff5ef851a5d43ee648",
         "visible": true
       },
       {
         "text": "Manage Accessibility closed form",
         "aria": null,
-        "href": "#/form/394651779431cdd9d222fa7304abcf4b/manage",
+        "href": "#/form/87a2d43b1035e2ff5ef851a5d43ee648/manage",
         "visible": true
       },
       {
         "text": "Accessibility not-yet-open form",
         "aria": null,
-        "href": "#/form/c0f537b7cfa970bd304983f71ed54d9c",
+        "href": "#/form/4bfecb90bf281fcfb768c6869db63b17",
         "visible": true
       },
       {
         "text": "Manage Accessibility not-yet-open form",
         "aria": null,
-        "href": "#/form/c0f537b7cfa970bd304983f71ed54d9c/manage",
+        "href": "#/form/4bfecb90bf281fcfb768c6869db63b17/manage",
         "visible": true
       },
       {
         "text": "Accessibility open form",
         "aria": null,
-        "href": "#/form/5c19642ec02b44f42ad1e38c6298feb3",
+        "href": "#/form/bee7140d4fec380ac75b26b8b95fe2e1",
         "visible": true
       },
       {
         "text": "Manage Accessibility open form",
         "aria": null,
-        "href": "#/form/5c19642ec02b44f42ad1e38c6298feb3/manage",
+        "href": "#/form/bee7140d4fec380ac75b26b8b95fe2e1/manage",
         "visible": true
       },
       {
@@ -3324,9 +3314,9 @@
     "phase": "Closed",
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "Signed in as administratorSign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -3422,13 +3412,13 @@
       "role": null
     },
     "screenText": "Voting forms\n\nChoose a voting form, then cast your ballot while it is open.\n\nAccessibility closed form\n\nClosed\n\nManage Accessibility closed form\n\nAccessibility not-yet-open form\n\nNot yet open\n\nManage Accessibility not-yet-open form\n\nAccessibility open form\n\nOpen for voting\nClosing time: 2026年12月1日 21:00 (Asia/Shanghai)\n\nManage Accessibility open form\n\nAdministrator actions\nCreate a voting form\nCreate a voter account\nRe-issue a sign-in code\nDelivery settings",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\nVoting forms\n\nChoose a voting form, then cast your ballot while it is open.\n\nAccessibility closed form\n\nClosed\n\nManage Accessibility closed form\n\nAccessibility not-yet-open form\n\nNot yet open\n\nManage Accessibility not-yet-open form\n\nAccessibility open form\n\nOpen for voting\nClosing time: 2026年12月1日 21:00 (Asia/Shanghai)\n\nManage Accessibility open form\n\nAdministrator actions\nCreate a voting form\nCreate a voter account\nRe-issue a sign-in code\nDelivery settings\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\nVoting forms\n\nChoose a voting form, then cast your ballot while it is open.\n\nAccessibility closed form\n\nClosed\n\nManage Accessibility closed form\n\nAccessibility not-yet-open form\n\nNot yet open\n\nManage Accessibility not-yet-open form\n\nAccessibility open form\n\nOpen for voting\nClosing time: 2026年12月1日 21:00 (Asia/Shanghai)\n\nManage Accessibility open form\n\nAdministrator actions\nCreate a voting form\nCreate a voter account\nRe-issue a sign-in code\nDelivery settings\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "homeAdministratorShot": "s1-home-administrator.png",
   "openFormAdministrator": {
-    "url": "http://127.0.0.1:49932/#/form/5c19642ec02b44f42ad1e38c6298feb3",
-    "hash": "#/form/5c19642ec02b44f42ad1e38c6298feb3",
+    "url": "http://127.0.0.1:52244/#/form/bee7140d4fec380ac75b26b8b95fe2e1",
+    "hash": "#/form/bee7140d4fec380ac75b26b8b95fe2e1",
     "title": "Voting form: Accessibility open form — Voting system",
     "lang": "en",
     "h1": [
@@ -3612,9 +3602,9 @@
       "fontSize": "40px",
       "fontWeight": "700"
     },
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "Signed in as administratorSign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -3635,7 +3625,7 @@
       {
         "tag": "section",
         "top": 302,
-        "text": "PhaseOpen for voting Voting on this form is open.Opening tim"
+        "text": "PhaseOpen for voting Opens 20:01 · Closes 21:00Time remainin"
       },
       {
         "tag": "h2",
@@ -3645,71 +3635,71 @@
       {
         "tag": "p",
         "top": 372,
-        "text": "Open for voting Voting on this form is open."
-      },
-      {
-        "tag": "dl",
-        "top": 416,
-        "text": "Opening time2026年12月1日 20:01 (Asia/Shanghai)Closing time2026"
+        "text": "Open for voting"
       },
       {
         "tag": "p",
-        "top": 536,
+        "top": 416,
+        "text": "Opens 20:01 · Closes 21:00"
+      },
+      {
+        "tag": "p",
+        "top": 456,
         "text": "Time remaining:00:57:50"
       },
       {
         "tag": "p",
-        "top": 613,
+        "top": 533,
         "text": "The countdown shows the time remaining that the server repor"
       },
       {
         "tag": "section",
-        "top": 758,
+        "top": 678,
         "text": "OptionsFirst optionSecond option"
       },
       {
         "tag": "h2",
-        "top": 783,
+        "top": 703,
         "text": "Options"
       },
       {
         "tag": "ul",
-        "top": 828,
+        "top": 748,
         "text": "First optionSecond option"
       },
       {
         "tag": "section",
-        "top": 949,
+        "top": 869,
         "text": "Cast a ballotSign in to cast a ballot."
       },
       {
         "tag": "h2",
-        "top": 974,
+        "top": 894,
         "text": "Cast a ballot"
       },
       {
         "tag": "p",
-        "top": 1019,
+        "top": 939,
         "text": "Sign in to cast a ballot."
       },
       {
         "tag": "section",
-        "top": 1108,
+        "top": 1028,
         "text": "Live countThis count is a snapshot read when the panel loads"
       },
       {
         "tag": "h2",
-        "top": 1133,
+        "top": 1053,
         "text": "Live count"
       },
       {
         "tag": "p",
-        "top": 1177,
+        "top": 1097,
         "text": "This count is a snapshot read when the panel loads."
       },
       {
         "tag": "ul",
-        "top": 1217,
+        "top": 1137,
         "text": "First option0Second option0"
       }
     ],
@@ -3729,8 +3719,8 @@
       "descriptor": "body",
       "role": null
     },
-    "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:50\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nLive count\n\nThis count is a snapshot read when the panel loads.\n\nFirst option\n0\nSecond option\n0\nRefresh the live count\nRefresh this voting form\nManage this voting form",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:50\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nLive count\n\nThis count is a snapshot read when the panel loads.\n\nFirst option\n0\nSecond option\n0\nRefresh the live count\nRefresh this voting form\nManage this voting form\n\nVoting system 0.9.0-rc.1",
+    "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:50\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nLive count\n\nThis count is a snapshot read when the panel loads.\n\nFirst option\n0\nSecond option\n0\nRefresh the live count\nRefresh this voting form\nManage this voting form",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:50\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nLive count\n\nThis count is a snapshot read when the panel loads.\n\nFirst option\n0\nSecond option\n0\nRefresh the live count\nRefresh this voting form\nManage this voting form\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "openFormAdministratorShot": "s2-open-form-administrator.png",
@@ -3740,15 +3730,15 @@
       "name": "Skip to main content",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#main"
+        "url": "http://127.0.0.1:52244/#main"
       },
-      "nodeId": "10"
+      "nodeId": "11"
     },
     {
       "role": "banner",
       "name": "",
       "properties": {},
-      "nodeId": "12"
+      "nodeId": "13"
     },
     {
       "role": "main",
@@ -3756,7 +3746,7 @@
       "properties": {
         "focusable": true
       },
-      "nodeId": "5"
+      "nodeId": "7"
     },
     {
       "role": "contentinfo",
@@ -3772,7 +3762,7 @@
         "atomic": true,
         "relevant": "additions text"
       },
-      "nodeId": "7"
+      "nodeId": "9"
     },
     {
       "role": "heading",
@@ -3780,13 +3770,13 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "361"
+      "nodeId": "328"
     },
     {
       "role": "list",
       "name": "Voting form steps",
       "properties": {},
-      "nodeId": "363"
+      "nodeId": "330"
     },
     {
       "role": "button",
@@ -3795,25 +3785,25 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "433"
+      "nodeId": "392"
     },
     {
       "role": "link",
       "name": "Manage this voting form",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#"
+        "url": "http://127.0.0.1:52244/#"
       },
-      "nodeId": "435"
+      "nodeId": "394"
     },
     {
       "role": "link",
       "name": "Voting system",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/"
+        "url": "http://127.0.0.1:52244/#/"
       },
-      "nodeId": "15"
+      "nodeId": "10"
     },
     {
       "role": "button",
@@ -3822,16 +3812,16 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "280"
+      "nodeId": "247"
     },
     {
       "role": "link",
       "name": " Back to voting forms",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/"
+        "url": "http://127.0.0.1:52244/#/"
       },
-      "nodeId": "356"
+      "nodeId": "323"
     },
     {
       "role": "listitem",
@@ -3839,7 +3829,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "364"
+      "nodeId": "331"
     },
     {
       "role": "listitem",
@@ -3847,7 +3837,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "369"
+      "nodeId": "336"
     },
     {
       "role": "listitem",
@@ -3855,7 +3845,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "375"
+      "nodeId": "342"
     },
     {
       "role": "heading",
@@ -3863,7 +3853,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "348"
+      "nodeId": "315"
     },
     {
       "role": "heading",
@@ -3871,13 +3861,13 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "350"
+      "nodeId": "317"
     },
     {
       "role": "list",
       "name": "",
       "properties": {},
-      "nodeId": "405"
+      "nodeId": "364"
     },
     {
       "role": "heading",
@@ -3885,7 +3875,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "352"
+      "nodeId": "319"
     },
     {
       "role": "heading",
@@ -3893,13 +3883,13 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "354"
+      "nodeId": "321"
     },
     {
       "role": "list",
       "name": "",
       "properties": {},
-      "nodeId": "418"
+      "nodeId": "377"
     },
     {
       "role": "button",
@@ -3908,7 +3898,7 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "430"
+      "nodeId": "389"
     },
     {
       "role": "listitem",
@@ -3916,7 +3906,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "406"
+      "nodeId": "365"
     },
     {
       "role": "listitem",
@@ -3924,7 +3914,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "409"
+      "nodeId": "368"
     },
     {
       "role": "listitem",
@@ -3932,7 +3922,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "419"
+      "nodeId": "378"
     },
     {
       "role": "listitem",
@@ -3940,11 +3930,11 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "424"
+      "nodeId": "383"
     }
   ],
   "createForm": {
-    "url": "http://127.0.0.1:49932/#/create-form",
+    "url": "http://127.0.0.1:52244/#/create-form",
     "hash": "#/create-form",
     "title": "Create a voting form — Voting system",
     "lang": "en",
@@ -4173,9 +4163,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "Signed in as administratorSign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -4221,13 +4211,13 @@
       "role": null
     },
     "screenText": "← Back to voting forms\nCreate a voting form\n\nCreate a voting form with a name, a window and its options.\n\nAfter it is created, voters can see the form and cast a ballot once it opens.\n\nName\nOpening time\nClosing time\nAdd an option\nCreate the form\nCancel",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nCreate a voting form\n\nCreate a voting form with a name, a window and its options.\n\nAfter it is created, voters can see the form and cast a ballot once it opens.\n\nName\nOpening time\nClosing time\nAdd an option\nCreate the form\nCancel\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nCreate a voting form\n\nCreate a voting form with a name, a window and its options.\n\nAfter it is created, voters can see the form and cast a ballot once it opens.\n\nName\nOpening time\nClosing time\nAdd an option\nCreate the form\nCancel\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "createFormShot": "s5-create-form.png",
   "manage": {
-    "url": "http://127.0.0.1:49932/#/form/5c19642ec02b44f42ad1e38c6298feb3/manage",
-    "hash": "#/form/5c19642ec02b44f42ad1e38c6298feb3/manage",
+    "url": "http://127.0.0.1:52244/#/form/bee7140d4fec380ac75b26b8b95fe2e1/manage",
+    "hash": "#/form/bee7140d4fec380ac75b26b8b95fe2e1/manage",
     "title": "Manage: Accessibility open form — Voting system",
     "lang": "en",
     "h1": [
@@ -4277,13 +4267,13 @@
       {
         "text": "← Back to the voting form",
         "aria": null,
-        "href": "#/form/5c19642ec02b44f42ad1e38c6298feb3",
+        "href": "#/form/bee7140d4fec380ac75b26b8b95fe2e1",
         "visible": true
       },
       {
         "text": "Delete this voting form…",
         "aria": null,
-        "href": "#/form/5c19642ec02b44f42ad1e38c6298feb3/delete",
+        "href": "#/form/bee7140d4fec380ac75b26b8b95fe2e1/delete",
         "visible": true
       },
       {
@@ -4295,7 +4285,7 @@
       {
         "text": "View this voting form",
         "aria": null,
-        "href": "#/form/5c19642ec02b44f42ad1e38c6298feb3",
+        "href": "#/form/bee7140d4fec380ac75b26b8b95fe2e1",
         "visible": true
       }
     ],
@@ -4433,9 +4423,9 @@
     "phase": "Open for voting",
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "Signed in as administratorSign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -4516,7 +4506,7 @@
       "role": null
     },
     "screenText": "← Back to the voting form\nManage: Accessibility open form\n\nChange this voting form’s options or closing time, then save.\n\nVoting form\n\nOpen for voting\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\nChanges\nOptions\nFirst option\nSecond option\nClosing time\nClosing time\nSave changes\n\nDelete this voting form…\n\nRefresh\nView this voting form",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to the voting form\nManage: Accessibility open form\n\nChange this voting form’s options or closing time, then save.\n\nVoting form\n\nOpen for voting\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\nChanges\nOptions\nFirst option\nSecond option\nClosing time\nClosing time\nSave changes\n\nDelete this voting form…\n\nRefresh\nView this voting form\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to the voting form\nManage: Accessibility open form\n\nChange this voting form’s options or closing time, then save.\n\nVoting form\n\nOpen for voting\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\nChanges\nOptions\nFirst option\nSecond option\nClosing time\nClosing time\nSave changes\n\nDelete this voting form…\n\nRefresh\nView this voting form\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "manageShot": "s6-manage-form.png",
@@ -4526,15 +4516,15 @@
       "name": "Skip to main content",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#main"
+        "url": "http://127.0.0.1:52244/#main"
       },
-      "nodeId": "10"
+      "nodeId": "11"
     },
     {
       "role": "banner",
       "name": "",
       "properties": {},
-      "nodeId": "12"
+      "nodeId": "13"
     },
     {
       "role": "main",
@@ -4542,7 +4532,7 @@
       "properties": {
         "focusable": true
       },
-      "nodeId": "5"
+      "nodeId": "7"
     },
     {
       "role": "contentinfo",
@@ -4558,7 +4548,7 @@
         "atomic": true,
         "relevant": "additions text"
       },
-      "nodeId": "7"
+      "nodeId": "9"
     },
     {
       "role": "heading",
@@ -4566,34 +4556,34 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "517"
+      "nodeId": "482"
     },
     {
       "role": "link",
       "name": "Refresh",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#"
+        "url": "http://127.0.0.1:52244/#"
       },
-      "nodeId": "581"
+      "nodeId": "544"
     },
     {
       "role": "link",
       "name": "View this voting form",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/form/5c19642ec02b44f42ad1e38c6298feb3"
+        "url": "http://127.0.0.1:52244/#/form/bee7140d4fec380ac75b26b8b95fe2e1"
       },
-      "nodeId": "583"
+      "nodeId": "546"
     },
     {
       "role": "link",
       "name": "Voting system",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/"
+        "url": "http://127.0.0.1:52244/#/"
       },
-      "nodeId": "15"
+      "nodeId": "10"
     },
     {
       "role": "button",
@@ -4602,16 +4592,16 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "280"
+      "nodeId": "247"
     },
     {
       "role": "link",
       "name": " Back to the voting form",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/form/5c19642ec02b44f42ad1e38c6298feb3"
+        "url": "http://127.0.0.1:52244/#/form/bee7140d4fec380ac75b26b8b95fe2e1"
       },
-      "nodeId": "356"
+      "nodeId": "323"
     },
     {
       "role": "heading",
@@ -4619,7 +4609,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "522"
+      "nodeId": "485"
     },
     {
       "role": "heading",
@@ -4627,7 +4617,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "537"
+      "nodeId": "500"
     },
     {
       "role": "heading",
@@ -4635,13 +4625,13 @@
       "properties": {
         "level": 3
       },
-      "nodeId": "539"
+      "nodeId": "502"
     },
     {
       "role": "list",
       "name": "",
       "properties": {},
-      "nodeId": "541"
+      "nodeId": "504"
     },
     {
       "role": "heading",
@@ -4649,7 +4639,7 @@
       "properties": {
         "level": 3
       },
-      "nodeId": "548"
+      "nodeId": "511"
     },
     {
       "role": "button",
@@ -4658,7 +4648,7 @@
         "disabled": true,
         "invalid": "false"
       },
-      "nodeId": "574"
+      "nodeId": "537"
     },
     {
       "role": "listitem",
@@ -4666,7 +4656,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "542"
+      "nodeId": "505"
     },
     {
       "role": "listitem",
@@ -4674,7 +4664,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "545"
+      "nodeId": "508"
     },
     {
       "role": "button",
@@ -4683,21 +4673,21 @@
         "focusable": true,
         "hasPopup": "menu"
       },
-      "nodeId": "515"
+      "nodeId": "481"
     },
     {
       "role": "link",
       "name": "Delete this voting form…",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/form/5c19642ec02b44f42ad1e38c6298feb3/delete"
+        "url": "http://127.0.0.1:52244/#/form/bee7140d4fec380ac75b26b8b95fe2e1/delete"
       },
-      "nodeId": "578"
+      "nodeId": "541"
     }
   ],
   "delete": {
-    "url": "http://127.0.0.1:49932/#/form/5c19642ec02b44f42ad1e38c6298feb3/delete",
-    "hash": "#/form/5c19642ec02b44f42ad1e38c6298feb3/delete",
+    "url": "http://127.0.0.1:52244/#/form/bee7140d4fec380ac75b26b8b95fe2e1/delete",
+    "hash": "#/form/bee7140d4fec380ac75b26b8b95fe2e1/delete",
     "title": "Delete: Accessibility open form — Voting system",
     "lang": "en",
     "h1": [
@@ -4731,7 +4721,7 @@
       {
         "text": "← Back to managing this voting form",
         "aria": null,
-        "href": "#/form/5c19642ec02b44f42ad1e38c6298feb3/manage",
+        "href": "#/form/bee7140d4fec380ac75b26b8b95fe2e1/manage",
         "visible": true
       }
     ],
@@ -4843,9 +4833,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "Signed in as administratorSign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -4886,12 +4876,12 @@
       "role": null
     },
     "screenText": "← Back to managing this voting form\nDelete this voting form?\n\nConfirm the deletion; it cannot be undone.\n\nName\nAccessibility open form\nPhase\nOpen for voting\nDelete this voting form\nCancel",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to managing this voting form\nDelete this voting form?\n\nConfirm the deletion; it cannot be undone.\n\nName\nAccessibility open form\nPhase\nOpen for voting\nDelete this voting form\nCancel\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to managing this voting form\nDelete this voting form?\n\nConfirm the deletion; it cannot be undone.\n\nName\nAccessibility open form\nPhase\nOpen for voting\nDelete this voting form\nCancel\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "deleteShot": "s7-delete-form.png",
   "createAccount": {
-    "url": "http://127.0.0.1:49932/#/create-account",
+    "url": "http://127.0.0.1:52244/#/create-account",
     "hash": "#/create-account",
     "title": "Create a voter account — Voting system",
     "lang": "en",
@@ -5085,9 +5075,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "Signed in as administratorSign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -5140,12 +5130,12 @@
       "role": null
     },
     "screenText": "← Back to voting forms\nCreate a voter account\n\nCreate an account for a voter.\n\nName\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nThe system uses this number to deliver sign-in codes; it does not verify that the number belongs to the voter.\nCreate account",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nCreate a voter account\n\nCreate an account for a voter.\n\nName\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nThe system uses this number to deliver sign-in codes; it does not verify that the number belongs to the voter.\nCreate account\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nCreate a voter account\n\nCreate an account for a voter.\n\nName\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nThe system uses this number to deliver sign-in codes; it does not verify that the number belongs to the voter.\nCreate account\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "createAccountShot": "s8-create-account.png",
   "reissue": {
-    "url": "http://127.0.0.1:49932/#/reissue-sign-in-code",
+    "url": "http://127.0.0.1:52244/#/reissue-sign-in-code",
     "hash": "#/reissue-sign-in-code",
     "title": "Re-issue a sign-in code — Voting system",
     "lang": "en",
@@ -5315,9 +5305,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "Signed in as administratorSign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -5370,12 +5360,12 @@
       "role": null
     },
     "screenText": "← Back to voting forms\nRe-issue a sign-in code\n\nRe-send a sign-in code for the account whose code did not arrive.\n\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nRe-send the sign-in code",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nRe-issue a sign-in code\n\nRe-send a sign-in code for the account whose code did not arrive.\n\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nRe-send the sign-in code\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nRe-issue a sign-in code\n\nRe-send a sign-in code for the account whose code did not arrive.\n\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nRe-send the sign-in code\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "reissueShot": "s9-reissue.png",
   "problemPage": {
-    "url": "http://127.0.0.1:49932/#/problem/page-not-found",
+    "url": "http://127.0.0.1:52244/#/problem/page-not-found",
     "hash": "#/problem/page-not-found",
     "title": "Page not found — Voting system",
     "lang": "en",
@@ -5507,9 +5497,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "Signed in as administratorSign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -5550,12 +5540,12 @@
       "role": null
     },
     "screenText": "← Back to voting forms\nPage not found\n\nSomething went wrong; this page gets you back to the voting forms.\n\nThat page does not exist. Go back to the voting forms list.\n\nBack to voting forms",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nPage not found\n\nSomething went wrong; this page gets you back to the voting forms.\n\nThat page does not exist. Go back to the voting forms list.\n\nBack to voting forms\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nPage not found\n\nSomething went wrong; this page gets you back to the voting forms.\n\nThat page does not exist. Go back to the voting forms list.\n\nBack to voting forms\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "problemPageShot": "s10-page-not-found.png",
   "deliverySettings": {
-    "url": "http://127.0.0.1:49932/#/delivery-settings",
+    "url": "http://127.0.0.1:52244/#/delivery-settings",
     "hash": "#/delivery-settings",
     "title": "Delivery settings — Voting system",
     "lang": "en",
@@ -5782,9 +5772,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "Signed in as administratorSign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -5845,7 +5835,7 @@
       "role": null
     },
     "screenText": "← Back to voting forms\nDelivery settings\n\nRead or change the text-message provider settings.\n\nCurrent settings\nMode\nSimulated — no provider configured\nProvider account identifier\nNone\nProvider auth token\nNot set\nSender\nNone\n\nSimulated: no text-message provider is configured.\n\nDelivery mode\nSimulated (fixed 000000)\nText-message provider (random code)\nNew provider account identifier\nNew provider auth token\nSender\nSave delivery settings",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nDelivery settings\n\nRead or change the text-message provider settings.\n\nCurrent settings\nMode\nSimulated — no provider configured\nProvider account identifier\nNone\nProvider auth token\nNot set\nSender\nNone\n\nSimulated: no text-message provider is configured.\n\nDelivery mode\nSimulated (fixed 000000)\nText-message provider (random code)\nNew provider account identifier\nNew provider auth token\nSender\nSave delivery settings\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nDelivery settings\n\nRead or change the text-message provider settings.\n\nCurrent settings\nMode\nSimulated — no provider configured\nProvider account identifier\nNone\nProvider auth token\nNot set\nSender\nNone\n\nSimulated: no text-message provider is configured.\n\nDelivery mode\nSimulated (fixed 000000)\nText-message provider (random code)\nNew provider account identifier\nNew provider auth token\nSender\nSave delivery settings\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "deliverySettingsShot": "s12-delivery-settings.png",
@@ -5855,15 +5845,15 @@
       "name": "Skip to main content",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#main"
+        "url": "http://127.0.0.1:52244/#main"
       },
-      "nodeId": "10"
+      "nodeId": "11"
     },
     {
       "role": "banner",
       "name": "",
       "properties": {},
-      "nodeId": "12"
+      "nodeId": "13"
     },
     {
       "role": "main",
@@ -5871,7 +5861,7 @@
       "properties": {
         "focusable": true
       },
-      "nodeId": "5"
+      "nodeId": "7"
     },
     {
       "role": "contentinfo",
@@ -5887,7 +5877,7 @@
         "atomic": true,
         "relevant": "additions text"
       },
-      "nodeId": "7"
+      "nodeId": "9"
     },
     {
       "role": "heading",
@@ -5897,22 +5887,22 @@
         "focused": true,
         "level": 1
       },
-      "nodeId": "695"
+      "nodeId": "660"
     },
     {
       "role": "form",
       "name": "",
       "properties": {},
-      "nodeId": "693"
+      "nodeId": "658"
     },
     {
       "role": "link",
       "name": "Voting system",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/"
+        "url": "http://127.0.0.1:52244/#/"
       },
-      "nodeId": "15"
+      "nodeId": "10"
     },
     {
       "role": "button",
@@ -5921,16 +5911,16 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "280"
+      "nodeId": "247"
     },
     {
       "role": "link",
       "name": " Back to voting forms",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/"
+        "url": "http://127.0.0.1:52244/#/"
       },
-      "nodeId": "356"
+      "nodeId": "323"
     },
     {
       "role": "heading",
@@ -5938,7 +5928,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "700"
+      "nodeId": "665"
     },
     {
       "role": "combobox",
@@ -5949,7 +5939,7 @@
         "hasPopup": "menu",
         "expanded": false
       },
-      "nodeId": "683"
+      "nodeId": "648"
     },
     {
       "role": "textbox",
@@ -5963,7 +5953,7 @@
         "readonly": false,
         "required": false
       },
-      "nodeId": "685"
+      "nodeId": "650"
     },
     {
       "role": "textbox",
@@ -5977,7 +5967,7 @@
         "readonly": false,
         "required": false
       },
-      "nodeId": "686"
+      "nodeId": "651"
     },
     {
       "role": "textbox",
@@ -5991,7 +5981,7 @@
         "readonly": false,
         "required": false
       },
-      "nodeId": "691"
+      "nodeId": "656"
     },
     {
       "role": "button",
@@ -6000,7 +5990,7 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "740"
+      "nodeId": "705"
     }
   ],
   "focusWalkManage": [
@@ -6243,12 +6233,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 939,
@@ -6523,12 +6513,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 939,
@@ -6806,12 +6796,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 947,
@@ -7030,12 +7020,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 947,
@@ -7134,15 +7124,15 @@
       "name": "Skip to main content",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#main"
+        "url": "http://127.0.0.1:52244/#main"
       },
-      "nodeId": "10"
+      "nodeId": "11"
     },
     {
       "role": "banner",
       "name": "",
       "properties": {},
-      "nodeId": "12"
+      "nodeId": "13"
     },
     {
       "role": "main",
@@ -7150,7 +7140,7 @@
       "properties": {
         "focusable": true
       },
-      "nodeId": "5"
+      "nodeId": "7"
     },
     {
       "role": "contentinfo",
@@ -7166,7 +7156,7 @@
         "atomic": true,
         "relevant": "additions text"
       },
-      "nodeId": "7"
+      "nodeId": "9"
     },
     {
       "role": "heading",
@@ -7175,22 +7165,22 @@
         "focusable": true,
         "level": 1
       },
-      "nodeId": "822"
+      "nodeId": "783"
     },
     {
       "role": "form",
       "name": "",
       "properties": {},
-      "nodeId": "826"
+      "nodeId": "787"
     },
     {
       "role": "link",
       "name": "Voting system",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/"
+        "url": "http://127.0.0.1:52244/#/"
       },
-      "nodeId": "15"
+      "nodeId": "10"
     },
     {
       "role": "button",
@@ -7199,16 +7189,16 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "280"
+      "nodeId": "247"
     },
     {
       "role": "link",
       "name": " Back to voting forms",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/"
+        "url": "http://127.0.0.1:52244/#/"
       },
-      "nodeId": "356"
+      "nodeId": "323"
     },
     {
       "role": "group",
@@ -7216,7 +7206,7 @@
       "properties": {
         "invalid": "false"
       },
-      "nodeId": "827"
+      "nodeId": "788"
     },
     {
       "role": "button",
@@ -7225,7 +7215,7 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "846"
+      "nodeId": "807"
     },
     {
       "role": "textbox",
@@ -7240,7 +7230,7 @@
         "readonly": false,
         "required": false
       },
-      "nodeId": "820"
+      "nodeId": "781"
     },
     {
       "role": "button",
@@ -7251,12 +7241,12 @@
         "hasPopup": "listbox",
         "expanded": false
       },
-      "nodeId": "818"
+      "nodeId": "779"
     }
   ],
   "focusReissueShot": "a21-focus-reissue-selector.png",
   "voterSignIn": {
-    "url": "http://127.0.0.1:49932/#/voter-sign-in",
+    "url": "http://127.0.0.1:52244/#/voter-sign-in",
     "hash": "#/voter-sign-in",
     "title": "Voter sign-in — Voting system",
     "lang": "en",
@@ -7473,9 +7463,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "Signed in as administratorSign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -7548,7 +7538,7 @@
       "role": null
     },
     "screenText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nSign in with your account’s phone number; the code arrives on the next step.\n\nStep 1: the phone number on your account\n\nYou are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\n\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nStart sign-in\n\nNo account? Create your account\n\nAdministrator? Sign in as administrator.",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nSign in with your account’s phone number; the code arrives on the next step.\n\nStep 1: the phone number on your account\n\nYou are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\n\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nStart sign-in\n\nNo account? Create your account\n\nAdministrator? Sign in as administrator.\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nSign in with your account’s phone number; the code arrives on the next step.\n\nStep 1: the phone number on your account\n\nYou are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\n\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nStart sign-in\n\nNo account? Create your account\n\nAdministrator? Sign in as administrator.\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "voterSignInShot": "s3-step1.png",
@@ -7597,7 +7587,7 @@
     ],
     "countdownSection": null,
     "castSection": null,
-    "footerText": "Voting system 0.9.0-rc.1"
+    "footerText": "Voting system 0.9.0-rc.2"
   },
   "selectorFocus": {
     "id": "voter-sign-in-calling-code",
@@ -7608,7 +7598,7 @@
   "selectorFocusContrast": null,
   "selectorFocusShot": "a21-focus-calling-code-selector.png",
   "accountNotFound": {
-    "url": "http://127.0.0.1:49932/#/voter-sign-in",
+    "url": "http://127.0.0.1:52244/#/voter-sign-in",
     "hash": "#/voter-sign-in",
     "title": "Voter sign-in — Voting system",
     "lang": "en",
@@ -7838,9 +7828,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "Signed in as administratorSign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -7918,12 +7908,12 @@
       "role": "alert"
     },
     "screenText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nSign in with your account’s phone number; the code arrives on the next step.\n\nStep 1: the phone number on your account\n\nYou are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\n\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nNo account matches the calling code +852 and the national number 00000000. Check the calling code and the number. If you have no account, create one.\n\nStart sign-in\n\nNo account? Create your account\n\nAdministrator? Sign in as administrator.",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nSign in with your account’s phone number; the code arrives on the next step.\n\nStep 1: the phone number on your account\n\nYou are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\n\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nNo account matches the calling code +852 and the national number 00000000. Check the calling code and the number. If you have no account, create one.\n\nStart sign-in\n\nNo account? Create your account\n\nAdministrator? Sign in as administrator.\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nSign in with your account’s phone number; the code arrives on the next step.\n\nStep 1: the phone number on your account\n\nYou are signed in as administrator in this browser. Signing in as a voter will replace that sign-in.\n\nPhone number\nCalling code\n+852 Hong Kong SAR\n▾\nNational number\n\nSpaces, hyphens and brackets are ignored.\n\nNo account matches the calling code +852 and the national number 00000000. Check the calling code and the number. If you have no account, create one.\n\nStart sign-in\n\nNo account? Create your account\n\nAdministrator? Sign in as administrator.\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "accountNotFoundShot": "s3-refusal-account-not-found.png",
   "voterSignInStepTwo": {
-    "url": "http://127.0.0.1:49932/#/voter-sign-in",
+    "url": "http://127.0.0.1:52244/#/voter-sign-in",
     "hash": "#/voter-sign-in",
     "title": "Voter sign-in: enter the code — Voting system",
     "lang": "en",
@@ -8082,9 +8072,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": null,
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -8140,7 +8130,7 @@
       "role": null
     },
     "screenText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 000000\n\nSign-in code\nComplete sign-in\nStart again",
-    "bodyText": "Skip to main content\n\nVoting system\n\n← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 000000\n\nSign-in code\nComplete sign-in\nStart again\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\n← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 000000\n\nSign-in code\nComplete sign-in\nStart again\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "voterSignInStepTwoShot": "s3-step2-code-shown.png",
@@ -8196,7 +8186,7 @@
     ],
     "countdownSection": null,
     "castSection": null,
-    "footerText": "Voting system 0.9.0-rc.1"
+    "footerText": "Voting system 0.9.0-rc.2"
   },
   "voterStepTwoHonesty": {
     "statements": [
@@ -8243,7 +8233,7 @@
     ],
     "countdownSection": null,
     "castSection": null,
-    "footerText": "Voting system 0.9.0-rc.1"
+    "footerText": "Voting system 0.9.0-rc.2"
   },
   "paletteAndUnderline": {
     "vars": {
@@ -8285,10 +8275,10 @@
     "underlinedCount": 1,
     "underlinedNonLinks": [],
     "adminEntry": null,
-    "footerText": "Voting system 0.9.0-rc.1"
+    "footerText": "Voting system 0.9.0-rc.2"
   },
   "wrongSignInCode": {
-    "url": "http://127.0.0.1:49932/#/voter-sign-in",
+    "url": "http://127.0.0.1:52244/#/voter-sign-in",
     "hash": "#/voter-sign-in",
     "title": "Voter sign-in: enter the code — Voting system",
     "lang": "en",
@@ -8460,9 +8450,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": null,
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -8523,12 +8513,12 @@
       "role": "alert"
     },
     "screenText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 000000\n\nSign-in code\n\nThat sign-in code is not correct. If you have not started the sign-in in this browser, start it again.\n\nComplete sign-in\nStart again",
-    "bodyText": "Skip to main content\n\nVoting system\n\n← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 000000\n\nSign-in code\n\nThat sign-in code is not correct. If you have not started the sign-in in this browser, start it again.\n\nComplete sign-in\nStart again\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\n← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 000000\n\nSign-in code\n\nThat sign-in code is not correct. If you have not started the sign-in in this browser, start it again.\n\nComplete sign-in\nStart again\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "wrongSignInCodeShot": "s3-refusal-wrong-code.png",
   "voterSignedIn": {
-    "url": "http://127.0.0.1:49932/#/voter-sign-in",
+    "url": "http://127.0.0.1:52244/#/voter-sign-in",
     "hash": "#/voter-sign-in",
     "title": "Voter sign-in — Voting system",
     "lang": "en",
@@ -8673,9 +8663,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "You are signed in to the account ending +************91.Sign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -8716,13 +8706,13 @@
       "role": null
     },
     "screenText": "← Back to voting forms\nVoter sign-in\n\nSign in with your account’s phone number; the code arrives on the next step.\n\nYou are signed in to the account ending +************91.\n\nContinue",
-    "bodyText": "Skip to main content\n\nVoting system\n\nYou are signed in to the account ending +************91.\nSign out\n\n← Back to voting forms\nVoter sign-in\n\nSign in with your account’s phone number; the code arrives on the next step.\n\nYou are signed in to the account ending +************91.\n\nContinue\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nYou are signed in to the account ending +************91.\nSign out\n\n← Back to voting forms\nVoter sign-in\n\nSign in with your account’s phone number; the code arrives on the next step.\n\nYou are signed in to the account ending +************91.\n\nContinue\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "voterSignedInShot": "s3-signed-in.png",
   "openFormVoter": {
-    "url": "http://127.0.0.1:49932/#/form/5c19642ec02b44f42ad1e38c6298feb3",
-    "hash": "#/form/5c19642ec02b44f42ad1e38c6298feb3",
+    "url": "http://127.0.0.1:52244/#/form/bee7140d4fec380ac75b26b8b95fe2e1",
+    "hash": "#/form/bee7140d4fec380ac75b26b8b95fe2e1",
     "title": "Voting form: Accessibility open form — Voting system",
     "lang": "en",
     "h1": [
@@ -8736,10 +8726,6 @@
       {
         "level": 2,
         "text": "Phase"
-      },
-      {
-        "level": 2,
-        "text": "Options"
       },
       {
         "level": 2,
@@ -8801,7 +8787,7 @@
         "autocomplete": null,
         "required": false,
         "disabled": false,
-        "value": "6d799505ad9e20de41c9b2754fc50544",
+        "value": "dd48e2716c420bc6f8ef038ec92a8ab3",
         "label": "First option",
         "describedBy": null,
         "visible": true
@@ -8814,7 +8800,7 @@
         "autocomplete": null,
         "required": false,
         "disabled": false,
-        "value": "2759647ac0f60eaaf57a483007b2b87a",
+        "value": "41376117d52b8a5cc6fe1f6bce09d3b6",
         "label": "Second option",
         "describedBy": null,
         "visible": true
@@ -8933,9 +8919,9 @@
       "fontSize": "40px",
       "fontWeight": "700"
     },
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "You are signed in to the account ending +************91.Sign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -8958,7 +8944,7 @@
       {
         "tag": "section",
         "top": 302,
-        "text": "PhaseOpen for voting Voting on this form is open.Opening tim"
+        "text": "PhaseOpen for voting Opens 20:01 · Closes 21:00Time remainin"
       },
       {
         "tag": "h2",
@@ -8968,56 +8954,41 @@
       {
         "tag": "p",
         "top": 372,
-        "text": "Open for voting Voting on this form is open."
-      },
-      {
-        "tag": "dl",
-        "top": 416,
-        "text": "Opening time2026年12月1日 20:01 (Asia/Shanghai)Closing time2026"
+        "text": "Open for voting"
       },
       {
         "tag": "p",
-        "top": 536,
+        "top": 416,
+        "text": "Opens 20:01 · Closes 21:00"
+      },
+      {
+        "tag": "p",
+        "top": 456,
         "text": "Time remaining:00:57:50"
       },
       {
         "tag": "p",
-        "top": 613,
+        "top": 533,
         "text": "The countdown shows the time remaining that the server repor"
       },
       {
         "tag": "section",
-        "top": 758,
-        "text": "OptionsFirst optionSecond option"
-      },
-      {
-        "tag": "h2",
-        "top": 783,
-        "text": "Options"
-      },
-      {
-        "tag": "ul",
-        "top": 828,
-        "text": "First optionSecond option"
-      },
-      {
-        "tag": "section",
-        "top": 949,
+        "top": 678,
         "text": "Cast a ballotYou can cast one ballot on this voting form. Th"
       },
       {
         "tag": "h2",
-        "top": 974,
+        "top": 703,
         "text": "Cast a ballot"
       },
       {
         "tag": "p",
-        "top": 1019,
+        "top": 748,
         "text": "You can cast one ballot on this voting form. This page canno"
       },
       {
         "tag": "fieldset",
-        "top": 1115,
+        "top": 844,
         "text": "Choose one optionFirst optionSecond option"
       }
     ],
@@ -9037,8 +9008,8 @@
       "descriptor": "body",
       "role": null
     },
-    "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:50\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nYou can cast one ballot on this voting form. This page cannot show whether this account has already cast one; if it has, the system will refuse a second ballot.\n\nChoose one option\nFirst option\nSecond option\nCast ballot\nRefresh this voting form",
-    "bodyText": "Skip to main content\n\nVoting system\n\nYou are signed in to the account ending +************91.\nSign out\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:50\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nYou can cast one ballot on this voting form. This page cannot show whether this account has already cast one; if it has, the system will refuse a second ballot.\n\nChoose one option\nFirst option\nSecond option\nCast ballot\nRefresh this voting form\n\nVoting system 0.9.0-rc.1",
+    "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:50\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nCast a ballot\n\nYou can cast one ballot on this voting form. This page cannot show whether this account has already cast one; if it has, the system will refuse a second ballot.\n\nChoose one option\nFirst option\nSecond option\nCast ballot\nRefresh this voting form",
+    "bodyText": "Skip to main content\n\nVoting system\n\nYou are signed in to the account ending +************91.\nSign out\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:50\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nCast a ballot\n\nYou can cast one ballot on this voting form. This page cannot show whether this account has already cast one; if it has, the system will refuse a second ballot.\n\nChoose one option\nFirst option\nSecond option\nCast ballot\nRefresh this voting form\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "castFormAx": [
@@ -9047,15 +9018,15 @@
       "name": "Skip to main content",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#main"
+        "url": "http://127.0.0.1:52244/#main"
       },
-      "nodeId": "10"
+      "nodeId": "11"
     },
     {
       "role": "banner",
       "name": "",
       "properties": {},
-      "nodeId": "12"
+      "nodeId": "13"
     },
     {
       "role": "main",
@@ -9063,7 +9034,7 @@
       "properties": {
         "focusable": true
       },
-      "nodeId": "5"
+      "nodeId": "7"
     },
     {
       "role": "contentinfo",
@@ -9079,7 +9050,7 @@
         "atomic": true,
         "relevant": "additions text"
       },
-      "nodeId": "7"
+      "nodeId": "9"
     },
     {
       "role": "heading",
@@ -9087,13 +9058,13 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "957"
+      "nodeId": "914"
     },
     {
       "role": "list",
       "name": "Voting form steps",
       "properties": {},
-      "nodeId": "959"
+      "nodeId": "916"
     },
     {
       "role": "button",
@@ -9102,16 +9073,16 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "1024"
+      "nodeId": "967"
     },
     {
       "role": "link",
       "name": "Voting system",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/"
+        "url": "http://127.0.0.1:52244/#/"
       },
-      "nodeId": "15"
+      "nodeId": "10"
     },
     {
       "role": "button",
@@ -9120,16 +9091,16 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "935"
+      "nodeId": "896"
     },
     {
       "role": "link",
       "name": " Back to voting forms",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:49932/#/"
+        "url": "http://127.0.0.1:52244/#/"
       },
-      "nodeId": "356"
+      "nodeId": "323"
     },
     {
       "role": "listitem",
@@ -9137,7 +9108,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "960"
+      "nodeId": "917"
     },
     {
       "role": "listitem",
@@ -9145,7 +9116,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "965"
+      "nodeId": "922"
     },
     {
       "role": "listitem",
@@ -9153,7 +9124,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "971"
+      "nodeId": "928"
     },
     {
       "role": "heading",
@@ -9161,21 +9132,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "952"
-    },
-    {
-      "role": "heading",
-      "name": "Options",
-      "properties": {
-        "level": 2
-      },
-      "nodeId": "954"
-    },
-    {
-      "role": "list",
-      "name": "",
-      "properties": {},
-      "nodeId": "999"
+      "nodeId": "911"
     },
     {
       "role": "heading",
@@ -9183,7 +9140,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "956"
+      "nodeId": "913"
     },
     {
       "role": "group",
@@ -9191,7 +9148,7 @@
       "properties": {
         "invalid": "false"
       },
-      "nodeId": "1009"
+      "nodeId": "952"
     },
     {
       "role": "button",
@@ -9200,23 +9157,7 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "1021"
-    },
-    {
-      "role": "listitem",
-      "name": "",
-      "properties": {
-        "level": 1
-      },
-      "nodeId": "1000"
-    },
-    {
-      "role": "listitem",
-      "name": "",
-      "properties": {
-        "level": 1
-      },
-      "nodeId": "1003"
+      "nodeId": "964"
     },
     {
       "role": "radio",
@@ -9226,7 +9167,7 @@
         "focusable": true,
         "checked": "false"
       },
-      "nodeId": "1013"
+      "nodeId": "956"
     },
     {
       "role": "radio",
@@ -9236,7 +9177,7 @@
         "focusable": true,
         "checked": "false"
       },
-      "nodeId": "1017"
+      "nodeId": "960"
     }
   ],
   "openFormVoterSelected": {
@@ -9261,11 +9202,11 @@
         "tag": "button",
         "classes": "header-sign-out",
         "text": "Sign out",
-        "color": "rgb(255, 255, 255)",
-        "background": "rgb(11, 61, 102)",
+        "color": "rgb(11, 61, 102)",
+        "background": "rgb(255, 255, 255)",
         "borderColor": "rgb(255, 255, 255)",
         "borderWidth": "2px",
-        "outline": "rgb(255, 255, 255) none 3px",
+        "outline": "rgb(11, 61, 102) none 3px",
         "boxShadow": "none",
         "fontSize": "18px"
       },
@@ -9341,11 +9282,11 @@
         "tag": "button",
         "classes": "header-sign-out",
         "text": "Sign out",
-        "color": "rgb(255, 255, 255)",
-        "background": "rgb(11, 61, 102)",
+        "color": "rgb(11, 61, 102)",
+        "background": "rgb(255, 255, 255)",
         "borderColor": "rgb(255, 255, 255)",
         "borderWidth": "2px",
-        "outline": "rgb(255, 255, 255) none 3px",
+        "outline": "rgb(11, 61, 102) none 3px",
         "boxShadow": "none",
         "fontSize": "18px"
       },
@@ -9389,8 +9330,8 @@
     "callingCodeSelect": null
   },
   "ballotRecorded": {
-    "url": "http://127.0.0.1:49932/#/form/5c19642ec02b44f42ad1e38c6298feb3",
-    "hash": "#/form/5c19642ec02b44f42ad1e38c6298feb3",
+    "url": "http://127.0.0.1:52244/#/form/bee7140d4fec380ac75b26b8b95fe2e1",
+    "hash": "#/form/bee7140d4fec380ac75b26b8b95fe2e1",
     "title": "Voting form: Accessibility open form — Voting system",
     "lang": "en",
     "h1": [
@@ -9553,9 +9494,9 @@
       "fontSize": "40px",
       "fontWeight": "700"
     },
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "You are signed in to the account ending +************91.Sign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -9565,82 +9506,82 @@
     "mainChildren": [
       {
         "tag": "h1",
-        "top": -475,
+        "top": -405,
         "text": "Voting form: Accessibility open form"
       },
       {
         "tag": "p",
-        "top": -377,
-        "text": "Cast your ballot while this voting form is open."
-      },
-      {
-        "tag": "p",
-        "top": -345,
+        "top": -343,
         "text": "In this browser, you chose: First option."
       },
       {
+        "tag": "p",
+        "top": -240,
+        "text": "Cast your ballot while this voting form is open."
+      },
+      {
         "tag": "section",
-        "top": -305,
-        "text": "PhaseOpen for voting Voting on this form is open.Opening tim"
+        "top": -192,
+        "text": "PhaseOpen for voting Opens 20:01 · Closes 21:00Time remainin"
       },
       {
         "tag": "h2",
-        "top": -280,
+        "top": -167,
         "text": "Phase"
       },
       {
         "tag": "p",
-        "top": -235,
-        "text": "Open for voting Voting on this form is open."
-      },
-      {
-        "tag": "dl",
-        "top": -191,
-        "text": "Opening time2026年12月1日 20:01 (Asia/Shanghai)Closing time2026"
+        "top": -122,
+        "text": "Open for voting"
       },
       {
         "tag": "p",
-        "top": -71,
+        "top": -78,
+        "text": "Opens 20:01 · Closes 21:00"
+      },
+      {
+        "tag": "p",
+        "top": -38,
         "text": "Time remaining:00:57:48"
       },
       {
         "tag": "p",
-        "top": 6,
+        "top": 39,
         "text": "The countdown shows the time remaining that the server repor"
       },
       {
         "tag": "section",
-        "top": 151,
+        "top": 184,
         "text": "OptionsFirst optionSecond option"
       },
       {
         "tag": "h2",
-        "top": 176,
+        "top": 209,
         "text": "Options"
       },
       {
         "tag": "ul",
-        "top": 221,
+        "top": 254,
         "text": "First optionSecond option"
       },
       {
         "tag": "section",
-        "top": 342,
+        "top": 375,
         "text": "Cast a ballotYour ballot was recorded.There is no receipt an"
       },
       {
         "tag": "h2",
-        "top": 367,
+        "top": 400,
         "text": "Cast a ballot"
       },
       {
         "tag": "p",
-        "top": 428,
+        "top": 461,
         "text": "Your ballot was recorded."
       },
       {
         "tag": "p",
-        "top": 460,
+        "top": 493,
         "text": "There is no receipt and no confirmation number. The system k"
       }
     ],
@@ -9660,8 +9601,8 @@
       "descriptor": "body",
       "role": null
     },
-    "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nIn this browser, you chose: First option.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:48\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nYour ballot was recorded.\n\nThere is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed.\n\nRefresh this voting form",
-    "bodyText": "Skip to main content\n\nVoting system\n\nYou are signed in to the account ending +************91.\nSign out\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nIn this browser, you chose: First option.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:48\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nYour ballot was recorded.\n\nThere is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed.\n\nRefresh this voting form\n\nVoting system 0.9.0-rc.1",
+    "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n\nIn this browser, you chose: First option.\n\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:48\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nYour ballot was recorded.\n\nThere is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed.\n\nRefresh this voting form",
+    "bodyText": "Skip to main content\n\nVoting system\n\nYou are signed in to the account ending +************91.\nSign out\n\n← Back to voting forms\nVoting form: Accessibility open form\n\nIn this browser, you chose: First option.\n\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:48\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nYour ballot was recorded.\n\nThere is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed.\n\nRefresh this voting form\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "ballotRecordedShot": "s2-ballot-recorded.png",
@@ -9725,9 +9666,9 @@
         "parentClasses": []
       }
     ],
-    "countdownSection": "Phase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:48\n\nThe countdown shows the time remaining that the server reported when this page loaded.",
+    "countdownSection": "Phase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:48\n\nThe countdown shows the time remaining that the server reported when this page loaded.",
     "castSection": "Cast a ballot\n\nYour ballot was recorded.\n\nThere is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed.",
-    "footerText": "Voting system 0.9.0-rc.1"
+    "footerText": "Voting system 0.9.0-rc.2"
   },
   "skipLink": [
     {
@@ -9744,7 +9685,7 @@
       "ok": true
     },
     {
-      "hash": "#/form/5c19642ec02b44f42ad1e38c6298feb3",
+      "hash": "#/form/bee7140d4fec380ac75b26b8b95fe2e1",
       "first": {
         "tag": "a",
         "text": "Skip to main content",
@@ -9877,10 +9818,10 @@
       "background": "rgb(240, 246, 253)",
       "color": "rgb(26, 29, 33)",
       "rect": {
-        "top": -789,
+        "top": -561,
         "left": 0,
         "width": 1239,
-        "height": 1624
+        "height": 1396
       }
     },
     {
@@ -9954,12 +9895,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 939,
@@ -10101,10 +10042,10 @@
       "background": "rgb(240, 246, 253)",
       "color": "rgb(26, 29, 33)",
       "rect": {
-        "top": -789,
+        "top": -561,
         "left": 0,
         "width": 1239,
-        "height": 1624
+        "height": 1396
       }
     },
     {
@@ -10178,12 +10119,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 939,
@@ -10325,10 +10266,10 @@
       "background": "rgb(240, 246, 253)",
       "color": "rgb(26, 29, 33)",
       "rect": {
-        "top": -789,
+        "top": -561,
         "left": 0,
         "width": 1239,
-        "height": 1624
+        "height": 1396
       }
     },
     {
@@ -10402,12 +10343,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 939,
@@ -10549,10 +10490,10 @@
       "background": "rgb(240, 246, 253)",
       "color": "rgb(26, 29, 33)",
       "rect": {
-        "top": -789,
+        "top": -561,
         "left": 0,
         "width": 1239,
-        "height": 1624
+        "height": 1396
       }
     },
     {
@@ -10626,12 +10567,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 939,
@@ -10773,10 +10714,10 @@
       "background": "rgb(240, 246, 253)",
       "color": "rgb(26, 29, 33)",
       "rect": {
-        "top": -789,
+        "top": -561,
         "left": 0,
         "width": 1239,
-        "height": 1624
+        "height": 1396
       }
     },
     {
@@ -10850,12 +10791,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 939,
@@ -11132,12 +11073,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 939,
@@ -11412,12 +11353,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 939,
@@ -11692,12 +11633,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 939,
@@ -11974,12 +11915,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 939,
@@ -12254,12 +12195,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 939,
@@ -12534,12 +12475,12 @@
       "outline": {
         "style": "solid",
         "width": "3px",
-        "color": "rgb(255, 255, 255)",
+        "color": "rgb(11, 61, 102)",
         "offset": "2px",
-        "boxShadow": "none"
+        "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px"
       },
-      "background": "rgb(11, 61, 102)",
-      "color": "rgb(255, 255, 255)",
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(11, 61, 102)",
       "rect": {
         "top": 16,
         "left": 939,
@@ -12594,15 +12535,15 @@
       },
       {
         "text": "Accessibility closed form",
-        "href": "#/form/394651779431cdd9d222fa7304abcf4b"
+        "href": "#/form/87a2d43b1035e2ff5ef851a5d43ee648"
       },
       {
         "text": "Accessibility not-yet-open form",
-        "href": "#/form/c0f537b7cfa970bd304983f71ed54d9c"
+        "href": "#/form/4bfecb90bf281fcfb768c6869db63b17"
       },
       {
         "text": "Accessibility open form",
-        "href": "#/form/5c19642ec02b44f42ad1e38c6298feb3"
+        "href": "#/form/bee7140d4fec380ac75b26b8b95fe2e1"
       }
     ]
   },
@@ -12610,8 +12551,8 @@
     "pauseButtons": []
   },
   "settingsAdmin": {
-    "baseUrl": "http://127.0.0.1:49932",
-    "cookie": "election_session=33552fdbd4a193fd8571afd0331e4d51",
+    "baseUrl": "http://127.0.0.1:52244",
+    "cookie": "election_session=17a5b62d6e534197d76e071e4dfbb5be",
     "history": [
       {
         "method": "POST",
@@ -12653,7 +12594,7 @@
         "status": 201,
         "body": {
           "form": {
-            "form_ref": "5c19642ec02b44f42ad1e38c6298feb3",
+            "form_ref": "bee7140d4fec380ac75b26b8b95fe2e1",
             "name": "Accessibility open form",
             "opens_at": "2026-12-01T12:01:00.000Z",
             "closes_at": "2026-12-01T13:00:00.000Z",
@@ -12661,19 +12602,19 @@
             "remaining_ms": null,
             "options": [
               {
-                "option_ref": "6d799505ad9e20de41c9b2754fc50544",
+                "option_ref": "dd48e2716c420bc6f8ef038ec92a8ab3",
                 "label": "First option",
                 "position": 0
               },
               {
-                "option_ref": "2759647ac0f60eaaf57a483007b2b87a",
+                "option_ref": "41376117d52b8a5cc6fe1f6bce09d3b6",
                 "label": "Second option",
                 "position": 1
               }
             ]
           }
         },
-        "text": "{\"form\":{\"form_ref\":\"5c19642ec02b44f42ad1e38c6298feb3\",\"name\":\"Accessibility open form\",\"opens_at\":\"2026-12-01T12:01:00.000Z\",\"closes_at\":\"2026-12-01T13:00:00.000Z\",\"phase\":\"not_open\",\"remaining_ms\":null,\"options\":[{\"option_ref\":\"6d799505ad9e20de41c9b2754fc50544\",\"label\":\"First option\",\"position\":0},{\"option_ref\":\"2759647ac0f60eaaf57a483007b2b87a\",\"label\":\"Second option\",\"position\":1}]}}"
+        "text": "{\"form\":{\"form_ref\":\"bee7140d4fec380ac75b26b8b95fe2e1\",\"name\":\"Accessibility open form\",\"opens_at\":\"2026-12-01T12:01:00.000Z\",\"closes_at\":\"2026-12-01T13:00:00.000Z\",\"phase\":\"not_open\",\"remaining_ms\":null,\"options\":[{\"option_ref\":\"dd48e2716c420bc6f8ef038ec92a8ab3\",\"label\":\"First option\",\"position\":0},{\"option_ref\":\"41376117d52b8a5cc6fe1f6bce09d3b6\",\"label\":\"Second option\",\"position\":1}]}}"
       },
       {
         "method": "POST",
@@ -12681,7 +12622,7 @@
         "status": 201,
         "body": {
           "form": {
-            "form_ref": "c0f537b7cfa970bd304983f71ed54d9c",
+            "form_ref": "4bfecb90bf281fcfb768c6869db63b17",
             "name": "Accessibility not-yet-open form",
             "opens_at": "2026-12-01T12:10:00.000Z",
             "closes_at": "2026-12-01T13:00:00.000Z",
@@ -12689,14 +12630,14 @@
             "remaining_ms": null,
             "options": [
               {
-                "option_ref": "dd4d4c61cc2153355bc7f012615e4c7f",
+                "option_ref": "51e0b1c36616c5b58b882d5209bca912",
                 "label": "Later option",
                 "position": 0
               }
             ]
           }
         },
-        "text": "{\"form\":{\"form_ref\":\"c0f537b7cfa970bd304983f71ed54d9c\",\"name\":\"Accessibility not-yet-open form\",\"opens_at\":\"2026-12-01T12:10:00.000Z\",\"closes_at\":\"2026-12-01T13:00:00.000Z\",\"phase\":\"not_open\",\"remaining_ms\":null,\"options\":[{\"option_ref\":\"dd4d4c61cc2153355bc7f012615e4c7f\",\"label\":\"Later option\",\"position\":0}]}}"
+        "text": "{\"form\":{\"form_ref\":\"4bfecb90bf281fcfb768c6869db63b17\",\"name\":\"Accessibility not-yet-open form\",\"opens_at\":\"2026-12-01T12:10:00.000Z\",\"closes_at\":\"2026-12-01T13:00:00.000Z\",\"phase\":\"not_open\",\"remaining_ms\":null,\"options\":[{\"option_ref\":\"51e0b1c36616c5b58b882d5209bca912\",\"label\":\"Later option\",\"position\":0}]}}"
       },
       {
         "method": "POST",
@@ -12704,7 +12645,7 @@
         "status": 201,
         "body": {
           "form": {
-            "form_ref": "394651779431cdd9d222fa7304abcf4b",
+            "form_ref": "87a2d43b1035e2ff5ef851a5d43ee648",
             "name": "Accessibility closed form",
             "opens_at": "2026-12-01T12:01:00.000Z",
             "closes_at": "2026-12-01T12:02:00.000Z",
@@ -12712,14 +12653,14 @@
             "remaining_ms": null,
             "options": [
               {
-                "option_ref": "34d992507bc727220b07570e38ab5e0c",
+                "option_ref": "c15fb5971100570763359e6d562c6aba",
                 "label": "Closed option",
                 "position": 0
               }
             ]
           }
         },
-        "text": "{\"form\":{\"form_ref\":\"394651779431cdd9d222fa7304abcf4b\",\"name\":\"Accessibility closed form\",\"opens_at\":\"2026-12-01T12:01:00.000Z\",\"closes_at\":\"2026-12-01T12:02:00.000Z\",\"phase\":\"not_open\",\"remaining_ms\":null,\"options\":[{\"option_ref\":\"34d992507bc727220b07570e38ab5e0c\",\"label\":\"Closed option\",\"position\":0}]}}"
+        "text": "{\"form\":{\"form_ref\":\"87a2d43b1035e2ff5ef851a5d43ee648\",\"name\":\"Accessibility closed form\",\"opens_at\":\"2026-12-01T12:01:00.000Z\",\"closes_at\":\"2026-12-01T12:02:00.000Z\",\"phase\":\"not_open\",\"remaining_ms\":null,\"options\":[{\"option_ref\":\"c15fb5971100570763359e6d562c6aba\",\"label\":\"Closed option\",\"position\":0}]}}"
       },
       {
         "method": "PUT",
@@ -12807,7 +12748,7 @@
       ],
       "countdownSection": null,
       "castSection": null,
-      "footerText": "Voting system 0.9.0-rc.1"
+      "footerText": "Voting system 0.9.0-rc.2"
     },
     "storedInactiveShot": "cr-d15-stored-inactive-disclosure.png",
     "active": {
@@ -12818,10 +12759,10 @@
     },
     "activeStepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nComplete sign-in\nStart again",
     "activeShot": "cr-d15-active-provider.png",
-    "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+236330\"}]"
+    "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+590436\"}]"
   },
   "deliverySettingsStored": {
-    "url": "http://127.0.0.1:49932/#/delivery-settings",
+    "url": "http://127.0.0.1:52244/#/delivery-settings",
     "hash": "#/delivery-settings",
     "title": "Delivery settings — Voting system",
     "lang": "en",
@@ -13048,9 +12989,9 @@
     "phase": null,
     "countdown": null,
     "countdownStyle": null,
-    "footnote": "Voting system 0.9.0-rc.1",
+    "footnote": "Voting system 0.9.0-rc.2",
     "headerState": "Signed in as administratorSign out",
-    "version": "0.9.0-rc.1",
+    "version": "0.9.0-rc.2",
     "announcement": "",
     "announcementAttributes": {
       "role": "status",
@@ -13111,7 +13052,7 @@
       "role": null
     },
     "screenText": "← Back to voting forms\nDelivery settings\n\nRead or change the text-message provider settings.\n\nCurrent settings\nMode\nSimulated — provider configured but not active\nProvider account identifier\nAC********90\nProvider auth token\nSet\nSender\n+852 1111 2222\n\nSimulated: a provider is configured but not active.\n\nDelivery mode\nSimulated (fixed 000000)\nText-message provider (random code)\nNew provider account identifier\nNew provider auth token\nSender\nSave delivery settings",
-    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nDelivery settings\n\nRead or change the text-message provider settings.\n\nCurrent settings\nMode\nSimulated — provider configured but not active\nProvider account identifier\nAC********90\nProvider auth token\nSet\nSender\n+852 1111 2222\n\nSimulated: a provider is configured but not active.\n\nDelivery mode\nSimulated (fixed 000000)\nText-message provider (random code)\nNew provider account identifier\nNew provider auth token\nSender\nSave delivery settings\n\nVoting system 0.9.0-rc.1",
+    "bodyText": "Skip to main content\n\nVoting system\n\nSigned in as administrator\nSign out\n\n← Back to voting forms\nDelivery settings\n\nRead or change the text-message provider settings.\n\nCurrent settings\nMode\nSimulated — provider configured but not active\nProvider account identifier\nAC********90\nProvider auth token\nSet\nSender\n+852 1111 2222\n\nSimulated: a provider is configured but not active.\n\nDelivery mode\nSimulated (fixed 000000)\nText-message provider (random code)\nNew provider account identifier\nNew provider auth token\nSender\nSave delivery settings\n\nVoting system 0.9.0-rc.2",
     "skipLink": "Skip to main content"
   },
   "deliverySettingsStoredShot": "s12-delivery-settings-stored.png",
