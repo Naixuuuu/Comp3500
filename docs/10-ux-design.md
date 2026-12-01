@@ -1591,3 +1591,37 @@ does not tell that kind of lie.
 **When a provider is configured** the code is random and is not shown on screen; the disclosure disappears and the
 release behaviour applies.
 
+## 15.4 Two defects found by looking at the S12 screenshot
+
+### 15.4.1 The disclosure says "no provider is set" while showing a stored provider
+
+**`s12-delivery-settings.png` shows the screen saying, in one card:**
+
+> Mode: **Simulated (no provider)** · Provider account identifier: **AC\*\*\*\*\*\*\*\*\*\*\*\*90** · Provider auth token:
+> **Set** · Sender: **+852 1111 2222**
+>
+> "**No text-message provider is set**, so the code is 000000…"
+
+**A provider is plainly set. The screen says it is not.** That is not a layout defect, a colour defect or a wording
+preference — **it is the interface stating something false about the system's own configuration**, which is the single
+class of error this design's honesty rules exist to prevent, and it was caught by looking at a picture rather than by any
+assertion.
+
+**The distinction the copy must make, and it is two states, not one:**
+
+| State | Mode label | Disclosure |
+|---|---|---|
+| **no provider stored** | `Simulated — no provider configured` | *"No text-message provider is set, so the code is 000000 — anyone who knows a phone number can sign in to it."* |
+| **provider stored, mode simulated** | `Simulated — provider configured but not active` | *"The text-message provider is stored but not active, so the code is 000000 — anyone who knows a phone number can sign in to it."* |
+| **provider stored, mode release** | `Text-message provider` | *"A text-message provider is set: a random sign-in code is sent to the account phone number and is not shown on the screen."* |
+
+**Both simulated states carry the same warning, because both issue `000000`.** What changes is the *reason*, and the screen
+must not give the wrong reason. **S3's step-2 disclosure follows the same three states.**
+
+### 15.4.2 The disclosure is rendered as an informational note, not a caution
+
+Every note on S3 and S12 is the same tinted blue bar, so **the security disclosure is visually identical to "you stay signed
+in until you close the browser"**. The palette already has a caution role — amber `#7A4F01` with its amber surface — and
+**this is the one statement on the interface that is a warning about what someone else could do.** It uses the caution
+treatment; the informational notes keep the neutral treatment. **The words do not change; only the role does.**
+

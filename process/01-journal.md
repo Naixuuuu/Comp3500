@@ -1462,3 +1462,38 @@ mitigations that keep it from being readable through the interface (**the token 
 **`M3 = 4`.** One requirement added, and it is the first one this project has added that **lowers a security property**
 rather than extending a capability.
 
+---
+
+## 038 — 1 December 2026 — the settings screen said "no provider is set" while displaying the provider
+
+**Caught by looking at a screenshot, again, and this one is the class of error the whole project is organised against.**
+
+`s12-delivery-settings.png` shows one card containing **Mode: Simulated (no provider)**, **Provider account identifier:
+AC\*\*\*\*\*\*\*\*\*\*\*\*90**, **Provider auth token: Set**, **Sender: +852 1111 2222** — and directly beneath them,
+**"No text-message provider is set, so the code is 000000…"**
+
+**A provider is plainly set. The screen says it is not.** No assertion caught it, because every assertion was checking that
+the disclosure sentence **exists**, not that it is **true**. That is the distinction this project keeps rediscovering in a
+new costume: **presence is not truth, and rendering is not semantics.**
+
+**The cause was a design omission of mine.** §15.3 described "simulated while no provider is configured, otherwise the
+operator's choice" as if there were **two** states. There are **three**, because a provider can be stored and inactive:
+
+| state | what the screen must say |
+|---|---|
+| nothing stored | no provider is set, the code is 000000 |
+| **stored but simulated** | **the provider is stored but not active**, the code is 000000 |
+| stored and release | a provider is set, the code is random and not shown |
+
+**Both simulated states warn, because both issue `000000` — but the reason differs, and a screen that gives the wrong
+reason is lying about its own configuration even when the warning is right.** The implementer had the data to distinguish
+them and was not told to.
+
+**The second defect is smaller and the same shape:** the disclosure was rendered as the **same tinted-blue note** as "You
+stay signed in until you close the browser". The palette has a **caution** role and this is the one sentence on the
+interface that warns what **someone else** could do. **A warning styled as information is a warning nobody reads.**
+
+**Both are recorded in `docs/10` §15.4 and sent back for correction — with the new rule for that round: screenshot the
+screen in each of the three states and look at it, because the sentence's existence was already asserted and the sentence
+was false.**
+
