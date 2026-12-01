@@ -662,3 +662,76 @@ statements stay — **those were asked for and they are not repetition.**
 **This is the third pass on the same question and the distinction is now stable:** the notes audit removed *explanations*,
 the guidance work added *orientation*, and this removes *repetition*. **Three different jobs; three different answers.**
 
+---
+
+# Sixth review — 1 December 2026 (after `v0.9.0-rc.3`)
+
+| # | The Customer's words | What it is |
+|---|---|---|
+| **CR-D30** | 注册时也应该要验证码 | **registration must verify the phone number** before the account exists |
+| **CR-D31** | 那个 000000 的提示后面说一句提醒管理员配置 api 链接（用红色的字） | the `000000` line returns, **followed by a red reminder for the administrator** |
+| **CR-D32** | 右上角 `You are signed in to the account ending +************90` 换成用户名字 | the header names the person |
+| **CR-D33** | 初始也要有一个 voting 的表单 | **a voting form exists at first start** |
+
+## CR-D30 — the account does not exist until the number is proved
+
+**This closes a gap `CR-16` left open.** `CR-16` made account creation public and the Customer accepted that the phone is
+not verified — **but it accepted that as a *limitation*, not as a design goal.** With the code step in registration, **the
+person must control the number before the account exists**, which is what the code has always proved for sign-in.
+
+**The mechanism is the existing one, not a new one:** a **pending registration** holding name and canonical phone and a code;
+**operation 19** starts it, **operation 14 changes** to complete it with the code. **`000000` while no provider is active, a
+texted random code when one is** — **the same code path, and the same single-use and expiry property** as a started sign-in.
+A pending registration is consumed once and cannot be replayed.
+
+**No new refusal code is expected.** A wrong code reuses `wrong_sign_in_code`; a taken number is still `phone_taken` at
+start. **If the implementation believes a new code is needed it must say so before adding one**, because the refusal count is
+a contract number and every addition moves it.
+
+**The catalogue becomes nineteen.** `TST-37` and `TST-38` Check B move with it, and **Check B must bind operation 19** —
+an operation the recording view never sees is an operation the check has stopped covering.
+
+**What this does not change:** the account still does not sign the person in (`CR-16`), and `FR-32` still holds — the only
+personal data is a name and one phone number.
+
+## CR-D31 — the reminder, and a colour that is not the delete red
+
+**The `000000` line comes back**, followed by one red line addressed to the administrator:
+**"Administrator: set the text-message API in Delivery settings."**
+
+**Two things are being traded here and both are recorded.**
+
+1. **The third-party warning stays removed** (`CR-D22`). What returns is the **fact** that no provider is set, not the
+   sentence about who could sign in — **the Customer removed that one and has not asked for it back.**
+2. **Red is the destruction colour**, and this is not destruction. The reminder therefore gets a **dedicated attention
+   colour**, measured on its surface, and **the delete confirmation keeps the only red**. **A palette with one colour doing
+   two jobs is what produced the green-titles defect; the same mistake with red would be worse.**
+
+**This is the only line on a voter's screen addressed to the administrator.** It is acceptable because it is
+**instructional, not a claim** — but it must not look like an error or a refusal, and it disappears the moment a provider
+is configured.
+
+## CR-D32 — the header says the person's name
+
+**`"You are signed in to the account ending +************90"` → `"You are signed in as Alice Example."`**
+
+**Operation 18's read model gains `name`** for a voter session. **`FR-32` is untouched**: the name is already held, it is the
+person's own, and it is shown to that person only. **Long names must not break the header** — visual truncation with the
+full value available to assistive technology.
+
+**The masked phone is retained in the model even if the header stops showing it**, because it is the only identifier the
+person has and the sign-in screens still use it.
+
+## CR-D33 — a form exists at first start
+
+**A fresh store starts empty, and the first thing a visitor sees is nothing to vote on.** One **demo** form is seeded
+**the first time the store is opened**, and the seeding must be:
+
+- **idempotent** — never duplicated;
+- **non-destructive** — never re-created if the operator deleted it;
+- **inert on a populated store** — never seeded when forms already exist;
+- **obviously demo content** — its name must make that unmistakable in a screenshot, because a form called like a real
+  election is the sort of thing that ends up in a demo labelled as real data.
+
+**Recorded in `docs/05` and `README.md`**, because a store that seeds itself is a behaviour an operator must know about.
+

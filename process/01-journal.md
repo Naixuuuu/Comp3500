@@ -1765,3 +1765,36 @@ reading and ending a session are not entitlement decisions. **The tidy "they sho
 
 **194 tests pass, the three checks pass, accessibility 30 / 2 / 1 with zero focus-ring failures.**
 
+---
+
+## 047 — 1 December 2026 — the code goes into registration, and red stays the delete button's
+
+**Four more. The second is the one worth recording, because it is a colour decision and this project has broken one of those
+twice.**
+
+**`CR-D30` closes a gap `CR-16` left open, and it is a limitation being *removed* rather than accepted.** `CR-16` made account
+creation public and the Customer accepted that the phone is unverified — **as a limitation, not as a goal.** With the code
+step in registration the account **does not exist until the number is proved**, using the **same code path** as sign-in:
+`000000` while no provider is active, a texted random code when one is, **single-use and expiring**. **Two operations: 19
+starts a pending registration, 14 changes to complete it.** The catalogue becomes **nineteen**, and **no new refusal code is
+expected** — a wrong code reuses `wrong_sign_in_code`, a taken number is still `phone_taken` **before** a code is wasted.
+
+**`CR-D31` brings the `000000` line back with a red reminder for the administrator, and the two subtleties matter more than the
+feature.**
+
+1. **The third-party warning does not come back.** `CR-D22` removed *"anyone who knows a phone number can sign in to it"*, and
+   the Customer has asked for the **fact**, not the accusation. **What returns is that no provider is set — nothing about who
+   could exploit it.** Restoring the stronger sentence would be **re-reading a removed disclosure into a new request**.
+2. **Red is the delete button's colour, and this reminder is not destruction.** Two rounds ago **one accent doing five jobs
+   merged titles with status badges**, and the fix was to make each colour mean one thing. **The same mistake with red would
+   be worse**, because red is the one colour a person is supposed to read as "this cannot be undone". The reminder gets
+   **its own attention colour**, and the delete confirmation keeps the only red.
+
+**It is also the only line on a voter's screen addressed to the administrator** — acceptable because it is **instructional,
+not a claim**, which is the line `FR-28` has always drawn: the interface may tell someone what to do; it may not tell them
+something false about the system.
+
+**`CR-D32`** puts the person's name in the header, and **`CR-D33`** seeds one **demo** form at first start — **specified
+rather than implemented quietly**, because **a store that seeds itself is a behaviour an operator has to know about**, and a
+seeded form named like a real election is the kind of thing that ends up in a demo labelled as real data.
+

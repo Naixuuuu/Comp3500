@@ -1858,3 +1858,49 @@ badge says it; the two time rows become one line; a second list of options goes;
 first two were correct: with explanations gone and structure added, what was left was **the same fact in two places**, which
 neither pass had looked for.
 
+---
+
+# 19. Amendment v3.6 — a proved number, a reminder with its own colour, a name, and a first form
+
+## 19.1 Registration becomes two steps (`CR-D30`)
+
+**S11 mirrors S3**: *① your details · ② the code*.
+
+| step | what it takes | what it does |
+|---|---|---|
+| **1** | name, calling code, national number | **starts a pending registration** and issues a code; a number already belonging to an account is refused `phone_taken` **before** a code is wasted |
+| **2** | the code | **completes the registration** and creates the account |
+
+**The account does not exist until the code is accepted.** That is the whole point: `CR-16` accepted an unverified phone as
+a **limitation**; **the Customer has now removed the limitation from the registration path**, and the code proves the same
+thing here that it has always proved at sign-in.
+
+**The pending registration is single-use and expires**, like a started sign-in. **The guidance strip appears**, because this
+is a task path and `CR-D21` says a task path shows where the person is.
+
+## 19.2 The reminder, and the attention colour (`CR-D31`)
+
+```
+No text-message provider is set, so the code is 000000.
+Administrator: set the text-message API in Delivery settings.        ← attention colour
+```
+
+**The third-party warning does not come back** (`CR-D22` stands). **What returns is the fact, not the accusation.**
+
+**Red stays the delete confirmation's alone.** The reminder gets a **dedicated attention colour** — a warm tone measured on
+its surface — because **one colour doing two jobs is exactly the defect that turned titles and status badges green two
+rounds ago.** The reminder must not read as an error: no icon, no border, no `role="alert"`.
+
+## 19.3 The header says who you are (`CR-D32`)
+
+**"You are signed in as Alice Example."** The masked phone leaves the header and **stays in operation 18's model**, because
+the sign-in screens still use it. **Long names truncate visually** with the full value available to assistive technology —
+**a header that wraps or shoves the sign-out control off the band is a layout defect with a real cost**, since sign-out is
+the only exit on that band.
+
+## 19.4 A form exists at first start (`CR-D33`)
+
+**A store that seeds itself is a behaviour, not a convenience**, so it is specified rather than implemented quietly:
+**one demo form, on first open, idempotent, inert on a populated store, and named so that a screenshot cannot mistake it for
+real election data.**
+
