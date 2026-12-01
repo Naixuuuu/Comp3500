@@ -66,6 +66,14 @@ export const ONE_BALLOT_NOTE =
   'You can cast one ballot on this voting form. This page cannot show whether this account has ' +
   'already cast one; if it has, the system will refuse a second ballot.';
 
+/**
+ * CR-D38: shown in the ballot card when THIS BROWSER remembers a choice. It says "in this browser"
+ * for the same reason the memory line does: the system holds no record, and a sentence that implied
+ * one would contradict the no-receipt statement two lines below it.
+ */
+export const REMEMBERED_BALLOT_NOTE =
+  'This browser remembers casting a ballot on this form. The option you chose is marked below.';
+
 export const NO_RECEIPT =
   'There is no receipt and no confirmation number. The system keeps no record you can use to check ' +
   'this ballot later, and a cast ballot cannot be changed.';

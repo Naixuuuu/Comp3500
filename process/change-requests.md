@@ -782,3 +782,32 @@ three symptoms, one cause, and the cause was a seed that did not match the schem
 **Tests did not catch it because every other form in every test is created through the API**, which writes numbers. **The
 seed was the only writer that skipped the API, and it was also the only writer nobody asserted a phase for.**
 
+---
+
+## CR-D37 / CR-D38 — the choice is marked in the list, and it survives the deadline
+
+**The Customer:** *"用户投完要能看到自己投了哪个 同时再点进去访问时也能看到 即便截止了也能看到自己之前选的哪个 用户选了哪个就高亮哪个"* — after
+voting, on coming back, and even after the deadline, the person must see which option they chose, **and the row they
+chose must be highlighted**.
+
+**What already existed:** the line *"In this browser, you chose: <label>"*, in the browser's `localStorage`, surviving a
+refresh and a closed form (`CR-D23`, `CR-D26`).
+
+**What was missing is the marking.** The row is now marked in **both** places a person meets their own choice:
+
+| where | how it is marked |
+|---|---|
+| the ballot list, before the form closes | the row gets an accent border and the words **"your choice"** |
+| the final-count rows, after it closes | the same border on the result row, and the same words |
+
+**The mark is not colour alone**: a border, a word, and the row's own accessible text. A person who cannot distinguish the
+accent still reads **"your choice"** on the row, and a screen reader reads it as part of the row.
+
+**The ballot card also says it in words**: *"This browser remembers casting a ballot on this form. The option you chose is
+marked below."* — **"in this browser"** for the same reason the memory line has it: `CR-13` forbids the system holding the
+choice, and a sentence implying a record would contradict the no-receipt statement two lines below.
+
+**And one duplication removed while looking at it:** the closed form showed **"Options" and "Final count" listing the same
+options twice**. `CR-D29` had already suppressed that for a signed-in reader; `CR-D36` made the final count public, so the
+duplicate was there for everyone. The Options card is now hidden whenever the final-count rows carry the options.
+

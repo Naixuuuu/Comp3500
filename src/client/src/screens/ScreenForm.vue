@@ -69,10 +69,17 @@
         </template>
 
         <template v-else-if="memory.voterSignedIn">
-          <p class="note">{{ M.ONE_BALLOT_NOTE }}</p>
+          <p v-if="rememberedLabel !== null" class="note note--remembered">
+            {{ M.REMEMBERED_BALLOT_NOTE }}
+          </p>
+          <p v-else class="note">{{ M.ONE_BALLOT_NOTE }}</p>
           <fieldset class="choice-list">
             <legend>Choose one option</legend>
-            <label v-for="option in orderedOptions" :key="option.option_ref" class="choice">
+            <label
+              v-for="option in orderedOptions"
+              :key="option.option_ref"
+              :class="['choice', { 'choice--chosen': isRemembered(option) }]"
+            >
               <input
                 type="radio"
                 name="ballot-option"
@@ -81,6 +88,8 @@
                 @change="selectedOption = option.option_ref"
               />
               <span>{{ option.label }}</span>
+              <!-- CR-D38: the row this browser recorded is marked in words, not by colour alone. -->
+              <span v-if="isRemembered(option)" class="choice__marker">your choice</span>
             </label>
           </fieldset>
           <StatusMessage :text="castMessage" />
@@ -107,7 +116,7 @@
               <li
                 v-for="result in finalResults"
                 :key="result.option_ref"
-                :class="['result-row', { 'result-row--leading': result.leading }]"
+                :class="['result-row', { 'result-row--leading': result.leading, 'result-row--chosen': result.label === rememberedLabel }]"
               >
                 <span class="result-row__label">{{ result.label }}</span>
                 <span class="result-row__bar" aria-hidden="true">
@@ -115,6 +124,8 @@
                 </span>
                 <span class="result-row__percentage">{{ result.percentage }}%</span>
                 <span class="result-row__count">({{ result.count }} {{ result.count === 1 ? 'vote' : 'votes' }})</span>
+                <!-- CR-D38: the person's own choice is marked here too, after the form has closed. -->
+                <span v-if="result.label === rememberedLabel" class="result-row__marker">your choice</span>
               </li>
             </ul>
           </template>
@@ -226,7 +237,9 @@ const optionsListedElsewhere = computed(() => {
     return memory.voterSignedIn && form.value.options.length > 0 && confirmation.value === null;
   }
   if (form.value.phase === 'closed') {
-    return (memory.voterSignedIn || memory.adminSignedIn) && finalCount.value !== null;
+    // CR-D36 made the final count public, and its rows name every option, so the separate Options
+    // list is a duplicate for EVERYONE now - not only for a signed-in reader (CR-D29).
+    return finalCount.value !== null;
   }
   return false;
 });
@@ -243,6 +256,11 @@ function stopCountdown() {
     clearInterval(countdownTimer);
     countdownTimer = null;
   }
+}
+
+/** The option this browser recorded as chosen, matched by label (CR-D23, CR-D38). */
+function isRemembered(option) {
+  return rememberedLabel.value !== null && option.label === rememberedLabel.value;
 }
 
 function startCountdown() {

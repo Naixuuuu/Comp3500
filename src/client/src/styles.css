@@ -1227,3 +1227,27 @@ input:invalid {
     max-width: 100%;
   }
 }
+
+
+/* CR-D38: the row this browser recorded as chosen. The mark is a rule and a word as well as a
+   colour, so it survives greyscale, a colour-vision difference, and a screen reader. */
+.choice--chosen {
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-control);
+  background: #eaf2fb;
+}
+
+.choice__marker,
+.result-row__marker {
+  margin-left: var(--space-3);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: var(--font-small);
+  white-space: nowrap;
+}
+
+.result-row--chosen {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
