@@ -1213,3 +1213,135 @@ Reported rather than patched around; the owners of the documents named should de
 ---
 
 **End of the UX design.** The screens are the interface; the documented operations (with the account-creation operation reachable to a person who is not signed in) are its whole command set; the words in §7.7 are the only words it uses; the visual design in §9 is what it looks like; and the measurement in §8 is honest about what the delivered client measured and what the rebuild must measure again.
+
+---
+
+# 13. Amendment v3.0 — the UX review round (`CR-D5` … `CR-D9`)
+
+**Why this chapter exists.** The Customer reviewed `v0.6.0-beta.1` and rejected the **UX design**, not the features:
+*"功能差不多 但是整体没有做到好的 ux design"* — the functions are roughly right. Five observations, all accepted
+(`process/change-requests.md`). This chapter **supersedes** the affected passages of §3 (the shell), §4 (the phone entry in
+S3 and S11), §7 (the honesty the interface carries) and §9 (the visual design); everything else in this document stands.
+
+## 13.1 The header, and the peer that should not be a peer
+
+**The defect.** `Voter sign-in` and `Administrator sign-in` sat side by side in the header, and the home screen carried two
+further administrator shortcuts. **The most common actor and the rarest were presented as equal choices**, which is the
+plainest possible breach of hierarchy: a voter arriving at the page is asked to make a decision they do not need to make.
+
+**The rule.**
+
+| State | Header right |
+|---|---|
+| Signed out | **one** control: **Sign in** → voter sign-in (S3) |
+| Signed in as a voter | `Signed in as the account ending …` — no sign-out control exists |
+| Signed in as an administrator | `Signed in as administrator` |
+
+**The administrator entrance moves inside the voter sign-in screen**, as a plain text link below the form:
+*"Administrator? Sign in as administrator."* It leads to S4 and **is not styled as an action**. The home screen carries **no
+administrator shortcut while signed out**; once an administrator is signed in, the home screen may show the administrator
+actions, because at that point the person has already identified themselves.
+
+**Consequence for S4.** The administrator screen gains a back control to the screen it was reached from (normally S3), and
+its heading stays *"Administrator sign-in"* so the title remains true in a tab strip.
+
+## 13.2 The calling-code selector, with flags
+
+**Flag source: Unicode regional-indicator pairs, not image assets.** 🇭🇰 is two code points, renders as a flag on the
+platforms that support it, needs no asset, adds no dependency and no licence question, and degrades to a readable letter
+pair where it does not render. Images would need a set, a licence and a build step for sixteen or a hundred and fifty
+files, to buy nothing this project needs.
+
+**The accessible name does not include the flag.** A flag is **decorative**: it is rendered beside the control with
+`aria-hidden="true"`, and the `<option>` text is **the calling code and the country name only** — `+852 Hong Kong SAR`.
+A screen reader reading a flag emoji says nothing useful, or says the country name a second time in a language nobody
+chose. The rule this establishes, and which applies to any decoration added later: **decoration may carry no information
+that the accessible name does not already carry.**
+
+**Scope of the list.** A short fixed list of the calling codes a Hong Kong university vote plausibly needs — not a
+complete country list. The list is data, kept in one place, and adding an entry is a one-line change. A complete list is a
+data dependency nobody asked for and a search problem on a form of six fields.
+
+## 13.3 Visual hierarchy — one primary action per screen
+
+**The defect.** Every panel had the same weight, every note the same prominence and every button the same treatment, so
+**nothing said what to do first** and a person had to read the whole screen to find out.
+
+**The rule: at most one primary action per screen**, and it is the action the screen exists to perform.
+
+| Screen | The screen exists to | Primary action | Everything else |
+|---|---|---|---|
+| **S1** Voting forms | choose a form | *none* — the list is the content; the form links carry the action | **Sign in** is a header action, not a page action |
+| **S2** Voting form | cast a ballot | **Cast ballot** | Refresh, and the count panels, are secondary |
+| **S3** Voter sign-in, step 1 | identify the account | **Start sign-in** | the administrator link is a plain link |
+| **S3** Voter sign-in, step 2 | enter the code | **Complete sign-in** | Start again is secondary |
+| **S4** Administrator sign-in | sign in as administrator | **Sign in as administrator** | Back is secondary |
+| **S5** Create a voting form | create a form | **Create the form** | Add/move/remove option are tertiary controls |
+| **S6** Manage a voting form | change a form | **Save changes** | Delete is a separate route, styled as a caution |
+| **S7** Delete a voting form | confirm a deletion | **Delete this voting form** (danger) | **Cancel** is secondary and must be the visually calmer of the two |
+| **S8** Create a voter account (administrator) | create an account | **Create account** | third-person wording, no privileged styling |
+| **S9** Re-issue a sign-in code | re-send the code | **Re-send the sign-in code** | back is secondary |
+| **S10** Problem | get the person unstuck | **Back to voting forms** | the explanation is text |
+| **S11** Create your account | create an account | **Create my account** | the sign-in route is a plain link |
+
+**Colour roles.** Five roles and no others: **primary** (one filled control per screen), **secondary** (outline controls),
+**danger** (the delete confirmation's destructive control only), **caution** (text, never a control), **focus** (the 3 px
+ring). A colour does not do two jobs: the primary fill never marks a *note*, and caution never marks a *button*.
+
+**Guidance without prose.** Each screen states its purpose in one sentence directly under the `h1`, and the primary action
+sits at the **end of the natural reading order**, where a person arrives after supplying what it needs. No new instruction
+panels, no tours, no tooltips: the guidance is the layout and the one primary action, not more words — because **the
+complaint being answered is that there are too many words.**
+
+## 13.4 The notes audit — what was there, what stays, what goes
+
+**Every note on the delivered interface, classified.** The Customer's complaint is that the notes add cognitive load; the
+answer is an **inventory**, not an assurance, because "we simplified it" cannot be checked.
+
+**Kept because a requirement puts them there — these cannot be cut for visual comfort:**
+
+| Note | Where | What keeps it |
+|---|---|---|
+| the phone is **not verified** | S3 beside the phone step **and** beside the code field; S11 inside the form | `FR-28`; the Customer's decision that the phone is never presented as verified |
+| the simulated code is **on screen** | S3 beside the code | `CR-10`; the composition must not be mistaken for a real delivery |
+| there is **no receipt** | S2, inside the cast confirmation | the Customer's decision; the confirmation must not imply a verifiable record |
+| the countdown is a **display**; the server decides | S2, beside the countdown | `FR-16`; the interface must not imply the timer refuses |
+| there is **no "already voted" state** | S2, above the cast control | `ADR-013`; the page must not pretend to know |
+| **open registration admits any number of accounts** | S11, inside the form | `CR-16`; the consequence the Customer accepted must be visible where it is created |
+| **no sign-out**, no session expiry | S3 once, S4 once | not a requirement, but a person who expects to sign out must be told once that they cannot |
+
+**Cut, merged or shortened — these were load:**
+
+| Note | What happened to it | Why |
+|---|---|---|
+| the **footer's** three-statement summary | **cut**; the footer keeps the build version only | the three statements already appear at their points of use; repeating them in a footer is the textbook way to make a requirement invisible |
+| **"One phone number belongs to one account"** | **cut** from the form | the `phone_taken` refusal states it at the moment it is true, which is the only moment it matters |
+| **two separate phone helpers** ("choose the calling code…" and "the part after the calling code…") | **merged into one**, and only the non-obvious part survives: *"Spaces, hyphens and brackets are ignored."* | the selector explains itself; the only thing a person cannot infer is that separators do not matter |
+| **"These counts are read from the system when the panel loads…"** | **shortened** to the one clause that is not obvious | the panel's own heading already says it is a count |
+| **the administrator reset paragraph** | **shortened to one clause** | four sentences for a fact that one carries |
+| **registration "one account" restatement** | **cut** (it duplicated the refusal wording) | duplicates |
+| **third-person honesty on S8** | **kept, shortened**: S8 is the administrator's view and must not read as instruction to the administrator | third-person is right; length was not |
+
+**The test the design must satisfy, and which the verification must check:**
+> **A person can complete the main task without reading any note, and cannot complete it while believing something false.**
+
+That is the whole distinction. **Notes are cut for legibility; requirements are kept for honesty; a note that exists only
+because the system is a prototype belongs in the review material, not on the screen.**
+
+**Counts:** 21 distinct note texts on the delivered interface → **14 after** (6 requirement statements at their point of
+use, 1 once-per-screen pair, plus the error and refusal messages, which are not notes but responses to an action). The
+audit's purpose is not the number: it is that **every one of the 7 removed could be named, and every one of the 6 kept has
+a requirement behind it.**
+
+## 13.5 What this amendment puts at risk
+
+| Risk | Where to look |
+|---|---|
+| **the four honesty statements migrating out of their point of use** | the whole point of §13.4 is that they stay; a restyle is the classic way they end up in a footer. The verification checks **presence and position**, not only wording |
+| **contrast on the new primary/secondary/danger treatments** | the primary fill and its hover, the danger fill, and the caution text are **new pairings** and must be measured, not inherited from the old palette |
+| **the flag beside the control** | must be `aria-hidden`; the option's accessible name must not contain it; a selected-state screenshot must show the flag without the accessible name changing |
+| **the hierarchy itself** | one primary per screen is easy to break by adding an outline button beside it that looks almost as prominent; the check is that a person can name the primary action from a screenshot |
+
+**No conformance claim is made, and none may be.** This chapter changes the interface; it does not change what has or has
+not been measured. The measurement is the verification role's, against the built client.
+
