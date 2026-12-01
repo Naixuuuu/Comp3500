@@ -1512,3 +1512,82 @@ seven rows not fitting at 1280 px, wrapped trigger text, an invisible white flag
 **So the design names it as a delivery obligation:** any screen containing emoji, an image, a custom control or
 font-dependent content is checked **in a screenshot, on Windows, at 1280 px**, before it is called done.
 
+---
+
+# 15. Amendment v3.2 — separation, colour roles, and the settings screen (`CR-D13` … `CR-D15`)
+
+## 15.1 The administrator entry leaves the voter's stack (`CR-D13`)
+
+**The defect.** S3 ended with two accented links one under the other — `No account? Create your account` and
+`Administrator? Sign in as administrator` — **the same weight, the same colour, the same place**, so the second read as a
+third option for the person voting rather than as a different kind of person doing a different job.
+
+**The rule.** The administrator entry moves to the **bottom right of the screen's content block**, **outside the voter's
+reading order and outside the card**, as a small neutral text link — not accent-styled, not adjacent to the voter's links.
+It stays reachable: it is the last focusable element on the screen, and its accessible name is unchanged.
+
+**Why bottom right and not merely further down.** A person's eye leaves a form at the primary action and then looks for
+the escape route. **The administrator is the exception and belongs where exceptions live**: at the edge, after the voter's
+path is complete.
+
+## 15.2 The theme is blue and the links are blue (`CR-D14`)
+
+**The defect, stated precisely.** §14.3 spent **one accent on five jobs** — text links, the primary action, the selected
+row, the count numbers, the focus ring. **A colour that means everything means nothing**, so a heading, a link and a
+button still arrived as the same signal at a glance.
+
+**The correction: split the jobs across hues, and keep the count of things to read the same.**
+
+| Role | Colour | Where |
+|---|---|---|
+| **structure** | deep navy `#0B3D66` | header band, screen headings, table headers |
+| **the action** | accent blue `#0B5FA5`, **filled** | the one primary control per screen, and its hover |
+| **navigation** | **teal `#0F6E62`**, **underlined** | text links: back control, "create an account", "sign in" routes |
+| **state** | green `#12634A` open · amber `#7A4F01` not-yet-open and caution · neutral `#5A6474` closed | phase badges, recorded ballot, notices |
+| **destruction** | red `#A32A1E` | the delete confirmation only |
+| **focus** | accent blue ring, 3 px | everywhere; white ring on the navy band |
+
+**Links are now the only underlined text on the interface, and the only teal.** A person does not have to learn a legend:
+**underlined means "this navigates", filled means "this acts", coloured band means "this is structure"**, and the words
+still carry every state.
+
+**Not negotiable in pursuit of colour:** the measured floors do not move (text ≥ 4.5:1, project floor 5.98:1, non-text
+≥ 3:1), **colour never carries meaning alone**, and the one-second test still governs.
+
+## 15.3 The delivery settings screen (`CR-D15`)
+
+**Two operations, not one.** The catalogue goes to **sixteen**: operation 15 `GET /api/administrator/delivery-settings`
+and operation 16 `PUT /api/administrator/delivery-settings`. **A settings screen that cannot read its own state is not a
+settings screen**, and this project counts operations by method and path — so it is two, and `TST-37`'s equality of
+catalogue, manifest and live route table carries the new number.
+
+**Both are administrator-only**, so `not_administrator` returns to their ordered refusal lists, first.
+
+**What the screen shows and changes.**
+
+| Field | Read | Write | Notes |
+|---|---|---|---|
+| **mode** | yes | yes | `simulated` while no provider is configured, otherwise the operator's choice |
+| **provider account identifier** | yes, **masked** | yes | never returned in full |
+| **provider auth token** | **only whether one is set** | yes | **never returned, in any form** |
+| **sender** | yes | yes | the number or name the message comes from |
+| **a plain statement of the current behaviour** | yes | — | which code the system will issue, and what that means |
+
+**Storage.** A single-row `delivery_settings` record in the same SQLite file as everything else. **The token is stored and
+is therefore data at rest in the database file** — a property this system did not have before (`README.md` said secrets
+come only from the environment) and does not now get for free. **`ADR-013` records the exposure and the reversal
+condition**; the mask and the read-back rule above are what keeps it from being readable through the interface.
+
+**The default code, and the sentence that must accompany it.** When **no provider is configured**, the sign-in code is
+**`000000`**, shown on the sign-in step, and the step says in one clause:
+
+> **"No text-message provider is set, so the code is 000000 — anyone who knows a phone number can sign in to it."**
+
+**That clause is not a note and cannot be cut for tidiness.** Making the code a constant changes who can complete a
+sign-in from *someone who can see this screen* to *anyone who knows the number*. **A weak mechanism that is disclosed is a
+prototype; the same mechanism undisclosed is a lie about the system's security**, and `FR-28` exists because this project
+does not tell that kind of lie.
+
+**When a provider is configured** the code is random and is not shown on screen; the disclosure disappears and the
+release behaviour applies.
+

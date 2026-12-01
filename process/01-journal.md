@@ -1420,3 +1420,45 @@ design's recorded findings.
 
 **M3 = 3.** No requirement moved.
 
+---
+
+## 037 — 1 December 2026 — a fixed code is a different kind of weakness, and saying so is part of building it
+
+**Three observations on `v0.6.0-beta.4`. Two are interface; the third adds a requirement, a stored secret and two
+operations, so `M3` becomes 4 and the catalogue becomes 16.**
+
+**`CR-D13`** — the administrator entry sat directly under the voter's account links, in the same accent, the same weight, one
+line apart, so it read as a third option for a person voting. It moves to the **bottom right, outside the card, outside the
+voter's reading order, in neutral text**. **The administrator is the exception and belongs where exceptions live: at the
+edge, after the voter's path is complete.**
+
+**`CR-D14`** — and this one named a real failure in what I had built: **the palette spent one accent on five jobs** — text
+links, the primary action, the selected row, the count numbers, the focus ring. **A colour that means everything means
+nothing**, so a heading, a link and a button still arrived as the same signal however correct the type scale was. The roles
+are now split by hue: **structure deep navy, action filled accent, navigation teal and underlined, state green/amber/neutral,
+destruction red.** A person does not learn a legend — **underlined navigates, filled acts, band is structure** — and the words
+still carry every state.
+
+**`CR-D15` IS THE ONE THAT MATTERS, AND NOT BECAUSE OF THE FEATURE.**
+
+**A fixed code is a different kind of weakness from a shown code.** Today simulated delivery shows a **random** code on the
+screen, so to use it someone must **be in the room**. With `000000`, **anyone who can reach the sign-in page signs in as any
+account whose phone number they know or guess** — the attacker no longer needs to see anything. The single-ballot rule is
+**per account**, so this is a ballot-casting capability for someone else's account.
+
+**The Customer asked for it, and the Customer may have it. But `docs/10` §15.3 requires one clause at the code step
+whenever no provider is configured:** *"No text-message provider is set, so the code is 000000 — anyone who knows a phone
+number can sign in to it."* **That clause is not a note and cannot be cut for tidiness.** A weak mechanism that is disclosed
+is a prototype; **the same mechanism undisclosed is a lie about the system's security**, and `FR-28` exists because this
+project does not tell that kind of lie.
+
+**THE SECOND CONSEQUENCE IS A PROPERTY BEING GIVEN UP, NOT A FORMALITY.** A settings screen means the provider's auth token
+is **stored**, and the only store is **the same SQLite file that holds the ballots**. `README.md` and `docs/08` currently
+promise *"no secret is ever stored… settings come only from the environment"* — **that promise becomes false in this round
+and both documents are being corrected rather than quietly dropped.** It goes in as `T-19` and `ADR-013`, with the
+mitigations that keep it from being readable through the interface (**the token is never returned, in any form; only
+"set" or "not set"**) and with the reversal condition written before the exposure is accepted.
+
+**`M3 = 4`.** One requirement added, and it is the first one this project has added that **lowers a security property**
+rather than extending a capability.
+

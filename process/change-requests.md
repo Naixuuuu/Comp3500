@@ -397,3 +397,101 @@ is for and what the main thing to do is.*
 
 **Restated rule, because more colour creates a new way to fail:** the accent that marks **structure** is not the accent
 that marks the **action**, or a header band and a button compete for the same signal.
+
+---
+
+# Third UX/product review — 1 December 2026 (after `v0.6.0-beta.4`)
+
+Three observations. **Two are interface changes; the third adds a requirement and a fifteenth operation, so M3 becomes 4.**
+
+| # | The Customer's words | What it is |
+|---|---|---|
+| **CR-D13** | `No account? Create your account` and `Administrator? Sign in as administrator` 的对比区别不大… admin 作为专业用户不应和普通用户的链接放的太近，可以放到右下角 | the administrator entry must **separate from the voter's**, and move to the **bottom right** |
+| **CR-D14** | 整体挺好的了 但是主题是蓝色的链接也是蓝色的容易分不清 试着使用更多色彩 在不影响读者思考负担的前提下 | **the theme is blue and so are the links**, so hierarchy cannot be read; use more colour **without adding cognitive load** |
+| **CR-D15** | 新增一个特性：在管理员没有填写短信 api 时 默认验证码为 000000 同时管理员也应该有修改短信 api 的界面 | **new feature**: with no SMS provider configured the code is **`000000`**, and the administrator gets a **settings screen** to edit the provider |
+
+## CR-D13 — the administrator entry leaves the voter's neighbourhood
+
+**What is true today.** S3 ends with two links of the same weight and the same accent colour, one above the other:
+`No account? Create your account` and `Administrator? Sign in as administrator`. **The second is a different kind of
+person doing a different kind of job**, and putting it in the same stack makes it read as a third option for a voter.
+
+**Restatement.** The administrator entry is **visually and spatially separated** from the voter's path: it moves to the
+**bottom right** of the screen, out of the voter's reading order, while remaining reachable and keyboard-accessible.
+
+**Acceptance criterion (draft).** On the voter sign-in screen the administrator entry is not adjacent to the voter's
+account links, is positioned at the bottom right of the screen's content, and is reachable by keyboard after the voter's
+own path.
+
+## CR-D14 — the theme is blue and the links are blue
+
+**The Customer's words:** *"主题是蓝色的链接也是蓝色的容易分不清 试着使用更多色彩"* — the palette is monochrome blue, so a
+link and a heading cannot be told apart, and the interface asks for more colour **without** adding load.
+
+**The defect stated precisely.** §14.3 used **one accent for links, the primary action, the selected row, the count
+numbers and the focus ring** — five different jobs on one hue. **A colour that means everything means nothing**, which is
+why the eye still has no way to sort the page.
+
+**Restatement.** Distinguish the roles by colour, not only by weight: **text links** get their own treatment, **the primary
+action** keeps the accent, **structure** keeps the deep blue, and **state** keeps green/amber/neutral. Adding colour must
+**not** add more things to read — the test is the same one-second test.
+
+**A constraint that is not negotiable in pursuit of colour:** the measured floors do not move, and **colour still never
+carries meaning alone** — a state keeps its words.
+
+## CR-D15 — a default code and a settings screen, and the two consequences the Customer should know
+
+**The request.** When no SMS provider is configured, the sign-in code is **`000000`**, and the administrator gets a screen
+to edit the SMS provider settings.
+
+**This adds a fifteenth operation and a stored secret, so `M3` becomes 4.**
+
+### Consequence 1 — `000000` is materially weaker than what the system does today, and this is the important one
+
+Today, simulated delivery **shows a random code on the screen**: to use it, someone must **see the screen** of the person
+signing in. With a fixed `000000`, **anyone who can reach the sign-in page can sign in as any account whose phone number
+they know or guess** — the attacker no longer needs to be in the room.
+
+**The single-ballot rule is per account (`FR-18`, `CR-6`), so this is a ballot-casting capability for someone else's
+account**, not merely a nuisance. It applies only while no provider is configured, which for this project is until
+release.
+
+**The Customer asked for it, and the Customer may have it — but it is recorded here, in its own section, so that it cannot
+later be described as an oversight.** The interface must say it plainly where it applies: **when no provider is
+configured, the screen states that anyone who knows a phone number can sign in to it.** That is one clause, not a
+paragraph, and it is the `FR-28` pattern: a weak mechanism is disclosed rather than presented as normal.
+
+### Consequence 2 — the SMS credentials become data at rest, and the current design says they are not
+
+`README.md` and `docs/08` currently say, in as many words, *"No secret is ever stored in the repository. Release delivery
+settings come only from the environment."* A settings screen **inverts that**: the provider's account identifier and
+**auth token** must be stored, and the only store this system has is **the same SQLite file that holds the ballots**.
+
+**This is a real security property being given up, not a formality**, and it needs a recorded decision:
+
+| Option | What it costs |
+|---|---|
+| **store the token in the store** | anyone with the database file has the provider account; the same file that must be protected for ballot secrecy now also holds a third-party credential |
+| store only non-secret settings in the store, keep the token in the environment | the settings screen can edit the sender number and the mode but not the credential, which is **half of what was asked for** |
+| store the token encrypted with an operator-supplied key from the environment | one secret in the store and one in the environment; more moving parts, and a key the administrator must keep |
+
+**Recommendation, for the Customer to accept or overrule:** **store in the store, and record the consequence** — it is what
+the request asked for, the project is a prototype with one operator and one database file, and a settings screen whose
+credential cannot be set is not the feature requested. **The decision record names the exposure and its reversal condition**
+(the release build must move the token out of the store, or encrypt it).
+
+**What is not negotiable:** the token is **never returned by an operation**, is shown **masked** after it is set, and the
+store is not readable by any operation — the setting screen reads back only whether a token is present.
+
+### What the fifteenth operation has to be, and what it breaks
+
+- **A read and a write**, because a settings screen must show the current state and change it: **`GET` and `PUT` on one
+  path** count as **two operations**, taking the catalogue to **sixteen**, or **one operation with two methods** taking it
+  to **fifteen**. **This is a design decision and it must be made explicitly**, because `TST-37` reads the operation list
+  from `docs/08` and asserts the catalogue, the manifest and the live Express stack are equal — **a fifteenth route changes
+  that assertion and the contract evidence with it.**
+- **Administrator-only**, so the `not_administrator` refusal applies to it again, and the ordered refusal list has to be
+  written.
+- The delivery behaviour changes: **`simulated` becomes "no provider configured → code `000000` shown on screen"**, which
+  replaces the random-code-and-show-it behaviour, and the honesty statement about simulated delivery has to be restated.
+
