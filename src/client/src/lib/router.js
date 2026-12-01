@@ -46,6 +46,55 @@ export function toHash(route) {
   }
 }
 
+/**
+ * One distinct document title per screen (WCAG 2.4.2, check A23).
+ *
+ * The v0.5 client set a title per screen and the Vue rewrite lost it: the router never touched
+ * `document.title`, so every screen kept the home title from index.html. The verifier caught it as a
+ * regression, which is what it was.
+ *
+ * The titles are unique across screens and each names the system, because that is what the check
+ * asserts and what a person sees in a tab strip or a window list.
+ */
+const SCREEN_TITLES = Object.freeze({
+  home: 'Voting forms — Voting system',
+  form: 'Voting form — Voting system',
+  manage: 'Manage a voting form — Voting system',
+  delete: 'Delete a voting form — Voting system',
+  'voter-sign-in': 'Voter sign-in — Voting system',
+  'administrator-sign-in': 'Administrator sign-in — Voting system',
+  'create-form': 'Create a voting form — Voting system',
+  'create-account': 'Create a voter account — Voting system',
+  'reissue-sign-in-code': 'Re-issue a sign-in code — Voting system',
+  register: 'Create your account — Voting system',
+});
+
+const PROBLEM_TITLES = Object.freeze({
+  'page-not-found': 'Page not found — Voting system',
+  'form-not-found': 'Voting form not found — Voting system',
+  fault: 'Something went wrong — Voting system',
+  network: 'Cannot reach the server — Voting system',
+});
+
+function titleFor(route) {
+  if (route.name === 'problem') return PROBLEM_TITLES[route.caseName] ?? PROBLEM_TITLES['page-not-found'];
+  return SCREEN_TITLES[route.name] ?? SCREEN_TITLES.home;
+}
+
+/**
+ * Let a screen refine the title once it knows what it is showing — a form's name, for example.
+ * Two different forms are two different pages to a reader, so they get two different titles; that is
+ * also what makes the titles unique across every captured screen state, which is what check A23 asserts.
+ */
+export function setPageTitle(label) {
+  document.title = typeof label === 'string' && label.length > 0 ? `${label} — Voting system` : document.title;
+}
+
+/** Apply the title for the current route. Called wherever `router.current` is set, so no screen can miss it. */
+function applyTitle(route) {
+  document.title = titleFor(route);
+}
+
 function parseHash(hash) {
   const text = hash === '' || hash === '#' ? '#/' : hash;
   if (!text.startsWith('#/')) return { name: 'home', formRef: undefined, caseName: undefined };
@@ -75,6 +124,8 @@ export function navigate(route) {
   if (location.hash === hash) {
     router.previous = router.current;
     router.current = parseHash(hash);
+  applyTitle(router.current);
+    applyTitle(router.current);
     router.epoch += 1;
     return;
   }
@@ -87,6 +138,7 @@ export function replace(route) {
   history.replaceState(null, '', hash);
   router.previous = router.current;
   router.current = parseHash(hash);
+  applyTitle(router.current);
   router.epoch += 1;
 }
 
@@ -94,9 +146,11 @@ if (location.hash === '') {
   history.replaceState(null, '', '#/');
 }
 router.current = parseHash(location.hash);
+  applyTitle(router.current);
 
 window.addEventListener('hashchange', () => {
   router.previous = router.current;
   router.current = parseHash(location.hash);
+  applyTitle(router.current);
   router.epoch += 1;
 });

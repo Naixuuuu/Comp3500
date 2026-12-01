@@ -1237,3 +1237,37 @@ request says "every screen", but the home screen cannot have a back control. The
 criterion should read "every screen except the home". Recorded rather than silently reinterpreted.
 
 **M3 = 3.** One requirement added. The selector and the styling are design and delivery decisions and move nothing.
+
+---
+
+## 032 — 1 December 2026 — the verification found the regression the rewrite introduced, and it was fixed rather than written off
+
+**The round's evidence is whole again.** `TST-37` PASS, `TST-38` Check A PASS, Check B PASS, **178 tests green**, the five
+negative runs regenerated and committed. The verifier proved the repair was in the fixtures rather than the system the
+right way: `git status -- src` empty, and the diff to `tests/checks` touching only request bodies and the operation-14
+drive — no assertion, no route-set comparison, no emitter check, no fabrication assertion.
+
+**THE VUE REWRITE SILENTLY LOST A BEHAVIOUR THE PLAIN CLIENT HAD, AND THE VERIFIER FOUND IT.** Accessibility check
+**A23** (WCAG 2.4.2, page titles): the v0.5 client set twelve distinct titles; the rebuilt client set **one**, because the
+router never touched `document.title`. The implementer's own eighteen-step walkthrough had no per-screen title check, so
+**its evidence could not have found it** — a walkthrough asserts what its author thought to assert.
+
+**Fixed, not accepted.** The router now sets a title for every route from a table, and the screens that know what they are
+showing refine it: a voting form, its manage screen and its delete screen each carry **the form's name**, and the two steps
+of voter sign-in no longer share a title because they no longer share a purpose. Re-measured: **14 screens, 14 distinct
+titles, A23 pass.**
+
+**The measurement is now 30 pass / 2 partial / 1 fail**, up from 29/2/2. The remaining items are the design's own recorded
+findings and none of them is a surprise: **A17** (a form is reachable one way), **A12** (no countdown pause), **A13**
+(review without reversal). A measurement that only records passes is not a measurement, so they stay.
+
+**A disagreement worth recording, because it went the verifier's way.** The implementer reported the focus ring at
+**16.91:1**; the verifier measured the delivered indicator at **6.57:1** and observed that 16.91 is the body-text ratio.
+The check passes either way and 6.57 is comfortably above the 3:1 floor — **but the record uses the verifier's number,
+because a measurement is not a claim and the person who measured the screen outranks the person who predicted it.**
+
+**The verifier also caught a harness defect of its own**: the recorder's self-test nested a server start under load, so
+it was moved to a `--check-a-only` mode. Ten lines of the fix were in its own tooling. Recorded because it is the third
+time this project has found that the measurement apparatus needs the same scepticism as the thing it measures.
+
+**M3 = 3.** No requirement moved this round.

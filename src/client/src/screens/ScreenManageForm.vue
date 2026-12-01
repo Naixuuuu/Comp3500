@@ -110,7 +110,7 @@ import { classify, operations } from '../lib/api.js';
 import { clearBackGuard, setBackGuard } from '../lib/back.js';
 import { forgetAdministrator, memory } from '../lib/memory.js';
 import * as M from '../lib/messages.js';
-import { navigate, router } from '../lib/router.js';
+import { navigate, router, setPageTitle } from '../lib/router.js';
 import {
   goProblem,
   instantFromLocalInput,
@@ -162,6 +162,7 @@ function goDelete() {
 
 function adoptForm(nextForm) {
   form.value = nextForm;
+  setPageTitle(`Manage: ${nextForm.name}`);
   optionLabels.value = nextForm.options.map((option) => option.label);
   closingInput.value = localInputValue(nextForm.closes_at);
   baselineOptions = JSON.stringify(optionLabels.value);

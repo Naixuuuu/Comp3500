@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-01T06:32:50.127Z",
+  "generatedAt": "2026-12-01T06:43:39.070Z",
   "build": "0.6.0-beta.1",
   "browser": "Edg/158.0.4370.45",
-  "baseUrl": "http://127.0.0.1:64629",
+  "baseUrl": "http://127.0.0.1:63217",
   "counts": {
-    "pass": 29,
+    "pass": 30,
     "partial": 2,
-    "fail": 2
+    "fail": 1
   },
   "checks": [
     {
@@ -225,9 +225,9 @@
       "id": "A23",
       "check": "Page titles",
       "clause": "2.4.2 A",
-      "status": "fail",
-      "evidence": "14 screens recorded, including the new registration screen: {\"home\":\"Voting forms — Voting system\",\"notOpen\":\"Voting forms — Voting system\",\"closed\":\"Voting forms — Voting system\",\"register\":\"Voting forms — Voting system\",\"adminSignIn\":\"Voting forms — Voting system\",\"openForm\":\"Voting forms — Voting system\",\"createForm\":\"Voting forms — Voting system\",\"manage\":\"Voting forms — Voting system\",\"delete\":\"Voting forms — Voting system\",\"createAccount\":\"Voting forms — Voting system\",\"reissue\":\"Voting forms — Voting system\",\"problem\":\"Voting forms — Voting system\",\"voterSignIn\":\"Voting forms — Voting system\",\"voterSignInStepTwo\":\"Voting forms — Voting system\"}",
-      "detail": "titles are not unique across screens",
+      "status": "pass",
+      "evidence": "14 screens recorded, including the new registration screen: {\"home\":\"Voting forms — Voting system\",\"notOpen\":\"Voting form: Accessibility not-yet-open form — Voting system\",\"closed\":\"Voting form: Accessibility closed form — Voting system\",\"register\":\"Create your account — Voting system\",\"adminSignIn\":\"Administrator sign-in — Voting system\",\"openForm\":\"Voting form: Accessibility open form — Voting system\",\"createForm\":\"Create a voting form — Voting system\",\"manage\":\"Manage: Accessibility open form — Voting system\",\"delete\":\"Delete: Accessibility open form — Voting system\",\"createAccount\":\"Create a voter account — Voting system\",\"reissue\":\"Re-issue a sign-in code — Voting system\",\"problem\":\"Page not found — Voting system\",\"voterSignIn\":\"Voter sign-in — Voting system\",\"voterSignInStepTwo\":\"Voter sign-in: enter the code — Voting system\"}",
+      "detail": "",
       "screenshots": []
     },
     {
@@ -624,19 +624,19 @@
   ],
   "titles": {
     "home": "Voting forms — Voting system",
-    "notOpen": "Voting forms — Voting system",
-    "closed": "Voting forms — Voting system",
-    "register": "Voting forms — Voting system",
-    "adminSignIn": "Voting forms — Voting system",
-    "openForm": "Voting forms — Voting system",
-    "createForm": "Voting forms — Voting system",
-    "manage": "Voting forms — Voting system",
-    "delete": "Voting forms — Voting system",
-    "createAccount": "Voting forms — Voting system",
-    "reissue": "Voting forms — Voting system",
-    "problem": "Voting forms — Voting system",
-    "voterSignIn": "Voting forms — Voting system",
-    "voterSignInStepTwo": "Voting forms — Voting system"
+    "notOpen": "Voting form: Accessibility not-yet-open form — Voting system",
+    "closed": "Voting form: Accessibility closed form — Voting system",
+    "register": "Create your account — Voting system",
+    "adminSignIn": "Administrator sign-in — Voting system",
+    "openForm": "Voting form: Accessibility open form — Voting system",
+    "createForm": "Create a voting form — Voting system",
+    "manage": "Manage: Accessibility open form — Voting system",
+    "delete": "Delete: Accessibility open form — Voting system",
+    "createAccount": "Create a voter account — Voting system",
+    "reissue": "Re-issue a sign-in code — Voting system",
+    "problem": "Page not found — Voting system",
+    "voterSignIn": "Voter sign-in — Voting system",
+    "voterSignInStepTwo": "Voter sign-in: enter the code — Voting system"
   },
   "messageAudit": [
     {
@@ -887,7 +887,7 @@
     },
     "countdownTick": {
       "before": "00:57:50",
-      "after": "00:57:49"
+      "after": "00:57:48"
     },
     "controls": [
       {
@@ -965,19 +965,19 @@
     "focusFailures": 0,
     "titles": {
       "home": "Voting forms — Voting system",
-      "notOpen": "Voting forms — Voting system",
-      "closed": "Voting forms — Voting system",
-      "register": "Voting forms — Voting system",
-      "adminSignIn": "Voting forms — Voting system",
-      "openForm": "Voting forms — Voting system",
-      "createForm": "Voting forms — Voting system",
-      "manage": "Voting forms — Voting system",
-      "delete": "Voting forms — Voting system",
-      "createAccount": "Voting forms — Voting system",
-      "reissue": "Voting forms — Voting system",
-      "problem": "Voting forms — Voting system",
-      "voterSignIn": "Voting forms — Voting system",
-      "voterSignInStepTwo": "Voting forms — Voting system"
+      "notOpen": "Voting form: Accessibility not-yet-open form — Voting system",
+      "closed": "Voting form: Accessibility closed form — Voting system",
+      "register": "Create your account — Voting system",
+      "adminSignIn": "Administrator sign-in — Voting system",
+      "openForm": "Voting form: Accessibility open form — Voting system",
+      "createForm": "Create a voting form — Voting system",
+      "manage": "Manage: Accessibility open form — Voting system",
+      "delete": "Delete: Accessibility open form — Voting system",
+      "createAccount": "Create a voter account — Voting system",
+      "reissue": "Re-issue a sign-in code — Voting system",
+      "problem": "Page not found — Voting system",
+      "voterSignIn": "Voter sign-in — Voting system",
+      "voterSignInStepTwo": "Voter sign-in: enter the code — Voting system"
     },
     "unlabelledFields": [],
     "navigationWays": {
@@ -1001,15 +1001,15 @@
         },
         {
           "text": "Accessibility closed form",
-          "href": "#/form/6f98412399b4f6a398887c24eae89774"
+          "href": "#/form/c31e9cfcd477f9abd930e4260ee84f77"
         },
         {
           "text": "Accessibility not-yet-open form",
-          "href": "#/form/92abe896af6ee5a4a5dfbfa9113159a4"
+          "href": "#/form/237c142a525351341b577e16d736f684"
         },
         {
           "text": "Accessibility open form",
-          "href": "#/form/a8cb2924ac5777e24f204cf63eaeaa83"
+          "href": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc"
         },
         {
           "text": "Create your account",
@@ -1032,7 +1032,7 @@
         "ok": true
       },
       {
-        "hash": "#/form/a8cb2924ac5777e24f204cf63eaeaa83",
+        "hash": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
         "first": {
           "tag": "a",
           "text": "Skip to main content",
@@ -1106,9 +1106,9 @@
         "clipped": []
       },
       "snapshot": {
-        "url": "http://127.0.0.1:64629/#/form/a8cb2924ac5777e24f204cf63eaeaa83",
-        "hash": "#/form/a8cb2924ac5777e24f204cf63eaeaa83",
-        "title": "Voting forms — Voting system",
+        "url": "http://127.0.0.1:63217/#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+        "hash": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+        "title": "Voting form: Accessibility open form — Voting system",
         "lang": "en",
         "h1": [
           "Voting form: Accessibility open form"
@@ -1397,7 +1397,7 @@
       },
       "alerts": []
     },
-    "simulatedCodeShown": "Sign-in code: 985358",
+    "simulatedCodeShown": "Sign-in code: 113385",
     "hoverStates": [
       {
         "description": "primary button",

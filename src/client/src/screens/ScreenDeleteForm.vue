@@ -54,7 +54,7 @@ import StatusMessage from '../components/StatusMessage.vue';
 import { classify, operations } from '../lib/api.js';
 import { forgetAdministrator, memory } from '../lib/memory.js';
 import * as M from '../lib/messages.js';
-import { navigate, router } from '../lib/router.js';
+import { navigate, router, setPageTitle } from '../lib/router.js';
 import { goProblem, requireAdministratorSignIn } from '../lib/ui.js';
 
 const props = defineProps({ route: { type: Object, required: true } });
@@ -83,6 +83,7 @@ async function load() {
   const result = classify(await operations.viewVotingForm(formRef.value));
   if (result.kind === 'success') {
     form.value = result.data.form;
+  setPageTitle(`Delete: ${result.data.form.name}`);
     state.value = 'ready';
     return;
   }

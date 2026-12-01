@@ -80,7 +80,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
 import PhoneFields from '../components/PhoneFields.vue';
 import StatusMessage from '../components/StatusMessage.vue';
@@ -92,7 +92,7 @@ import {
   startedVoterSignIn,
 } from '../lib/memory.js';
 import * as M from '../lib/messages.js';
-import { navigate, router } from '../lib/router.js';
+import { navigate, router, setPageTitle } from '../lib/router.js';
 import { continueAfterSignIn, requireAdministratorSignIn } from '../lib/ui.js';
 import { DEFAULT_CALLING_CODE } from '../lib/phone.js';
 
@@ -106,6 +106,16 @@ const done = ref(false);
 const doneMaskedPhone = ref('');
 
 const started = computed(() => memory.startedSignIn);
+
+// The two steps are two different pages to a person and to WCAG 2.4.2: one asks for the phone
+// number, the other for the code. They must not share a title.
+watch(
+  () => started.value !== null,
+  (inStepTwo) => {
+    setPageTitle(inStepTwo ? 'Voter sign-in: enter the code' : 'Voter sign-in');
+  },
+  { immediate: true },
+);
 
 onMounted(() => {
   if (memory.phonePrefill !== null) {

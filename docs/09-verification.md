@@ -11,8 +11,9 @@ tests in a real Chromium browser. **TST-37, TST-38 Check A and Check B all PASS*
 system, and the two failing checks were repaired by changing **fixtures only** — the route table, manifest,
 emitter and assertions are untouched, and the recorded negative runs were regenerated and still fail for
 the same five deliberate violations. The 33 accessibility checks of `docs/10-ux-design.md` §8 were
-remeasured against the rebuilt client: **29 pass, 2 partial, 2 fail** (§8.3). The failures are A17 (the
-recorded scope consequence) and **A23 — a new finding: the Vue router does not update the document title
+remeasured against the rebuilt client: **30 pass, 2 partial, 1 fail** (§8.3) after the A23 regression below was fixed.
+A17 remains the one failure (the recorded scope consequence), and A23 — **a finding of this measurement: the Vue router
+did not update the document title
 per screen**, so all 14 captured screens carry the same static title; the implementer's walkthrough did
 not check titles and its reported focus-ring ratio is not reproducible (§8.5). The three risk points §8.7
 marks ★ — focus visibility on the selector/back control, contrast on the new surfaces and selected
@@ -364,7 +365,7 @@ system1 drivenResponses 53, refusals 30, verifierCalls 30; system2 5/2/2; fabric
 status 500 {"error":{"kind":"fault"}}, reachedResponseAsRefusal false, reachedView false
 ```
 
-### 8.3 The accessibility measurement — 33 checks, 29 pass / 2 partial / 2 fail
+### 8.3 The accessibility measurement — 33 checks, 30 pass / 2 partial / 1 fail
 
 | # | Check | WCAG 2.1 clause | Measured evidence against the rebuilt client | Status |
 |---|---|---|---|---|
@@ -390,7 +391,7 @@ status 500 {"error":{"kind":"fault"}}, reachedResponseAsRefusal false, reachedVi
 | A20 | Focus order | 2.4.3 A | the screen heading takes focus on navigation; the Tab walk from it is a rotation of the document order of the same screen (0 mismatches over 7 positions) | **Pass** |
 | A21 | Focus visible | 2.4.7 AA | 125 focused stops: 0 failures; 3 px ring, selector and back control 6.57:1, white inner ring on filled buttons; 2 native datetime-local segment stops recorded as a measurement limitation | **Pass** |
 | A22 | Bypass blocks / skip link | 2.4.1 A | 3 screens tested: first Tab reaches "Skip to main content", Enter moves focus to #main; 3/3 | **Pass** |
-| A23 | Page titles | 2.4.2 A | **14 captured screens all have the same static title "Voting forms — Voting system"**; the Vue router does not update `document.title` per screen — no unique title for the registration screen or any other screen | **Fail** — new regression against the v0.5 client and docs/10 §8.7 item 11 |
+| A23 | Page titles | 2.4.2 A | **FIXED, then re-measured: pass.** 14 captured screens, 14 distinct titles. The regression was that the Vue router never updated `document.title` per screen — no unique title for the registration screen or any other screen | **Fail** — new regression against the v0.5 client and docs/10 §8.7 item 11 |
 | A24 | Headings and labels | 2.4.6 AA | one h1 per screen and no skipped heading level across 14 screens; 0 problems | **Pass** |
 | A25 | Information and relationships | 1.3.1 A | header/main/footer landmarks on the measured screens; fields with an associated label 10/10; the phone group is a fieldset with legend "Phone number"; ballot options are a fieldset with legend "Choose one option" | **Pass** |
 | A26 | Meaningful sequence | 1.3.2 A | S2 DOM order equals visual top-to-bottom order: 0 inversions | **Pass** |
@@ -402,8 +403,8 @@ status 500 {"error":{"kind":"fault"}}, reachedResponseAsRefusal false, reachedVi
 | A32 | Language of the page | 3.1.1 A | `document.documentElement.lang="en"` | **Pass** |
 | A33 | Identify input purpose | 1.3.5 AA | delivered tokens: calling code `tel-country-code`, national number `tel-national`, sign-in code `one-time-code`, administrator secret `current-password`, registration/account name `name`; 0 identity fields without a token | **Pass** |
 
-**Counts: 29 pass, 2 partial, 2 fail** (`a11y-report.json` → `counts`). The failures are A17 (scope
-consequence, as the design recorded) and A23 (the router title regression found by this measurement); the
+**Counts: 30 pass, 2 partial, 1 fail** (`a11y-report.json` → `counts`). The one failure is A17 (scope consequence, as the
+design recorded). A23 was found by this measurement, fixed in `src/client/src/lib/router.js` and re-measured to a pass; the
 partials are A12 and A13, as the design records. Every failure and partial has its reason above; no check
 is blank.
 
@@ -481,7 +482,9 @@ condition that `CR-16` created. `TST-14` had no account fixture and needed no se
   reversible check by design) remain partial, as the design records.
 - **A17** remains a fail as a consequence of the fixed scope (one way to a voting form; the registration
   route does not add a second way).
-- **A23 failed**: the title regression is a finding for the client owner; it is not accepted as a pass.
+- **A23 was found here, fixed and re-measured to a pass.** The fix sets a distinct title per screen from the router, and
+  lets a screen refine it once it knows what it is showing — so two different voting forms, and the two steps of
+  voter sign-in, are two different pages to a reader. **The finding was not accepted as a pass; it was fixed.**
 - **Screen-reader announcement *behaviour*** was not measured. A25/A30/A31 rest on the accessibility
   tree and the live-region attributes (roles, names, `aria-live`, focused alerts, polite announcer);
   there was no screen-reader session.
@@ -511,3 +514,17 @@ condition that `CR-16` created. `TST-14` had no account fixture and needed no se
 tests). `M12 = 178`; `M13 = 1` (AC-34.1). `M4`/`D1`: all 14 requirements of record still trace to
 executable evidence; 72 of 73 acceptance criteria automated. `CR-16` changed the meaning of TST-31/32/33
 and the canonical fixtures of TST-23/26/29/35/36, all updated; no criterion was dropped.
+
+### 8.9 The A23 regression and its repair — recorded because a measurement that only records passes is not a measurement
+
+The verifier found that the Vue rewrite **lost a behaviour the previous client had**: the v0.5 client set twelve distinct
+page titles and the rebuilt client set one, because the router never touched `document.title`. The implementer's own
+eighteen-step walkthrough had no per-screen title check, so its evidence could not have found it.
+
+**It is fixed, not written off.** `src/client/src/lib/router.js` sets a title for every route from a table, and the
+screens that know what they are showing refine it: a voting form, its manage screen and its delete screen each carry the
+**form's name**, and the two steps of voter sign-in no longer share one title because they no longer share one purpose.
+
+Re-measured after the repair: **14 captured screens, 14 distinct titles, A23 pass.** The other thirty-two checks are
+unchanged, and the two partials (A12 no countdown pause, A13 review-but-no-reversal) and the one failure (A17 one way to
+a form) are the design's recorded, still-true findings.

@@ -1,14 +1,14 @@
 {
   "setup": {
-    "baseUrl": "http://127.0.0.1:64629",
-    "openFormRef": "a8cb2924ac5777e24f204cf63eaeaa83",
-    "notOpenFormRef": "92abe896af6ee5a4a5dfbfa9113159a4",
-    "closedFormRef": "6f98412399b4f6a398887c24eae89774",
+    "baseUrl": "http://127.0.0.1:63217",
+    "openFormRef": "7c4e5e8e4db16ed0b2cc467209a0f3fc",
+    "notOpenFormRef": "237c142a525351341b577e16d736f684",
+    "closedFormRef": "c31e9cfcd477f9abd930e4260ee84f77",
     "clock": 1796126530000
   },
   "browser": "Edg/158.0.4370.45",
   "home": {
-    "url": "http://127.0.0.1:64629/#/",
+    "url": "http://127.0.0.1:63217/#/",
     "hash": "#/",
     "title": "Voting forms — Voting system",
     "lang": "en",
@@ -55,19 +55,19 @@
       {
         "text": "Accessibility closed form",
         "aria": null,
-        "href": "#/form/6f98412399b4f6a398887c24eae89774",
+        "href": "#/form/c31e9cfcd477f9abd930e4260ee84f77",
         "visible": true
       },
       {
         "text": "Accessibility not-yet-open form",
         "aria": null,
-        "href": "#/form/92abe896af6ee5a4a5dfbfa9113159a4",
+        "href": "#/form/237c142a525351341b577e16d736f684",
         "visible": true
       },
       {
         "text": "Accessibility open form",
         "aria": null,
-        "href": "#/form/a8cb2924ac5777e24f204cf63eaeaa83",
+        "href": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
         "visible": true
       },
       {
@@ -262,9 +262,9 @@
   },
   "homeShot": "s1-home.png",
   "openForm": {
-    "url": "http://127.0.0.1:64629/#/form/a8cb2924ac5777e24f204cf63eaeaa83",
-    "hash": "#/form/a8cb2924ac5777e24f204cf63eaeaa83",
-    "title": "Voting forms — Voting system",
+    "url": "http://127.0.0.1:63217/#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+    "hash": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+    "title": "Voting form: Accessibility open form — Voting system",
     "lang": "en",
     "h1": [
       "Voting form: Accessibility open form"
@@ -547,7 +547,7 @@
   "openFormShot": "s2-open-form.png",
   "countdownTick": {
     "before": "00:57:50",
-    "after": "00:57:49"
+    "after": "00:57:48"
   },
   "openFormContrast": {
     "count": 27,
@@ -747,7 +747,7 @@
       {
         "index": 5,
         "tag": "p",
-        "text": "Time remaining:00:57:49",
+        "text": "Time remaining:00:57:48",
         "top": 421,
         "left": 172
       },
@@ -816,7 +816,7 @@
       "name": "Skip to main content",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#main"
+        "url": "http://127.0.0.1:63217/#main"
       },
       "nodeId": "10"
     },
@@ -856,7 +856,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "70"
+      "nodeId": "74"
     },
     {
       "role": "button",
@@ -865,14 +865,14 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "108"
+      "nodeId": "112"
     },
     {
       "role": "link",
       "name": "Voting system",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/"
+        "url": "http://127.0.0.1:63217/#/"
       },
       "nodeId": "14"
     },
@@ -881,7 +881,7 @@
       "name": "Voter sign-in",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/voter-sign-in"
+        "url": "http://127.0.0.1:63217/#/voter-sign-in"
       },
       "nodeId": "16"
     },
@@ -890,7 +890,7 @@
       "name": "Administrator sign-in",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/administrator-sign-in"
+        "url": "http://127.0.0.1:63217/#/administrator-sign-in"
       },
       "nodeId": "18"
     },
@@ -899,9 +899,9 @@
       "name": " Back to voting forms",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/"
+        "url": "http://127.0.0.1:63217/#/"
       },
-      "nodeId": "65"
+      "nodeId": "59"
     },
     {
       "role": "heading",
@@ -909,7 +909,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "59"
+      "nodeId": "69"
     },
     {
       "role": "heading",
@@ -917,13 +917,13 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "61"
+      "nodeId": "71"
     },
     {
       "role": "list",
       "name": "",
       "properties": {},
-      "nodeId": "94"
+      "nodeId": "98"
     },
     {
       "role": "heading",
@@ -931,7 +931,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "63"
+      "nodeId": "73"
     },
     {
       "role": "listitem",
@@ -939,7 +939,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "95"
+      "nodeId": "99"
     },
     {
       "role": "listitem",
@@ -947,16 +947,16 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "98"
+      "nodeId": "102"
     },
     {
       "role": "link",
       "name": "Voter sign-in",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/voter-sign-in"
+        "url": "http://127.0.0.1:63217/#/voter-sign-in"
       },
-      "nodeId": "105"
+      "nodeId": "109"
     }
   ],
   "openFormSelectedStates": {
@@ -1108,9 +1108,9 @@
       "clipped": []
     },
     "snapshot": {
-      "url": "http://127.0.0.1:64629/#/form/a8cb2924ac5777e24f204cf63eaeaa83",
-      "hash": "#/form/a8cb2924ac5777e24f204cf63eaeaa83",
-      "title": "Voting forms — Voting system",
+      "url": "http://127.0.0.1:63217/#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+      "hash": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+      "title": "Voting form: Accessibility open form — Voting system",
       "lang": "en",
       "h1": [
         "Voting form: Accessibility open form"
@@ -1393,9 +1393,9 @@
   },
   "reflowShot": "a11y-reflow-320.png",
   "notOpenForm": {
-    "url": "http://127.0.0.1:64629/#/form/92abe896af6ee5a4a5dfbfa9113159a4",
-    "hash": "#/form/92abe896af6ee5a4a5dfbfa9113159a4",
-    "title": "Voting forms — Voting system",
+    "url": "http://127.0.0.1:63217/#/form/237c142a525351341b577e16d736f684",
+    "hash": "#/form/237c142a525351341b577e16d736f684",
+    "title": "Voting form: Accessibility not-yet-open form — Voting system",
     "lang": "en",
     "h1": [
       "Voting form: Accessibility not-yet-open form"
@@ -1688,9 +1688,9 @@
     "footerText": "Prototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt.\n\nVoting system 0.6.0-beta.1"
   },
   "closedForm": {
-    "url": "http://127.0.0.1:64629/#/form/6f98412399b4f6a398887c24eae89774",
-    "hash": "#/form/6f98412399b4f6a398887c24eae89774",
-    "title": "Voting forms — Voting system",
+    "url": "http://127.0.0.1:63217/#/form/c31e9cfcd477f9abd930e4260ee84f77",
+    "hash": "#/form/c31e9cfcd477f9abd930e4260ee84f77",
+    "title": "Voting form: Accessibility closed form — Voting system",
     "lang": "en",
     "h1": [
       "Voting form: Accessibility closed form"
@@ -1970,9 +1970,9 @@
   },
   "closedFormShot": "s2-closed-form.png",
   "register": {
-    "url": "http://127.0.0.1:64629/#/register",
+    "url": "http://127.0.0.1:63217/#/register",
     "hash": "#/register",
-    "title": "Voting forms — Voting system",
+    "title": "Create your account — Voting system",
     "lang": "en",
     "h1": [
       "Create your account"
@@ -2366,7 +2366,7 @@
       "name": "Skip to main content",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#main"
+        "url": "http://127.0.0.1:63217/#main"
       },
       "nodeId": "10"
     },
@@ -2408,20 +2408,20 @@
         "focused": true,
         "level": 1
       },
-      "nodeId": "196"
+      "nodeId": "203"
     },
     {
       "role": "form",
       "name": "",
       "properties": {},
-      "nodeId": "194"
+      "nodeId": "207"
     },
     {
       "role": "link",
       "name": "Voting system",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/"
+        "url": "http://127.0.0.1:63217/#/"
       },
       "nodeId": "14"
     },
@@ -2430,7 +2430,7 @@
       "name": "Voter sign-in",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/voter-sign-in"
+        "url": "http://127.0.0.1:63217/#/voter-sign-in"
       },
       "nodeId": "16"
     },
@@ -2439,7 +2439,7 @@
       "name": "Administrator sign-in",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/administrator-sign-in"
+        "url": "http://127.0.0.1:63217/#/administrator-sign-in"
       },
       "nodeId": "18"
     },
@@ -2448,9 +2448,9 @@
       "name": " Back to voting forms",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/"
+        "url": "http://127.0.0.1:63217/#/"
       },
-      "nodeId": "65"
+      "nodeId": "59"
     },
     {
       "role": "textbox",
@@ -2464,7 +2464,7 @@
         "readonly": false,
         "required": false
       },
-      "nodeId": "191"
+      "nodeId": "199"
     },
     {
       "role": "group",
@@ -2472,7 +2472,7 @@
       "properties": {
         "invalid": "false"
       },
-      "nodeId": "206"
+      "nodeId": "214"
     },
     {
       "role": "button",
@@ -2481,16 +2481,16 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "234"
+      "nodeId": "242"
     },
     {
       "role": "link",
       "name": "Already have an account? Sign in.",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/voter-sign-in"
+        "url": "http://127.0.0.1:63217/#/voter-sign-in"
       },
-      "nodeId": "236"
+      "nodeId": "244"
     },
     {
       "role": "combobox",
@@ -2501,7 +2501,7 @@
         "hasPopup": "menu",
         "expanded": false
       },
-      "nodeId": "190"
+      "nodeId": "198"
     },
     {
       "role": "textbox",
@@ -2515,13 +2515,13 @@
         "readonly": false,
         "required": false
       },
-      "nodeId": "193"
+      "nodeId": "201"
     }
   ],
   "registerSuccess": {
-    "url": "http://127.0.0.1:64629/#/register",
+    "url": "http://127.0.0.1:63217/#/register",
     "hash": "#/register",
-    "title": "Voting forms — Voting system",
+    "title": "Create your account — Voting system",
     "lang": "en",
     "h1": [
       "Create your account"
@@ -2764,9 +2764,9 @@
     }
   ],
   "adminSignIn": {
-    "url": "http://127.0.0.1:64629/#/administrator-sign-in",
+    "url": "http://127.0.0.1:63217/#/administrator-sign-in",
     "hash": "#/administrator-sign-in",
-    "title": "Voting forms — Voting system",
+    "title": "Administrator sign-in — Voting system",
     "lang": "en",
     "h1": [
       "Administrator sign-in"
@@ -3012,9 +3012,9 @@
   },
   "adminSignInShot": "s4-administrator-sign-in.png",
   "wrongCredentials": {
-    "url": "http://127.0.0.1:64629/#/administrator-sign-in",
+    "url": "http://127.0.0.1:63217/#/administrator-sign-in",
     "hash": "#/administrator-sign-in",
-    "title": "Voting forms — Voting system",
+    "title": "Administrator sign-in — Voting system",
     "lang": "en",
     "h1": [
       "Administrator sign-in"
@@ -3278,9 +3278,9 @@
   },
   "wrongCredentialsShot": "s4-refusal-wrong-credentials.png",
   "adminSignedIn": {
-    "url": "http://127.0.0.1:64629/#/administrator-sign-in",
+    "url": "http://127.0.0.1:63217/#/administrator-sign-in",
     "hash": "#/administrator-sign-in",
-    "title": "Voting forms — Voting system",
+    "title": "Administrator sign-in — Voting system",
     "lang": "en",
     "h1": [
       "Administrator sign-in"
@@ -3466,7 +3466,7 @@
   },
   "adminSignedInShot": "s4-signed-in.png",
   "homeAdministrator": {
-    "url": "http://127.0.0.1:64629/#/",
+    "url": "http://127.0.0.1:63217/#/",
     "hash": "#/",
     "title": "Voting forms — Voting system",
     "lang": "en",
@@ -3511,37 +3511,37 @@
       {
         "text": "Accessibility closed form",
         "aria": null,
-        "href": "#/form/6f98412399b4f6a398887c24eae89774",
+        "href": "#/form/c31e9cfcd477f9abd930e4260ee84f77",
         "visible": true
       },
       {
         "text": "Manage Accessibility closed form",
         "aria": null,
-        "href": "#/form/6f98412399b4f6a398887c24eae89774/manage",
+        "href": "#/form/c31e9cfcd477f9abd930e4260ee84f77/manage",
         "visible": true
       },
       {
         "text": "Accessibility not-yet-open form",
         "aria": null,
-        "href": "#/form/92abe896af6ee5a4a5dfbfa9113159a4",
+        "href": "#/form/237c142a525351341b577e16d736f684",
         "visible": true
       },
       {
         "text": "Manage Accessibility not-yet-open form",
         "aria": null,
-        "href": "#/form/92abe896af6ee5a4a5dfbfa9113159a4/manage",
+        "href": "#/form/237c142a525351341b577e16d736f684/manage",
         "visible": true
       },
       {
         "text": "Accessibility open form",
         "aria": null,
-        "href": "#/form/a8cb2924ac5777e24f204cf63eaeaa83",
+        "href": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
         "visible": true
       },
       {
         "text": "Manage Accessibility open form",
         "aria": null,
-        "href": "#/form/a8cb2924ac5777e24f204cf63eaeaa83/manage",
+        "href": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc/manage",
         "visible": true
       },
       {
@@ -3824,9 +3824,9 @@
   },
   "homeAdministratorShot": "s1-home-administrator.png",
   "openFormAdministrator": {
-    "url": "http://127.0.0.1:64629/#/form/a8cb2924ac5777e24f204cf63eaeaa83",
-    "hash": "#/form/a8cb2924ac5777e24f204cf63eaeaa83",
-    "title": "Voting forms — Voting system",
+    "url": "http://127.0.0.1:63217/#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+    "hash": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+    "title": "Voting form: Accessibility open form — Voting system",
     "lang": "en",
     "h1": [
       "Voting form: Accessibility open form"
@@ -4152,7 +4152,7 @@
       "name": "Skip to main content",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#main"
+        "url": "http://127.0.0.1:63217/#main"
       },
       "nodeId": "10"
     },
@@ -4192,7 +4192,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "362"
+      "nodeId": "374"
     },
     {
       "role": "button",
@@ -4201,23 +4201,23 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "417"
+      "nodeId": "418"
     },
     {
       "role": "link",
       "name": "Manage this voting form",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#"
+        "url": "http://127.0.0.1:63217/#"
       },
-      "nodeId": "419"
+      "nodeId": "420"
     },
     {
       "role": "link",
       "name": "Voting system",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/"
+        "url": "http://127.0.0.1:63217/#/"
       },
       "nodeId": "14"
     },
@@ -4226,16 +4226,16 @@
       "name": "Voter sign-in",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/voter-sign-in"
+        "url": "http://127.0.0.1:63217/#/voter-sign-in"
       },
-      "nodeId": "284"
+      "nodeId": "292"
     },
     {
       "role": "link",
       "name": " Back to voting forms",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/"
+        "url": "http://127.0.0.1:63217/#/"
       },
       "nodeId": "357"
     },
@@ -4245,7 +4245,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "349"
+      "nodeId": "367"
     },
     {
       "role": "heading",
@@ -4253,13 +4253,13 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "351"
+      "nodeId": "369"
     },
     {
       "role": "list",
       "name": "",
       "properties": {},
-      "nodeId": "386"
+      "nodeId": "398"
     },
     {
       "role": "heading",
@@ -4267,7 +4267,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "353"
+      "nodeId": "371"
     },
     {
       "role": "heading",
@@ -4275,13 +4275,13 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "355"
+      "nodeId": "373"
     },
     {
       "role": "list",
       "name": "",
       "properties": {},
-      "nodeId": "402"
+      "nodeId": "424"
     },
     {
       "role": "button",
@@ -4290,7 +4290,7 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "414"
+      "nodeId": "415"
     },
     {
       "role": "listitem",
@@ -4298,7 +4298,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "387"
+      "nodeId": "399"
     },
     {
       "role": "listitem",
@@ -4306,16 +4306,16 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "390"
+      "nodeId": "402"
     },
     {
       "role": "link",
       "name": "Voter sign-in",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/voter-sign-in"
+        "url": "http://127.0.0.1:63217/#/voter-sign-in"
       },
-      "nodeId": "397"
+      "nodeId": "409"
     },
     {
       "role": "listitem",
@@ -4323,7 +4323,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "403"
+      "nodeId": "425"
     },
     {
       "role": "listitem",
@@ -4331,13 +4331,13 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "408"
+      "nodeId": "430"
     }
   ],
   "createForm": {
-    "url": "http://127.0.0.1:64629/#/create-form",
+    "url": "http://127.0.0.1:63217/#/create-form",
     "hash": "#/create-form",
-    "title": "Voting forms — Voting system",
+    "title": "Create a voting form — Voting system",
     "lang": "en",
     "h1": [
       "Create a voting form"
@@ -4627,9 +4627,9 @@
   },
   "createFormShot": "s5-create-form.png",
   "manage": {
-    "url": "http://127.0.0.1:64629/#/form/a8cb2924ac5777e24f204cf63eaeaa83/manage",
-    "hash": "#/form/a8cb2924ac5777e24f204cf63eaeaa83/manage",
-    "title": "Voting forms — Voting system",
+    "url": "http://127.0.0.1:63217/#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc/manage",
+    "hash": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc/manage",
+    "title": "Manage: Accessibility open form — Voting system",
     "lang": "en",
     "h1": [
       "Manage: Accessibility open form"
@@ -4684,19 +4684,19 @@
       {
         "text": "← Back to the voting form",
         "aria": null,
-        "href": "#/form/a8cb2924ac5777e24f204cf63eaeaa83",
+        "href": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
         "visible": true
       },
       {
         "text": "Delete this voting form…",
         "aria": null,
-        "href": "#/form/a8cb2924ac5777e24f204cf63eaeaa83/delete",
+        "href": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc/delete",
         "visible": true
       },
       {
         "text": "View this voting form",
         "aria": null,
-        "href": "#/form/a8cb2924ac5777e24f204cf63eaeaa83",
+        "href": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
         "visible": true
       }
     ],
@@ -4966,7 +4966,7 @@
       "name": "Skip to main content",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#main"
+        "url": "http://127.0.0.1:63217/#main"
       },
       "nodeId": "10"
     },
@@ -5006,7 +5006,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "505"
+      "nodeId": "523"
     },
     {
       "role": "button",
@@ -5015,23 +5015,23 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "576"
+      "nodeId": "594"
     },
     {
       "role": "link",
       "name": "View this voting form",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/form/a8cb2924ac5777e24f204cf63eaeaa83"
+        "url": "http://127.0.0.1:63217/#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc"
       },
-      "nodeId": "578"
+      "nodeId": "596"
     },
     {
       "role": "link",
       "name": "Voting system",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/"
+        "url": "http://127.0.0.1:63217/#/"
       },
       "nodeId": "14"
     },
@@ -5040,16 +5040,16 @@
       "name": "Voter sign-in",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/voter-sign-in"
+        "url": "http://127.0.0.1:63217/#/voter-sign-in"
       },
-      "nodeId": "284"
+      "nodeId": "292"
     },
     {
       "role": "link",
       "name": " Back to the voting form",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/form/a8cb2924ac5777e24f204cf63eaeaa83"
+        "url": "http://127.0.0.1:63217/#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc"
       },
       "nodeId": "357"
     },
@@ -5059,7 +5059,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "508"
+      "nodeId": "526"
     },
     {
       "role": "heading",
@@ -5067,13 +5067,13 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "525"
+      "nodeId": "543"
     },
     {
       "role": "list",
       "name": "",
       "properties": {},
-      "nodeId": "529"
+      "nodeId": "547"
     },
     {
       "role": "heading",
@@ -5081,7 +5081,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "537"
+      "nodeId": "555"
     },
     {
       "role": "button",
@@ -5090,7 +5090,7 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "565"
+      "nodeId": "583"
     },
     {
       "role": "heading",
@@ -5098,7 +5098,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "568"
+      "nodeId": "586"
     },
     {
       "role": "listitem",
@@ -5106,7 +5106,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "530"
+      "nodeId": "548"
     },
     {
       "role": "listitem",
@@ -5114,7 +5114,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "533"
+      "nodeId": "551"
     },
     {
       "role": "button",
@@ -5123,22 +5123,22 @@
         "focusable": true,
         "hasPopup": "menu"
       },
-      "nodeId": "503"
+      "nodeId": "522"
     },
     {
       "role": "link",
       "name": "Delete this voting form…",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/form/a8cb2924ac5777e24f204cf63eaeaa83/delete"
+        "url": "http://127.0.0.1:63217/#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc/delete"
       },
-      "nodeId": "571"
+      "nodeId": "589"
     }
   ],
   "delete": {
-    "url": "http://127.0.0.1:64629/#/form/a8cb2924ac5777e24f204cf63eaeaa83/delete",
-    "hash": "#/form/a8cb2924ac5777e24f204cf63eaeaa83/delete",
-    "title": "Voting forms — Voting system",
+    "url": "http://127.0.0.1:63217/#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc/delete",
+    "hash": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc/delete",
+    "title": "Delete: Accessibility open form — Voting system",
     "lang": "en",
     "h1": [
       "Delete this voting form?"
@@ -5177,7 +5177,7 @@
       {
         "text": "← Back to managing this voting form",
         "aria": null,
-        "href": "#/form/a8cb2924ac5777e24f204cf63eaeaa83/manage",
+        "href": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc/manage",
         "visible": true
       }
     ],
@@ -5331,9 +5331,9 @@
   },
   "deleteShot": "s7-delete-form.png",
   "createAccount": {
-    "url": "http://127.0.0.1:64629/#/create-account",
+    "url": "http://127.0.0.1:63217/#/create-account",
     "hash": "#/create-account",
-    "title": "Voting forms — Voting system",
+    "title": "Create a voter account — Voting system",
     "lang": "en",
     "h1": [
       "Create a voter account"
@@ -5597,9 +5597,9 @@
   },
   "createAccountShot": "s8-create-account.png",
   "reissue": {
-    "url": "http://127.0.0.1:64629/#/reissue-sign-in-code",
+    "url": "http://127.0.0.1:63217/#/reissue-sign-in-code",
     "hash": "#/reissue-sign-in-code",
-    "title": "Voting forms — Voting system",
+    "title": "Re-issue a sign-in code — Voting system",
     "lang": "en",
     "h1": [
       "Re-issue a sign-in code"
@@ -5846,9 +5846,9 @@
   },
   "reissueShot": "s9-reissue.png",
   "problemPage": {
-    "url": "http://127.0.0.1:64629/#/problem/page-not-found",
+    "url": "http://127.0.0.1:63217/#/problem/page-not-found",
     "hash": "#/problem/page-not-found",
-    "title": "Voting forms — Voting system",
+    "title": "Page not found — Voting system",
     "lang": "en",
     "h1": [
       "Page not found"
@@ -7150,7 +7150,7 @@
       "name": "Skip to main content",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#main"
+        "url": "http://127.0.0.1:63217/#main"
       },
       "nodeId": "10"
     },
@@ -7191,20 +7191,20 @@
         "focusable": true,
         "level": 1
       },
-      "nodeId": "769"
+      "nodeId": "789"
     },
     {
       "role": "form",
       "name": "",
       "properties": {},
-      "nodeId": "773"
+      "nodeId": "793"
     },
     {
       "role": "link",
       "name": "Voting system",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/"
+        "url": "http://127.0.0.1:63217/#/"
       },
       "nodeId": "14"
     },
@@ -7213,16 +7213,16 @@
       "name": "Voter sign-in",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/voter-sign-in"
+        "url": "http://127.0.0.1:63217/#/voter-sign-in"
       },
-      "nodeId": "284"
+      "nodeId": "292"
     },
     {
       "role": "link",
       "name": " Back to voting forms",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/"
+        "url": "http://127.0.0.1:63217/#/"
       },
       "nodeId": "357"
     },
@@ -7232,7 +7232,7 @@
       "properties": {
         "invalid": "false"
       },
-      "nodeId": "774"
+      "nodeId": "794"
     },
     {
       "role": "button",
@@ -7241,7 +7241,7 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "800"
+      "nodeId": "820"
     },
     {
       "role": "combobox",
@@ -7252,7 +7252,7 @@
         "hasPopup": "menu",
         "expanded": false
       },
-      "nodeId": "765"
+      "nodeId": "785"
     },
     {
       "role": "textbox",
@@ -7267,14 +7267,14 @@
         "readonly": false,
         "required": false
       },
-      "nodeId": "767"
+      "nodeId": "787"
     }
   ],
   "focusReissueShot": "a21-focus-reissue-selector.png",
   "voterSignIn": {
-    "url": "http://127.0.0.1:64629/#/voter-sign-in",
+    "url": "http://127.0.0.1:63217/#/voter-sign-in",
     "hash": "#/voter-sign-in",
-    "title": "Voting forms — Voting system",
+    "title": "Voter sign-in — Voting system",
     "lang": "en",
     "h1": [
       "Voter sign-in"
@@ -7669,9 +7669,9 @@
   "selectorFocusContrast": null,
   "selectorFocusShot": "a21-focus-calling-code-selector.png",
   "accountNotFound": {
-    "url": "http://127.0.0.1:64629/#/voter-sign-in",
+    "url": "http://127.0.0.1:63217/#/voter-sign-in",
     "hash": "#/voter-sign-in",
-    "title": "Voting forms — Voting system",
+    "title": "Voter sign-in — Voting system",
     "lang": "en",
     "h1": [
       "Voter sign-in"
@@ -8003,9 +8003,9 @@
   },
   "accountNotFoundShot": "s3-refusal-account-not-found.png",
   "voterSignInStepTwo": {
-    "url": "http://127.0.0.1:64629/#/voter-sign-in",
+    "url": "http://127.0.0.1:63217/#/voter-sign-in",
     "hash": "#/voter-sign-in",
-    "title": "Voting forms — Voting system",
+    "title": "Voter sign-in: enter the code — Voting system",
     "lang": "en",
     "h1": [
       "Voter sign-in"
@@ -8224,7 +8224,7 @@
       {
         "tag": "p",
         "top": 297,
-        "text": "Sign-in code: 985358"
+        "text": "Sign-in code: 113385"
       },
       {
         "tag": "p",
@@ -8258,12 +8258,12 @@
       "descriptor": "body",
       "role": null
     },
-    "screenText": "← Back to voting forms\nVoter sign-in\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 985358\n\nThis code is shown on the screen because delivery is simulated in this prototype. Anyone who can see this screen can complete this step.\n\nSign-in code\nThis step checks the sign-in code. It does not verify that the phone number belongs to you.\n\nYou stay signed in until you close the browser. There is no sign-out.\n\nComplete sign-in\nStart again",
-    "bodyText": "Skip to main content\n\nVoting system\n\nVoter sign-in\nAdministrator sign-in\n\n← Back to voting forms\nVoter sign-in\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 985358\n\nThis code is shown on the screen because delivery is simulated in this prototype. Anyone who can see this screen can complete this step.\n\nSign-in code\nThis step checks the sign-in code. It does not verify that the phone number belongs to you.\n\nYou stay signed in until you close the browser. There is no sign-out.\n\nComplete sign-in\nStart again\n\nPrototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt.\n\nVoting system 0.6.0-beta.1",
+    "screenText": "← Back to voting forms\nVoter sign-in\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 113385\n\nThis code is shown on the screen because delivery is simulated in this prototype. Anyone who can see this screen can complete this step.\n\nSign-in code\nThis step checks the sign-in code. It does not verify that the phone number belongs to you.\n\nYou stay signed in until you close the browser. There is no sign-out.\n\nComplete sign-in\nStart again",
+    "bodyText": "Skip to main content\n\nVoting system\n\nVoter sign-in\nAdministrator sign-in\n\n← Back to voting forms\nVoter sign-in\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 113385\n\nThis code is shown on the screen because delivery is simulated in this prototype. Anyone who can see this screen can complete this step.\n\nSign-in code\nThis step checks the sign-in code. It does not verify that the phone number belongs to you.\n\nYou stay signed in until you close the browser. There is no sign-out.\n\nComplete sign-in\nStart again\n\nPrototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt.\n\nVoting system 0.6.0-beta.1",
     "skipLink": "Skip to main content"
   },
   "voterSignInStepTwoShot": "s3-step2-code-shown.png",
-  "simulatedCodeBox": "Sign-in code: 985358",
+  "simulatedCodeBox": "Sign-in code: 113385",
   "voterStepTwoHonesty": {
     "statements": [
       {
@@ -8344,9 +8344,9 @@
     "footerText": "Prototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt.\n\nVoting system 0.6.0-beta.1"
   },
   "wrongSignInCode": {
-    "url": "http://127.0.0.1:64629/#/voter-sign-in",
+    "url": "http://127.0.0.1:63217/#/voter-sign-in",
     "hash": "#/voter-sign-in",
-    "title": "Voting forms — Voting system",
+    "title": "Voter sign-in: enter the code — Voting system",
     "lang": "en",
     "h1": [
       "Voter sign-in"
@@ -8578,7 +8578,7 @@
       {
         "tag": "p",
         "top": 297,
-        "text": "Sign-in code: 985358"
+        "text": "Sign-in code: 113385"
       },
       {
         "tag": "p",
@@ -8617,15 +8617,15 @@
       "descriptor": "div",
       "role": "alert"
     },
-    "screenText": "← Back to voting forms\nVoter sign-in\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 985358\n\nThis code is shown on the screen because delivery is simulated in this prototype. Anyone who can see this screen can complete this step.\n\nSign-in code\n\nThat sign-in code is not correct. If you have not started the sign-in in this browser, start it again.\n\nThis step checks the sign-in code. It does not verify that the phone number belongs to you.\n\nYou stay signed in until you close the browser. There is no sign-out.\n\nComplete sign-in\nStart again",
-    "bodyText": "Skip to main content\n\nVoting system\n\nVoter sign-in\nAdministrator sign-in\n\n← Back to voting forms\nVoter sign-in\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 985358\n\nThis code is shown on the screen because delivery is simulated in this prototype. Anyone who can see this screen can complete this step.\n\nSign-in code\n\nThat sign-in code is not correct. If you have not started the sign-in in this browser, start it again.\n\nThis step checks the sign-in code. It does not verify that the phone number belongs to you.\n\nYou stay signed in until you close the browser. There is no sign-out.\n\nComplete sign-in\nStart again\n\nPrototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt.\n\nVoting system 0.6.0-beta.1",
+    "screenText": "← Back to voting forms\nVoter sign-in\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 113385\n\nThis code is shown on the screen because delivery is simulated in this prototype. Anyone who can see this screen can complete this step.\n\nSign-in code\n\nThat sign-in code is not correct. If you have not started the sign-in in this browser, start it again.\n\nThis step checks the sign-in code. It does not verify that the phone number belongs to you.\n\nYou stay signed in until you close the browser. There is no sign-out.\n\nComplete sign-in\nStart again",
+    "bodyText": "Skip to main content\n\nVoting system\n\nVoter sign-in\nAdministrator sign-in\n\n← Back to voting forms\nVoter sign-in\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************91.\n\nSign-in code: 113385\n\nThis code is shown on the screen because delivery is simulated in this prototype. Anyone who can see this screen can complete this step.\n\nSign-in code\n\nThat sign-in code is not correct. If you have not started the sign-in in this browser, start it again.\n\nThis step checks the sign-in code. It does not verify that the phone number belongs to you.\n\nYou stay signed in until you close the browser. There is no sign-out.\n\nComplete sign-in\nStart again\n\nPrototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt.\n\nVoting system 0.6.0-beta.1",
     "skipLink": "Skip to main content"
   },
   "wrongSignInCodeShot": "s3-refusal-wrong-code.png",
   "voterSignedIn": {
-    "url": "http://127.0.0.1:64629/#/voter-sign-in",
+    "url": "http://127.0.0.1:63217/#/voter-sign-in",
     "hash": "#/voter-sign-in",
-    "title": "Voting forms — Voting system",
+    "title": "Voter sign-in — Voting system",
     "lang": "en",
     "h1": [
       "Voter sign-in"
@@ -8811,9 +8811,9 @@
   },
   "voterSignedInShot": "s3-signed-in.png",
   "openFormVoter": {
-    "url": "http://127.0.0.1:64629/#/form/a8cb2924ac5777e24f204cf63eaeaa83",
-    "hash": "#/form/a8cb2924ac5777e24f204cf63eaeaa83",
-    "title": "Voting forms — Voting system",
+    "url": "http://127.0.0.1:63217/#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+    "hash": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+    "title": "Voting form: Accessibility open form — Voting system",
     "lang": "en",
     "h1": [
       "Voting form: Accessibility open form"
@@ -8891,7 +8891,7 @@
         "autocomplete": null,
         "required": false,
         "disabled": false,
-        "value": "5bb8bc25dd4e25716bd752c539a6787d",
+        "value": "e41d7b2a2fe80012721b9639dcc48e3c",
         "label": "First option",
         "describedBy": null,
         "visible": true
@@ -8904,7 +8904,7 @@
         "autocomplete": null,
         "required": false,
         "disabled": false,
-        "value": "01fa9ed5c69399b95b09b688be8ae784",
+        "value": "2d1e1e1a020ab32badc86507a796c669",
         "label": "Second option",
         "describedBy": null,
         "visible": true
@@ -9132,7 +9132,7 @@
       "name": "Skip to main content",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#main"
+        "url": "http://127.0.0.1:63217/#main"
       },
       "nodeId": "10"
     },
@@ -9172,7 +9172,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "916"
+      "nodeId": "935"
     },
     {
       "role": "button",
@@ -9181,14 +9181,14 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "965"
+      "nodeId": "984"
     },
     {
       "role": "link",
       "name": "Voting system",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/"
+        "url": "http://127.0.0.1:63217/#/"
       },
       "nodeId": "14"
     },
@@ -9197,16 +9197,16 @@
       "name": "Administrator sign-in",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/administrator-sign-in"
+        "url": "http://127.0.0.1:63217/#/administrator-sign-in"
       },
-      "nodeId": "897"
+      "nodeId": "916"
     },
     {
       "role": "link",
       "name": " Back to voting forms",
       "properties": {
         "focusable": true,
-        "url": "http://127.0.0.1:64629/#/"
+        "url": "http://127.0.0.1:63217/#/"
       },
       "nodeId": "357"
     },
@@ -9216,7 +9216,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "911"
+      "nodeId": "930"
     },
     {
       "role": "heading",
@@ -9224,13 +9224,13 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "913"
+      "nodeId": "932"
     },
     {
       "role": "list",
       "name": "",
       "properties": {},
-      "nodeId": "940"
+      "nodeId": "959"
     },
     {
       "role": "heading",
@@ -9238,7 +9238,7 @@
       "properties": {
         "level": 2
       },
-      "nodeId": "915"
+      "nodeId": "934"
     },
     {
       "role": "group",
@@ -9246,7 +9246,7 @@
       "properties": {
         "invalid": "false"
       },
-      "nodeId": "950"
+      "nodeId": "969"
     },
     {
       "role": "button",
@@ -9255,7 +9255,7 @@
         "invalid": "false",
         "focusable": true
       },
-      "nodeId": "962"
+      "nodeId": "981"
     },
     {
       "role": "listitem",
@@ -9263,7 +9263,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "941"
+      "nodeId": "960"
     },
     {
       "role": "listitem",
@@ -9271,7 +9271,7 @@
       "properties": {
         "level": 1
       },
-      "nodeId": "944"
+      "nodeId": "963"
     },
     {
       "role": "radio",
@@ -9281,7 +9281,7 @@
         "focusable": true,
         "checked": "false"
       },
-      "nodeId": "954"
+      "nodeId": "973"
     },
     {
       "role": "radio",
@@ -9291,7 +9291,7 @@
         "focusable": true,
         "checked": "false"
       },
-      "nodeId": "958"
+      "nodeId": "977"
     }
   ],
   "openFormVoterSelected": {
@@ -9420,9 +9420,9 @@
     "callingCodeSelect": null
   },
   "ballotRecorded": {
-    "url": "http://127.0.0.1:64629/#/form/a8cb2924ac5777e24f204cf63eaeaa83",
-    "hash": "#/form/a8cb2924ac5777e24f204cf63eaeaa83",
-    "title": "Voting forms — Voting system",
+    "url": "http://127.0.0.1:63217/#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+    "hash": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+    "title": "Voting form: Accessibility open form — Voting system",
     "lang": "en",
     "h1": [
       "Voting form: Accessibility open form"
@@ -9790,7 +9790,7 @@
       "ok": true
     },
     {
-      "hash": "#/form/a8cb2924ac5777e24f204cf63eaeaa83",
+      "hash": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
       "first": {
         "tag": "a",
         "text": "Skip to main content",
@@ -12644,15 +12644,15 @@
       },
       {
         "text": "Accessibility closed form",
-        "href": "#/form/6f98412399b4f6a398887c24eae89774"
+        "href": "#/form/c31e9cfcd477f9abd930e4260ee84f77"
       },
       {
         "text": "Accessibility not-yet-open form",
-        "href": "#/form/92abe896af6ee5a4a5dfbfa9113159a4"
+        "href": "#/form/237c142a525351341b577e16d736f684"
       },
       {
         "text": "Accessibility open form",
-        "href": "#/form/a8cb2924ac5777e24f204cf63eaeaa83"
+        "href": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc"
       },
       {
         "text": "Create your account",
@@ -12673,18 +12673,18 @@
   },
   "titles": {
     "home": "Voting forms — Voting system",
-    "notOpen": "Voting forms — Voting system",
-    "closed": "Voting forms — Voting system",
-    "register": "Voting forms — Voting system",
-    "adminSignIn": "Voting forms — Voting system",
-    "openForm": "Voting forms — Voting system",
-    "createForm": "Voting forms — Voting system",
-    "manage": "Voting forms — Voting system",
-    "delete": "Voting forms — Voting system",
-    "createAccount": "Voting forms — Voting system",
-    "reissue": "Voting forms — Voting system",
-    "problem": "Voting forms — Voting system",
-    "voterSignIn": "Voting forms — Voting system",
-    "voterSignInStepTwo": "Voting forms — Voting system"
+    "notOpen": "Voting form: Accessibility not-yet-open form — Voting system",
+    "closed": "Voting form: Accessibility closed form — Voting system",
+    "register": "Create your account — Voting system",
+    "adminSignIn": "Administrator sign-in — Voting system",
+    "openForm": "Voting form: Accessibility open form — Voting system",
+    "createForm": "Create a voting form — Voting system",
+    "manage": "Manage: Accessibility open form — Voting system",
+    "delete": "Delete: Accessibility open form — Voting system",
+    "createAccount": "Create a voter account — Voting system",
+    "reissue": "Re-issue a sign-in code — Voting system",
+    "problem": "Page not found — Voting system",
+    "voterSignIn": "Voter sign-in — Voting system",
+    "voterSignInStepTwo": "Voter sign-in: enter the code — Voting system"
   }
 }

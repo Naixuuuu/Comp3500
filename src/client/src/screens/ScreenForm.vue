@@ -150,7 +150,7 @@ import StatusMessage from '../components/StatusMessage.vue';
 import { classify, operations } from '../lib/api.js';
 import { forgetAdministrator, forgetVoter, memory } from '../lib/memory.js';
 import * as M from '../lib/messages.js';
-import { navigate, router } from '../lib/router.js';
+import { navigate, router, setPageTitle } from '../lib/router.js';
 import {
   formatRemaining,
   goProblem,
@@ -211,6 +211,7 @@ async function loadForm() {
   const result = classify(await operations.viewVotingForm(formRef.value));
   if (result.kind === 'success') {
     form.value = result.data.form;
+  setPageTitle(`Voting form: ${result.data.form.name}`);
     state.value = 'ready';
     startCountdown();
     if (form.value.phase === 'open' && memory.adminSignedIn) void loadLiveCount();
