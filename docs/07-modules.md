@@ -764,9 +764,11 @@ does not create a sign-in record.
 unconfigurable legacy store refuses to open and is left byte-for-byte unchanged. A real-browser
 walkthrough (Edge/Chromium over the DevTools protocol; harness and screenshots in
 `_build/browser-walkthrough-v2.mjs` and `_build/client-evidence-v2/`, local run artefacts) completed
-**18/18** steps: all eleven screens and their routes, the admin and public-registration paths, the
+**20/20** steps: all eleven screens and their routes, the admin and public-registration paths, the
 canonical phone and mask on screen, back controls and the unsaved-change confirmation, the honesty
-statements at their points of use, 200% text, 320 px reflow, text-spacing overrides, keyboard-only
+statements at their points of use, the reachable refusal wording verified on screen
+(`wrong_credentials`, `already_voted`, `account_not_found`, `phone_taken` with its sign-in next step,
+and the transport input-error message), 200% text, 320 px reflow, text-spacing overrides, keyboard-only
 sign-in, focused `role="alert"` refusals, the 3 px focus ring, and measured contrast (lowest text pair
 5.98:1 — the delivered floor; link 6.57:1; primary 6.57:1; hover 9.12:1; danger 7.22:1; selected row
 15.28:1; focus ring 16.91:1 at 3 px).

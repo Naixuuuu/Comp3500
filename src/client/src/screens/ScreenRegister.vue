@@ -35,6 +35,11 @@
         <p class="helper">{{ M.REGISTRATION_ONE_ACCOUNT }}</p>
 
         <StatusMessage :text="message" />
+        <p v-if="phoneTaken" class="actions">
+          <button type="button" class="button button--secondary" @click="claimExistingAccount">
+            Sign in with this number
+          </button>
+        </p>
         <div class="actions">
           <button type="submit" class="button button--primary" :disabled="busy">
             {{ busy ? 'Creating…' : 'Create account' }}
@@ -63,6 +68,11 @@ const nationalNumber = ref('');
 const busy = ref(false);
 const message = ref('');
 const created = ref(null);
+const phoneTaken = ref(false);
+
+function claimExistingAccount() {
+  carryPhoneToSignIn();
+}
 
 onMounted(() => {
   if (memory.phonePrefill !== null) {
@@ -111,6 +121,7 @@ async function submit() {
   }
   if (result.kind === 'refusal') {
     if (result.code === 'phone_taken') {
+      phoneTaken.value = true;
       message.value = M.REFUSAL.phone_taken_public;
       return;
     }
