@@ -587,3 +587,78 @@ unlinkability tests. **What it must do:** clear client memory, clear the cookie,
 
 **This is a requirement change** — "no account lifecycle" was an out-of-scope item — so **M3 becomes 5.**
 
+---
+
+# Fifth review — 1 December 2026 (after `v0.9.0-rc.2`)
+
+Five requests. **The first one closes a defect this project recorded rather than hid**, and it needs an eighteenth operation.
+
+| # | The Customer's words | What it is |
+|---|---|---|
+| **CR-D25** | 刷新后不要登出 保持登录 | a refresh must keep the session — **the client must be able to read its own sign-in state** |
+| **CR-D26** | 用户也必须能看到自己给谁投了票 | the remembered choice must be **unmissable**, and must survive a closed form |
+| **CR-D27** | 计时结束后每条下面显示一个百分比和多少人投了的进度条 | **results per option**: a percentage, a count, a bar, after the countdown ends |
+| **CR-D28** | 右上角那个 sign out 白底蓝字吧 | the sign-out control becomes **white fill, blue text** |
+| **CR-D29** | 多余的信息不用给用户看 | remove what repeats what another element already says |
+
+## CR-D25 — the header must not claim a person is signed out while they are signed in
+
+**This was `docs/09` §8.15's recorded limitation**: the client had no way to read the session, so after a reload the header
+showed **Sign in** while the cookie was live, and the cast card invited a ballot the server would refuse. **The Customer has
+now met it and asked for the fix, which is the right outcome for a defect that was written down instead of hidden.**
+
+**Restatement.** A refresh keeps the person signed in: the header shows the signed-in state, and the page knows whether the
+next action will be accepted.
+
+**The mechanism** is a **session-state read** — **operation 18**, `GET /api/session`, audience anyone, answering
+`signed_in: false` rather than refusing. **It exposes the masked phone at most**, never an option, a ballot or a full number.
+
+**And the two counts diverge again, on purpose:** **eighteen operations, sixteen refusal codes.** Operation 18, like
+operation 17, is **not an entitlement decision** — refusing an anonymous request would be a worse answer than telling it the
+truth. **The API document states the divergence, because "the numbers should match" is exactly the tidy-looking change that
+would break both.**
+
+## CR-D26 — the person must be able to see who they voted for
+
+**Already true, and it must stay true under two conditions the first version did not cover:** after a **refresh** (which now
+keeps the session, so the line must not flicker out) and after the form has **closed** (a person's memory does not expire
+because the form did).
+
+**The wording stays "In this browser, you chose: …"** — `CR-13` still forbids the system holding the choice, and **no
+persuasiveness argument moves it to the server.** The line moves **directly under the heading**, above the phase card, so it
+cannot be missed.
+
+## CR-D27 — results per option once the countdown ends
+
+**On a closed form, each option shows its result:** a bar, a **whole-number percentage**, and the **count of people**.
+
+**Three rules that make it honest rather than decorative:**
+
+1. **The percentage and the count are text.** The bar is decoration; a screen-reader user loses nothing without it.
+2. **The displayed percentages add to 100** when the total is not zero. Rounding must not produce 99% or 101% — the remainder
+   goes to the largest count. **A results display whose parts do not sum to the whole is a counting error shown to the
+   person as a fact.**
+3. **A zero total shows `0%` and `(0 votes)`**, never a division by zero and never a blank bar pretending to be data.
+
+**The source is the existing final-count operation (`13`) — no new operation.** **Only after the form closes**: while it is
+open, `CR-11` still gives an administrator the live count and a voter nothing.
+
+## CR-D28 — the sign-out control
+
+**White fill, blue text.** It is a **filled** control on the navy band, measured like every other pairing.
+
+## CR-D29 — the screen says each thing once
+
+**The rule: a statement that repeats what another element already says is removed.** Guidance strips and the honesty
+statements stay — **those were asked for and they are not repetition.**
+
+| removed | why |
+|---|---|
+| the phase **sentence** — *"Voting on this form is open."* | the badge beside it already says **Open for voting** |
+| **Opening time** and **Closing time** as two labelled rows | one line: *"Opens 19:59 · Closes 21:00"* |
+| the separate **Options** card where the ballot already lists the options | one list, not two |
+| any label that repeats its own value | it is its own explanation |
+
+**This is the third pass on the same question and the distinction is now stable:** the notes audit removed *explanations*,
+the guidance work added *orientation*, and this removes *repetition*. **Three different jobs; three different answers.**
+

@@ -1696,3 +1696,41 @@ are.** It is written down as the next defect instead of being left to be found.
 
 **189 tests pass, the three checks pass, accessibility unchanged at 30 / 2 / 1.**
 
+---
+
+## 045 — 1 December 2026 — the recorded defect came back as a request, which is what recording it was for
+
+**Five requests. The first is the limitation written into `docs/09` §8.15 one round ago — and the Customer has now met it.**
+
+**`CR-D25`.** After a reload the header said **Sign in** while the cookie was live, and the cast card invited a ballot the
+server would refuse. **I recorded it as the next defect instead of hiding it, and the next review asked for exactly that
+fix.** That is the loop working: **a defect written down can be scheduled; a defect absorbed quietly comes back as "why is
+this still broken" with no history and no owner.** The mechanism is **operation 18, `GET /api/session`**, and **it refuses
+nobody** — which is why **eighteen operations and sixteen refusal codes are both correct.** The tidy "they should match"
+change would break both, and the API document now says so.
+
+**`CR-D27` is the one with a real correctness trap, and it is in the rounding.** A bar chart of vote shares looks like
+decoration and is actually **arithmetic shown to a person as fact.** Three rules: *the percentage and the count are text* so
+the picture is decoration; *the displayed percentages add to 100* with the remainder to the largest count; *a zero total shows
+0% and 0 votes* rather than a division or an empty bar pretending to be data. **A results display whose parts do not sum to
+the whole is a counting error presented as a fact**, and no one would ever catch it by looking at a bar.
+
+**`CR-D29` needed a distinction the previous two passes had not made.** This is the third time the same question has been
+asked — *fewer things on the screen* — and the three answers are now different and complete:
+
+| pass | does | why it was not enough alone |
+|---|---|---|
+| notes audit (`CR-D8`) | **removes explanations** | leaves a screen where the same fact appears twice |
+| guidance (`CR-D21`) | **adds orientation as structure** | adds something, removes nothing |
+| this pass (`CR-D29`) | **removes repetition** | could only be seen once the other two were done |
+
+**And the reason the third was needed is that the first two were right.** With the prose gone and the structure in, what
+remained was **one fact stated twice** — a thing neither pass was looking for, because one was hunting words and the other
+was hunting silence.
+
+**`CR-D26`** keeps the remembered choice unmissable and alive past the form's close, and **keeps it in the browser** —
+`CR-13` forbids the system holding it, and **the persuasive case for moving it does not outweigh a property the Customer
+already accepted as a named limitation.** **`CR-D28`** fills the sign-out control.
+
+**`M3` stays 5.** Operations reach **eighteen**; refusal codes stay **sixteen**.
+

@@ -1798,3 +1798,63 @@ leaves a live session is a lie**. The person lands on S1 with the header showing
 one that stopped being true because **a missing feature was added** rather than because a wording was wrong. **Both are the
 same obligation: the words follow the system, not the other way round.**
 
+---
+
+# 18. Amendment v3.5 — a session that survives a refresh, results after the close, and less repetition
+
+## 18.1 The header stops lying about the session (`CR-D25`)
+
+**The defect this fixes was recorded one round earlier as a known limitation** — after a reload the client could not read
+its own session, so the header showed **Sign in** while the cookie was live and the cast card invited a ballot the server
+would refuse. **Recording a defect and then fixing it is the correct order; shipping it and calling it acceptable would not
+have been.**
+
+**Operation 18, `GET /api/session`**, tells the truth to anyone who asks: `signed_in: false` for an anonymous caller,
+and for a signed-in one the subject and **at most the masked phone**. **It refuses no one**, which is why the operation
+count and the refusal-code count have now diverged twice for the same reason.
+
+## 18.2 The remembered choice cannot be missed, and does not expire with the form (`CR-D26`)
+
+**It sits directly under the heading**, above the phase card, and it survives a refresh and a closed form. **The wording does
+not move to the server and does not change**: *"In this browser, you chose: …"*. `CR-13` still forbids the record, and the
+sentence that keeps it in the browser is also the sentence that stops it being mistaken for a record.
+
+## 18.3 Results per option once the countdown ends (`CR-D27`)
+
+```
+Alice Chan        ████████████████░░░░░░  45%   (9 votes)
+Bob Lee           ██████████░░░░░░░░░░░░  28%   (6 votes)
+Carol Wong        █████████░░░░░░░░░░░░░  25%   (5 votes)
+```
+
+**Three properties, and the second is the one that makes it a *result* rather than a decoration:**
+
+1. **The bar is decoration**; the percentage and the count are **text**, so nothing is lost without the picture.
+2. **The displayed percentages add to 100** whenever the total is not zero, with the rounding remainder given to the largest
+   count. **A results display whose parts do not sum to the whole is a counting error presented as a fact.**
+3. **A zero total shows `0%` and `(0 votes)`** — not a division by zero, not an empty bar pretending to be data.
+
+**Accent for the leading row, neutral for the rest, and never green** — green is the phase badge's colour and a result is not
+a phase. **Only after the form closes**; while it is open, `CR-11` still governs who sees a count.
+
+## 18.4 The sign-out control is filled (`CR-D28`)
+
+White fill, blue text. It is a **control**, so it is measured like one.
+
+## 18.5 The screen says each thing once (`CR-D29`)
+
+**The rule: a statement that repeats what another element already says is removed.** The phase sentence goes because the
+badge says it; the two time rows become one line; a second list of options goes; labels stop explaining their own values.
+
+**This is the third pass on the same question, and the three answers are now distinct and complete:**
+
+| pass | removes or adds | what it is for |
+|---|---|---|
+| the notes audit (`CR-D8`) | **removed explanations** | legibility — a person should not have to read prose to act |
+| the guidance work (`CR-D21`) | **added orientation as structure** | a person should know where they are and what happens next |
+| this pass (`CR-D29`) | **removes repetition** | a person should not be told the same fact twice on one screen |
+
+**They are three different jobs, and each earlier pass answered only its own.** The reason the third was needed is that the
+first two were correct: with explanations gone and structure added, what was left was **the same fact in two places**, which
+neither pass had looked for.
+
