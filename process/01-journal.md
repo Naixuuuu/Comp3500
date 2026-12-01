@@ -1151,3 +1151,44 @@ sentences in the README settle it.
 | every requirement is traced to evidence | that a round has been **accepted** — this one has not |
 
 **M3 stays 2.** Marking a version is not a requirement change.
+
+---
+
+## 030 — 1 December 2026 — the first requirement this project has had to *remove* from its own scope
+
+**The Customer reviewed the prototype and returned five pieces of feedback**, which reduce to four change requests. All
+four are accepted; one is a requirement change.
+
+| Request | Ruling | M3 |
+|---|---|---|
+| back navigation on the screens that lack it | accepted, this round | — |
+| country-code selector for phone entry | accepted; **amends `ADR-011`, not `CR-12`** | — |
+| richer styling **and** a framework | accepted, both | — |
+| **self-registration** | accepted | **+1 → 3** |
+
+**`CR-16` is the first requirement in this project to take something *out* of the agreed scope.** `docs/01` §4.3 said, in
+as many words, *"No self-registration — A voter cannot create an account; an administrator creates it"*, and the Customer
+confirmed that out-of-scope list in journal entry 006. It is now **withdrawn and marked withdrawn**, not deleted, because
+a scope that can lose an item without a trace cannot be trusted with the items it keeps.
+
+**THE RISK WAS RAISED BEFORE THE DECISION AND IS RECORDED WITH IT.** The phone number is not verified. Before this
+requirement, an administrator's effort was the only bound on how many accounts existed; afterwards **anyone can create
+any number of accounts by supplying any number of phone numbers, each voting once per form.** The Customer was told this
+plainly and answered *"一个手机一个账户是允许的"* — one phone, one account, is permitted — which accepts the consequence
+knowingly. It is written into `CR-16` itself rather than left in a report, because the reader who needs it is the one
+deciding whether it is still acceptable.
+
+**A third of this round is a delivery decision disguised as a styling request.** The Customer asked for both a better
+interface and a framework; those are different things. The styling is inside the current architecture. The framework adds
+a build step to a project whose `README.md` promises *"no build step"* — so that promise is being replaced deliberately
+rather than quietly broken, and the one-command property is being **kept** by building the client as a start-up step
+rather than by asking the person to run a second command.
+
+**What `ADR-011`'s amendment leaves open, and why that is the right shape.** The Customer ruled that a selector amends the
+decision record, which settles *who decides* but not *what is stored*. The substantive question — **normalised or as
+typed** — is a data-model decision with a real trade-off on both sides, and it is now with the design group, recorded as
+part of the amendment rather than decided in a chat.
+
+**M3 = 3.** One requirement added after a delivered round. The number is the project's honest measure of how much it has
+had to change its mind, and it has just gone up because the Customer changed theirs — which is the correct reason for it
+to move.

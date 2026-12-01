@@ -3,14 +3,14 @@
 | | |
 |---|---|
 | Document | A1 — the requirements of record |
-| Version | 4 — the eleven decisions from journal entries 005 and 006, **plus two platform requirements the Customer added on 30 November 2026** — `CR-14` and `CR-15`, journal entries 013 and 014, the second corrected the same day |
-| Status | **FROZEN.** These are the requirements of record. A later change is made only by a change request under the contract's change procedure (`contract/02-contract-terms.md` §5) and is counted in M3. **M3 currently = 2**: the two platform requirements below were added after a first specification had been produced, and their cost is recorded in journal entry 013. |
+| Version | 5 — the eleven decisions from journal entries 005 and 006, **plus two platform requirements the Customer added on 30 November 2026** — `CR-14` and `CR-15`, journal entries 013 and 014, the second corrected the same day |
+| Status | **FROZEN.** These are the requirements of record. A later change is made only by a change request under the contract's change procedure (`contract/02-contract-terms.md` §5) and is counted in M3. **M3 currently = 3**: the two platform requirements below were added after a first specification had been produced, and their cost is recorded in journal entry 013. |
 | Prepared by | `ca`, the Customer's Technical Assistant, on the Customer's side. The requirements are the Customer's; this document formalises them and decides none of them except the one the Customer delegated. |
 | Prepared for | The Customer (who approved it) and the delivery team (who work from it) |
 | Source | `docs/00-customer-statement.md` — **FROZEN**, both batches, verbatim — and the Customer's decisions recorded in `process/01-journal.md` entries 005 and 006. The frozen statement is never edited. |
 | Date | 30 November 2026 |
-| **M1 — requirements of record** | **14** — `CR-1` … `CR-6`, `CR-8` … `CR-11`, `CR-12`, `CR-13`, `CR-14`, `CR-15`. One further requirement, interface simplicity, was withdrawn; it is recorded under the withdrawal identifier `CR-7` in §4 and is not counted. |
-| **M2 — requirements with a testable acceptance criterion** | **14 of 14** |
+| **M1 — requirements of record** | **15** — `CR-1` … `CR-6`, `CR-8` … `CR-11`, `CR-12`, `CR-13`, `CR-14`, `CR-15`, `CR-16`. One further requirement, interface simplicity, was withdrawn; it is recorded under the withdrawal identifier `CR-7` in §4 and is not counted. |
+| **M2 — requirements with a testable acceptance criterion** | **15 of 15** |
 | **Open questions** | **0** |
 | **Placeholders** | **0** |
 | Vocabulary | `docs/00-glossary.md`. A product term used here and not defined there is a defect in this document. |
@@ -58,7 +58,9 @@ what was asked for.
 
 ## 2. Requirements
 
-**Numbering.** `CR-1` … `CR-15` identify the Customer's requirements. `CR-1` … `CR-6` come from the first statement, `CR-8` … `CR-11` from the second, and `CR-12` and `CR-13` from decisions the Customer took in journal entries 005 and 006. `CR-14` and `CR-15` come from a **third statement made on 30 November 2026** (journal entries 013 and 014) and are the reason M3 reads 2 rather than zero. Fourteen are requirements of record (`M1 = 14`): `CR-1` … `CR-6` and `CR-8` … `CR-11` from the Customer's statement, and `CR-12` … `CR-13` from the Customer's decisions. `CR-7` is the Customer's withdrawal of a requirement: a change to the record, not a requirement, recorded in full in §4. The identifier is kept so that the withdrawal leaves a visible gap instead of an unexplained renumbering.
+**Numbering.** `CR-1` … `CR-15` identify the Customer's requirements. `CR-1` … `CR-6` come from the first statement, `CR-8` … `CR-11` from the second, and `CR-12` and `CR-13` from decisions the Customer took in journal entries 005 and 006. `CR-14` and `CR-15` come from a **third statement made on 30 November 2026** (journal entries 013 and 014). `CR-16` comes
+from **customer feedback on the delivered prototype, 1 December 2026** (`process/change-requests.md`, CR-D4) and is the
+reason M3 reads **3**: it arrived after a round had been delivered, which is the definition of a change. Fourteen are requirements of record (`M1 = 14`): `CR-1` … `CR-6` and `CR-8` … `CR-11` from the Customer's statement, and `CR-12` … `CR-13` from the Customer's decisions. `CR-7` is the Customer's withdrawal of a requirement: a change to the record, not a requirement, recorded in full in §4. The identifier is kept so that the withdrawal leaves a visible gap instead of an unexplained renumbering.
 
 **Decisions.** Each requirement below names the journal entry that settles it: entry 005 for the four decisions made first, entry 006 for the seven made after review. All eleven were made before the specification, so none of them is a change to a written specification (M3 = 0).
 
@@ -319,6 +321,38 @@ implied is not.
 
 ---
 
+### CR-16 — A voter creates their own account
+
+*Batch 4, statement 1 — added by the Customer on 1 December 2026 (`process/change-requests.md`, CR-D4).* The Customer's
+words:
+
+> 管理界面为什么需要创建voter account用户账户不应该用户自己创建吗
+>
+> 一个手机一个账户是允许的
+
+**Restatement.** A voter can create their own account. `CR-12` is unchanged and still governs it: one phone number per
+account, and no personal data beyond a name and that number. Self-registration was previously listed as out of scope;
+**that item is withdrawn**, and this requirement replaces it.
+
+**Acceptance criterion.** A person who is not signed in can create an account by supplying a name and a phone number, and
+can then sign in to it. A phone number that already belongs to an account is refused with `phone_taken`, so one phone
+number still yields exactly one account.
+
+**The consequence, accepted knowingly.** The phone number is **not verified** (`CR-10`): the sign-in code proves the code
+was typed correctly, not that the number belongs to the voter. Before this requirement, an administrator's effort was
+the only bound on how many accounts existed. After it, **anyone can create any number of accounts by supplying any
+number of phone numbers, and each account may cast one ballot per voting form.** `FR-18` is per *account* and `CR-6` says
+so deliberately, so the single-ballot rule is unchanged — but the number of accounts is no longer bounded.
+
+The Customer was told this and accepted it. **The risk is recorded rather than removed**, because a later reader must be
+able to see it was raised before the decision. If it becomes unacceptable, the named reversal path is to require an
+administrator to activate a newly created account before it can vote.
+
+**Not decided here.** Whether an administrator may *also* create accounts, and what happens to the existing
+administrator-only operation that does so. That is a design decision and belongs in a decision record.
+
+---
+
 ## 3. Actors
 
 Two actors appear in the Customer's statement. No other actor is stated; the delivery team may not invent one.
@@ -366,7 +400,7 @@ The Customer confirmed the proposed boundaries (journal entry 006, answer 6). Th
 
 | Boundary | What it means for the Customer |
 |---|---|
-| **No self-registration** | A voter cannot create an account; an administrator creates it (CR-12). |
+| ~~**No self-registration**~~ | **Withdrawn on 1 December 2026** and replaced by `CR-16`: a voter creates their own account. The consequence is recorded under `CR-16` and is accepted by the Customer. |
 | **No identity proofing** | The system cannot prove an account belongs to the person it names; one ballot is per account, not per person (§4.2). |
 | **No mobile-specific layout** | The system makes no claim that it is designed for a particular screen size or device. |
 | **No formal accessibility conformance claim** | The system may not say it conforms to an accessibility standard. **This exclusion is of a claim, not of a measurement — see below.** |
@@ -387,7 +421,8 @@ The Customer confirmed the proposed boundaries (journal entry 006, answer 6). Th
 
 ## 5. Open questions
 
-**None remain.** All eleven questions the Customer left open were answered before the specification was written, and are now folded into the requirements in §2. The document is frozen: a later change is a change request under `contract/02-contract-terms.md` §5, counted in M3. **M3 = 2** — `CR-14` and `CR-15` were added after a first specification had been produced (journal entry 013), and the round that preceded them was voided.
+**None remain.** All eleven questions the Customer left open were answered before the specification was written, and are now folded into the requirements in §2. The document is frozen: a later change is a change request under `contract/02-contract-terms.md` §5, counted in M3. **M3 = 3** — `CR-14` and `CR-15` were added after a first specification existed (journal entry 013), and **`CR-16` was
+added on 1 December 2026** after a round had already been delivered (customer feedback, `process/change-requests.md`).
 
 For traceability, the eleven decisions and where they live:
 
@@ -414,7 +449,7 @@ For traceability, the eleven decisions and where they live:
 ## The Customer's third statement, and what it cost
 
 The two requirements above were added **after** a first specification had already been produced and a first
-round had been built. They are therefore the first entries in this project's M3 count, which now reads **2**
+round had been built. They are therefore the first entries in this project's M3 count, which read **2** at that point.
 rather than zero. That is not a technicality: the round was voided, the implementation and its documents were
 withdrawn, and the specification is being produced again against the new constraints. The cost is recorded in
 journal entry 013 because a process that can hide a rollback cannot be trusted with its own measurements.
@@ -423,3 +458,20 @@ The two requirements say nothing about *how* Express is used or *what shape* the
 design questions. What the Customer has fixed is: Node.js, Express, and an architecture that is chosen, recorded,
 and checkable. **No pattern is mandated** — a first version of `CR-15` named MVC and was corrected the same day
 (journal entry 014).
+
+---
+
+## The fourth statement, and the risk it carries
+
+`CR-16` was raised by the Customer after a prototype had been delivered and a round had been reviewed, which is why it is
+the project's **third** change after the specification existed rather than its first.
+
+It is the first requirement in this project to **remove** something from the agreed scope: `docs/01` §4.3 previously
+said, in as many words, *"No self-registration — A voter cannot create an account; an administrator creates it."* That
+item is withdrawn, and this document records the withdrawal rather than deleting it, because a scope that can lose an
+item without a trace cannot be trusted with the items it keeps.
+
+**The consequence is a risk the Customer accepted knowingly.** The phone number is not verified, so open registration
+means the number of accounts stops being bounded by anything. That sentence is here, in the requirement itself, rather
+than in a report nobody re-reads, because the moment it becomes unacceptable the reader needs to know it was raised
+before the decision and not discovered after it.

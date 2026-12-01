@@ -12,7 +12,7 @@ acceptance criterion, and **increments M3**.
 |---|---|
 | **M3 today** | **2** (`CR-14`, `CR-15`) |
 | **M3 if every draft is accepted as a new requirement** | **6** |
-| **Status of all drafts** | recorded · **not scoped · not built · not counted in M3** |
+| **Status of all drafts** | **decided on 1 December 2026** — see §Rulings |
 | **One of them reverses a confirmed decision** | **CR-D4** — see the warning below |
 
 | # | Request | Size | Reverses a decision? |
@@ -181,9 +181,49 @@ wanted, and which one? (3) Is operation 14 removed, or kept as an administrative
 
 ---
 
+
+---
+
+## Rulings — 1 December 2026
+
+The Customer answered all four. **All four are accepted.** One of them changes a requirement, which is the only thing
+that moves M3.
+
+| Request | Ruling | Effect on the record |
+|---|---|---|
+| **CR-D1** back navigation | **accepted — this round** | client only; no M3 |
+| **CR-D2** country-code selector | **accepted — this round**, and the Customer ruled it **amends the decision record, not the requirement** | `ADR-011` amended; **M3 unchanged** |
+| **CR-D3** styling **and** a framework | **accepted — both this round.** The Customer's words: *"既要好看也要用框架"* | the client is rebuilt on a framework; the "no build step" delivery property is replaced, deliberately |
+| **CR-D4** self-registration | **accepted — this round.** The Customer's words: *"一个手机一个账户是允许的"* — one phone, one account, is permitted | **`docs/01` §4.3's out-of-scope item is withdrawn and becomes requirement `CR-16`. M3 becomes 3.** |
+
+### What the CR-D4 ruling means, precisely
+
+The Customer accepted **option A**: account creation becomes open, `CR-12` is unchanged (one account per phone number, no
+personal data beyond a name and that number), and **the consequence recorded above is accepted knowingly** — because
+the phone number is not verified, the number of accounts is no longer bounded by an administrator's effort.
+
+**The risk is recorded, not removed.** It stays here and in the requirements so that a later reader cannot say it was
+never raised. If it ever becomes unacceptable, the gated variant (option B) is the named reversal path.
+
+### What the CR-D2 ruling means, precisely
+
+The Customer ruled that a country-code selector **amends `ADR-011` rather than changing `CR-12`**. That is the cheaper
+and, on the argument, the more accurate reading: `CR-12` constrains *how many* phone numbers an account has and *what
+else is kept*, and says nothing about the number's internal form. So `ADR-011` gains the format rule it currently
+refuses, and **M3 does not move**.
+
+**A consequence the ruling creates and which must be decided inside the amendment:** if the number becomes *code plus
+national number*, is it stored **normalised** or **as typed**? Exact-text matching was only tolerable because the person
+had been told to type it exactly; with a selector, normalising is what makes the match reliable and makes the `UNIQUE`
+constraint mean what it looks like it means. That is a data-model decision, and it belongs in the amendment.
+
+
+---
+
 ## What happens next
 
-None of the four is implemented, and **none is in the round under review**. The sequence for each is:
+**All four were accepted on 1 December 2026** and are now work items for the next round, with `CR-16` written into the
+requirements first. The sequence that was followed is:
 
 1. the Group Leader gives a view (**in scope now**, **later round**, or **not accepted**);
 2. the Customer decides, since only the Customer can change a requirement;
