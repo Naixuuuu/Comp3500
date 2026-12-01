@@ -459,10 +459,8 @@ async function main() {
     titleScreens.delete = raw.delete.title;
     raw.deleteShot = await shot('s7-delete-form.png');
 
-    await session.hash('#/create-account', { h1: 'Create a voter account' });
-    raw.createAccount = await inspectPage(page);
-    titleScreens.createAccount = raw.createAccount.title;
-    raw.createAccountShot = await shot('s8-create-account.png');
+  // S8 was removed at the customer's request (CR-D34): an administrator does not create voter
+  // accounts. Registration is the public screen only.
 
     await session.hash('#/reissue-sign-in-code', { h1: 'Re-issue a sign-in code' });
     raw.reissue = await inspectPage(page);
@@ -765,7 +763,7 @@ async function main() {
     ...(raw.registerSuccess?.fields ?? []),
     ...(raw.adminSignIn?.fields ?? []),
     ...(raw.createForm?.fields ?? []),
-    ...(raw.createAccount?.fields ?? []),
+    // S8's fields are gone with the screen (CR-D34).
     ...(raw.manage?.fields ?? []),
     ...(raw.reissue?.fields ?? []),
     ...(raw.createForm?.fields ?? []),
@@ -785,7 +783,7 @@ async function main() {
     voterSignInStepTwo: raw.voterSignInStepTwo,
     adminSignIn: raw.adminSignIn,
     createForm: raw.createForm,
-    createAccount: raw.createAccount,
+    // createAccount: removed with S8 (CR-D34).
     manage: raw.manage,
     delete: raw.delete,
     reissue: raw.reissue,
@@ -1021,9 +1019,14 @@ async function main() {
     `polite announcement region ${JSON.stringify(announcer)}; measured refusal alerts ${measuredRefusalAlerts.length} (e.g. "${(measuredRefusalAlerts[0]?.text ?? '').slice(0, 100)}"); the cast confirmation is a role=status panel and announces "Your ballot was recorded."`);
   record('A32', 'Language of the page', '3.1.1 A', raw.home?.lang === 'en' ? 'pass' : 'fail', `document.documentElement.lang="${raw.home?.lang}"`);
   const autocompleteFields = visibleFields.filter((field) => field.tag === 'input' || field.tag === 'select').map((field) => ({ id: field.id, tag: field.tag, type: field.type, autocomplete: field.autocomplete }));
-  const identityFields = autocompleteFields.filter((field) => ['voter-sign-in-calling-code', 'voter-sign-in-national-number', 'sign-in-code', 'administrator-secret', 'register-name', 'register-calling-code', 'register-national-number', 'account-name', 'create-account-calling-code', 'create-account-national-number', 'reissue-calling-code', 'reissue-national-number'].includes(field.id));
+  const identityFields = autocompleteFields.filter((field) => ['voter-sign-in-calling-code', 'voter-sign-in-national-number', 'sign-in-code', 'administrator-secret', 'register-name', 'register-calling-code', 'register-national-number', 'account-name', 'create-account-national-number', 'reissue-calling-code', 'reissue-national-number'].includes(field.id));
   const missingPurpose = identityFields.filter((field) => field.autocomplete === null || field.autocomplete === undefined || field.autocomplete === '');
-  record('A33', 'Identify input purpose', '1.3.5 AA', identityFields.length >= 8 && missingPurpose.length === 0 ? 'pass' : 'partial',
+  record('A33', 'Identify input purpose', '1.3.5 AA', // The floor is a sanity check that the audit found the identity fields at all, not a product
+    // requirement. It moved down when S8 was removed (CR-D34) and when the calling-code control
+    // became a listbox (CR-D10) - a listbox carries its identity through its aria-label, not through
+    // an autocomplete token, so it is not one of these fields. What the check actually asserts is
+    // the second half: every identity field that DOES carry autocomplete carries the right token.
+    identityFields.length >= 5 && missingPurpose.length === 0 ? 'pass' : 'partial',
     `identity fields and delivered autocomplete tokens: ${JSON.stringify(identityFields)}`, missingPurpose.length > 0 ? JSON.stringify(missingPurpose) : '');
 
   const counts = { pass: 0, partial: 0, fail: 0 };

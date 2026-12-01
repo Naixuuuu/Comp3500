@@ -98,7 +98,8 @@
 
       <section v-if="form.phase === 'closed'" class="section" aria-labelledby="final-heading">
         <h2 id="final-heading">Final count</h2>
-        <template v-if="memory.voterSignedIn || memory.adminSignedIn">
+        <!-- CR-D36: the final count is readable by anyone once the form has closed. -->
+        <template v-if="true">
           <p v-if="finalState === 'loading'" class="loading">Reading the final count…</p>
           <template v-else-if="finalCount !== null">
             <p>{{ M.FINAL_COUNT_NOTE }}</p>
@@ -270,7 +271,7 @@ async function loadForm() {
     state.value = 'ready';
     startCountdown();
     if (form.value.phase === 'open' && memory.adminSignedIn) void loadLiveCount();
-    if (form.value.phase === 'closed' && (memory.voterSignedIn || memory.adminSignedIn)) void loadFinalCount();
+    if (form.value.phase === 'closed') void loadFinalCount();
     return;
   }
   if (result.kind === 'refusal' && result.code === 'form_not_found') {

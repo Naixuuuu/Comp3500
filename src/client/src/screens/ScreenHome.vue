@@ -39,7 +39,6 @@
         <h2>Administrator actions</h2>
         <ul class="link-list">
           <li><a href="#/create-form" @click.prevent="go({ name: 'create-form' })">Create a voting form</a></li>
-          <li><a href="#/create-account" @click.prevent="go({ name: 'create-account' })">Create a voter account</a></li>
           <li>
             <a href="#/reissue-sign-in-code" @click.prevent="go({ name: 'reissue-sign-in-code' })">
               Re-issue a sign-in code

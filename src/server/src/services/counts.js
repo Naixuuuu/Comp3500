@@ -9,7 +9,9 @@
  *   define no refusal (specification gap G-9, UC-11 A1: "no live count exists, and the administrator
  *   sees the voting form's phase instead"), so the operation succeeds with the phase and a null count;
  *   it invents no refusal code and no count.
- * - **Final count** (operation 8): any completed sign-in once the form has closed. The ordered list is
+ * - **Final count** (operation 8): ANYONE once the form has closed (CR-D36, 1 December 2026 - the
+ *   customer asked to see the result without signing in; the live count stays administrator-only).
+ *   The ordered list is
  *   `not_signed_in → form_not_found → final_count_not_available`.
  */
 
@@ -65,7 +67,9 @@ export function createCountService({ store, clock, identity, mint }) {
     const requester = identity.resolveRequester(sessionRef);
     const first = firstRefusalFor({
       requester,
-      required: REQUIRED.COMPLETED_SIGN_IN,
+        // CR-D36: once the form has closed the final count is public. The live count stays
+        // administrator-only (CR-11) - this is the result, not a running tally.
+      required: REQUIRED.ANY,
       operation: OPERATION.VIEW_FINAL_COUNT,
       mint,
     });

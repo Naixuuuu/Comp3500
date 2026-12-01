@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-01T10:40:47.310Z",
+  "generatedAt": "2026-12-01T11:18:09.757Z",
   "build": "0.6.0-beta.5",
   "browser": "Edg/158.0.4370.45",
-  "baseUrl": "http://127.0.0.1:55335",
+  "baseUrl": "http://127.0.0.1:59902",
   "counts": {
     "pass": 30,
     "partial": 2,
@@ -226,7 +226,7 @@
       "check": "Page titles",
       "clause": "2.4.2 A",
       "status": "pass",
-      "evidence": "15 screens recorded, including the new registration screen: {\"home\":\"Voting forms — Voting system\",\"notOpen\":\"Voting form: Accessibility not-yet-open form — Voting system\",\"closed\":\"Voting form: Accessibility closed form — Voting system\",\"register\":\"Create your account — Voting system\",\"adminSignIn\":\"Administrator sign-in — Voting system\",\"openForm\":\"Voting form: Accessibility open form — Voting system\",\"createForm\":\"Create a voting form — Voting system\",\"manage\":\"Manage: Accessibility open form — Voting system\",\"delete\":\"Delete: Accessibility open form — Voting system\",\"createAccount\":\"Create a voter account — Voting system\",\"reissue\":\"Re-issue a sign-in code — Voting system\",\"problem\":\"Page not found — Voting system\",\"deliverySettings\":\"Delivery settings — Voting system\",\"voterSignIn\":\"Voter sign-in — Voting system\",\"voterSignInStepTwo\":\"Voter sign-in: enter the code — Voting system\"}",
+      "evidence": "14 screens recorded, including the new registration screen: {\"home\":\"Voting forms — Voting system\",\"notOpen\":\"Voting form: Accessibility not-yet-open form — Voting system\",\"closed\":\"Voting form: Accessibility closed form — Voting system\",\"register\":\"Create your account — Voting system\",\"adminSignIn\":\"Administrator sign-in — Voting system\",\"openForm\":\"Voting form: Accessibility open form — Voting system\",\"createForm\":\"Create a voting form — Voting system\",\"manage\":\"Manage: Accessibility open form — Voting system\",\"delete\":\"Delete: Accessibility open form — Voting system\",\"reissue\":\"Re-issue a sign-in code — Voting system\",\"problem\":\"Page not found — Voting system\",\"deliverySettings\":\"Delivery settings — Voting system\",\"voterSignIn\":\"Voter sign-in — Voting system\",\"voterSignInStepTwo\":\"Voter sign-in: enter the code — Voting system\"}",
       "detail": "",
       "screenshots": []
     },
@@ -235,7 +235,7 @@
       "check": "Headings and labels",
       "clause": "2.4.6 AA",
       "status": "pass",
-      "evidence": "one h1 per screen, no skipped heading level across 14 screens; problems 0",
+      "evidence": "one h1 per screen, no skipped heading level across 13 screens; problems 0",
       "detail": "",
       "screenshots": []
     },
@@ -244,7 +244,7 @@
       "check": "Information and relationships",
       "clause": "1.3.1 A",
       "status": "pass",
-      "evidence": "header/main/footer on 5 screens (0 problems); fields with a label 15/15; phone entry is a fieldset with legend \"Phone number\" and the choices a fieldset with legend \"Choose one option\"",
+      "evidence": "header/main/footer on 5 screens (0 problems); fields with a label 13/13; phone entry is a fieldset with legend \"Phone number\" and the choices a fieldset with legend \"Choose one option\"",
       "detail": "",
       "screenshots": []
     },
@@ -271,7 +271,7 @@
       "check": "Labels or instructions",
       "clause": "3.3.2 A",
       "status": "pass",
-      "evidence": "15 visible fields; unlabelled 0; unnamed controls 0",
+      "evidence": "13 visible fields; unlabelled 0; unnamed controls 0",
       "detail": "",
       "screenshots": []
     },
@@ -316,7 +316,7 @@
       "check": "Identify input purpose",
       "clause": "1.3.5 AA",
       "status": "pass",
-      "evidence": "identity fields and delivered autocomplete tokens: [{\"id\":\"voter-sign-in-national-number\",\"tag\":\"input\",\"type\":\"tel\",\"autocomplete\":\"tel-national\"},{\"id\":\"sign-in-code\",\"tag\":\"input\",\"type\":\"text\",\"autocomplete\":\"one-time-code\"},{\"id\":\"register-name\",\"tag\":\"input\",\"type\":\"text\",\"autocomplete\":\"name\"},{\"id\":\"register-national-number\",\"tag\":\"input\",\"type\":\"tel\",\"autocomplete\":\"tel-national\"},{\"id\":\"administrator-secret\",\"tag\":\"input\",\"type\":\"password\",\"autocomplete\":\"current-password\"},{\"id\":\"account-name\",\"tag\":\"input\",\"type\":\"text\",\"autocomplete\":\"name\"},{\"id\":\"create-account-national-number\",\"tag\":\"input\",\"type\":\"tel\",\"autocomplete\":\"tel-national\"},{\"id\":\"reissue-national-number\",\"tag\":\"input\",\"type\":\"tel\",\"autocomplete\":\"tel-national\"}]",
+      "evidence": "identity fields and delivered autocomplete tokens: [{\"id\":\"voter-sign-in-national-number\",\"tag\":\"input\",\"type\":\"tel\",\"autocomplete\":\"tel-national\"},{\"id\":\"sign-in-code\",\"tag\":\"input\",\"type\":\"text\",\"autocomplete\":\"one-time-code\"},{\"id\":\"register-name\",\"tag\":\"input\",\"type\":\"text\",\"autocomplete\":\"name\"},{\"id\":\"register-national-number\",\"tag\":\"input\",\"type\":\"tel\",\"autocomplete\":\"tel-national\"},{\"id\":\"administrator-secret\",\"tag\":\"input\",\"type\":\"password\",\"autocomplete\":\"current-password\"},{\"id\":\"reissue-national-number\",\"tag\":\"input\",\"type\":\"tel\",\"autocomplete\":\"tel-national\"}]",
       "detail": "",
       "screenshots": []
     }
@@ -541,7 +541,7 @@
       "announcement": ""
     },
     "castConfirmationPointOfUse": "Cast a ballot\n\nYour ballot was recorded.\n\nThere is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed.",
-    "footerText": "Voting system 0.9.0-rc.3"
+    "footerText": "Voting system 0.9.0-rc.4"
   },
   "interfaceFindings": [
     {
@@ -577,7 +577,7 @@
           "code": null,
           "notes": [],
           "bodyHas000000": false,
-          "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+414049\"}]",
+          "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+410524\"}]",
           "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nComplete sign-in\nStart again"
         }
       },
@@ -682,7 +682,6 @@
     "createForm": "Create a voting form — Voting system",
     "manage": "Manage: Accessibility open form — Voting system",
     "delete": "Delete: Accessibility open form — Voting system",
-    "createAccount": "Create a voter account — Voting system",
     "reissue": "Re-issue a sign-in code — Voting system",
     "problem": "Page not found — Voting system",
     "deliverySettings": "Delivery settings — Voting system",
@@ -1004,7 +1003,6 @@
       "createForm": "Create a voting form — Voting system",
       "manage": "Manage: Accessibility open form — Voting system",
       "delete": "Delete: Accessibility open form — Voting system",
-      "createAccount": "Create a voter account — Voting system",
       "reissue": "Re-issue a sign-in code — Voting system",
       "problem": "Page not found — Voting system",
       "deliverySettings": "Delivery settings — Voting system",
@@ -1029,15 +1027,15 @@
         },
         {
           "text": "Accessibility closed form",
-          "href": "#/form/a65a9e1caac1ca0934daada3148bbf43"
+          "href": "#/form/e126ca23f785f85c3face1400e335cbd"
         },
         {
           "text": "Accessibility not-yet-open form",
-          "href": "#/form/75e377cd420270c9b7b4a69e472c41e6"
+          "href": "#/form/85e7d37a8ada8e364269c86fa9ea32a2"
         },
         {
           "text": "Accessibility open form",
-          "href": "#/form/2e13b1a8722b2f2af6293870cc065703"
+          "href": "#/form/d5772442162fdf02a3f79559b31cefcd"
         }
       ]
     },
@@ -1056,7 +1054,7 @@
         "ok": true
       },
       {
-        "hash": "#/form/2e13b1a8722b2f2af6293870cc065703",
+        "hash": "#/form/d5772442162fdf02a3f79559b31cefcd",
         "first": {
           "tag": "a",
           "text": "Skip to main content",
@@ -1130,8 +1128,8 @@
         "clipped": []
       },
       "snapshot": {
-        "url": "http://127.0.0.1:55335/#/form/2e13b1a8722b2f2af6293870cc065703",
-        "hash": "#/form/2e13b1a8722b2f2af6293870cc065703",
+        "url": "http://127.0.0.1:59902/#/form/d5772442162fdf02a3f79559b31cefcd",
+        "hash": "#/form/d5772442162fdf02a3f79559b31cefcd",
         "title": "Voting form: Accessibility open form — Voting system",
         "lang": "en",
         "h1": [
@@ -1274,16 +1272,16 @@
           "The countdown shows the time remaining that the server reported when this page loaded."
         ],
         "phase": "Open for voting",
-        "countdown": "00:57:45",
+        "countdown": "00:57:44",
         "countdownStyle": {
           "color": "rgb(26, 29, 33)",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "fontSize": "40px",
           "fontWeight": "700"
         },
-        "footnote": "Voting system 0.9.0-rc.3",
+        "footnote": "Voting system 0.9.0-rc.4",
         "headerState": " Sign in ",
-        "version": "0.9.0-rc.3",
+        "version": "0.9.0-rc.4",
         "announcement": "",
         "announcementAttributes": {
           "role": "status",
@@ -1324,7 +1322,7 @@
           {
             "tag": "p",
             "top": 705,
-            "text": "Time remaining:00:57:45"
+            "text": "Time remaining:00:57:44"
           },
           {
             "tag": "p",
@@ -1378,8 +1376,8 @@
           "descriptor": "body",
           "role": null
         },
-        "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form",
-        "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.9.0-rc.3",
+        "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:44\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form",
+        "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting\n\nOpens 20:01 · Closes 21:00\n\nTime remaining:\n00:57:44\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.9.0-rc.4",
         "skipLink": "Skip to main content"
       }
     },
@@ -1520,7 +1518,7 @@
         "code": null,
         "notes": [],
         "bodyHas000000": false,
-        "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+414049\"}]",
+        "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+410524\"}]",
         "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nComplete sign-in\nStart again"
       }
     },
@@ -1584,7 +1582,6 @@
       "s5-create-form.png",
       "s6-manage-form.png",
       "s7-delete-form.png",
-      "s8-create-account.png",
       "s9-reissue.png",
       "s10-page-not-found.png",
       "s12-delivery-settings.png",

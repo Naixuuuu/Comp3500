@@ -14,7 +14,6 @@ const LABELS = Object.freeze({
   createForm: 'Back to create a voting form',
   manage: 'Back to managing this voting form',
   delete: 'Back to managing this voting form',
-  createAccount: 'Back to create a voter account',
   reissue: 'Back to re-issue a sign-in code',
   register: 'Back to create your account',
   problem: 'Back to voting forms',
@@ -31,7 +30,6 @@ const PARENT = Object.freeze({
   createForm: 'home',
   manage: 'form',
   delete: 'manage',
-  createAccount: 'home',
   reissue: 'home',
   register: 'home',
   problem: 'home',
@@ -53,7 +51,6 @@ function cameFromTarget(current, previous) {
     if (previousName === 'manage') return destination('manage', LABELS.manage, previous.formRef);
     if (previousName === 'delete') return destination('delete', LABELS.delete, previous.formRef);
     if (previousName === 'create-form') return destination('create-form', LABELS.createForm);
-    if (previousName === 'create-account') return destination('create-account', LABELS.createAccount);
     if (previousName === 'reissue-sign-in-code') return destination('reissue-sign-in-code', LABELS.reissue);
     return null;
   }

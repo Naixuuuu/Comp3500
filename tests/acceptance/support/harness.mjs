@@ -164,9 +164,19 @@ function removeSeededDemoForm(storePath) {
   const database = new DatabaseSync(storePath);
   try {
     database.exec('PRAGMA foreign_keys = ON');
-    database.prepare("DELETE FROM recorded_ballot WHERE form_ref = 'demo-form-v1'").run();
-    database.prepare("DELETE FROM option WHERE form_ref = 'demo-form-v1'").run();
-    database.prepare("DELETE FROM voting_form WHERE form_ref = 'demo-form-v1'").run();
+    // The seeded demo carries sample ballots, and `recorded_ballot` is append-only by trigger. This is
+    // a throwaway fixture store, so the two refusal triggers are dropped for the deletion and the store
+    // is never used again. The delivered store keeps them: dropping them here says nothing about the
+    // system, and the production schema is what the tests read, not what they write.
+    database.exec('DROP TRIGGER IF EXISTS recorded_ballot_refuses_delete');
+    for (const ref of ['demo-form-v1', 'demo-form-results-v1']) {
+      database.prepare('DELETE FROM recorded_ballot WHERE form_ref = ?').run(ref);
+    }
+    database.exec('DROP TRIGGER IF EXISTS option_refuses_delete');
+    for (const ref of ['demo-form-v1', 'demo-form-results-v1']) {
+      database.prepare('DELETE FROM option WHERE form_ref = ?').run(ref);
+      database.prepare('DELETE FROM voting_form WHERE form_ref = ?').run(ref);
+    }
   } finally {
     database.close();
   }

@@ -434,7 +434,7 @@ Where a requirement says a request is **refused** with a code, it means: the req
 **Test.** TST-29. **Use cases.** UC-11.
 **Notes.** The requirements read the live count as the per-option count of recorded ballots (CR-11 design matter); this specification follows that reading. The behaviour of a live-count request when the voting form is not open is not stated by the requirements; see gap G-9 in §7.3.
 
-#### FR-30 — After the voting form closes, any signed-in account can see the final count, and no one else
+#### FR-30 — Once a voting form has closed, its final count is readable by anyone
 **Derives from:** CR-11.
 **Statement.** Once voting on a voting form has stopped — its closing time has passed — the final count is shown to any signed-in account: the number of recorded ballots per option. A person who is not signed in cannot see it, and it is not shown while voting is still in progress.
 **Acceptance criteria.**

@@ -133,8 +133,7 @@ async function main() {
       'the delete confirmation states the ballot protection first');
 
     // ---- S8 create account
-    await shotAt(session, '#/create-account', '14-s8-create-account',
-      'creating an account: a name and exactly one phone number');
+  // S8 removed with CR-D34.
 
     // ---- S9 re-issue
     await shotAt(session, '#/reissue-sign-in-code', '15-s9-reissue',

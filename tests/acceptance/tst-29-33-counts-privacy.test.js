@@ -99,11 +99,13 @@ test('TST-30 — AC-30.2: the administrator sees the same per-option final count
   });
 });
 
-test('TST-30 — AC-30.3: a person not signed in is refused the final count with not_signed_in', async () => {
+test('TST-30 — AC-30.3: a person not signed in receives the final count once the form has closed', async () => {
+  // CR-D36: the customer asked to see the result without signing in. The live count stays
+  // administrator-only (CR-11); the RESULT is public once the form has closed.
   await withAcceptanceContext({}, async (context) => {
     const { form, closesAt } = await closedFormWithBallots(context);
     context.clock.set(closesAt + 1000);
-    expectRefusal(await finalCount(context.client(), form.form_ref), 'not_signed_in');
+    expectSuccess(await finalCount(context.client(), form.form_ref), 200);
   });
 });
 

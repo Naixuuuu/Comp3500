@@ -54,10 +54,10 @@ test('the documented operations are answered over HTTP, with the documented shap
     const formRef = form.form_ref;
     const optionRef = form.options[0].option_ref;
 
-    // 5 and 6. The store opens with one demo form (CR-D33); the created form is the other one.
+    // 5 and 6. The store opens with TWO demo forms (CR-D33); the created form is the third.
     const listed = await httpCall(base, 'GET', '/api/voting-forms');
     assert.equal(listed.status, 200);
-    assert.equal(listed.body.forms.length, 2);
+    assert.equal(listed.body.forms.length, 3);
     const listedForm = listed.body.forms.find((entry) => entry.form_ref === formRef);
     assert.equal(listedForm.phase, 'open');
     const viewed = await httpCall(base, 'GET', `/api/voting-forms/${formRef}`);
@@ -213,8 +213,11 @@ test('refusals come in the specification’s order, and registration is public',
     assert.deepEqual(anonymousCreate.body, { refusal: 'not_administrator' });
     const anonymousLive = await httpCall(base, 'GET', '/api/voting-forms/missing/live-count');
     assert.deepEqual(anonymousLive.body, { refusal: 'not_administrator' });
+    // CR-D36: the final count is public once the form has closed, so an anonymous caller is NOT
+    // refused for entitlement -- the missing form is the first thing it meets, which is the order.
     const anonymousFinal = await httpCall(base, 'GET', '/api/voting-forms/missing/final-count');
-    assert.deepEqual(anonymousFinal.body, { refusal: 'not_signed_in' });
+    assert.equal(anonymousFinal.status, 404);
+    assert.deepEqual(anonymousFinal.body, { refusal: 'form_not_found' });
     const anonymousCast = await httpCall(base, 'POST', '/api/voting-forms/missing/ballots', {
       body: { option_refs: ['x'] },
     });

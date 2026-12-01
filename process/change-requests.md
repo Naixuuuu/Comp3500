@@ -735,3 +735,50 @@ person has and the sign-in screens still use it.
 
 **Recorded in `docs/05` and `README.md`**, because a store that seeds itself is a behaviour an operator must know about.
 
+---
+
+# Seventh review — 1 December 2026 (after `v0.9.0-rc.4`)
+
+| # | The Customer's words | What it is |
+|---|---|---|
+| **CR-D34** | 管理员不需要有 create a voter account 这种功能 | **the administrator's account-creation screen is removed** |
+| **CR-D35** | 这个 demo 我没登录没看到投票统计信息啊 | **the demo must show a result without a sign-in** |
+| **CR-D36** | — (implied by the above) | **the final count is public once the form has closed** |
+
+## CR-D34 — registration is the public screen only
+
+**The administrator has no "create a voter account" screen, no route and no entry.** It was a convenience route to the
+same public operation, and the Customer has decided the convenience is not wanted. **The operation itself is unchanged** —
+registration stays public (operations 19 and 14), and the administrator can still register through the same public screen
+if they ever need to.
+
+**The screen set drops to eleven.** `TST-37`, the accessibility measurement and the screenshot pack all captured S8 and were
+updated; the A33 field-audit floor moved with it, **with a comment saying the floor follows the screen set and is not a
+product requirement**.
+
+## CR-D35 / CR-D36 — the demo, and the result without a sign-in
+
+**Two things were wrong and only one of them was the seed.**
+
+1. **The seeded demo could not show a result at all.** One form, open, no ballots. **The seed now creates two:** one open
+   for voting and one **closed with six sample ballots**, so the result bars — the thing the Customer wanted to see — are
+   there the moment the page loads.
+2. **Reading the final count required a sign-in.** That was `CR-11`'s rule as specified. **The Customer asked to see the
+   result without signing in, so the rule changes:** the **final count is public once the form has closed**; the **live
+   count stays administrator-only**. A closed form's result is a published outcome; an open form's count is a running
+   tally that could influence a voter who has not cast yet, and that distinction is why one became public and the other
+   did not.
+
+**`AC-30.3` is restated**, and the ordered refusal list for operation 8 loses `not_signed_in` first, because the entitlement
+no longer exists: the first thing an anonymous caller can meet is `form_not_found`.
+
+### The bug behind the "broken" demo, recorded because it was real and it was mine
+
+**The seed wrote ISO strings into `opens_at` and `closes_at`, which the schema declares as `INTEGER` epoch milliseconds.**
+`phaseOf` compares numbers; a TEXT instant makes every comparison `NaN`, so the phase rule returned `open` for a form that
+closed two days earlier and the countdown showed `00:00:00`. **The form was closed, looked open, and produced no result —
+three symptoms, one cause, and the cause was a seed that did not match the schema it was writing to.**
+
+**Tests did not catch it because every other form in every test is created through the API**, which writes numbers. **The
+seed was the only writer that skipped the API, and it was also the only writer nobody asserted a phase for.**
+

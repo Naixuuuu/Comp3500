@@ -442,8 +442,11 @@ test('TST-37: the platform evidence for C-3 (Node.js + Express, every operation 
     const listingBody = await listing.json();
     // CR-D33 seeds one clearly labelled demo form the first time an empty store is opened, so a fresh
   // store lists exactly that one form -- and its name must make its demo nature unmistakable.
-  assert.equal(listingBody.forms.length, 1, 'a fresh store must list exactly the seeded demo form');
-  assert.match(listingBody.forms[0].name, /Demo/i, 'the seeded form is labelled as demo content');
+  // CR-D33 seeds two demo forms: one open for voting and one closed with sample results.
+  assert.equal(listingBody.forms.length, 2, 'a fresh store must list exactly the two seeded demo forms');
+  for (const form of listingBody.forms) {
+    assert.match(form.name, /Demo/i, 'each seeded form is labelled as demo content');
+  }
 
     for (const operation of operations) {
       const response = await request(server.baseUrl, operation);

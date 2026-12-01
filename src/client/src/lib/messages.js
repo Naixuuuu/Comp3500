@@ -21,7 +21,6 @@ export const PURPOSE = Object.freeze({
   'create-form': 'Create a voting form with a name, a window and its options.',
   manage: 'Change this voting form’s options or closing time, then save.',
   delete: 'Confirm the deletion; it cannot be undone.',
-  'create-account': 'Create an account for a voter.',
   'reissue-sign-in-code': 'Re-send a sign-in code for the account whose code did not arrive.',
   'delivery-settings': 'Read or change the text-message provider settings.',
   problem: 'Something went wrong; this page gets you back to the voting forms.',

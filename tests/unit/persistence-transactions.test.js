@@ -31,7 +31,11 @@ test('transaction: a throw after a write rolls the whole operation back', () => 
       }),
     );
     // The store opens with the one demo form (CR-D33); the rolled-back write must add nothing.
-    assert.equal(inspect(store, 'SELECT COUNT(*) AS count FROM voting_form')[0].count, 1);
+    assert.equal(
+    inspect(store, "SELECT COUNT(*) AS count FROM voting_form WHERE form_ref LIKE 'rolled%'")[0].count,
+    0,
+    'the rolled-back form left no row; the two demo forms are the seed, not the operation',
+  );
   });
 });
 
@@ -45,7 +49,11 @@ test('transaction: a callback that returns a promise is rejected and rolled back
         }),
       /must be synchronous/,
     );
-    assert.equal(inspect(store, 'SELECT COUNT(*) AS count FROM voting_form')[0].count, 1);
+    assert.equal(
+    inspect(store, "SELECT COUNT(*) AS count FROM voting_form WHERE form_ref LIKE 'rolled%'")[0].count,
+    0,
+    'the rolled-back form left no row; the two demo forms are the seed, not the operation',
+  );
   });
 });
 
@@ -83,7 +91,8 @@ test('transaction: the FR-36 unique rejection is a typed outcome that writes not
       return { outcome: 'recorded' };
     });
     assert.equal(second.outcome, 'already_voted');
-    assert.equal(inspect(store, 'SELECT COUNT(*) AS count FROM recorded_ballot')[0].count, 1);
+    // The store also carries the seed's six sample ballots (CR-D33); count this form's only.
+    assert.equal(inspect(store, "SELECT COUNT(*) AS count FROM recorded_ballot WHERE form_ref = 'f1'")[0].count, 1);
     assert.equal(inspect(store, 'SELECT COUNT(*) AS count FROM account_right')[0].count, 1);
   });
 });

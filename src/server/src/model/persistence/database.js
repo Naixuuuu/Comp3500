@@ -140,23 +140,53 @@ export function createStore({ path, legacyCallingCode }) {
       }
       const existing = connection.prepare('SELECT COUNT(*) AS count FROM voting_form').get();
       if (existing.count === 0) {
-        connection
-          .prepare(
-            `INSERT INTO voting_form (form_ref, name, opens_at, closes_at)
-             VALUES ('demo-form-v1', 'Demo: Student Union Election (sample data)',
-                     strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 hour'),
-                     strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '+1 day'))`,
-          )
-          .run();
+        // Two demo forms, because a visitor has two questions: what does voting look like, and what
+        // does a result look like. The second is CLOSED and carries sample ballots, so the result bars
+        // are visible without signing in (CR-D36) and without waiting for a countdown. Both names make
+        // it impossible to mistake them for real election data.
+        const insertForm = connection.prepare(
+          `INSERT INTO voting_form (form_ref, name, opens_at, closes_at) VALUES (?, ?, ?, ?)`,
+        );
+        insertForm.run(
+          'demo-form-v1',
+          'Demo: Student Union Election (sample data - open for voting)',
+          // The columns are INTEGER epoch milliseconds (schema.js). Writing ISO text here was a real
+          // bug: phaseOf compares numbers, a TEXT instant makes every comparison NaN, and the form then
+          // reports `open` for ever. Numbers only.
+          Date.now() - 3600 * 1000,
+          Date.now() + 24 * 3600 * 1000,
+        );
+        insertForm.run(
+          'demo-form-results-v1',
+          'Demo: Student Union Election (sample data - closed, sample results)',
+          Date.now() - 72 * 3600 * 1000,
+          Date.now() - 48 * 3600 * 1000,
+        );
+
         const insertOption = connection.prepare(
           'INSERT INTO option (option_ref, form_ref, label, position) VALUES (?, ?, ?, ?)',
         );
         insertOption.run('demo-option-v1-a', 'demo-form-v1', 'Sample option A', 1);
         insertOption.run('demo-option-v1-b', 'demo-form-v1', 'Sample option B', 2);
         insertOption.run('demo-option-v1-c', 'demo-form-v1', 'Sample option C', 3);
+        insertOption.run('demo-option-r-a', 'demo-form-results-v1', 'Sample option A', 1);
+        insertOption.run('demo-option-r-b', 'demo-form-results-v1', 'Sample option B', 2);
+        insertOption.run('demo-option-r-c', 'demo-form-results-v1', 'Sample option C', 3);
+
+        // Sample ballots for the closed form. recorded_ballot holds no account, no time and no order,
+        // so these rows are indistinguishable from real ballots - which is the point of the unlinkable
+        // record, and the reason this demo data must never be read as a real result.
+        const insertBallot = connection.prepare(
+          'INSERT INTO recorded_ballot (form_ref, ballot_nonce, option_ref) VALUES (?, ?, ?)',
+        );
+        const sample = ['demo-option-r-a', 'demo-option-r-a', 'demo-option-r-a',
+                        'demo-option-r-b', 'demo-option-r-b', 'demo-option-r-c'];
+        sample.forEach((optionRef, index) => {
+          insertBallot.run('demo-form-results-v1', `demo-ballot-v1-${index}`, optionRef);
+        });
       }
-      connection
-        .prepare("INSERT INTO seed_marker (seed_key) VALUES ('demo-form-v1')")
+
+      connection.prepare("INSERT INTO seed_marker (seed_key) VALUES ('demo-form-v1')")
         .run();
       connection.exec('COMMIT');
     } catch (error) {

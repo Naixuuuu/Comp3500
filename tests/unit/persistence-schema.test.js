@@ -34,11 +34,15 @@ test('schema: the eleven records exist', () => {
 test('schema: the first-start demo content is seeded once and never re-created', () => {
   withStore((store) => {
     const forms = inspect(store, 'SELECT form_ref, name FROM voting_form');
-    assert.equal(forms.length, 1);
-    assert.equal(forms[0].form_ref, 'demo-form-v1');
-    assert.match(forms[0].name, /^Demo: .*\(sample data\)$/);
+    // CR-D33: two demo forms - one open for voting, one closed with sample results.
+    assert.equal(forms.length, 2);
+    assert.deepEqual(forms.map((form) => form.form_ref).sort(), ['demo-form-results-v1', 'demo-form-v1']);
+    for (const form of forms) assert.match(form.name, /^Demo: .*\(sample data/);
     const options = inspect(store, 'SELECT option_ref FROM option ORDER BY position');
-    assert.equal(options.length, 3);
+    assert.equal(options.length, 6);
+    const ballots = inspect(store, 'SELECT form_ref FROM recorded_ballot');
+    assert.equal(ballots.length, 6, 'the closed demo carries sample ballots so a result can be seen');
+    assert.ok(ballots.every((ballot) => ballot.form_ref === 'demo-form-results-v1'));
     const marker = inspect(store, "SELECT seed_key FROM seed_marker WHERE seed_key = 'demo-form-v1'");
     assert.equal(marker.length, 1);
   });
@@ -176,7 +180,11 @@ test('schema: a ballot naming another form’s option is unrepresentable (S-3)',
       optionRef: 'o3',
     });
     assert.equal(outcome.outcome, 'reference_missing');
-    assert.equal(inspect(store, 'SELECT COUNT(*) AS count FROM recorded_ballot')[0].count, 0);
+    // The demo seed carries sample ballots on its own form; this test counts only f1's.
+    assert.equal(
+      inspect(store, "SELECT COUNT(*) AS count FROM recorded_ballot WHERE form_ref = 'f1'")[0].count,
+      0,
+    );
   });
 });
 
