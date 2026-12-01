@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-01T06:43:39.070Z",
+  "generatedAt": "2026-12-01T07:16:19.904Z",
   "build": "0.6.0-beta.1",
   "browser": "Edg/158.0.4370.45",
-  "baseUrl": "http://127.0.0.1:63217",
+  "baseUrl": "http://127.0.0.1:55396",
   "counts": {
     "pass": 30,
     "partial": 2,
@@ -14,7 +14,7 @@
       "check": "Text contrast",
       "clause": "1.4.3 AA",
       "status": "pass",
-      "evidence": "27 text-bearing elements; lowest pair 5.98:1 (Voting system); failures below 4.5:1: 0",
+      "evidence": "26 text-bearing elements; lowest pair 5.98:1 (Voting system); failures below 4.5:1: 0",
       "detail": "",
       "screenshots": []
     },
@@ -32,7 +32,7 @@
       "check": "Non-text contrast: boundaries, focus ring",
       "clause": "1.4.11 AA",
       "status": "pass",
-      "evidence": "7 controls; border failures 0; 44px-height failures 0; focus stops 125 with 0 ring failures (2 native datetime-local segment stops excluded, the control itself showing the 3px ring); calling-code selector focus {\"id\":\"voter-sign-in-calling-code\",\"outline\":\"rgb(11, 95, 165) solid 3px\",\"background\":\"rgb(255, 255, 255)\",\"focusVisible\":true} (6.57:1); back control {\"style\":\"solid\",\"width\":\"3px\",\"color\":\"rgb(11, 95, 165)\",\"offset\":\"2px\",\"boxShadow\":\"none\"} (6.57:1)",
+      "evidence": "6 controls; border failures 0; 44px-height failures 0; focus stops 123 with 0 ring failures (3 native datetime-local segment stops excluded, the control itself showing the 3px ring); calling-code selector focus {\"id\":\"voter-sign-in-calling-code\",\"outline\":\"rgb(11, 95, 165) solid 3px\",\"background\":\"rgb(255, 255, 255)\",\"focusVisible\":true} (6.57:1); back control {\"style\":\"solid\",\"width\":\"3px\",\"color\":\"rgb(11, 95, 165)\",\"offset\":\"2px\",\"boxShadow\":\"none\"} (6.57:1)",
       "detail": "[]",
       "screenshots": [
         "a21-focus-manage.png",
@@ -63,7 +63,7 @@
       "check": "Link purpose",
       "clause": "2.4.4 A",
       "status": "pass",
-      "evidence": "6 visible links on S2, all descriptive; non-descriptive 0",
+      "evidence": "5 visible links on S2, all descriptive; non-descriptive 0",
       "detail": "",
       "screenshots": []
     },
@@ -186,7 +186,7 @@
       "check": "No keyboard trap",
       "clause": "2.1.2 A",
       "status": "pass",
-      "evidence": "89 non-body stops walked across S2, S3 and S11; trapped repeats 0",
+      "evidence": "88 non-body stops walked across S2, S3 and S11; trapped repeats 0",
       "detail": "",
       "screenshots": []
     },
@@ -195,7 +195,7 @@
       "check": "Focus order",
       "clause": "2.4.3 A",
       "status": "pass",
-      "evidence": "keyboard order compared with DOM order: 0 mismatches over 7 positions",
+      "evidence": "keyboard order compared with DOM order: 0 mismatches over 6 positions",
       "detail": "[]",
       "screenshots": []
     },
@@ -204,7 +204,7 @@
       "check": "Focus visible",
       "clause": "2.4.7 AA",
       "status": "pass",
-      "evidence": "125 focused stops; failed rings 0; selector focus {\"id\":\"voter-sign-in-calling-code\",\"outline\":\"rgb(11, 95, 165) solid 3px\",\"background\":\"rgb(255, 255, 255)\",\"focusVisible\":true} (6.57:1); back control [object Object]",
+      "evidence": "123 focused stops; failed rings 0; selector focus {\"id\":\"voter-sign-in-calling-code\",\"outline\":\"rgb(11, 95, 165) solid 3px\",\"background\":\"rgb(255, 255, 255)\",\"focusVisible\":true} (6.57:1); back control [object Object]",
       "detail": "[]",
       "screenshots": [
         "a21-focus-manage.png",
@@ -289,7 +289,7 @@
       "check": "Name, role, value",
       "clause": "4.1.2 A",
       "status": "pass",
-      "evidence": "controls in the accessibility tree 40; unnamed 0; radio checked states exposed [{\"name\":\"First option\",\"checked\":\"false\"},{\"name\":\"Second option\",\"checked\":\"false\"}]; the calling-code selector is exposed as a named combobox",
+      "evidence": "controls in the accessibility tree 35; unnamed 0; radio checked states exposed [{\"name\":\"First option\",\"checked\":\"false\"},{\"name\":\"Second option\",\"checked\":\"false\"}]; the calling-code selector is exposed as a named combobox",
       "detail": "",
       "screenshots": []
     },
@@ -323,7 +323,7 @@
   ],
   "riskPoints": {
     "focusVisibility": {
-      "focusStops": 125,
+      "focusStops": 123,
       "failures": 0,
       "selector": {
         "id": "voter-sign-in-calling-code",
@@ -377,26 +377,6 @@
         {
           "tag": "a",
           "id": null,
-          "text": "Voter sign-in",
-          "fontSize": "14px",
-          "fontWeight": "400",
-          "color": "rgb(11, 95, 165)",
-          "background": "rgb(255, 255, 255)",
-          "ratio": 6.57
-        },
-        {
-          "tag": "a",
-          "id": null,
-          "text": "Administrator sign-in",
-          "fontSize": "14px",
-          "fontWeight": "400",
-          "color": "rgb(11, 95, 165)",
-          "background": "rgb(255, 255, 255)",
-          "ratio": 6.57
-        },
-        {
-          "tag": "a",
-          "id": null,
           "text": "Back to voting forms",
           "fontSize": "16px",
           "fontWeight": "600",
@@ -417,12 +397,32 @@
         {
           "tag": "a",
           "id": null,
-          "text": "Voter sign-in",
+          "text": "Sign in",
           "fontSize": "16px",
           "fontWeight": "400",
           "color": "rgb(11, 95, 165)",
           "background": "rgb(255, 255, 255)",
           "ratio": 6.57
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "text": "Open for voting",
+          "fontSize": "14px",
+          "fontWeight": "600",
+          "color": "rgb(27, 94, 32)",
+          "background": "rgb(232, 245, 233)",
+          "ratio": 7
+        },
+        {
+          "tag": "p",
+          "id": null,
+          "text": "Cast your ballot while this voting form is open.",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "color": "rgb(63, 70, 78)",
+          "background": "rgb(255, 255, 255)",
+          "ratio": 9.56
         }
       ],
       "hoverStates": [
@@ -458,9 +458,9 @@
           "description": "primary button (register)",
           "found": true,
           "color": "rgb(255, 255, 255)",
-          "background": "rgb(11, 95, 165)",
-          "borderColor": "rgb(11, 95, 165)",
-          "text": "Create account"
+          "background": "rgb(8, 74, 128)",
+          "borderColor": "rgb(8, 74, 128)",
+          "text": "Create my account"
         },
         {
           "description": "primary button (sign-in)",
@@ -576,8 +576,8 @@
       "noReceipt": true,
       "announcement": ""
     },
-    "castConfirmationPointOfUse": "Cast a ballot\n\nYour ballot was recorded.\n\nThere is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed.\n\nYou can cast one ballot on this voting form. This page cannot show whether this account has already cast one; if it has, the system will refuse a second ballot.",
-    "footerText": "Prototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt.\n\nVoting system 0.6.0-beta.1"
+    "castConfirmationPointOfUse": "Cast a ballot\n\nYour ballot was recorded.\n\nThere is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed.",
+    "footerText": "Voting system 0.6.0-beta.1"
   },
   "interfaceFindings": [],
   "keyboardFlow": [
@@ -599,7 +599,7 @@
     {
       "step": "administrator sign-in with correct secret succeeds",
       "ok": true,
-      "detail": "Signed in as administratorVoter sign-in"
+      "detail": "Signed in as administrator"
     },
     {
       "step": "voter sign-in start with unknown number refused in words",
@@ -614,7 +614,7 @@
     {
       "step": "voter sign-in completed with the shown code",
       "ok": true,
-      "detail": "You are signed in to the account ending +************91.Administrator sign-in"
+      "detail": "You are signed in to the account ending +************91."
     },
     {
       "step": "cast a ballot by keyboard (option then button)",
@@ -831,26 +831,6 @@
       {
         "tag": "a",
         "id": null,
-        "text": "Voter sign-in",
-        "fontSize": "14px",
-        "fontWeight": "400",
-        "color": "rgb(11, 95, 165)",
-        "background": "rgb(255, 255, 255)",
-        "ratio": 6.57
-      },
-      {
-        "tag": "a",
-        "id": null,
-        "text": "Administrator sign-in",
-        "fontSize": "14px",
-        "fontWeight": "400",
-        "color": "rgb(11, 95, 165)",
-        "background": "rgb(255, 255, 255)",
-        "ratio": 6.57
-      },
-      {
-        "tag": "a",
-        "id": null,
         "text": "Back to voting forms",
         "fontSize": "16px",
         "fontWeight": "600",
@@ -871,12 +851,32 @@
       {
         "tag": "a",
         "id": null,
-        "text": "Voter sign-in",
+        "text": "Sign in",
         "fontSize": "16px",
         "fontWeight": "400",
         "color": "rgb(11, 95, 165)",
         "background": "rgb(255, 255, 255)",
         "ratio": 6.57
+      },
+      {
+        "tag": "span",
+        "id": null,
+        "text": "Open for voting",
+        "fontSize": "14px",
+        "fontWeight": "600",
+        "color": "rgb(27, 94, 32)",
+        "background": "rgb(232, 245, 233)",
+        "ratio": 7
+      },
+      {
+        "tag": "p",
+        "id": null,
+        "text": "Cast your ballot while this voting form is open.",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "color": "rgb(63, 70, 78)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 9.56
       }
     ],
     "countdown": {
@@ -912,23 +912,13 @@
       },
       {
         "tag": "a",
-        "text": "Voter sign-in",
-        "borderWidth": "0px",
-        "borderColor": "rgb(11, 95, 165)",
-        "borderContrast": null,
-        "textContrast": 6.57,
-        "height": 21,
-        "width": 86
-      },
-      {
-        "tag": "a",
-        "text": "Administrator sign-in",
-        "borderWidth": "0px",
-        "borderColor": "rgb(11, 95, 165)",
-        "borderContrast": null,
-        "textContrast": 6.57,
-        "height": 21,
-        "width": 142
+        "text": "Sign in",
+        "borderWidth": "1px",
+        "borderColor": "rgb(107, 116, 128)",
+        "borderContrast": 4.74,
+        "textContrast": 16.91,
+        "height": 44,
+        "width": 89
       },
       {
         "tag": "a",
@@ -942,13 +932,13 @@
       },
       {
         "tag": "a",
-        "text": "Voter sign-in",
+        "text": "Sign in",
         "borderWidth": "0px",
         "borderColor": "rgb(11, 95, 165)",
         "borderContrast": null,
         "textContrast": 6.57,
         "height": 20,
-        "width": 98
+        "width": 52
       },
       {
         "tag": "button",
@@ -961,7 +951,7 @@
         "width": 230
       }
     ],
-    "focusStopCount": 125,
+    "focusStopCount": 123,
     "focusFailures": 0,
     "titles": {
       "home": "Voting forms — Voting system",
@@ -996,20 +986,16 @@
           "href": "#/"
         },
         {
-          "text": "Administrator sign-in",
-          "href": "#/administrator-sign-in"
-        },
-        {
           "text": "Accessibility closed form",
-          "href": "#/form/c31e9cfcd477f9abd930e4260ee84f77"
+          "href": "#/form/2d45c174fcec87b8b8d1b9834a4925e9"
         },
         {
           "text": "Accessibility not-yet-open form",
-          "href": "#/form/237c142a525351341b577e16d736f684"
+          "href": "#/form/8fa344841f962dc3300f5cca8f86798d"
         },
         {
           "text": "Accessibility open form",
-          "href": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc"
+          "href": "#/form/8e3fd0bf221c0cd6a1f88f8cad48716b"
         },
         {
           "text": "Create your account",
@@ -1032,7 +1018,7 @@
         "ok": true
       },
       {
-        "hash": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+        "hash": "#/form/8e3fd0bf221c0cd6a1f88f8cad48716b",
         "first": {
           "tag": "a",
           "text": "Skip to main content",
@@ -1106,8 +1092,8 @@
         "clipped": []
       },
       "snapshot": {
-        "url": "http://127.0.0.1:63217/#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
-        "hash": "#/form/7c4e5e8e4db16ed0b2cc467209a0f3fc",
+        "url": "http://127.0.0.1:55396/#/form/8e3fd0bf221c0cd6a1f88f8cad48716b",
+        "hash": "#/form/8e3fd0bf221c0cd6a1f88f8cad48716b",
         "title": "Voting form: Accessibility open form — Voting system",
         "lang": "en",
         "h1": [
@@ -1151,15 +1137,9 @@
             "visible": true
           },
           {
-            "text": "Voter sign-in",
+            "text": "Sign in",
             "aria": null,
             "href": "#/voter-sign-in",
-            "visible": true
-          },
-          {
-            "text": "Administrator sign-in",
-            "aria": null,
-            "href": "#/administrator-sign-in",
             "visible": true
           },
           {
@@ -1169,7 +1149,7 @@
             "visible": true
           },
           {
-            "text": "Voter sign-in",
+            "text": "Sign in",
             "aria": null,
             "href": "#/voter-sign-in",
             "visible": true
@@ -1208,16 +1188,7 @@
             "id": null,
             "type": null,
             "name": null,
-            "text": "Voter sign-in",
-            "descriptor": "a",
-            "role": null
-          },
-          {
-            "tag": "a",
-            "id": null,
-            "type": null,
-            "name": null,
-            "text": "Administrator sign-in",
+            "text": "Sign in",
             "descriptor": "a",
             "role": null
           },
@@ -1235,7 +1206,7 @@
             "id": null,
             "type": null,
             "name": null,
-            "text": "Voter sign-in",
+            "text": "Sign in",
             "descriptor": "a",
             "role": null
           },
@@ -1287,8 +1258,8 @@
           "fontSize": "40px",
           "fontWeight": "700"
         },
-        "footnote": "Prototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt.\n\nVoting system 0.6.0-beta.1",
-        "headerState": "Voter sign-in Administrator sign-in ",
+        "footnote": "Voting system 0.6.0-beta.1",
+        "headerState": " Sign in ",
         "version": "0.6.0-beta.1",
         "announcement": "",
         "announcementAttributes": {
@@ -1299,73 +1270,78 @@
         "mainChildren": [
           {
             "tag": "h1",
-            "top": 155,
+            "top": 145,
             "text": "Voting form: Accessibility open form"
           },
           {
+            "tag": "p",
+            "top": 276,
+            "text": "Cast your ballot while this voting form is open."
+          },
+          {
             "tag": "section",
-            "top": 318,
+            "top": 372,
             "text": "PhaseOpen for voting Voting on this form is open.Opening tim"
           },
           {
             "tag": "h2",
-            "top": 318,
+            "top": 372,
             "text": "Phase"
           },
           {
             "tag": "p",
-            "top": 363,
+            "top": 417,
             "text": "Open for voting Voting on this form is open."
           },
           {
             "tag": "dl",
-            "top": 431,
+            "top": 485,
             "text": "Opening time2026年12月1日 20:01 (Asia/Shanghai)Closing time2026"
           },
           {
             "tag": "p",
-            "top": 599,
+            "top": 653,
             "text": "Time remaining:00:57:45"
           },
           {
             "tag": "p",
-            "top": 676,
+            "top": 730,
             "text": "The countdown shows the time remaining that the server repor"
           },
           {
             "tag": "section",
-            "top": 876,
+            "top": 930,
             "text": "OptionsFirst optionSecond option"
           },
           {
             "tag": "h2",
-            "top": 876,
+            "top": 930,
             "text": "Options"
           },
           {
             "tag": "ul",
-            "top": 921,
+            "top": 975,
             "text": "First optionSecond option"
           },
           {
             "tag": "section",
-            "top": 1025,
-            "text": "Cast a ballotSign in to cast a ballot.Voter sign-in"
+            "top": 1079,
+            "text": "Cast a ballotSign in to cast a ballot.Sign in"
           },
           {
             "tag": "h2",
-            "top": 1025,
+            "top": 1079,
             "text": "Cast a ballot"
           },
           {
             "tag": "p",
-            "top": 1070,
+            "top": 1123,
             "text": "Sign in to cast a ballot."
           },
           {
             "tag": "p",
-            "top": 1110,
-            "text": "Voter sign-in"
+            "top": 1163,
+            "text": "Sign in"
           }
         ],
         "viewport": {
@@ -1380,12 +1356,12 @@
           "id": null,
           "type": null,
           "name": null,
-          "text": "Skip to main contentVoting systemVoter sign-in Administrator sign-in ← Back to voting formsVoting form: Accessibility op",
+          "text": "Skip to main contentVoting system Sign in ← Back to voting formsVoting form: Accessibility open formCast your ballot whi",
           "descriptor": "body",
           "role": null
         },
-        "screenText": "← Back to voting forms\nVoting form: Accessibility open form\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nVoter sign-in\n\nRefresh this voting form",
-        "bodyText": "Skip to main content\n\nVoting system\n\nVoter sign-in\nAdministrator sign-in\n\n← Back to voting forms\nVoting form: Accessibility open form\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nVoter sign-in\n\nRefresh this voting form\n\nPrototype: text-message delivery is simulated until release; the phone number is not verified; casting a ballot gives no receipt.\n\nVoting system 0.6.0-beta.1",
+        "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nSign in\n\nRefresh this voting form",
+        "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded. The server decides whether a ballot is accepted.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nSign in\n\nRefresh this voting form\n\nVoting system 0.6.0-beta.1",
         "skipLink": "Skip to main content"
       }
     },
@@ -1397,7 +1373,7 @@
       },
       "alerts": []
     },
-    "simulatedCodeShown": "Sign-in code: 113385",
+    "simulatedCodeShown": "Sign-in code: 025788",
     "hoverStates": [
       {
         "description": "primary button",
@@ -1431,9 +1407,9 @@
         "description": "primary button (register)",
         "found": true,
         "color": "rgb(255, 255, 255)",
-        "background": "rgb(11, 95, 165)",
-        "borderColor": "rgb(11, 95, 165)",
-        "text": "Create account"
+        "background": "rgb(8, 74, 128)",
+        "borderColor": "rgb(8, 74, 128)",
+        "text": "Create my account"
       },
       {
         "description": "primary button (sign-in)",

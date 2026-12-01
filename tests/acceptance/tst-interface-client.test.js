@@ -299,7 +299,7 @@ test('TST-31 — AC-31.4 (interface): anyone can create an account from the publ
       const parts = { callingCode: '852', nationalNumber: '9000 7210' };
       await session.setSelect('register-calling-code', parts.callingCode);
       await session.setField('register-national-number', parts.nationalNumber);
-      await session.clickButton('Create account');
+      await session.clickButton('Create my account');
       await session.page.waitFor(`document.querySelector('[role="alert"]') !== null`, { description: 'phone_taken refusal' });
       const refusal = await session.screenText();
       assert.match(refusal, /already belongs to an account/i);
@@ -314,7 +314,7 @@ test('TST-31 — AC-31.4 (interface): anyone can create an account from the publ
       await session.setField('register-name', 'Administrator Creates');
       await session.setSelect('register-calling-code', '852');
       await session.setField('register-national-number', '90007211');
-      await session.clickButton('Create account');
+      await session.clickButton('Create my account');
       await session.page.waitFor(`document.getElementById('main').innerText.includes('Your account was created')`, {
         description: 'administrator creation success',
       });

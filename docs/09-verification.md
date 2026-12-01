@@ -528,3 +528,22 @@ screens that know what they are showing refine it: a voting form, its manage scr
 Re-measured after the repair: **14 captured screens, 14 distinct titles, A23 pass.** The other thirty-two checks are
 unchanged, and the two partials (A12 no countdown pause, A13 review-but-no-reversal) and the one failure (A17 one way to
 a form) are the design's recorded, still-true findings.
+
+### 8.10 Re-measurement after the UX restyle (`CR-D5` … `CR-D9`)
+
+The interface was restyled after the measurement above: the header lost a peer control, a calling-code selector gained
+flags, every screen gained a stated primary action, and the notes audit removed or shortened a set of explanatory texts.
+**Any of those could have moved an accessibility check, so the measurement was run again against the restyled client.**
+
+**Result: unchanged — 30 pass, 2 partial, 1 fail.** The one failure (A17, one way to reach a voting form) and the two
+partials (A12 no countdown pause, A13 review without reversal) are the same recorded design findings.
+
+**The pairings the restyle created were measured rather than inherited**, which is the part a restyle most often gets
+wrong: primary fill on white 6.57:1, its hover 9.12:1, the danger fill 7.22:1, caution text 7.13:1, and the focus ring
+6.57:1 at 3 px. **Nothing fell below the previous 5.98:1 floor, and nothing fell below the 3:1 non-text floor.**
+
+**One defect in the measurement apparatus, found by the restyle and fixed here.** The measurement waited for the delete
+screen on the sentence *"This cannot be undone"*, and the notes audit legitimately removed that sentence — the screen's
+purpose sentence carries it now. The wait was changed to key on the screen's **`h1`**, because **a wait condition should
+target the screen's identity, not copy that design is allowed to change**; a check that breaks when wording improves is
+measuring the wording.

@@ -1328,10 +1328,20 @@ answer is an **inventory**, not an assurance, because "we simplified it" cannot 
 That is the whole distinction. **Notes are cut for legibility; requirements are kept for honesty; a note that exists only
 because the system is a prototype belongs in the review material, not on the screen.**
 
-**Counts:** 21 distinct note texts on the delivered interface → **14 after** (6 requirement statements at their point of
-use, 1 once-per-screen pair, plus the error and refusal messages, which are not notes but responses to an action). The
-audit's purpose is not the number: it is that **every one of the 7 removed could be named, and every one of the 6 kept has
-a requirement behind it.**
+**Counts, corrected after implementation.** This chapter first said **21 → 14**, counting the messages that `messages.js`
+exports. The implementer's inventory counted **rendered note instances**, including one note appearing on several screens
+and the per-screen purpose sentences, and produced **38 → 13**. **The 38 → 13 figure is the authoritative one**, and the
+earlier 21 → 14 was an estimate from the message register rather than from the interface.
+
+**Why the correction is recorded rather than quietly overwritten:** both numbers are honest, and they are answering
+slightly different questions. **Counting constants answers "how many messages does the client hold"; counting rendered
+instances answers "how many notes does a person meet". The complaint was about the second.** A design that measures the
+wrong one can claim success while the interface is unchanged, which is exactly the failure mode this amendment exists to
+avoid.
+
+**The audit's purpose is not the number:** it is that **every removed item can be named, and every kept one has a
+requirement behind it** — and that the four honesty statements plus the two `CR-16`/`T-11` consequences are still at their
+points of use.
 
 ## 13.5 What this amendment puts at risk
 

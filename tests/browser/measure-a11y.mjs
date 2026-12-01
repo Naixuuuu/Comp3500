@@ -402,7 +402,9 @@ async function main() {
     raw.manageShot = await shot('s6-manage-form.png');
     raw.manageAx = await axSummary(page);
 
-    await session.hash(`#/form/${openForm.form_ref}/delete`, { text: 'This cannot be undone' });
+    // wait on the screen's identity, not on a sentence: the notes audit is allowed to change
+  // explanatory copy, and a wait keyed on prose breaks for a reason that is not a defect.
+  await session.hash(`#/form/${openForm.form_ref}/delete`, { h1: 'Delete this voting form?' });
     raw.delete = await inspectPage(page);
     titleScreens.delete = raw.delete.title;
     raw.deleteShot = await shot('s7-delete-form.png');

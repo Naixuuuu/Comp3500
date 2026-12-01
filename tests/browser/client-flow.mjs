@@ -127,7 +127,9 @@ export class ClientSession {
     await this.goto('#/register', { h1: 'Create your account' });
     await this.setField('register-name', name);
     await this.fillPhoneGroup('register', phoneText);
-    await this.clickButton('Create account');
+    // S11's primary action is named for the person doing it; S8 keeps the third-person label.
+    // The design made the two screens distinct on purpose (docs/10 §13.3), so the helper must be too.
+    await this.clickButton('Create my account');
     await this.page.waitFor(
       `document.getElementById('main').innerText.includes('Your account was created') || document.querySelector('[role=\"alert\"]') !== null`,
       { description: 'registration outcome' },
