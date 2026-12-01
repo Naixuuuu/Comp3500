@@ -864,3 +864,37 @@ format is now **explicit** (`en-GB`, day/month-short/year, 24-hour) and identica
 **A locale-derived format is not a neutral default; it is a decision made by the machine the page happens to run on**, and
 this interface had been making that decision differently on different machines since the interface existed.
 
+---
+
+## CR-D41 / CR-D42 — the form window was never checked, and the administrator landed on a door
+
+**The Customer:** *"Opens 4 Dec 2026, 23:03 · Closes 1 Dec 2026, 23:03 时间有问题不能有这种"* and *"admin 登入后要直接跳转到 vote form
+主界面"*.
+
+### CR-D41 — a form whose closing instant is before its opening instant existed
+
+**The interface displayed `Opens 4 Dec 2026, 23:03 · Closes 1 Dec 2026, 23:03` because the system created exactly that form.**
+Nothing anywhere checked the two instants against each other: not the request shape, not the service, not the schema.
+**`G-6` in the design had noticed the value and decided the phase rule would treat it as "never opens" — and then the design
+invented no rule for it, which is why a form that can never open was allowed to exist and then displayed backwards.**
+
+**Now refused at both places it can be introduced:**
+
+| where | check | answer |
+|---|---|---|
+| **create** a voting form | the request shape compares the two instants | `400 input_error`, detail `body.closes_at: closing_time_not_after_opening` |
+| **change the closing time** | the service compares the new value with the **stored** opening instant | refusal **`closing_time_not_after_opening`** (409) |
+
+**The new refusal takes the code count from sixteen to seventeen**, and the client says which field is wrong rather than
+"one of the values", because **the window is the one value a person is most likely to get wrong and the generic message
+leaves them to guess.**
+
+**A store written by an earlier build may still contain such a form.** The remedy is to fix the closing time through the
+administrator screen; the refusal prevents new ones, not old ones.
+
+### CR-D42 — signing in is a door, not a destination
+
+The administrator used to land on a *"You are signed in as administrator"* screen with a **Continue** button. **A screen
+whose only content is confirmation and one button is a room between two rooms.** Signing in now navigates straight to the
+voting forms list, and the header carries the state text — which is where a person expects to find it.
+

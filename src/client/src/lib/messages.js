@@ -242,6 +242,9 @@ export const REFUSAL = Object.freeze({
     'This account has already cast a ballot on this voting form. Only one ballot per account is ' +
     'allowed on each voting form. No second ballot was recorded. You can see the final count after ' +
     'the voting form closes.',
+  closing_time_not_after_opening:
+    'The closing time must be after the opening time. Choose a later closing time and try again. ' +
+    'Nothing was saved.',
   form_has_ballots:
     'This voting form holds recorded ballots, so it cannot be deleted. Recorded ballots are ' +
     'permanent, and nothing was deleted. No further action is possible for this form.',

@@ -422,7 +422,7 @@ async function main() {
     await page.evaluate(`document.getElementById('administrator-secret').focus()`);
     await page.typeText(context.secret);
     await page.evaluate(`document.querySelector('#main form').requestSubmit()`);
-    await session.page.waitFor(`document.body.innerText.includes('You are signed in as administrator.')`, { description: 'admin signed in' });
+    await session.page.waitFor(`document.body.innerText.includes('Signed in as administrator') && document.body.innerText.includes('Voting forms')`, { description: 'admin signed in' });
     raw.adminSignedIn = await inspectPage(page);
     raw.adminSignedInShot = await shot('s4-signed-in.png');
     raw.keyboardFlow.push({ step: 'administrator sign-in with correct secret succeeds', ok: true, detail: raw.adminSignedIn.headerState });
@@ -659,7 +659,7 @@ async function main() {
   await session.hash('#/administrator-sign-in', { h1: 'Administrator sign-in' });
   await session.setField('administrator-secret', context.secret);
   await session.clickButton('Sign in as administrator');
-  await page.waitFor(`document.body.innerText.includes('You are signed in as administrator.')`, { description: 'admin verified for S12' });
+  await page.waitFor(`document.body.innerText.includes('Signed in as administrator') && document.body.innerText.includes('Voting forms')`, { description: 'admin verified for S12' });
   await session.hash('#/delivery-settings', { h1: 'Delivery settings' });
   raw.deliverySettingsStored = await inspectPage(page);
   raw.deliverySettingsStoredShot = await shot('s12-delivery-settings-stored.png');

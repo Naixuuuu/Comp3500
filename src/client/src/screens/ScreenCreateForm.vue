@@ -111,6 +111,10 @@ function manageCreated() {
 async function submit() {
   const opens = instantFromLocalInput(opensAt.value);
   const closes = instantFromLocalInput(closesAt.value);
+  if (opens !== undefined && closes !== undefined && closes <= opens) {
+    message.value = 'The closing time must be after the opening time. Choose a later closing time and try again.';
+    return;
+  }
   if (name.value.length === 0 || opens === undefined || closes === undefined || labels.value.some((label) => label.length === 0)) {
     message.value =
       'The system did not accept one of the values. Check the name, the times and the option labels.';
@@ -133,8 +137,12 @@ async function submit() {
     return;
   }
   if (result.kind === 'input_error') {
+    // CR-D41: when the server names the reason, say it. A generic "one of the values" leaves the person
+    // to guess which field, and the window is the one value a person is most likely to get wrong.
     message.value =
-      'The system did not accept one of the values. Check the name, the times and the option labels.';
+      String(result.detail ?? '').includes('closing_time_not_after_opening')
+        ? 'The closing time must be after the opening time. Choose a later closing time and try again. Nothing was created.'
+        : 'The system did not accept one of the values. Check the name, the times and the option labels.';
     return;
   }
   message.value =

@@ -13,16 +13,6 @@
     </template>
 
     <template v-else>
-      <template v-if="success">
-        <div class="message message--success" role="status">
-          <p>{{ M.MESSAGES.signedInAdministrator }}</p>
-        </div>
-        <div class="actions">
-          <button type="button" class="button button--primary" @click="continueAfter">Continue</button>
-        </div>
-      </template>
-
-      <template v-else>
         <StatusMessage v-if="memory.voterSignedIn" :text="M.replacementVoterToAdmin(memory.voterMaskedPhone)" kind="warning" />
         <p>{{ M.ADMIN_NO_RESET }}</p>
 
@@ -44,7 +34,6 @@
           </div>
         </form>
       </template>
-    </template>
   </div>
 </template>
 
@@ -55,6 +44,7 @@ import StatusMessage from '../components/StatusMessage.vue';
 import { classify, operations } from '../lib/api.js';
 import { completeAdministratorSignIn, memory } from '../lib/memory.js';
 import * as M from '../lib/messages.js';
+import { navigate } from '../lib/router.js';
 import { continueAfterSignIn } from '../lib/ui.js';
 
 const secret = ref('');
@@ -74,6 +64,9 @@ async function signIn() {
   if (result.kind === 'success') {
     completeAdministratorSignIn();
     success.value = true;
+    // CR-D42: the administrator lands on the voting forms list, not on a "you are signed in"
+    // screen with a Continue button. Signing in is a door, not a destination.
+    navigate({ name: 'home' });
     return;
   }
   secret.value = '';

@@ -310,7 +310,7 @@ test('TST-31 — AC-31.4 (interface): anyone can create an account from the publ
       await session.goto('#/administrator-sign-in', { h1: 'Administrator sign-in' });
       await session.setField('administrator-secret', context.secret);
       await session.clickButton('Sign in as administrator');
-      await session.page.waitFor(`document.body.innerText.includes('You are signed in as administrator.')`, { description: 'admin signed in' });
+      await session.page.waitFor(`document.body.innerText.includes('Signed in as administrator') && document.body.innerText.includes('Voting forms')`, { description: 'admin signed in' });
       await session.hash('#/register', { h1: 'Create your account' });
       await session.setField('register-name', 'Administrator Creates');
       await session.setSelect('register-calling-code', '852');

@@ -160,6 +160,15 @@ export function createFormService({ store, clock, identity, mint, random }) {
             operation: OPERATION.CHANGE_VOTING_FORM_CLOSING_TIME,
           });
         }
+        // CR-D41: the new closing instant must still be after the stored opening instant, or the form
+        // becomes one that can never open. This needs the stored value, so it is a refusal here rather
+        // than a shape rule at the edge (the edge does not know opens_at for a change).
+        if (closesAt <= form.opens_at) {
+          return mint({
+            code: 'closing_time_not_after_opening',
+            operation: OPERATION.CHANGE_VOTING_FORM_CLOSING_TIME,
+          });
+        }
         transaction.form.updateClosingTime(formRef, closesAt);
         const updated = transaction.form.get(formRef);
         return success(

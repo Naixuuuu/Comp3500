@@ -85,8 +85,12 @@ export class ClientSession {
     await this.goto('#/administrator-sign-in', { h1: 'Administrator sign-in' });
     await this.setField('administrator-secret', this.context.secret);
     await this.clickButton('Sign in as administrator');
-    await this.page.waitFor(`document.body.innerText.includes('You are signed in as administrator.')`, {
-      description: 'administrator signed in',
+    // CR-D42: signing in navigates straight to the voting forms list. The header carries the state, so
+    // the wait is for the destination AND the header - which is what a person sees.
+    await this.page.waitFor(
+      `document.body.innerText.includes('Voting forms') && document.body.innerText.includes('Signed in as administrator')`,
+      {
+        description: 'administrator signed in and on the forms list',
     });
   }
 

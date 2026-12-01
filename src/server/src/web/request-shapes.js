@@ -134,12 +134,20 @@ const PARSERS = Object.freeze({
   viewFinalCount: (context) => ({ formRef: requirePathReference(context, 'params.form_ref') }),
   createVotingForm: (context) => {
     const body = requireBody(context);
-    return {
+    const shape = {
       name: requireText(body.name, 'body.name', MAXIMUM_LONG_TEXT),
       opensAt: requireInstant(body.opens_at, 'body.opens_at'),
       closesAt: requireInstant(body.closes_at, 'body.closes_at'),
       optionLabels: requireOptionalTextArray(body.options, 'body.options'),
     };
+    // CR-D41: a form whose closing instant is not after its opening instant can never open, and the
+    // interface used to accept it and then display "Opens 4 Dec · Closes 1 Dec". The phase rule
+    // documents such a form as one that never opens (G-6) and the design invented no rule for it -
+    // so the request is now refused at the edge instead of being stored as an unreachable form.
+    if (shape.closesAt <= shape.opensAt) {
+      throw new TransportInputError('body.closes_at: closing_time_not_after_opening');
+    }
+    return shape;
   },
   changeVotingFormOptions: (context) => {
     const body = requireBody(context);
