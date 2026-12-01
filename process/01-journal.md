@@ -1662,3 +1662,37 @@ system disagree.
 Customer request has removed an item from that list, and both times the removal is recorded rather than the list quietly
 updated.**
 
+---
+
+## 044 — 1 December 2026 — the remembered choice cost the system nothing, and sign out proved itself by replay
+
+**Two features, and both were checked against the property they could have broken rather than only against their own
+behaviour.**
+
+**`CR-D23` — the remembered choice.** `CR-13` lets the system record **which accounts** voted, never **which option**. So the
+memory lives in the browser: per form, written and read by the client alone. **Proved rather than asserted:** a test walks
+every `.js` under `src/server/src` and fails on `localStorage`/`remembered-choice`, the unlinkability tests are untouched,
+and a network walk of the post-refresh reload carried **the label in none of four requests**. **The voter got their memory
+and the record kept its guarantee** — the two were never in conflict once "who needs to hold this fact" was asked properly.
+
+**`CR-D24` — sign out.** The important half is that it must **end the session on the server**, because **a control that says
+"sign out" and leaves a live session is a lie**. Proved the only way that counts: **capture the cookie, sign out, replay it**
+— `403 not_administrator` for the administrator's, `401 not_signed_in` for a voter's. **An old reference now resolves to no
+requester**, which is the property, not the status code.
+
+**A statement died because the product moved under it:** *"You stay signed in until you close the browser. There is no
+sign-out."* It was true for four rounds and became false in one commit. **The sentence and its test were deleted together**,
+because **a document that keeps a statement the system has outgrown is the same class of error as a screen that makes a
+false claim** — and this project has had to fix that twice today already.
+
+**Two counts that move together everywhere else diverge exactly once:** **seventeen operations, sixteen refusal codes**,
+because sign out is not an entitlement decision and has no refusals. The check now says so in a comment, **so the next reader
+does not "fix" the mismatch.**
+
+**One limitation recorded rather than hidden:** after a reload the client cannot read its own sign-in state — there is no
+session-state operation, by design — so the header shows **Sign in** while the cookie is live, and the cast card invites a
+ballot the server would refuse. **The person is not misled about their vote**; **the header overstates how signed out they
+are.** It is written down as the next defect instead of being left to be found.
+
+**189 tests pass, the three checks pass, accessibility unchanged at 30 / 2 / 1.**
+

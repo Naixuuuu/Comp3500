@@ -278,6 +278,10 @@ function documentedProbeRequest(operation) {
       return { method: operation.method, path };
     case 16:
       return { method: operation.method, path, body: { mode: 'simulated' } };
+    // Operation 17 is sign out: no entitlement decision, so an anonymous request is a successful
+    // no-op rather than a refusal. It must still be answered by the running application.
+    case 17:
+      return { method: operation.method, path, body: {} };
     default:
       throw new Error(`no probe request defined for operation ${operation.number}`);
   }
@@ -360,7 +364,7 @@ test('TST-37: the platform evidence for C-3 (Node.js + Express, every operation 
   assert.deepEqual(manifestProblems, [], `the route manifest and docs/08-api.md disagree:\n${manifestProblems.join('\n')}`);
   const liveProblems = compareRouteSets('live Express routes', liveRoutes, 'documented', documentedRoutes);
   assert.deepEqual(liveProblems, [], `the live Express route stack and docs/08-api.md disagree:\n${liveProblems.join('\n')}`);
-  assert.equal(liveRoutes.length, 16, `the live Express application must carry sixteen routes; found ${liveRoutes.length}`);
+  assert.equal(liveRoutes.length, 17, `the live Express application must carry seventeen routes; found ${liveRoutes.length}`);
 
   // (3) No hand-rolled dispatcher beneath Express.
   const expressImporters = [];

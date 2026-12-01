@@ -23,7 +23,7 @@ function sectionBetween(text, startHeading, endHeading) {
   return text.slice(start, end);
 }
 
-/** The sixteen documented operations, from `docs/08-api.md` §3. */
+/** The seventeen documented operations, from `docs/08-api.md` §3. */
 export function parseDocumentedOperations(apiReference) {
   const section = sectionBetween(apiReference, '## 3. The operation list', '## 4. The operations');
   const operations = [];
@@ -39,7 +39,9 @@ export function parseDocumentedOperations(apiReference) {
       refusals,
     });
   }
-  assert.equal(operations.length, 16, `docs/08-api.md §3 must list sixteen operations; parsed ${operations.length}`);
+  // Seventeen operations, sixteen refusal codes: operation 17 (sign out) is not an entitlement decision
+  // and introduces no new refusal. The two numbers are allowed to differ, and the check says so.
+  assert.equal(operations.length, 17, `docs/08-api.md §3 must list seventeen operations; parsed ${operations.length}`);
   return operations;
 }
 

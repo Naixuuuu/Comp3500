@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-01T09:32:41.116Z",
+  "generatedAt": "2026-12-01T09:50:13.593Z",
   "build": "0.6.0-beta.5",
   "browser": "Edg/158.0.4370.45",
-  "baseUrl": "http://127.0.0.1:64564",
+  "baseUrl": "http://127.0.0.1:49932",
   "counts": {
     "pass": 30,
     "partial": 2,
@@ -32,7 +32,7 @@
       "check": "Non-text contrast: boundaries, focus ring",
       "clause": "1.4.11 AA",
       "status": "pass",
-      "evidence": "5 controls; border failures 0; 44px-height failures 0; focus stops 123 with 0 ring failures (3 native datetime-local segment stops excluded, the control itself showing the 3px ring); calling-code selector focus {\"id\":\"voter-sign-in-calling-code\",\"outline\":\"rgb(11, 95, 165) solid 3px\",\"background\":\"rgb(255, 255, 255)\",\"focusVisible\":true} (6.57:1); back control {\"style\":\"solid\",\"width\":\"3px\",\"color\":\"rgb(11, 95, 165)\",\"offset\":\"2px\",\"boxShadow\":\"none\"} (6.04:1)",
+      "evidence": "5 controls; border failures 0; 44px-height failures 0; focus stops 125 with 0 ring failures (3 native datetime-local segment stops excluded, the control itself showing the 3px ring); calling-code selector focus {\"id\":\"voter-sign-in-calling-code\",\"outline\":\"rgb(11, 95, 165) solid 3px\",\"background\":\"rgb(255, 255, 255)\",\"focusVisible\":true} (6.57:1); back control {\"style\":\"solid\",\"width\":\"3px\",\"color\":\"rgb(11, 95, 165)\",\"offset\":\"2px\",\"boxShadow\":\"none\"} (6.04:1)",
       "detail": "[]",
       "screenshots": [
         "a21-focus-manage.png",
@@ -186,7 +186,7 @@
       "check": "No keyboard trap",
       "clause": "2.1.2 A",
       "status": "pass",
-      "evidence": "88 non-body stops walked across S2, S3 and S11; trapped repeats 0",
+      "evidence": "89 non-body stops walked across S2, S3 and S11; trapped repeats 0",
       "detail": "",
       "screenshots": []
     },
@@ -195,7 +195,7 @@
       "check": "Focus order",
       "clause": "2.4.3 A",
       "status": "pass",
-      "evidence": "keyboard order compared with DOM order: 0 mismatches over 6 positions",
+      "evidence": "keyboard order compared with DOM order: 0 mismatches over 7 positions",
       "detail": "[]",
       "screenshots": []
     },
@@ -204,7 +204,7 @@
       "check": "Focus visible",
       "clause": "2.4.7 AA",
       "status": "pass",
-      "evidence": "123 focused stops; failed rings 0; selector focus {\"id\":\"voter-sign-in-calling-code\",\"outline\":\"rgb(11, 95, 165) solid 3px\",\"background\":\"rgb(255, 255, 255)\",\"focusVisible\":true} (6.57:1); back control [object Object]",
+      "evidence": "125 focused stops; failed rings 0; selector focus {\"id\":\"voter-sign-in-calling-code\",\"outline\":\"rgb(11, 95, 165) solid 3px\",\"background\":\"rgb(255, 255, 255)\",\"focusVisible\":true} (6.57:1); back control [object Object]",
       "detail": "[]",
       "screenshots": [
         "a21-focus-manage.png",
@@ -289,7 +289,7 @@
       "check": "Name, role, value",
       "clause": "4.1.2 A",
       "status": "pass",
-      "evidence": "controls in the accessibility tree 32; unnamed 0; radio checked states exposed [{\"name\":\"First option\",\"checked\":\"false\"},{\"name\":\"Second option\",\"checked\":\"false\"}]; the calling-code selector is exposed as a named combobox",
+      "evidence": "controls in the accessibility tree 35; unnamed 0; radio checked states exposed [{\"name\":\"First option\",\"checked\":\"false\"},{\"name\":\"Second option\",\"checked\":\"false\"}]; the calling-code selector is exposed as a named combobox",
       "detail": "",
       "screenshots": []
     },
@@ -323,7 +323,7 @@
   ],
   "riskPoints": {
     "focusVisibility": {
-      "focusStops": 123,
+      "focusStops": 125,
       "failures": 0,
       "selector": {
         "id": "voter-sign-in-calling-code",
@@ -541,7 +541,7 @@
       "announcement": ""
     },
     "castConfirmationPointOfUse": "Cast a ballot\n\nYour ballot was recorded.\n\nThere is no receipt and no confirmation number. The system keeps no record you can use to check this ballot later, and a cast ballot cannot be changed.",
-    "footerText": "Voting system 0.6.0-beta.6"
+    "footerText": "Voting system 0.9.0-rc.1"
   },
   "interfaceFindings": [
     {
@@ -577,8 +577,8 @@
           "code": null,
           "notes": [],
           "bodyHas000000": false,
-          "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+454388\"}]",
-          "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nYou stay signed in until you close the browser. There is no sign-out.\nComplete sign-in\nStart again"
+          "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+236330\"}]",
+          "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nComplete sign-in\nStart again"
         }
       },
       "problems": [
@@ -649,7 +649,7 @@
     {
       "step": "administrator sign-in with correct secret succeeds",
       "ok": true,
-      "detail": "Signed in as administrator"
+      "detail": "Signed in as administratorSign out"
     },
     {
       "step": "voter sign-in start with unknown number refused in words",
@@ -664,7 +664,7 @@
     {
       "step": "voter sign-in completed with the shown code",
       "ok": true,
-      "detail": "You are signed in to the account ending +************91."
+      "detail": "You are signed in to the account ending +************91.Sign out"
     },
     {
       "step": "cast a ballot by keyboard (option then button)",
@@ -992,7 +992,7 @@
         "width": 230
       }
     ],
-    "focusStopCount": 123,
+    "focusStopCount": 125,
     "focusFailures": 0,
     "titles": {
       "home": "Voting forms — Voting system",
@@ -1029,15 +1029,15 @@
         },
         {
           "text": "Accessibility closed form",
-          "href": "#/form/fb2db36fc4274773fb79e79d168ed7b4"
+          "href": "#/form/394651779431cdd9d222fa7304abcf4b"
         },
         {
           "text": "Accessibility not-yet-open form",
-          "href": "#/form/93a7e683017388b8717f939f3e7d48f1"
+          "href": "#/form/c0f537b7cfa970bd304983f71ed54d9c"
         },
         {
           "text": "Accessibility open form",
-          "href": "#/form/d02ee1692885d85294c54b5599f0a8ce"
+          "href": "#/form/5c19642ec02b44f42ad1e38c6298feb3"
         }
       ]
     },
@@ -1056,7 +1056,7 @@
         "ok": true
       },
       {
-        "hash": "#/form/d02ee1692885d85294c54b5599f0a8ce",
+        "hash": "#/form/5c19642ec02b44f42ad1e38c6298feb3",
         "first": {
           "tag": "a",
           "text": "Skip to main content",
@@ -1130,8 +1130,8 @@
         "clipped": []
       },
       "snapshot": {
-        "url": "http://127.0.0.1:64564/#/form/d02ee1692885d85294c54b5599f0a8ce",
-        "hash": "#/form/d02ee1692885d85294c54b5599f0a8ce",
+        "url": "http://127.0.0.1:49932/#/form/5c19642ec02b44f42ad1e38c6298feb3",
+        "hash": "#/form/5c19642ec02b44f42ad1e38c6298feb3",
         "title": "Voting form: Accessibility open form — Voting system",
         "lang": "en",
         "h1": [
@@ -1274,16 +1274,16 @@
           "The countdown shows the time remaining that the server reported when this page loaded."
         ],
         "phase": "Open for voting",
-        "countdown": "00:57:46",
+        "countdown": "00:57:45",
         "countdownStyle": {
           "color": "rgb(26, 29, 33)",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "fontSize": "40px",
           "fontWeight": "700"
         },
-        "footnote": "Voting system 0.6.0-beta.6",
+        "footnote": "Voting system 0.9.0-rc.1",
         "headerState": " Sign in ",
-        "version": "0.6.0-beta.6",
+        "version": "0.9.0-rc.1",
         "announcement": "",
         "announcementAttributes": {
           "role": "status",
@@ -1324,7 +1324,7 @@
           {
             "tag": "p",
             "top": 905,
-            "text": "Time remaining:00:57:46"
+            "text": "Time remaining:00:57:45"
           },
           {
             "tag": "p",
@@ -1378,8 +1378,8 @@
           "descriptor": "body",
           "role": null
         },
-        "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:46\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form",
-        "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:46\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.6.0-beta.6",
+        "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form",
+        "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.9.0-rc.1",
         "skipLink": "Skip to main content"
       }
     },
@@ -1520,8 +1520,8 @@
         "code": null,
         "notes": [],
         "bodyHas000000": false,
-        "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+454388\"}]",
-        "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nYou stay signed in until you close the browser. There is no sign-out.\nComplete sign-in\nStart again"
+        "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+236330\"}]",
+        "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nComplete sign-in\nStart again"
       }
     },
     "paletteRoles": {

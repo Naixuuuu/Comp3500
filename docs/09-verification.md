@@ -631,3 +631,40 @@ are still there and are still the ones that would catch a real defect.
 **Result: 185 tests pass; the three checks pass; accessibility 30 pass / 2 partial / 1 fail** — the same recorded design
 findings, none of them touched by this change.
 
+### 8.15 The remembered choice and sign out — what was verified, and the two things checked by hand
+
+**Two new features in `v0.9.0-rc.2`, and both were checked against the property they could have broken rather than only
+against their own behaviour.**
+
+**`CR-D23` — the remembered choice must not become a server record.** `CR-13` permits the system to record *which accounts
+voted*, never *which option*. The feature therefore lives entirely in the browser.
+
+| check | result |
+|---|---|
+| every `.js` under `src/server/src` searched for `localStorage` / `sessionStorage` / `remembered-choice` | **no match** |
+| operations, tables, columns, audit entries added for the choice | **none** |
+| a network walk of the post-refresh reload | **4 requests, none carried the label** |
+| `TST-35`/`TST-36` unlinkability tests | **unchanged and passing** |
+
+**`CR-D24` — sign out must end the session on the server, not only in the client.** Verified by replaying the cookie
+captured before signing out: **`GET /api/administrator/delivery-settings` with the old cookie returns `403
+not_administrator`**, and a replayed voter cookie returns `401 not_signed_in`. The `sign_in` row gains a nullable
+`ended_at`; resolution checks it before the historical state, so **an old reference resolves to no requester** rather than
+to a still-live session.
+
+**The seventeen-operation catalogue and sixteen refusal codes are both correct, and they differ on purpose.** Operation 17
+(sign out) is **not an entitlement decision** — an anonymous request is a successful no-op — so it introduces no refusal
+code. The check now states that in place, because two counts that move together everywhere else diverge exactly once here.
+
+**A statement was deleted because it stopped being true**: *"You stay signed in until you close the browser. There is no
+sign-out."* The test that asserted it went with it.
+
+**Result: 189 tests pass; `TST-37`, `TST-38` Check A and Check B pass; accessibility 30 pass / 2 partial / 1 fail, lowest
+text pair 6.04:1** — the same recorded design findings, none of them touched.
+
+**One limitation recorded, not fixed:** after a reload the client has no way to read whether it is signed in — there is no
+session-state operation, by design — so the header shows **Sign in** even when the cookie is still live, and the cast card
+still invites a ballot the server would refuse. **The person is not misled about their vote** (the remembered line and the
+`already_voted` refusal both tell the truth), but the header overstates the person's signed-out state. It is listed here as
+the next defect rather than left to be discovered.
+
