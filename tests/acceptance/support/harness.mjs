@@ -52,6 +52,26 @@ export const REFUSAL_STATUS = Object.freeze({
 
 export const REFUSAL_CODES = Object.freeze(Object.keys(REFUSAL_STATUS));
 
+/**
+ * Fixture phones are written in the documentation's display form (+852 9000 1001). The API takes a
+ * calling code and a national number and stores the canonical form +<calling-code><national-number>
+ * (ADR-011 Amendment 2), so every fixture goes through this helper: the checks and the acceptance
+ * tests send the documented request shape, not a legacy phone string.
+ */
+export function phoneParts(phoneText) {
+  const digits = String(phoneText).replace(/[^0-9]/g, '');
+  if (!digits.startsWith('852')) {
+    throw new Error(`the fixture phone ${String(phoneText)} is not in the +852 test range`);
+  }
+  return { calling_code: '852', national_number: digits.slice(3) };
+}
+
+/** The canonical stored form of a fixture phone: what uniqueness and lookup use. */
+export function canonicalPhone(phoneText) {
+  const parts = phoneParts(phoneText);
+  return `+${parts.calling_code}${parts.national_number}`;
+}
+
 export function iso(epochMilliseconds) {
   return new Date(epochMilliseconds).toISOString();
 }
@@ -244,14 +264,19 @@ export async function changeClosingTime(client, formRef, closesAt) {
   return response.body.form;
 }
 
-export async function createAccount(client, name, phoneNumber) {
-  const response = await client.post('/api/accounts', { name, phone_number: phoneNumber });
+export async function createAccount(client, name, phoneText) {
+  const response = await client.post('/api/accounts', { name, ...phoneParts(phoneText) });
   expectSuccess(response, 201);
   return response.body.account;
 }
 
-export async function startVoterSignIn(client, phoneNumber) {
-  const response = await client.post('/api/voter/sign-in/start', { phone_number: phoneNumber });
+/** The raw account-creation request, for the CR-16 tests that assert its actual outcome. */
+export async function requestCreateAccount(client, name, phoneText) {
+  return client.post('/api/accounts', { name, ...phoneParts(phoneText) });
+}
+
+export async function startVoterSignIn(client, phoneText) {
+  const response = await client.post('/api/voter/sign-in/start', phoneParts(phoneText));
   expectSuccess(response, 200);
   return response.body;
 }
@@ -310,8 +335,8 @@ export async function deleteForm(client, formRef) {
   return client.delete(`/api/voting-forms/${formRef}`);
 }
 
-export async function reissueSignInCode(client, phoneNumber) {
-  return client.post('/api/administrator/sign-in-codes/reissue', { phone_number: phoneNumber });
+export async function reissueSignInCode(client, phoneText) {
+  return client.post('/api/administrator/sign-in-codes/reissue', phoneParts(phoneText));
 }
 
 // ---------------------------------------------------------------------------------------------

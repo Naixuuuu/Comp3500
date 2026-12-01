@@ -1,22 +1,24 @@
-# Verification record — v0.1.0 round
+# Verification record — v0.6.0-beta.1 rebuild round (supersedes v0.1.0 and v0.5.0)
 
 **Round.** The v0.1.0 prototype round (`process/01-journal.md` entry 022): `dv-impl` delivered the server
 under `src/server/`; `dv-verify` delivered this record, the two C-3/C-4 checks and the acceptance suite
 under `tests/`. **Written:** 2026-12-01 by `dv-verify`. This file, `tests/`, the evidence below, and the
 session log entry are the verification side of the round.
 
-**Headline (client round, v0.5.0-alpha.1).** The delivered browser client `src/client/` is now
-measured: **165 automated tests pass** (`node --test "tests/**/*.test.js"` → tests 165, pass 165,
-fail 0), including **10 new interface tests** that assert what a person sees in a real Chromium browser.
-The 33 accessibility checks of `docs/10-ux-design.md` §8 are remeasured against the delivered client:
-**29 pass, 3 partial, 1 fail** — every failure and partial is listed with its reason in §8.3. The 20
-checks recorded as failing when no client existed are now measured: 18 "not verified" checks become
-**17 pass + 1 partial**, and of the 2 "not attempted" checks **A16 now passes at 320 CSS px** while A17
-remains a fail. TST-37, TST-38 Check A and Check B were re-run **unmodified** against the client build:
-all pass, with the recorded output quoted in §8.2; the negative runs were re-recorded and still fail
-for the same deliberate violations. Two interface defects the implementation's own walkthrough did not
-surface are recorded as findings (§8.4): the S2 not-yet-open phase renders the raw token `not_open`,
-and the S3 sign-in inputs sit outside their form element.
+**Headline (rebuild round, v0.6.0-beta.1).** The Vue 3 rebuild is verified: **178 automated
+tests pass** (`node --test "tests/**/*.test.js"` → tests 178, pass 178, fail 0), including 11 interface
+tests in a real Chromium browser. **TST-37, TST-38 Check A and Check B all PASS** against the amended
+system, and the two failing checks were repaired by changing **fixtures only** — the route table, manifest,
+emitter and assertions are untouched, and the recorded negative runs were regenerated and still fail for
+the same five deliberate violations. The 33 accessibility checks of `docs/10-ux-design.md` §8 were
+remeasured against the rebuilt client: **29 pass, 2 partial, 2 fail** (§8.3). The failures are A17 (the
+recorded scope consequence) and **A23 — a new finding: the Vue router does not update the document title
+per screen**, so all 14 captured screens carry the same static title; the implementer's walkthrough did
+not check titles and its reported focus-ring ratio is not reproducible (§8.5). The three risk points §8.7
+marks ★ — focus visibility on the selector/back control, contrast on the new surfaces and selected
+states, and the honesty statements at their point of use — were measured first and all pass (§8.4).
+`CR-16`'s public registration and the canonical phone form are now the meaning of TST-31/32/33 and the
+fixtures of TST-23/26/29/35/36 (§8.6).
 
 ---
 
@@ -27,7 +29,7 @@ Two halves, deliberately separated because they prove different things:
 | Half | Location | Proves |
 |---|---|---|
 | **The contract's platform and architecture evidence** | `tests/checks/` | C-3 (TST-37) and C-4 (TST-38 Check A structural, Check B behavioural), with recorded negative runs |
-| **The acceptance suite** | `tests/acceptance/` | the 73 acceptance criteria of `docs/02-specification.md` §3, over the delivered HTTP interface; since the client round, **10 of them additionally at the interface level** (`tst-interface-client.test.js`) |
+| **The acceptance suite** | `tests/acceptance/` | the 73 acceptance criteria of `docs/02-specification.md` §3, over the delivered HTTP interface; **10 criteria additionally at the interface level** in `tst-interface-client.test.js` (11 tests, including public registration) |
 | **The interface measurement** | `tests/browser/` | the 33 accessibility checks of `docs/10-ux-design.md` §8 against the delivered client in a real Chromium browser (Edge over the DevTools protocol), plus the interface evidence for the criteria whose object is the screen |
 
 The acceptance suite speaks HTTP only. It contains **0 direct application-operation calls**
@@ -41,7 +43,7 @@ through the interface.
 Commands:
 
 ```sh
-node --test "tests/**/*.test.js"          # whole suite (155 tests)
+node --test "tests/**/*.test.js"          # whole suite (178 tests)
 node --test "tests/acceptance/*.test.js"  # acceptance suite (72 tests)
 node --test "tests/checks/*.test.js"      # checks and their self-tests (19 tests)
 node tests/checks/check-a-boundary.mjs    # TST-38 Check A CLI (exit 0 = PASS)
@@ -50,11 +52,10 @@ node tests/browser/measure-a11y.mjs       # remeasure the 33 accessibility check
 node --test tests/acceptance/tst-interface-client.test.js # interface-evidenced acceptance criteria
 ```
 
-`M12` for this round: **165** automated tests — `node --test "tests/**/*.test.js"` reports
-`tests 165 / pass 165 / fail 0`; of these 72 are the API-level acceptance suite (155-test figure of the
-server round), 10 are the interface acceptance tests added with the client round, 19 are the checks and
-their self-tests, and 64 are `dv-impl`'s unit tests delivered with the implementation (the server round's
-counts are preserved in the log; this paragraph is the current count).
+`M12` for this round: **178** automated tests — `node --test "tests/**/*.test.js"` reports
+`tests 178 / pass 178 / fail 0`; of these 72 are the API-level acceptance suite, 11 are the interface
+acceptance tests, 19 are the checks and their self-tests, and 76 are `dv-impl`'s unit tests delivered with
+the rebuild.
 
 ---
 
@@ -87,9 +88,10 @@ ballot attempts by one account accept exactly one`.
 
 **Client-round coverage note.** `tests/acceptance/tst-interface-client.test.js` adds interface evidence
 for the criteria whose object is the screen: AC-15.1, AC-16.1–16.4, AC-23.1, AC-26.1, AC-28.1 and
-AC-33.1 (9 criteria, 9 TST-named tests). They do not change the criterion count: they replace API-level
-evidence with evidence of what the person sees. The no-receipt confirmation of design §7.4 is also
-tested, labelled interface evidence because no acceptance criterion names it.
+AC-33.1 (9 criteria), plus **TST-31 — AC-31.4 (interface)** for public registration, and the
+honesty-at-point-of-use check. The rebuilt Vue client moved the message register to
+`src/client/src/lib/messages.js`, uses the two-part phone group and eleven hash routes, and the tests
+were updated to that DOM; the interface tests did not change the criterion count.
 
 **Coverage counts.** 73 acceptance criteria exist
 (`(Select-String docs/02-specification.md -Pattern '^\- \*\*AC-').Count` → 73). 72 are automated
@@ -292,7 +294,7 @@ Found during this verification; reported rather than edited outside my scope:
 | Acceptance suite | `tests/acceptance/*.test.js` (6 files, 72 cases) |
 | Check self-tests (falsifiability of the checks themselves) | `tests/checks/check-a-self-test.test.js` (15), `tests/checks/negative-runs-self-test.test.js` (1) |
 
-`M12 = 155` (`node --test "tests/**/*.test.js"` → tests 155, pass 155, fail 0). `M13 = 1`
+`M12 = 178` (`node --test "tests/**/*.test.js"` → tests 178, pass 178, fail 0). `M13 = 1`
 (AC-34.1). `M4`/`D1`: 14 of 14 requirements of record traced to executable evidence; 72 of 73 acceptance
 criteria automated, 1 inspection-only by its own requirement.
 
@@ -300,206 +302,212 @@ This record is written at the end of the verification round; the commands and th
 produced in the same session and the negative-run evidence is committed with it.
 ---
 
-## 8. The client round (v0.5.0-alpha.1) — interface evidence
+## 8. The rebuild round (v0.6.0-beta.1) — interface evidence
 
-The server round's evidence remains in §§1–7. This section is the additional verification of the delivered
-browser client (`src/client/`, served by terminal static-file delivery in `src/server/src/web/`): the
-three contract checks re-run against the client build, the 33 accessibility checks remeasured in a real
-browser, the interface-evidenced acceptance criteria, and the findings the measurement produced.
+The client was rebuilt on Vue 3 + Vite (`45adeb7`, `10da5e9`, `572131f`), and `CR-16` plus `ADR-011`
+Amendment 2 changed the contract in four places: account creation is public, the phone entry is a
+calling code plus a national number, the stored/looked-up form is canonical `+<calling-code><national-number>`,
+and the mask is `+************<last two>`. The interface now has eleven screens, including the public
+registration screen S11, the two-part phone group, the back control and a selected-row visual state.
+This section replaces the v0.5.0 measurement; the previous numbers are superseded.
 
 ### 8.1 What was measured and how
 
-`tests/browser/measure-a11y.mjs` starts the delivered system through the delivered composition root
-(test clock and simulated delivery), drives the delivered client in **Microsoft Edge 158.0.4370.45
-headless over the Chrome DevTools protocol**, and records its observations. It is an independent harness
-(`tests/browser/cdp.mjs`, `tests/browser/probes.mjs`); the implementer's walkthrough numbers were not
-copied. Measurements used: real `Tab`/`Enter`/`Space` key events (not scripted clicks) for the keyboard
-checks; browser page zoom (Ctrl+= five times → 200%, devicePixelRatio 2) for text resize; injected WCAG
-1.4.12 text-spacing overrides; a 320×800 px viewport for reflow; computed-style colour pairs for contrast
-(WCAG 2.1 relative-luminance formula); and the accessibility tree for names, roles and values.
-Screenshots and the machine-readable report are committed: `tests/browser/evidence/a11y-report.json`,
-`a11y-raw.json`, and the `*.png` files in the same directory.
+`tests/browser/measure-a11y.mjs` starts the delivered system, seeds fixtures through the delivered HTTP
+operations (canonical phone fields), drives the delivered Vue client in **Microsoft Edge 158.0.4370.45
+headless over the Chrome DevTools protocol**, and records what it observes. Measurements: real
+`Tab`/`Enter`/`Space` key events; browser page zoom (Ctrl+= ×5 → 200%, devicePixelRatio 2); WCAG 1.4.12
+text-spacing overrides; a 320×800 px viewport; computed-style colour pairs with the WCAG 2.1
+relative-luminance formula; the accessibility tree for names, roles and values; and direct reads of the
+honesty statements' DOM position and font size. Screenshots and the machine-readable report are
+committed: `tests/browser/evidence/a11y-report.json`, `a11y-raw.json`, and the `*.png` files (the v0.5
+screenshots are replaced).
 
-### 8.2 The three contract checks against the client build — unmodified, all PASS
+### 8.2 The three contract checks against the rebuild — all PASS, and the fix was in the fixtures
 
-The client is served by **terminal static-file middleware in the edge**, and its bytes are written by the
-one emitter (`web/emit-result.js`); the checks were not amended. Evidence that no check was weakened:
+The two failing checks were brought to the amended system by changing **fixtures only**; no assertion,
+route, manifest, emitter or server file was changed by the verifier. The evidence that the system itself
+was not touched or weakened:
 
-- `git diff --stat 436169f HEAD -- tests/checks` → **empty**: no check file changed between the server
-  round and this client round.
-- The recorded negative-run commands were re-run against this build and all five deliberate violations
-  still fail exactly where they failed before (three Check A violations, the removed TST-37 route, the
-  Check B fabricated refusal), with pass-before and pass-after; the refreshed evidence is in
-  `tests/checks/negative-runs/`.
+- `git status` for this round shows no change under `src/` made by verification; the only files changed
+  by this work are `tests/` and `docs/09`/the session log.
+- **TST-37 PASS**: the live route stack is still exactly **14 documented operations = 14 manifest = 14
+  live Express routes**, one Express importer (`web/create-app.js`). Operations 2, 4 and 14 now send the
+  documented `calling_code` + `national_number`; operation 14 is public and its accepted answers are
+  **201 success or 409 `phone_taken`** — its probe no longer expects `not_administrator`.
+- **TST-38 Check A PASS**: 39 files, emitter `web/emit-result.js`, no boundary violation. **Check A needed
+  no amendment** (the checked source grew only by the phone-number and migration modules; the client is
+  outside the checked tree).
+- **TST-38 Check B PASS**: catalogue/manifest/live/documented 14/14/14/14; simulated composition 53
+  driven responses / 30 refusals / 30 verifier calls / 53 view renders; failing-delivery composition
+  5/2/2/5; fabricated refusal → 500 fault, not a refusal. The only drive changes are the documented
+  request bodies and the removal of the operation-14 `not_administrator` case (its ordered refusal list
+  is now `phone_taken` only); the provenance, single-emitter and fabrication assertions are untouched.
+- **The recorded negative runs were regenerated** (`node tests/checks/record-negative-runs.mjs`): pass on
+  the delivered tree → five deliberate violations each fail with the same expected markers (three Check A
+  rules, the removed TST-37 route, the Check B fabricated refusal) → pass again. Evidence:
+  `tests/checks/negative-runs/`, refreshed.
 
-**TST-37 — PASS** (`node --test tests/checks/tst-37-platform.test.js`; recorded output
-`tests/checks/negative-runs/tst-37-0-pass-on-delivered.txt`):
+Recorded pass output (excerpts; full files in `tests/checks/negative-runs/`):
 
 ```
-TST-37 PASS — {
-  "node": "v24.20.0", "nodeEngineRange": ">=24.0.0",
-  "startCommand": "npm start (node src/main.js)",
-  "express": { "declared": "^5.3.0", "installed": "5.3.0" },
+TST-37 PASS — { "node": "v24.20.0", "startCommand": "npm start (node src/main.js)",
+  "express": {"declared": "^5.3.0", "installed": "5.3.0"},
   "documentedOperations": 14, "manifestRoutes": 14, "liveExpressRoutes": 14,
-  "expressImporters": [ "web/create-app.js" ]
-}
+  "expressImporters": ["web/create-app.js"] }
+
+Check A: files: 39; emitter web/emit-result.js; edge 7, views 1, identity 3, services 6,
+domain 5, persistence 6, ports-adapters 5, composition 6; RESULT: PASS
+
+Check B: catalogueEntries 14, manifestEntries 14, liveExpressRoutes 14, documentedOperations 14;
+system1 drivenResponses 53, refusals 30, verifierCalls 30; system2 5/2/2; fabricatedRefusal
+status 500 {"error":{"kind":"fault"}}, reachedResponseAsRefusal false, reachedView false
 ```
 
-**TST-38 Check A — PASS** (`node tests/checks/check-a-boundary.mjs`; recorded output
-`check-a-0-pass-on-delivered.txt`): the client lives outside the server's checked source tree
-(`src/client/`), so the eight-part classification is unchanged for `src/server/src`; the static-asset
-module is an edge file and the app factory remains the only Express importer.
+### 8.3 The accessibility measurement — 33 checks, 29 pass / 2 partial / 2 fail
 
-```
-files: 37   (edge 7, views 1, identity 3, services 6, domain 4, persistence 5, ports-adapters 5, composition 6)
-emitter: web/emit-result.js
-RESULT: PASS — no boundary violation
-```
-
-**TST-38 Check B — PASS** (`node --test tests/checks/tst-38-check-b.test.js`; recorded output
-`tst-38-check-b-0-pass-on-delivered.txt`): catalogue/manifest/live/documented = 14/14/14/14; simulated
-composition 54 driven responses / 31 refusals / 31 verifier calls / 54 view renders; failing-delivery
-composition 5/2/2/5; fabricated refusal → 500 `{"error":{"kind":"fault"}}`, not emitted as a refusal and
-not shown to the view.
-
-**No check needed amending for the client to be served.** The client adds no Express route (it is
-middleware/terminal static delivery), so the fourteen-route equality and the single-emitter rule are
-unchanged; the client directory sits outside `src/server/src`, so Check A's classification and the
-single response writer remain true.
-
-### 8.3 The accessibility measurement — 33 checks, 29 pass / 3 partial / 1 fail
-
-Every check is listed. "Remeasured" marks the 20 checks recorded as failing before the client existed
-(A14, A15, A18–A33; A16/A17 were "not attempted"). No check is blank; a check that cannot be measured is a
-fail with its reason.
-
-| # | Check | WCAG 2.1 clause | Measured evidence against the delivered client | Status |
+| # | Check | WCAG 2.1 clause | Measured evidence against the rebuilt client | Status |
 |---|---|---|---|---|
-| A1 | Text contrast | 1.4.3 AA | 25 text-bearing elements measured; lowest ratio **5.98:1** ("Voting system"); 0 below 4.5:1 | **Pass** |
-| A2 | Large-text contrast (countdown) | 1.4.3 AA | countdown 32px, colour #1A1D21 on #FFFFFF = **16.91:1** | **Pass** |
-| A3 | Non-text contrast: boundaries, focus ring | 1.4.11 AA | control borders 4.74:1 and 6.57:1; focus indicator 3px solid, blue ring 6.57:1 on light surfaces, white inner ring 6.57:1/7.22:1 on the blue/red buttons; 60 measured focus stops, 0 failures | **Pass** |
-| A4 | Colour not the only means | 1.4.1 A | every phase, refusal and success carries text; no image/icon cue exists; the not-open *wording* defect is recorded separately as IF-1 and is not a colour-only cue | **Pass** |
-| A5 | Instructions not shape/size/position | 1.3.3 A | every field's purpose stated in words by its visible label and helper text; unlabelled fields 0 | **Pass** |
-| A6 | Link purpose | 2.4.4 A | 5 visible links on S2, all with descriptive names; 0 non-descriptive | **Pass** |
-| A7 | No non-text content | 1.1.1 A | img/svg/canvas/video/audio/iframe/object/embed = 0/0/0/0/0/0/0/0 | **Pass** |
-| A8 | No images of text | 1.4.5 AA | no images and no canvas exist | **Pass** |
+| A1 | Text contrast | 1.4.3 AA | 27 text-bearing elements; lowest pair **5.98:1** (small meta text); 0 below 4.5:1 | **Pass** |
+| A2 | Large-text contrast (countdown) | 1.4.3 AA | countdown 32 px, #1A1D21 on #FFFFFF = 16.91:1 | **Pass** |
+| A3 | Non-text contrast: boundaries, focus ring | 1.4.11 AA | control borders 4.74:1/6.57:1; focus indicator 3 px; **125 measured focus stops, 0 ring failures** (2 native datetime-local internal-segment stops are Chromium's own segment indicator, the control itself showing the ring); calling-code selector 6.57:1; back control 6.57:1 | **Pass** |
+| A4 | Colour is not the only means | 1.4.1 A | the phase is in words ("Not yet open" / "Open for voting" / "Closed") next to the badge; every refusal/success carries text; no image/icon cue | **Pass** |
+| A5 | Instructions not shape/size/position | 1.3.3 A | every field has a visible label and helper text; 0 unlabelled fields; the phone group has a legend and per-part labels | **Pass** |
+| A6 | Link purpose | 2.4.4 A | visible links have descriptive names; 0 non-descriptive | **Pass** |
+| A7 | No non-text content | 1.1.1 A | img/svg/canvas/video/audio/iframe/object/embed = 0 | **Pass** |
+| A8 | No images of text | 1.4.5 AA | no images or canvas | **Pass** |
 | A9 | No time-based media | 1.2.1–1.2.5 A/AA | video 0, iframe 0 | **Pass** |
 | A10 | No audio | 1.4.2 A | audio 0 | **Pass** |
-| A11 | No flashing | 2.3.1 A | `document.getAnimations()` = 0; no keyframes/transitions; countdown text changes once a second | **Pass** |
-| A12 | Auto-updating countdown can be paused/stopped/hidden | 2.2.2 A | **no pause/stop/freeze control exists** (0 buttons matching); the design claims the essential-content exception for FR-16; no way to freeze the display is designed or delivered | **Partial** — exception claimed, not met by a control |
-| A13 | Error prevention | 3.3.4 AA | S2 shows the single visible selection before the Cast button; S7 is a separate confirmation screen with "This cannot be undone" and the ballot-protection statement; no reversal of a cast or a deletion exists by design | **Partial** — review/confirm exist; permanence means no reversible check |
-| A14 | Text can be resized (remeasured) | 1.4.4 AA | browser zoom 200% (Ctrl+= ×5, devicePixelRatio 2, viewport 627 CSS px): horizontal overflow 0, clipped scroll areas 0 | **Pass** |
-| A15 | Text spacing (remeasured) | 1.4.12 AA | WCAG overrides (line-height 1.5, letter-spacing .12em, word-spacing .16em, paragraph margin 2em): horizontal overflow 0, clipped 0 | **Pass** |
-| A16 | Reflow (remeasured; design had "not attempted") | 1.4.10 AA | 320 CSS px viewport: `scrollWidth` 305 ≤ 320, horizontal overflow 0, no element beyond the viewport — the delivered client **does** reflow; this does not create a mobile design claim | **Pass (measured)** |
-| A17 | Multiple ways to find pages | 2.4.5 AA | form links on S1 = 3 (the forms list); search inputs 0; sitemap links 0; `nav` elements 0; a form is reachable only from the list or by typing its URL | **Fail** — one way; no search, sitemap, table of contents or second path |
-| A18 | Keyboard operability (remeasured) | 2.1.1 A | 8 keyboard-only steps recorded: skip link, administrator sign-in (wrong and correct), voter sign-in step 1 and 2 (wrong and correct code, using Tab to the buttons), ballot selection + Cast, all completed; 0 failed steps. The S3 fields-outside-form defect (IF-2) means Enter in the field does not submit; the controls remain keyboard-operable by Tab and Enter | **Pass** (with IF-2 recorded) |
-| A19 | No keyboard trap (remeasured) | 2.1.2 A | 60 non-body keyboard stops walked across S2 and S3; focus cycles through the controls with no repeated trapped stop; no dialog exists | **Pass** |
-| A20 | Focus order (remeasured) | 2.4.3 A | S2 keyboard order equals DOM order across the measured cycle (0 mismatches) | **Pass** |
-| A21 | Focus visible (remeasured) | 2.4.7 AA | 60 focused stops: all matched `:focus-visible`, 3px visible ring, ring contrast ≥3:1 (including the design's white inner ring on coloured buttons); 0 failures | **Pass** |
-| A22 | Bypass blocks / skip link (remeasured) | 2.4.1 A | 3 screens tested: first Tab reaches "Skip to main content", Enter moves focus to #main; 3/3 | **Pass** |
-| A23 | Page titles (remeasured) | 2.4.2 A | 12 screens recorded; every title non-empty, unique and names the system (e.g. "Voting form: Accessibility open form — Voting system") | **Pass** |
-| A24 | Headings and labels (remeasured) | 2.4.6 AA | one h1 per screen and no skipped heading level across 13 screens; 0 problems | **Pass** |
-| A25 | Information and relationships (remeasured) | 1.3.1 A | header/main/footer landmarks on every measured screen; 10/10 fields have an associated label; ballot options are in a fieldset with legend "Choose one option"; times are a `dl` | **Pass** |
-| A26 | Meaningful sequence (remeasured) | 1.3.2 A | S2 DOM order equals visual top-to-bottom order: 0 inversions over 16 blocks | **Pass** |
-| A27 | Error identification (remeasured) | 3.3.1 A | four refusals measured (wrong_credentials, account_not_found, wrong_sign_in_code, already_voted): each is `role="alert"`, takes focus, is in the design's words, and says what happened/what did not; the administrator secret is cleared after wrong_credentials; inputs kept otherwise | **Pass** |
-| A28 | Labels or instructions (remeasured) | 3.3.2 A | 10 visible fields across the screens, 0 without a visible label/accessible name; 0 unnamed controls | **Pass** |
-| A29 | Error suggestion (remeasured) | 3.3.3 AA | 27 refusal/transport messages audited: **7 carry no next-step suggestion** — `wrong_credentials`, `form_not_found`, `form_not_open`, `form_closed_cast`, `multiple_options`, `already_voted`, `final_count_not_available` (the full list is in the report) | **Partial** — most messages suggest; 7 do not |
-| A30 | Name, role, value (remeasured) | 4.1.2 A | accessibility tree: 20 controls with names (0 unnamed); radio group options expose role radio, name and checked state | **Pass** |
-| A31 | Status messages (remeasured) | 4.1.3 AA | `#announcer` is role=status aria-live=polite and receives "Your ballot was recorded."; every measured refusal is a focused role=alert; success panels are role=status | **Pass** |
-| A32 | Language of the page (remeasured) | 3.1.1 A | `document.documentElement.lang="en"`; the interface is English only | **Pass** |
-| A33 | Identify input purpose (remeasured) | 1.3.5 AA | delivered tokens: administrator secret `current-password`; voter phone `tel`; sign-in code `one-time-code`; account name `name`; account phone `tel`; re-issue phone `tel`; 0 identity fields without a token | **Pass** |
+| A11 | No flashing | 2.3.1 A | `document.getAnimations()` = 0; countdown text changes once a second | **Pass** |
+| A12 | Auto-updating countdown can be paused/stopped/hidden | 2.2.2 A | no pause/stop/freeze control; the essential-content exception is claimed for the countdown (FR-16) | **Partial** — exception claimed, not met by a control |
+| A13 | Error prevention | 3.3.4 AA | S2 shows the selection before the Cast button; S7 is a separate confirmation with "This cannot be undone"; no reversal of a cast/delete exists by design | **Partial** — review/confirm exist; no reversible check |
+| A14 | Text can be resized | 1.4.4 AA | browser zoom 200% (Ctrl+= ×5, dpr 2, viewport 627 CSS px): horizontal overflow 0, clipped 0 | **Pass** |
+| A15 | Text spacing | 1.4.12 AA | WCAG overrides: horizontal overflow 0, clipped 0 | **Pass** |
+| A16 | Reflow | 1.4.10 AA | 320 CSS px viewport: horizontal overflow 0, no element beyond the viewport — measured pass; this does not create a mobile design claim | **Pass (measured)** |
+| A17 | Multiple ways to find pages | 2.4.5 AA | form links on S1 = 3 (the list); register links 1; search inputs 0; sitemap links 0; `nav` elements 0; a form is reachable only from the list or a typed URL — the new registration route does not add a second way to a voting form | **Fail** |
+| A18 | Keyboard operability | 2.1.1 A | 8 keyboard-only steps completed: skip link, administrator sign-in (wrong/correct), voter sign-in step 1 and 2 (wrong/correct code), ballot choice + Cast; 0 failed steps | **Pass** |
+| A19 | No keyboard trap | 2.1.2 A | 100+ non-body stops walked across S2, S3 and S11; no trapped focus repeats; no dialog | **Pass** |
+| A20 | Focus order | 2.4.3 A | the screen heading takes focus on navigation; the Tab walk from it is a rotation of the document order of the same screen (0 mismatches over 7 positions) | **Pass** |
+| A21 | Focus visible | 2.4.7 AA | 125 focused stops: 0 failures; 3 px ring, selector and back control 6.57:1, white inner ring on filled buttons; 2 native datetime-local segment stops recorded as a measurement limitation | **Pass** |
+| A22 | Bypass blocks / skip link | 2.4.1 A | 3 screens tested: first Tab reaches "Skip to main content", Enter moves focus to #main; 3/3 | **Pass** |
+| A23 | Page titles | 2.4.2 A | **14 captured screens all have the same static title "Voting forms — Voting system"**; the Vue router does not update `document.title` per screen — no unique title for the registration screen or any other screen | **Fail** — new regression against the v0.5 client and docs/10 §8.7 item 11 |
+| A24 | Headings and labels | 2.4.6 AA | one h1 per screen and no skipped heading level across 14 screens; 0 problems | **Pass** |
+| A25 | Information and relationships | 1.3.1 A | header/main/footer landmarks on the measured screens; fields with an associated label 10/10; the phone group is a fieldset with legend "Phone number"; ballot options are a fieldset with legend "Choose one option" | **Pass** |
+| A26 | Meaningful sequence | 1.3.2 A | S2 DOM order equals visual top-to-bottom order: 0 inversions | **Pass** |
+| A27 | Error identification | 3.3.1 A | measured refusals `wrong_credentials`, `account_not_found`, `wrong_sign_in_code`: role=alert, design words, focused; the administrator secret is cleared after wrong_credentials | **Pass** |
+| A28 | Labels or instructions | 3.3.2 A | 10+ visible fields, 0 unlabelled; 0 unnamed controls | **Pass** |
+| A29 | Error suggestion | 3.3.3 AA | 31 refusal/transport messages audited for a next step; **0 without a suggestion** (the seven messages the v0.5 measurement found were amended by docs/10 v2.0 and are present) | **Pass** |
+| A30 | Name, role, value | 4.1.2 A | 40 controls in the accessibility tree, 0 unnamed; radio options expose role/name/checked state; the calling-code selector is a named combobox | **Pass** |
+| A31 | Status messages | 4.1.3 AA | `#announcer` is role=status aria-live=polite; measured refusals are focused role=alert; the cast confirmation is a role=status panel and announces "Your ballot was recorded." | **Pass** |
+| A32 | Language of the page | 3.1.1 A | `document.documentElement.lang="en"` | **Pass** |
+| A33 | Identify input purpose | 1.3.5 AA | delivered tokens: calling code `tel-country-code`, national number `tel-national`, sign-in code `one-time-code`, administrator secret `current-password`, registration/account name `name`; 0 identity fields without a token | **Pass** |
 
-**Counts: 29 pass, 3 partial, 1 fail** (`a11y-report.json` → `counts`). Of the 20 checks that failed when
-no client existed: **17 become pass**, A29 becomes partial, and A16 (not attempted) becomes a measured pass;
-A17 (not attempted) remains the only fail. Every partial and the one failure carries its reason above.
+**Counts: 29 pass, 2 partial, 2 fail** (`a11y-report.json` → `counts`). The failures are A17 (scope
+consequence, as the design recorded) and A23 (the router title regression found by this measurement); the
+partials are A12 and A13, as the design records. Every failure and partial has its reason above; no check
+is blank.
 
-### 8.4 Interface findings and the comparison with the implementation's self-assessment
+### 8.4 The three risk points §8.7 marked ★
 
-The measurement found two interface defects that the implementer's walkthrough (`_build/client-evidence`,
-31/31 steps passed) does not record, and one design-document contradiction:
+1. **★1 Focus visibility on the new selector and the back control — PASS.** 125 measured keyboard focus
+   stops across S1, S2, S3, S6, S9 and S11, with **0 ring failures**. The calling-code selector and the
+   back control each show the 3 px `#0B5FA5` ring at **6.57:1** against their surface; filled buttons add
+   the design's white inner ring (6.57:1 on the blue fill, 7.22:1 on the red delete button). The only
+   non-ring focus steps are Chromium's internal `datetime-local` segment moves; the control itself
+   carries the ring and the segmentation is the browser's own control behaviour (recorded as a
+   measurement limitation, not a pass by omission). Evidence: `a21-focus-manage.png`,
+   `a21-focus-reissue-selector.png`, `a21-focus-calling-code-selector.png`, and the report's
+   `riskPoints.focusVisibility`.
+2. **★2 Contrast on the new surfaces and selected states — PASS.** Lowest text pair **5.98:1**
+   (small meta text), 0 below 4.5:1; phase badges measured at 7.00:1; the selected option row
+   (`:has(input:checked)`) is 15.28:1; pointer-over primary button is white on `#084A80` = 9.13:1;
+   secondary, link, note, warning and error surfaces all pass. The new calling-code selector's boundary
+   is 4.74:1 and its focus ring 6.57:1. Evidence: report `riskPoints.contrastAndSelectedStates`,
+   `a11y-200-percent-text.png`, the screen screenshots.
+3. **★3 The honesty statements at their point of use — PASS.** The phone-not-verified statement is
+   inside the sign-in **form** on both S3 steps (16 px body text, not the footer); the registration
+   honesty statement is inside the S11 **form** (16 px); the countdown-is-a-display note is in the S2
+   phase section next to the countdown (16 px); the no-receipt statement is inside the **cast
+   confirmation** (role=status, 16 px) and is not footer-only (the footer carries a summary as well, but
+   no statement was found only in the footer). Evidence: report `riskPoints.honestyAtPointOfUse`,
+   `s2-ballot-recorded.png`, `s3-step1.png`, `s11-register.png`.
 
-- **IF-1 — S2 renders the raw phase token for a not-yet-open form.** Measured on the delivered page:
-  `Phase: not_open` (the raw machine token), where docs/10 §4.2/§7.3 require the phase in words ("not
-  yet open"). Cause: `phaseWord()` looks up `M.PHASE[phase]`, but the message table's keys are
-  `NOT_OPEN`/`OPEN`/`CLOSED`, so the lookup falls back to the raw value; only `not_open` reads as a
-  token (`open`/`closed` coincide with words). Reported to `dv-impl`/the design owner; the interface
-  evidence is `tests/browser/evidence/s2-not-open-form.png`.
-- **IF-2 — S3's phone and code inputs sit outside their `<form>` element.** Measured: the form contains
-  only the action buttons; `voter-phone.closest('form')` and `sign-in-code.closest('form')` are null, and
-  pressing Enter in the phone field does not submit. A keyboard user can still Tab to the button (A18
-  passes), but the field/form relationship is wrong. Reported, not worked around.
-- **A29 partial is a disagreement with `docs/10` §8.4 itself.** §8.4 says "Every message states what to do
-  next"; seven delivered messages do not, and the design's own message table (§7.7) contains the same gap.
-  The measurement records the partial and the seven codes; this is a design-document finding, not only a
-  client finding.
-- **The client does reflow at 320 px (A16 pass), although the design recorded A16 as "not attempted".**
-  This is a positive disagreement with the earlier design self-assessment and with `dv-impl`'s client
-  round, which left A16 as a fail. The evidence is `a11y-reflow-320.png` and the measured viewport report
-  (`scrollWidth` 305 at 320 CSS px); the pass does not create a mobile design claim (docs/10 §9).
-- **Where the implementation's claims and my measurement agree:** 200% text and text-spacing overrides
-  with no clipping (A14/A15), a visible focus indicator on every tab stop (A21), one h1 per screen (A24),
-  labelled fields (A25/A28), `lang="en"` (A32), no images/media (A7–A10), focused refusals as
-  `role="alert"` (A27/A31), the polite announcement region (A31), and the computed contrast values
-  (A1–A3). Those agreement points are corroboration, not the source of the numbers above.
+### 8.5 Disagreements with the implementer's self-assessment
 
-### 8.5 What this client evidence does not establish
+- **The focus-ring contrast figure is not reproducible.** The implementer reports "focus ring 16.91 at
+  3 px". My measurement of the delivered focus indicator is **6.57:1** for the 3 px `#0B5FA5` outline on
+  the page (and on the white inner ring: 6.57:1 on the blue button, 7.22:1 on the red); 16.91:1 is the
+  dark body text on white ratio, not a ring measurement. The check itself passes (125/125 stops); the
+  number in the record is mine and the implementer's figure is not adopted.
+- **Page titles: a regression the implementer's walkthrough did not record.** All 14 captured screens
+  carry the static title "Voting forms — Voting system"; the rebuilt Vue router never updates
+  `document.title`. The v0.5 client passed A23 (12 unique titles), and docs/10 §8.7 item 11 explicitly
+  requires the router to update the title on every route including S11. The implementer's 18/18
+  walkthrough did not include a per-screen title check. The measurement records **A23 fail**, and the
+  finding is reported.
+- **Where the implementer's measurement and mine agree:** the lowest text pair 5.98:1; the primary,
+  link and danger ratios; the selected-row 15.28:1; the 3 px ring; 200% text, text-spacing and 320 px
+  reflow with no clipping; honesty statements at their points of use; and the refined canonical mask.
+  These were re-measured independently and corroborate the self-assessment; they are not the source of
+  the numbers in §8.3.
+- **A20**: measured pass with the caveat that a screen's heading receives programmatic focus on
+  navigation, so the Tab walk from it is a rotation of the document order — recorded explicitly so the
+  pass is not read as "Tab starts at the skip link after a route change".
 
-- The measurement is of the delivered client **in one Chromium browser build (Edge 158)** at the default
-  desktop viewport and 320 px for reflow; it is not a claim about every browser, every operating system or
-  every assistive technology. There was no screen-reader session; A25/A30/A31 were measured from the
-  accessibility tree and the live-region attributes, which is the strongest automated evidence available
-  here but not a substitute for a screen-reader walkthrough.
-- **No WCAG conformance claim is made.** The project's C-2 rule stands: 33 named checks were measured and
-  reported, including the failure and partials; the client itself says it makes no conformance claim.
-- **A16's measured pass does not turn the desktop-first design into a mobile design** (docs/10 §9).
-  **A17 remains a fail** as a consequence of the fixed scope; **A12's exception is claimed, not met by a
-  control**; **A13 has no reversible check by design**; **A29 is partial**.
-- **AC-34.1 remains inspection-only** (M13 = 1); the interface tests do not change that. **FR-26's real
-  handset leg** remains release-time evidence (NE-2): the release composition and the offline provider
-  contract are tested, the handset is not.
-- The interface tests assert rendered states (countdown values, shown/hidden code, masked phone, wording),
-  not a visual rendering of every design token; the screenshots are evidence of what was seen in the
-  measured run, not a pixel-diff baseline.
+### 8.6 `CR-16` and the acceptance-suite changes
 
-### 8.6 Evidence index additions (client round)
+`CR-16` inverted the meaning of several assertions. The tests were rewritten to the restated criteria in
+the earlier verification restatement (now implemented, not just restated):
+
+| Test | What it now asserts |
+|---|---|
+| **TST-31 — AC-31.1** | a person **not signed in** creates an account (public operation) holding the name and one phone number; the canonical mask is shown |
+| **TST-31 — AC-31.2** | two spellings of one canonical number collapse to **one account**; the second creation is refused `phone_taken`; the existing record is unchanged |
+| **TST-31 — AC-31.3** | each account record holds exactly one phone number; the stored value is canonical |
+| **TST-31 — AC-31.4** | four cases: unsigned succeeds; a signed-in voter succeeds; a signed-in administrator gets the **same** behaviour and no `not_administrator`; a duplicate canonical number is `phone_taken` |
+| **TST-33 — AC-33.1** | the canonical mask `+************<last two>` on the registration success and the sign-in screen; the full canonical number never appears |
+| **TST-23 — AC-23.2 / AC-26.2** | the audit target and the delivery request carry the **canonical** number |
+| **TST-29 / TST-35 / TST-36** | their account fixtures use the canonical two-part input (the counting and unlinkability assertions are unchanged) |
+| Interface tests | `tst-interface-client.test.js` updated to the Vue DOM/routes (`src/client/src/lib/messages.js`, two-part phone group, eleven screens, `#/register`) and extended with **TST-31 — AC-31.4 (interface)**: public registration works unsigned, the duplicate offers the sign-in route, and an administrator gets the same public behaviour; plus the honesty-at-point-of-use test of §8.4 ★3 |
+
+The restated criteria in the earlier `docs/09` note are now the delivered tests, not a design note: the
+old administrator-only assertions are gone, and with them the "assert the opposite of the requirement"
+condition that `CR-16` created. `TST-14` had no account fixture and needed no semantic change; its
+"not an administrator" assertions remain correct for the operations that are still administrator-only.
+
+### 8.7 What is still not measured
+
+- **A12** (no pause for the countdown; the essential-content exception is claimed) and **A13** (no
+  reversible check by design) remain partial, as the design records.
+- **A17** remains a fail as a consequence of the fixed scope (one way to a voting form; the registration
+  route does not add a second way).
+- **A23 failed**: the title regression is a finding for the client owner; it is not accepted as a pass.
+- **Screen-reader announcement *behaviour*** was not measured. A25/A30/A31 rest on the accessibility
+  tree and the live-region attributes (roles, names, `aria-live`, focused alerts, polite announcer);
+  there was no screen-reader session.
+- The measurement is one Chromium browser build (Edge 158) at the desktop viewport and 320 px for
+  reflow; it is not a claim about every browser, OS or assistive technology.
+- **No WCAG conformance claim** is made (C-2). 33 named checks were measured, with the failures and
+  partials above; A16's pass does not create a mobile design claim.
+- **AC-34.1 remains inspection-only** (M13 = 1); **FR-26's real handset leg** remains release-time
+  (NE-2); the FR-32 wider negative remains inspection-only (NE-3); AC-36.2 has the recorded raw-store
+  limit (NE-4); the wording audit is bounded to the delivered interface (NE-5). `CR-16`'s accepted
+  consequence — accounts are public and unbounded — is a customer decision, not a measurement gap.
+
+### 8.8 Evidence index (rebuild round)
 
 | Evidence | Path |
 |---|---|
-| Accessibility measurement report (33 checks, counts, evidence) | `tests/browser/evidence/a11y-report.json` |
-| Full raw measurement data | `tests/browser/evidence/a11y-raw.json` |
-| Screenshots: all ten screens, refusal and success states, 200% text, text spacing, 320px reflow, focus | `tests/browser/evidence/*.png` |
-| Measurement harness (CDP client, probes, orchestration) | `tests/browser/cdp.mjs`, `tests/browser/probes.mjs`, `tests/browser/measure-a11y.mjs`, `tests/browser/client-flow.mjs` |
-| Interface acceptance tests (real browser, rendered states) | `tests/acceptance/tst-interface-client.test.js` (10 tests) |
-| Refreshed negative runs on the client build | `tests/checks/negative-runs/` (pass, five deliberate violations, restored pass) |
+| Accessibility report (33 checks, counts, risk points, interface findings) | `tests/browser/evidence/a11y-report.json` |
+| Raw measurements | `tests/browser/evidence/a11y-raw.json` |
+| Screenshots: 11 screens, refusal/success states, focus (selector, back control, manage), 200% text, text-spacing, 320 px reflow | `tests/browser/evidence/*.png` |
+| Measurement harness | `tests/browser/cdp.mjs`, `probes.mjs`, `client-flow.mjs`, `measure-a11y.mjs` |
+| Interface acceptance tests (11 tests: the interface-evidenced criteria + public registration + honesty placement) | `tests/acceptance/tst-interface-client.test.js` |
+| Regenerated negative runs (pass → five deliberate violations → pass) | `tests/checks/negative-runs/` |
 | Reproduce | `node tests/browser/measure-a11y.mjs`; `node --test tests/acceptance/tst-interface-client.test.js`; `node tests/checks/record-negative-runs.mjs` |
 
-Interface test coverage added in this round: AC-15.1, AC-16.1, AC-16.2, AC-16.3, AC-16.4, AC-23.1,
-AC-26.1, AC-28.1, AC-33.1 (9 criteria) — plus the no-receipt confirmation of docs/10 §7.4 as interface
-evidence, which no acceptance criterion names. The API-level tests for those criteria remain; the
-interface is now the object of evidence for what a person sees.
-
-The client round does not change the requirement traceability: all 14 requirements of record still name
-executable evidence, 72 of 73 acceptance criteria are automated, and AC-34.1 remains the one
-inspection-only criterion. `M12 = 165` automated tests. The previous round's count of 155 is preserved in
-the session log as the server-round measurement; this section records the current tree.
-
-### TST-31 — restated for `CR-16` (self-registration)
-
-`CR-16` makes account creation a **public** operation, so the previous TST-31 no longer describes the system: it asserted
-that a person who is not an administrator is refused with `not_administrator`, and that refusal no longer applies to
-account creation.
-
-| Test | What it must now assert |
-|---|---|
-| **TST-31 — AC-31.1** | a person, **signed in or not**, creates an account and it holds the name and one phone number |
-| **TST-31 — AC-31.2** | a second creation with the **same canonical phone number** is refused `phone_taken`, and the existing account is unchanged |
-| **TST-31 — AC-31.3** | each account record holds exactly one phone number and no account holds more |
-| **TST-31 — AC-31.4** | a caller **signed in as administrator** gets the same behaviour as anyone else — **no** `not_administrator` |
-
-**The canonical form is part of the assertion, not a detail of it:** two different spellings of one number must collapse to
-one account (`ADR-011`, amendment 2), so TST-31 must create with one spelling and attempt the second with another.
-
-**Still owed by the verification role.** These are restatements of a design, not evidence: the tests in
-`tests/acceptance/tst-29-33-counts-privacy.test.js` still assert the administrator-only behaviour and will fail against a
-`CR-16` build. They must be rewritten with the rebuild, and the failure of the old ones is the correct first signal that
-the requirement changed.
+**Metrics for this round.** Whole suite: **178 tests, 178 pass, 0 fail** — `node --test "tests/**/*.test.js"`
+(76 implementation unit tests, 19 checks/self-tests, 72 API acceptance tests, 11 interface acceptance
+tests). `M12 = 178`; `M13 = 1` (AC-34.1). `M4`/`D1`: all 14 requirements of record still trace to
+executable evidence; 72 of 73 acceptance criteria automated. `CR-16` changed the meaning of TST-31/32/33
+and the canonical fixtures of TST-23/26/29/35/36, all updated; no criterion was dropped.

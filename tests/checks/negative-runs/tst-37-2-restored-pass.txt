@@ -2,7 +2,7 @@ TST-37 PASS — {
   "node": "v24.20.0",
   "nodeEngineRange": ">=24.0.0",
   "startCommand": "npm start (node src/main.js)",
-  "startOutputFirstLine": "listening on http://127.0.0.1:63858",
+  "startOutputFirstLine": "listening on http://127.0.0.1:55990",
   "express": {
     "declared": "^5.3.0",
     "installed": "5.3.0",
@@ -124,12 +124,12 @@ TST-37 PASS — {
       "operation": "Create a voter account",
       "method": "POST",
       "path": "/api/accounts",
-      "status": 403,
-      "answer": "refusal:not_administrator"
+      "status": 201,
+      "answer": "success"
     }
   ]
 }
-✔ TST-37: the platform evidence for C-3 (Node.js + Express, every operation on Express) (1678.0508ms)
+✔ TST-37: the platform evidence for C-3 (Node.js + Express, every operation on Express) (2625.5054ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -137,4 +137,4 @@ TST-37 PASS — {
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 4958.0916
+ℹ duration_ms 5916.2584

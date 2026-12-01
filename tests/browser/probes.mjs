@@ -83,7 +83,7 @@ const SCREEN_SNAPSHOT = `(() => {
   };
   const animations = typeof document.getAnimations === 'function' ? document.getAnimations().length : -1;
   const active = document.activeElement;
-  const countdownValue = document.querySelector('.countdown-value');
+  const countdownValue = document.querySelector('.countdown__digits');
   const countdownStyle = countdownValue === null ? null : getComputedStyle(countdownValue);
   const announcement = document.getElementById('announcer');
   const liveRegions = [...document.querySelectorAll('[role="alert"], [role="status"], [aria-live]')].map((element) => ({
@@ -100,10 +100,12 @@ const SCREEN_SNAPSHOT = `(() => {
     focused: element === active || element.contains(active),
   }));
   const notes = [...document.querySelectorAll('.note')].map((note) => (note.textContent || '').trim().replace(/\\s+/g, ' '));
-  const phaseParagraph = [...document.querySelectorAll('#screen p')]
-    .map((paragraph) => (paragraph.textContent || '').trim())
-    .find((text) => text.startsWith('Phase:'));
-  const mainChildren = [...document.querySelectorAll('#main > #screen > div > *')]
+  const phaseBadge = document.querySelector('.phase-badge');
+  const phaseParagraph =
+    phaseBadge !== null && visible(phaseBadge)
+      ? (phaseBadge.textContent || '').trim()
+      : undefined;
+  const mainChildren = [...document.querySelectorAll('#main h1, #main h2, #main section, #main form, #main p, #main ul, #main dl, #main fieldset')]
     .filter((element) => visible(element))
     .map((element) => {
       const rect = element.getBoundingClientRect();
@@ -163,7 +165,7 @@ const SCREEN_SNAPSHOT = `(() => {
       devicePixelRatio: window.devicePixelRatio,
     },
     active: describe(active),
-    screenText: (document.getElementById('screen') || {}).innerText || '',
+    screenText: (document.getElementById('main') || {}).innerText || '',
     bodyText: document.body.innerText,
     skipLink: (document.querySelector('.skip-link') || {}).textContent || null,
   };
@@ -176,10 +178,10 @@ export async function inspectPage(page) {
 /** Wait for the SPA to render a screen whose h1 matches (or whose countdown/phase exists). */
 export async function waitForScreen(page, { h1, text, countdown = false, timeout = 15_000 } = {}) {
   const conditions = [];
-  if (h1 !== undefined) conditions.push(`[...document.querySelectorAll('#screen h1')].some((h) => (h.textContent || '').includes(${JSON.stringify(h1)}))`);
-  if (text !== undefined) conditions.push(`((document.getElementById('screen') || {}).innerText || '').includes(${JSON.stringify(text)})`);
-  if (countdown) conditions.push(`document.querySelector('.countdown-value') !== null`);
-  if (conditions.length === 0) conditions.push(`document.querySelector('#screen h1') !== null`);
+  if (h1 !== undefined) conditions.push(`[...document.querySelectorAll('#main h1')].some((h) => (h.textContent || '').includes(${JSON.stringify(h1)}))`);
+  if (text !== undefined) conditions.push(`((document.getElementById('main') || {}).innerText || '').includes(${JSON.stringify(text)})`);
+  if (countdown) conditions.push(`document.querySelector('.countdown__digits') !== null`);
+  if (conditions.length === 0) conditions.push(`document.querySelector('#main h1') !== null`);
   await page.waitFor(conditions.join(' && '), { timeout, description: `screen ${h1 ?? text ?? ''}` });
   await new Promise((resolveWait) => setTimeout(resolveWait, 250));
 }
@@ -422,7 +424,7 @@ export async function axSummary(page) {
 /** Analyze elements that have moved outside the DOM order visually (meaningful sequence). */
 export async function sequenceReport(page) {
   return page.evaluate(`(() => {
-    const blocks = [...document.querySelectorAll('#screen h1, #screen h2, #screen h3, #screen section, #screen form, #screen p, #screen ul, #screen dl')]
+    const blocks = [...document.querySelectorAll('#main h1, #main h2, #main h3, #main section, #main form, #main p, #main ul, #main dl')]
       .filter((element) => {
         const style = getComputedStyle(element);
         const rect = element.getBoundingClientRect();

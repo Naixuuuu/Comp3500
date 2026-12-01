@@ -225,3 +225,53 @@ Metrics this round (from `process/03-metrics.md`):
 - **FR-26's real handset leg (NE-2)** remains release-time evidence; the release composition and the offline provider request are automated, the handset is not.
 - **No screen-reader session** was run; A25/A30/A31 rest on the accessibility tree and live-region attributes. The measurement is one Chromium build (Edge 158), desktop viewport plus 320 px reflow; it does not claim every browser or assistive technology.
 - **No WCAG conformance claim** is made and none may be: 33 named checks measured, failure and partials included. A12's exception is claimed, A13 has no reversal by design, A17 fails as a scope consequence, A29 is partial.
+
+
+---
+
+## 2026-12-01 — rebuild-round verification: fixture-only repair, CR-16 acceptance changes, Vue accessibility re-measurement
+
+**Delivered.**
+
+- `tests/checks/tst-37-platform.test.js` and `tests/checks/tst-38-check-b.test.js` — fixtures brought to the amended contract **without changing a single assertion**: operations 2, 4 and 14 send `calling_code` + `national_number`; operation 14 is public with accepted answers 201 success / 409 `phone_taken`; Check B's operation-14 `not_administrator` drive removed (its ordered refusal list is `phone_taken` only). The route/manifest/emitter assertions are untouched.
+- `tests/acceptance/support/harness.mjs` — canonical phone helper and documented request shapes for account creation, sign-in start and re-issue; `tests/acceptance/tst-23-28-sign-in.test.js` and `tst-29-33-counts-privacy.test.js` updated to canonical input, the new mask, and the CR-16 restatement: TST-31 AC-31.4 rewritten as four cases (unsigned/signed-in-voter/administrator/no `not_administrator`; duplicate canonical `phone_taken`), TST-31 AC-31.2 gains the two-spellings-collapse assertion, TST-31 AC-31.3/TST-32/TST-33 store canonical values and the `+************<last two>` mask.
+- `tests/browser/client-flow.mjs`, `tests/browser/probes.mjs`, `tests/browser/measure-a11y.mjs` — adapted to the Vue client (eleven routes incl `#/register`, two-part phone group, `#main` DOM, `.countdown__digits`, `.phase-badge`, back control, new message register path) and re-measured all 33 checks plus the three §8.7 risk points and honesty placement.
+- `tests/acceptance/tst-interface-client.test.js` — 11 interface tests for the Vue client: the interface-evidenced criteria, **TST-31 — AC-31.4 (interface)** for public registration, and the honesty-at-point-of-use test.
+- `tests/browser/evidence/` — new `a11y-report.json`, `a11y-raw.json` and screenshots for v0.6.0-beta.1 (old v0.5 evidence superseded).
+- `tests/checks/negative-runs/` — **regenerated** recorded runs on the amended build.
+- `docs/09-verification.md` §8 — replaced with the v0.6.0 measurement, the fixture-only proof, the CR-16 acceptance changes, the three risk points, the disagreements, and what remains unmeasured. Headline, commands, counts and traceability note updated.
+
+**Measured (commands in this session, from the repository root).**
+
+- Whole suite: **178 tests, 178 pass, 0 fail** — `node --test "tests/**/*.test.js"` (76 implementation unit, 19 checks/self-tests, 72 API acceptance, 11 interface acceptance).
+- **TST-37 PASS** — Node v24.20.0, start `npm start (node src/main.js)`, Express declared `^5.3.0` installed `5.3.0`, **14 documented operations = 14 manifest = 14 live Express routes**, one Express importer `web/create-app.js`.
+- **TST-38 Check A PASS** — 39 files, emitter `web/emit-result.js`, no boundary violation; **no amendment needed**.
+- **TST-38 Check B PASS** — catalogue/manifest/live/documented 14/14/14/14; simulated composition 53 driven / 30 refusals / 30 verifier calls / 53 view renders; failing-delivery 5/2/2/5; fabricated refusal 500 fault, reachedResponseAsRefusal false, reachedView false.
+- **Fixture-only proof:** the diff to `tests/checks` is confined to the documented probe/scenario bodies (request fields for operations 2/4/14 and the removed operation-14 `not_administrator` drive); `git status` shows no `src/` change by verification; and the route/manifest evidence (14/14/14, one Express importer, unchanged emitter) is exactly what it was before the fixture change. The system was not moved to the fixtures.
+- **Negative runs regenerated:** pass on the tree → five deliberate violations (3 Check A rules, removed TST-37 route, Check B fabricated refusal) fail with the expected markers → pass again; committed under `tests/checks/negative-runs/`.
+- **Accessibility:** **29 pass / 2 partial / 2 fail** of 33 — `node tests/browser/measure-a11y.mjs`, report `tests/browser/evidence/a11y-report.json`. Failures: **A17** (one way to a voting form; scope consequence, expected) and **A23 (new)** — the Vue router does not update `document.title`, so all 14 captured screens show "Voting forms — Voting system". Partials: A12 (no pause control; exception claimed), A13 (no reversible check by design).
+- **Three risk points §8.7:** ★1 focus — 125 focus stops, 0 ring failures; calling-code selector and back control 3 px at **6.57:1** (white inner ring on filled buttons); ★2 contrast — lowest text pair **5.98:1**, phase badges 7.00:1, selected row 15.28:1, pointer-over primary 9.13:1, no failures; ★3 honesty — phone-not-verified note inside the S3 form on both steps (16 px), registration honesty inside the S11 form (16 px), countdown note beside the countdown (16 px), no-receipt statement inside the cast confirmation (16 px, not footer-only). All three risk points pass.
+- **CR-16 acceptance changes:** TST-31.4. Four cases implemented; canonical collapse proved by TST-31 AC-31.2; TST-33 canonical mask; TST-23.2/TST-26.2 canonical audit/delivery target; TST-29/35/36 canonical fixtures. No criterion dropped; M13 still 1 (AC-34.1 inspection-only). **M12 = 178.**
+
+**Escalated.**
+
+- **To `dv-impl` / client owner — A23 page-title regression.** The rebuilt Vue client never updates `document.title` on navigation: every screen reports "Voting forms — Voting system". The v0.5 client passed A23 with 12 unique titles; docs/10 §8.7 item 11 requires the router to update the title on every route including S11. Measurement: `a11y-report.json` A23, 14 captured screens. Reported, not worked around.
+- **To `dv-impl` — focus-ring contrast figure not reproducible.** The self-assessment reports "focus ring 16.91 at 3 px"; my measurement of the delivered indicator is 6.57:1 for the 3 px `#0B5FA5` outline (white inner ring 6.57:1 on blue, 7.22:1 on red). 16.91:1 is the body-text-on-white ratio. The check passes (125/125 stops); the record uses my number and the difference is a finding.
+- **To `docs/10` owner — §8.4's measurement table is the v0.5 result** and is superseded by `docs/09` §8.3 for the rebuilt client; the design document should point at the new measurement rather than retain its own old table.
+- **To the owners of `docs/01` actor table / `VERSIONS.md`** — the staleness the implementer reported (administrator-account entitlement row; v0.5 current-interface version) is unchanged; the requirements' CR-16 text governs.
+
+**Found.**
+
+- **A23 title regression** (above) — a new interface defect the implementer's 18/18 walkthrough did not cover.
+- **The two failing checks were stale fixtures, not structural breakage:** repaired with fixture-only edits; all three checks pass; route table unchanged at 14 and the single emitter unchanged.
+- **No document/route disagreement:** docs/08 §3 lists fourteen operations and the live stack matches exactly.
+- **The three restyle-risk points the design flagged all pass**, with the focus-ring number corrected; no contrast regression on the new surfaces or selected states; the honesty statements stayed at their points of use and at body size.
+- **A16 re-measured pass at 320 px** (no horizontal overflow); recorded as a measured pass without a mobile design claim.
+- **A29 now passes:** the seven messages the v0.5 measurement found without a next step were amended in docs/10 v2.0 and all 31 audited messages now carry one.
+
+**Not done / blocked.**
+
+- **A17 remains a fail** and **A12/A13 remain partial**, as the design records; no attempt was made to dress them up.
+- **Screen-reader announcement behaviour** is not measured: A25/A30/A31 rest on the accessibility tree and live-region attributes, not a screen-reader session.
+- The measurement is one Chromium build (Edge 158), desktop viewport plus 320 px reflow; no browser/AT-wide claim, and **no WCAG conformance claim**.
+- **AC-34.1 remains inspection-only** (M13 = 1); **FR-26's real handset leg** remains release-time (NE-2); FR-32's wider negative inspection-only (NE-3); AC-36.2 raw-store limit (NE-4); wording audit bounded to the delivered interface (NE-5). CR-16's public/unbounded accounts are a customer-accepted consequence, not a measurement gap.

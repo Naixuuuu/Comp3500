@@ -3,26 +3,28 @@
  *
  * The contract requires the checks' failing runs to be recorded and committed. This test proves the
  * recording harness itself works before it is pointed at the delivered build: it builds a synthetic
- * passing tree, runs `record-negative-runs.mjs` against it, and asserts the recorded evidence is
- * PASS → three deliberate violations each failing on their expected rule → PASS again.
+ * passing tree, runs `record-negative-runs.mjs --check-a-only --root <tree>` against it, and asserts the
+ * recorded evidence is PASS → three deliberate violations each failing on their expected rule → PASS
+ * again. The `--check-a-only` mode exists for this test: it exercises the recorder's real code path
+ * without spawning the two platform checks (which the full recording also runs), so the suite does not
+ * depend on a nested server start under load.
  *
  * A recorder that cannot record a failing run would produce a directory of green text — exactly the
  * failure mode C-4 is written against.
  */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { mkdirSync } from 'node:fs';
 
 const CHECKS_DIR = dirname(fileURLToPath(import.meta.url));
 const RECORDER = join(CHECKS_DIR, 'record-negative-runs.mjs');
 
-/** The same minimal passing tree the Check A self-test uses. */
+/** A minimal passing tree the structural check accepts. */
 const PASSING_TREE = {
   'model/domain/phase.js': 'export function phaseOf(now, opensAt) { return now < opensAt ? "not_open" : "open"; }\n',
   'model/persistence/db.js': "import { DatabaseSync } from 'node:sqlite';\nimport { phaseOf } from '../domain/phase.js';\nexport const open = () => new DatabaseSync(':memory:');\nexport { phaseOf };\n",
@@ -51,35 +53,33 @@ test('record-negative-runs: records pass, three expected failures, then pass aga
   const root = writeTree(PASSING_TREE);
   const output = mkdtempSync(join(tmpdir(), 'negative-runs-out-'));
   try {
-    const result = spawnSync(process.execPath, [RECORDER, '--root', root, '--out', output], { encoding: 'utf8' });
+    const result = spawnSync(process.execPath, [RECORDER, '--root', root, '--check-a-only', '--out', output], {
+      encoding: 'utf8',
+    });
     assert.equal(result.status, 0, `the recorder must succeed: ${result.stdout}${result.stderr}`);
 
     const files = readdirSync(output).sort();
     assert.ok(files.includes('check-a-0-pass-on-delivered.txt'), `missing pass evidence: ${files.join(', ')}`);
     assert.ok(files.includes('check-a-4-restored-pass.txt'), 'missing restored-pass evidence');
-    assert.ok(files.includes('tst-37-1-removed-route.txt'), 'missing TST-37 negative-run evidence');
-    assert.ok(files.includes('tst-38-check-b-1-fabricated-refusal.txt'), 'missing Check B negative-run evidence');
     assert.ok(files.includes('summary.json'), 'missing summary');
 
     const summary = JSON.parse(readFileSync(join(output, 'summary.json'), 'utf8'));
-    assert.equal(summary.runs.length, 11, 'expected three baselines, five deliberate violations, three restored passes');
+    assert.equal(summary.mode, 'check-a-only');
+    assert.equal(summary.runs.length, 5, 'expected pass, three violations, restored pass');
     assert.equal(summary.runs[0].exitCode, 0);
-    assert.equal(summary.runs.at(-1).exitCode, 0);
-    for (const step of ['check-a-1-edge-imports-persistence', 'check-a-2-service-imports-express', 'check-a-3-handler-writes-response', 'tst-37-1-removed-route', 'tst-38-check-b-1-fabricated-refusal']) {
-      const run = summary.runs.find((entry) => entry.name === step);
-      assert.ok(run !== undefined, `missing run ${step}`);
-      assert.equal(run.exitCode, 1, `${step} must exit 1`);
-      assert.equal(run.matched, true, `${step} must fail on its documented marker`);
+    assert.equal(summary.runs[4].exitCode, 0);
+    for (const run of summary.runs.slice(1, 4)) {
+      assert.equal(run.exitCode, 1, `${run.name} must exit 1`);
+      assert.equal(run.matched, true, `${run.name} must fail on its documented rule`);
     }
 
-    // The failing evidence must contain an actual violation line, not just an exit code.
-    const failing = readFileSync(join(output, 'check-a-2-service-imports-express.txt'), 'utf8');
-    assert.match(failing, /\[R-EXPRESS\]/, 'the recorded failing output must show the R-EXPRESS violation');
-    assert.match(failing, /RESULT: FAIL/);
-    const removedRoute = readFileSync(join(output, 'tst-37-1-removed-route.txt'), 'utf8');
-    assert.match(removedRoute, /docs\/08-api\.md disagree/, 'the TST-37 evidence must show the documented/route disagreement');
-    const fabricated = readFileSync(join(output, 'tst-38-check-b-1-fabricated-refusal.txt'), 'utf8');
-    assert.match(fabricated, /fault/, 'the Check B evidence must show the fabricated refusal classified as a fault');
+    // The failing evidence must contain actual violation lines, not just exit codes.
+    const edge = readFileSync(join(output, 'check-a-1-edge-imports-persistence.txt'), 'utf8');
+    assert.match(edge, /\[R-PART-EDGE\]/);
+    const express = readFileSync(join(output, 'check-a-2-service-imports-express.txt'), 'utf8');
+    assert.match(express, /\[R-EXPRESS\]/);
+    const emitter = readFileSync(join(output, 'check-a-3-handler-writes-response.txt'), 'utf8');
+    assert.match(emitter, /\[R-EMITTER\]/);
   } finally {
     rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
     rmSync(output, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });

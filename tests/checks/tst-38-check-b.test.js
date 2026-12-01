@@ -276,10 +276,10 @@ async function driveScenarios(main, failing, documentedOperations) {
   await drive(6, 'form_not_found', () => anonymous.get(`/api/voting-forms/${RANDOM_REF}`));
 
   // --- operation 14: create voter account ---
-  await drive(14, 'success', () => admin.post('/api/accounts', { name: 'Voter One', phone_number: '+852 9000 7001' }));
-  await drive(14, 'phone_taken', () => admin.post('/api/accounts', { name: 'Voter Again', phone_number: '+852 9000 7001' }));
-  await drive(14, 'not_administrator', () => anonymous.post('/api/accounts', { name: 'Voter X', phone_number: '+852 9000 7002' }));
-  await drive(14, 'success', () => admin.post('/api/accounts', { name: 'Voter Two', phone_number: '+852 9000 7003' }));
+  await drive(14, 'success', () => admin.post('/api/accounts', { name: 'Voter One', calling_code: '852', national_number: '90007001' }));
+  await drive(14, 'phone_taken', () => admin.post('/api/accounts', { name: 'Voter Again', calling_code: '852', national_number: '90007001' }));
+  // Operation 14 is public (CR-16); it has no not_administrator case to drive.
+  await drive(14, 'success', () => admin.post('/api/accounts', { name: 'Voter Two', calling_code: '852', national_number: '90007003' }));
 
   // --- operations 10 and 11: changes before opening ---
   await drive(10, 'success', () =>
@@ -302,17 +302,17 @@ async function driveScenarios(main, failing, documentedOperations) {
   );
 
   // --- operations 2 and 3: voter sign-in success ---
-  await drive(2, 'success', () => main.client().post('/api/voter/sign-in/start', { phone_number: '+852 9000 7001' }));
-  await drive(2, 'success', () => main.client().post('/api/voter/sign-in/start', { phone_number: '+852 9000 7003' }));
+  await drive(2, 'success', () => main.client().post('/api/voter/sign-in/start', { calling_code: '852', national_number: '90007001' }));
+  await drive(2, 'success', () => main.client().post('/api/voter/sign-in/start', { calling_code: '852', national_number: '90007003' }));
   await drive(3, 'wrong_sign_in_code', () => main.client().post('/api/voter/sign-in/complete', { code: '000000' }));
   const voterTwo = main.client();
-  const startedTwo = await drive(2, 'success', () => voterTwo.post('/api/voter/sign-in/start', { phone_number: '+852 9000 7003' }));
+  const startedTwo = await drive(2, 'success', () => voterTwo.post('/api/voter/sign-in/start', { calling_code: '852', national_number: '90007003' }));
   await drive(3, 'success', () => voterTwo.post('/api/voter/sign-in/complete', { code: startedTwo.body.sign_in_code }));
   await drive(2, 'account_not_found', () =>
-    main.client().post('/api/voter/sign-in/start', { phone_number: '+852 0000 0000' }),
+    main.client().post('/api/voter/sign-in/start', { calling_code: '852', national_number: '00000000' }),
   );
   await drive(4, 'not_administrator', () =>
-    anonymous.post('/api/administrator/sign-in-codes/reissue', { phone_number: '+852 9000 7001' }),
+    anonymous.post('/api/administrator/sign-in-codes/reissue', { calling_code: '852', national_number: '90007001' }),
   );
 
   // --- operation 8 and 7 refusals before opening when they apply ---
@@ -381,7 +381,7 @@ async function driveScenarios(main, failing, documentedOperations) {
 
   // --- operation 4: input error for an unknown re-issue target (not a refusal) ---
   await drive(4, 'input_error', () =>
-    admin.post('/api/administrator/sign-in-codes/reissue', { phone_number: '+852 0000 0000' }),
+    admin.post('/api/administrator/sign-in-codes/reissue', { calling_code: '852', national_number: '00000000' }),
   );
 
   // ===================== failing-delivery composition =====================
@@ -395,17 +395,17 @@ async function driveScenarios(main, failing, documentedOperations) {
     failingAnonymous.post('/api/administrator/sign-in', { secret: SECRET }),
   );
   await failingDrive(14, 'success', () =>
-    failingAnonymous.post('/api/accounts', { name: 'Voter Failure', phone_number: '+852 9000 7004' }),
+    failingAnonymous.post('/api/accounts', { name: 'Voter Failure', calling_code: '852', national_number: '90007004' }),
   );
   const failingVoter = failing.client();
   await failingDrive(2, 'code_delivery_failed', () =>
-    failingVoter.post('/api/voter/sign-in/start', { phone_number: '+852 9000 7004' }),
+    failingVoter.post('/api/voter/sign-in/start', { calling_code: '852', national_number: '90007004' }),
   );
   await failingDrive(3, 'code_delivery_failed', () =>
     failingVoter.post('/api/voter/sign-in/complete', { code: '123456' }),
   );
   await failingDrive(4, 'success', () =>
-    failingAnonymous.post('/api/administrator/sign-in-codes/reissue', { phone_number: '+852 9000 7004' }),
+    failingAnonymous.post('/api/administrator/sign-in-codes/reissue', { calling_code: '852', national_number: '90007004' }),
   );
 
   return { driven, main, failing, expectedCodesFor };

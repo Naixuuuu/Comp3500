@@ -33,10 +33,13 @@ const SOURCE_ROOT = join(REPO_SERVER, 'src');
 const SECRET = 'negative-run-administrator-secret';
 
 function parseArguments(argv) {
-  const options = { out: DEFAULT_OUT };
+  const options = { out: DEFAULT_OUT, root: undefined, checkAOnly: false };
   for (let index = 0; index < argv.length; index += 1) {
     if (argv[index] === '--out') options.out = resolve(argv[++index]);
+    else if (argv[index] === '--root') options.root = resolve(argv[++index]);
+    else if (argv[index] === '--check-a-only') options.checkAOnly = true;
   }
+  options.root = options.root ?? SOURCE_ROOT;
   return options;
 }
 
@@ -80,6 +83,13 @@ function copyServer(destinationName) {
   } catch {
     cpSync(join(REPO_SERVER, 'node_modules'), join(copy, 'node_modules'), { recursive: true });
   }
+  return { parent, copy };
+}
+
+function copySourceRoot(sourceRoot, destinationName) {
+  const parent = mkdtempSync(join(tmpdir(), `negative-run-${destinationName}-`));
+  const copy = join(parent, 'server');
+  cpSync(sourceRoot, join(copy, 'src'), { recursive: true });
   return { parent, copy };
 }
 
@@ -187,20 +197,23 @@ function main() {
   };
 
   // ---- 0. The checks pass on the delivered tree ---------------------------------------------
-  const baselineA = runCheckA(SOURCE_ROOT);
+  const sourceRoot = options.root;
+  const baselineA = runCheckA(sourceRoot);
   writeFileSync(join(options.out, 'check-a-0-pass-on-delivered.txt'), baselineA.stdout + baselineA.stderr, 'utf8');
-  record({ name: 'check-a-0-pass-on-delivered', command: 'node tests/checks/check-a-boundary.mjs', exitCode: baselineA.status, expected: '0' });
+  record({ name: 'check-a-0-pass-on-delivered', command: `node tests/checks/check-a-boundary.mjs --root ${sourceRoot}`, exitCode: baselineA.status, expected: '0' });
   if (baselineA.status !== 0) throw new Error('Check A does not pass on the delivered tree; negative runs cannot be recorded');
 
-  const baseline37 = runNode([TST_37_TEST.replace(REPOSITORY_ROOT + sep, '')]);
-  writeFileSync(join(options.out, 'tst-37-0-pass-on-delivered.txt'), baseline37.stdout + baseline37.stderr, 'utf8');
-  record({ name: 'tst-37-0-pass-on-delivered', command: 'node --test tests/checks/tst-37-platform.test.js', exitCode: baseline37.status, expected: '0' });
-  if (baseline37.status !== 0) throw new Error('TST-37 does not pass on the delivered tree; negative runs cannot be recorded');
+  if (!options.checkAOnly) {
+    const baseline37 = runNode([TST_37_TEST.replace(REPOSITORY_ROOT + sep, '')]);
+    writeFileSync(join(options.out, 'tst-37-0-pass-on-delivered.txt'), baseline37.stdout + baseline37.stderr, 'utf8');
+    record({ name: 'tst-37-0-pass-on-delivered', command: 'node --test tests/checks/tst-37-platform.test.js', exitCode: baseline37.status, expected: '0' });
+    if (baseline37.status !== 0) throw new Error('TST-37 does not pass on the delivered tree; negative runs cannot be recorded');
 
-  const baselineB = runNode([CHECK_B_TEST.replace(REPOSITORY_ROOT + sep, '')]);
-  writeFileSync(join(options.out, 'tst-38-check-b-0-pass-on-delivered.txt'), baselineB.stdout + baselineB.stderr, 'utf8');
-  record({ name: 'tst-38-check-b-0-pass-on-delivered', command: 'node --test tests/checks/tst-38-check-b.test.js', exitCode: baselineB.status, expected: '0' });
-  if (baselineB.status !== 0) throw new Error('TST-38 Check B does not pass on the delivered tree; negative runs cannot be recorded');
+    const baselineB = runNode([CHECK_B_TEST.replace(REPOSITORY_ROOT + sep, '')]);
+    writeFileSync(join(options.out, 'tst-38-check-b-0-pass-on-delivered.txt'), baselineB.stdout + baselineB.stderr, 'utf8');
+    record({ name: 'tst-38-check-b-0-pass-on-delivered', command: 'node --test tests/checks/tst-38-check-b.test.js', exitCode: baselineB.status, expected: '0' });
+    if (baselineB.status !== 0) throw new Error('TST-38 Check B does not pass on the delivered tree; negative runs cannot be recorded');
+  }
 
   // ---- Check A: three structural violations -------------------------------------------------
   const checkAInjections = [
@@ -209,7 +222,7 @@ function main() {
     { name: 'check-a-3-handler-writes-response', rule: 'R-EMITTER', inject: injectHandlerWritesResponse, violation: 'a handler contains a response-writing call (single emission)' },
   ];
   for (const injection of checkAInjections) {
-    const copy = copyServer(injection.name);
+    const copy = copySourceRoot(sourceRoot, injection.name);
     try {
       injection.inject(copy.copy);
       const result = runCheckA(join(copy.copy, 'src'));
@@ -226,62 +239,69 @@ function main() {
     }
   }
 
-  // ---- TST-37: one documented operation's route registration removed -------------------------
-  {
-    const copy = copyServer('tst-37-removed-route');
-    try {
-      const description = injectRemovedRoute(copy.copy);
-      const result = runNode([TST_37_TEST.replace(REPOSITORY_ROOT + sep, '')], { ELECTION_CHECK_SERVER_ROOT: copy.copy });
-      writeEvidence(options.out, 'tst-37-1-removed-route', {
-        command: 'ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-37-platform.test.js',
-        violation: description,
-        expectedMarker: 'docs/08-api.md disagree',
-      }, result);
-      const failedAsExpected = result.status !== 0 && (result.stdout + result.stderr).includes('docs/08-api.md disagree');
-      record({ name: 'tst-37-1-removed-route', command: 'ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-37-platform.test.js', exitCode: result.status, expected: '1 with documented/route disagreement', matched: failedAsExpected });
-      if (!failedAsExpected) throw new Error(`tst-37-1 did not fail as expected: ${result.stdout}${result.stderr}`);
-    } finally {
-      removeCopy(copy.parent);
+  if (!options.checkAOnly) {
+    // ---- TST-37: one documented operation's route registration removed -------------------------
+    {
+      const copy = copyServer('tst-37-removed-route');
+      try {
+        const description = injectRemovedRoute(copy.copy);
+        const result = runNode([TST_37_TEST.replace(REPOSITORY_ROOT + sep, '')], { ELECTION_CHECK_SERVER_ROOT: copy.copy });
+        writeEvidence(options.out, 'tst-37-1-removed-route', {
+          command: 'ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-37-platform.test.js',
+          violation: description,
+          expectedMarker: 'docs/08-api.md disagree',
+        }, result);
+        const failedAsExpected = result.status !== 0 && (result.stdout + result.stderr).includes('docs/08-api.md disagree');
+        record({ name: 'tst-37-1-removed-route', command: 'ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-37-platform.test.js', exitCode: result.status, expected: '1 with documented/route disagreement', matched: failedAsExpected });
+        if (!failedAsExpected) throw new Error(`tst-37-1 did not fail as expected: ${result.stdout}${result.stderr}`);
+      } finally {
+        removeCopy(copy.parent);
+      }
     }
-  }
 
-  // ---- Check B: a fabricated refusal --------------------------------------------------------
-  {
-    const copy = copyServer('check-b-fabricated-refusal');
-    try {
-      const description = injectFabricatedRefusal(copy.copy);
-      const result = runNode([CHECK_B_TEST.replace(REPOSITORY_ROOT + sep, '')], { ELECTION_CHECK_SERVER_ROOT: copy.copy });
-      writeEvidence(options.out, 'tst-38-check-b-1-fabricated-refusal', {
-        command: 'ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-38-check-b.test.js',
-        violation: description,
-        expectedMarker: 'fault',
-      }, result);
-      const combined = result.stdout + result.stderr;
-      const failedAsExpected = result.status !== 0 && combined.includes('fault');
-      record({ name: 'tst-38-check-b-1-fabricated-refusal', command: 'ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-38-check-b.test.js', exitCode: result.status, expected: '1 with fault classification', matched: failedAsExpected });
-      if (!failedAsExpected) throw new Error(`tst-38-check-b-1 did not fail as expected: ${combined}`);
-    } finally {
-      removeCopy(copy.parent);
+    // ---- Check B: a fabricated refusal --------------------------------------------------------
+    {
+      const copy = copyServer('check-b-fabricated-refusal');
+      try {
+        const description = injectFabricatedRefusal(copy.copy);
+        const result = runNode([CHECK_B_TEST.replace(REPOSITORY_ROOT + sep, '')], { ELECTION_CHECK_SERVER_ROOT: copy.copy });
+        writeEvidence(options.out, 'tst-38-check-b-1-fabricated-refusal', {
+          command: 'ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-38-check-b.test.js',
+          violation: description,
+          expectedMarker: 'fault',
+        }, result);
+        const combined = result.stdout + result.stderr;
+        const failedAsExpected = result.status !== 0 && combined.includes('fault');
+        record({ name: 'tst-38-check-b-1-fabricated-refusal', command: 'ELECTION_CHECK_SERVER_ROOT=<copy> node --test tests/checks/tst-38-check-b.test.js', exitCode: result.status, expected: '1 with fault classification', matched: failedAsExpected });
+        if (!failedAsExpected) throw new Error(`tst-38-check-b-1 did not fail as expected: ${combined}`);
+      } finally {
+        removeCopy(copy.parent);
+      }
     }
+
   }
 
   // ---- Restored: all three checks pass again on the delivered tree ---------------------------
-  const restoredA = runCheckA(SOURCE_ROOT);
+  const restoredA = runCheckA(sourceRoot);
   writeFileSync(join(options.out, 'check-a-4-restored-pass.txt'), restoredA.stdout + restoredA.stderr, 'utf8');
-  const restored37 = runNode([TST_37_TEST.replace(REPOSITORY_ROOT + sep, '')]);
-  writeFileSync(join(options.out, 'tst-37-2-restored-pass.txt'), restored37.stdout + restored37.stderr, 'utf8');
-  const restoredB = runNode([CHECK_B_TEST.replace(REPOSITORY_ROOT + sep, '')]);
-  writeFileSync(join(options.out, 'tst-38-check-b-2-restored-pass.txt'), restoredB.stdout + restoredB.stderr, 'utf8');
-  record({ name: 'check-a-4-restored-pass', command: 'node tests/checks/check-a-boundary.mjs', exitCode: restoredA.status, expected: '0' });
-  record({ name: 'tst-37-2-restored-pass', command: 'node --test tests/checks/tst-37-platform.test.js', exitCode: restored37.status, expected: '0' });
-  record({ name: 'tst-38-check-b-2-restored-pass', command: 'node --test tests/checks/tst-38-check-b.test.js', exitCode: restoredB.status, expected: '0' });
-  if (restoredA.status !== 0 || restored37.status !== 0 || restoredB.status !== 0) {
+  record({ name: 'check-a-4-restored-pass', command: `node tests/checks/check-a-boundary.mjs --root ${sourceRoot}`, exitCode: restoredA.status, expected: '0' });
+  let restored37;
+  let restoredB;
+  if (!options.checkAOnly) {
+    restored37 = runNode([TST_37_TEST.replace(REPOSITORY_ROOT + sep, '')]);
+    writeFileSync(join(options.out, 'tst-37-2-restored-pass.txt'), restored37.stdout + restored37.stderr, 'utf8');
+    restoredB = runNode([CHECK_B_TEST.replace(REPOSITORY_ROOT + sep, '')]);
+    writeFileSync(join(options.out, 'tst-38-check-b-2-restored-pass.txt'), restoredB.stdout + restoredB.stderr, 'utf8');
+    record({ name: 'tst-37-2-restored-pass', command: 'node --test tests/checks/tst-37-platform.test.js', exitCode: restored37.status, expected: '0' });
+    record({ name: 'tst-38-check-b-2-restored-pass', command: 'node --test tests/checks/tst-38-check-b.test.js', exitCode: restoredB.status, expected: '0' });
+  }
+  if (restoredA.status !== 0 || (restored37 !== undefined && restored37.status !== 0) || (restoredB !== undefined && restoredB.status !== 0)) {
     throw new Error('a check does not pass again after the negative runs; the delivered tree was modified');
   }
 
   writeFileSync(
     join(options.out, 'summary.json'),
-    JSON.stringify({ recordedAt: new Date().toISOString(), deliveredSourceRoot: SOURCE_ROOT, runs: summary }, null, 2),
+    JSON.stringify({ recordedAt: new Date().toISOString(), deliveredSourceRoot: sourceRoot, mode: options.checkAOnly ? 'check-a-only' : 'full', runs: summary }, null, 2),
     'utf8',
   );
   console.log(`recorded to ${options.out}`);

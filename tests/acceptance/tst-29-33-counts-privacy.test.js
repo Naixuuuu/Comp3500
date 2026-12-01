@@ -9,13 +9,17 @@ import { test } from 'node:test';
 
 import {
   BASE_INSTANT,
+  administrator,
   ballotAggregate,
   castBallot,
+  canonicalPhone,
   createAccount,
   expectRefusal,
   expectSuccess,
   finalCount,
   liveCount,
+  phoneParts,
+  requestCreateAccount,
   seedForm,
   signedInVoter,
   storeColumns,
@@ -110,63 +114,95 @@ test('TST-30 — AC-30.4: while a form is open, the final count is refused final
   });
 });
 
-test('TST-31 — AC-31.1: an account created through the operation holds its name and one phone number', async () => {
+test('TST-31 — AC-31.1: a person who is not signed in creates an account holding the name and one phone number', async () => {
   await withAcceptanceContext({}, async (context) => {
-    const admin = context.client();
-    expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
-    const created = await createAccount(admin, 'Account Name', '+852 9000 5003');
+    const person = context.client();
+    const response = await requestCreateAccount(person, 'Account Name', '+852 9000 5003');
+    expectSuccess(response, 201);
+    const created = response.body.account;
     assert.equal(created.name, 'Account Name');
-    assert.match(created.masked_phone, /^\*+\d{2}$/);
+    assert.match(created.masked_phone, /^\+\*{12}\d{2}$/, 'the mask is the canonical +, twelve stars and the last two national digits');
+    assert.equal(created.masked_phone.slice(-2), '03');
     const rows = storeRows(context.storePath, 'account').filter((row) => row.name === 'Account Name');
     assert.equal(rows.length, 1);
-    assert.equal(rows[0].phone_number, '+852 9000 5003');
+    assert.equal(rows[0].phone_number, canonicalPhone('+852 9000 5003'));
   });
 });
 
-test('TST-31 — AC-31.2: a duplicate phone number is refused phone_taken and the existing account is unchanged', async () => {
+test('TST-31 — AC-31.2: two spellings of one number collapse to one account and the second is refused phone_taken', async () => {
   await withAcceptanceContext({}, async (context) => {
-    const admin = context.client();
-    expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
-    await createAccount(admin, 'Original', '+852 9000 5004');
+    const person = context.client();
+    const first = await person.post('/api/accounts', {
+      name: 'Spelling One',
+      calling_code: '852',
+      national_number: '9000 5012',
+    });
+    expectSuccess(first, 201);
     const before = storeRows(context.storePath, 'account');
-    expectRefusal(await admin.post('/api/accounts', { name: 'Duplicate', phone_number: '+852 9000 5004' }), 'phone_taken');
-    assert.deepEqual(storeRows(context.storePath, 'account'), before);
+    const second = await person.post('/api/accounts', {
+      name: 'Spelling Two',
+      calling_code: '852',
+      national_number: '90005012',
+    });
+    expectRefusal(second, 'phone_taken');
+    const after = storeRows(context.storePath, 'account');
+    assert.deepEqual(after, before, 'the existing account is unchanged and no second account exists');
+    assert.equal(after.length, 1);
+    assert.equal(after[0].phone_number, '+85290005012', 'the stored value is the canonical form');
   });
 });
 
 test('TST-31 — AC-31.3: each account record holds exactly one phone number and no account holds more', async () => {
   await withAcceptanceContext({}, async (context) => {
-    const admin = context.client();
-    expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
-    await createAccount(admin, 'A', '+852 9000 5005');
-    await createAccount(admin, 'B', '+852 9000 5006');
+    const person = context.client();
+    await createAccount(person, 'A', '+852 9000 5005');
+    await createAccount(person, 'B', '+852 9000 5006');
     const columns = storeColumns(context.storePath, 'account');
     assert.deepEqual(columns, ['account_ref', 'name', 'phone_number']);
     const rows = storeRows(context.storePath, 'account');
     assert.equal(rows.length, 2);
-    assert.deepEqual(new Set(rows.map((row) => row.phone_number)), new Set(['+852 9000 5005', '+852 9000 5006']));
+    assert.deepEqual(
+      new Set(rows.map((row) => row.phone_number)),
+      new Set([canonicalPhone('+852 9000 5005'), canonicalPhone('+852 9000 5006')]),
+    );
   });
 });
 
-test('TST-31 — AC-31.4: an account creation by someone not administrator — including a signed-in voter — is refused', async () => {
+test('TST-31 — AC-31.4: anyone may create an account — signed in or not, administrator included — with no not_administrator', async () => {
   await withAcceptanceContext({}, async (context) => {
-    const admin = context.client();
-    expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
-    await createAccount(admin, 'Voter Creator', '+852 9000 5007');
-    const voter = await signedInVoter(context, '+852 9000 5007');
-    const before = storeRows(context.storePath, 'account').length;
-    expectRefusal(await voter.post('/api/accounts', { name: 'Sneaky', phone_number: '+852 9000 5008' }), 'not_administrator');
-    expectRefusal(await context.client().post('/api/accounts', { name: 'Anon', phone_number: '+852 9000 5009' }), 'not_administrator');
-    assert.equal(storeRows(context.storePath, 'account').length, before);
+    // Case 1: a person who is not signed in.
+    expectSuccess(await requestCreateAccount(context.client(), 'Unsigned Person', '+852 9000 5007'), 201);
+
+    // Case 2: a signed-in voter.
+    const admin = await administrator(context);
+    await createAccount(admin, 'Existing Voter', '+852 9000 5008');
+    const voter = await signedInVoter(context, '+852 9000 5008');
+    expectSuccess(await requestCreateAccount(voter, 'Voter Creates Another', '+852 9000 5009'), 201);
+
+    // Case 3: a signed-in administrator gets the same behaviour, not not_administrator.
+    const administratorResponse = await requestCreateAccount(admin, 'Administrator Creates', '+852 9000 5010');
+    expectSuccess(administratorResponse, 201);
+    assert.notEqual(administratorResponse.body.refusal, 'not_administrator');
+
+    // Case 4: a duplicate canonical number is phone_taken for an administrator too.
+    expectRefusal(
+      await admin.post('/api/accounts', { name: 'Administrator Duplicate', ...phoneParts('+852 9000 5010') }),
+      'phone_taken',
+    );
+
+    const rows = storeRows(context.storePath, 'account');
+    assert.equal(rows.length, 4, 'unsigned, voter-created, administrator-created and the existing voter account');
+    const phones = rows.map((row) => row.phone_number);
+    assert.equal(new Set(phones).size, phones.length, 'one number per account');
   });
 });
 
 test('TST-32 — AC-32.1: after creation and sign-in use the only personal data stored is a name and one phone number', async () => {
   await withAcceptanceContext({}, async (context) => {
-    const admin = context.client();
-    expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
-    await createAccount(admin, 'Personal Name', '+852 9000 5010');
-    await signedInVoter(context, '+852 9000 5010');
+    const person = context.client();
+    const created = await createAccount(person, 'Personal Name', '+852 9000 5011');
+    void created;
+    await signedInVoter(context, '+852 9000 5011');
     const phoneColumns = [];
     const nameColumns = [];
     for (const table of storeTables(context.storePath)) {
@@ -177,30 +213,38 @@ test('TST-32 — AC-32.1: after creation and sign-in use the only personal data 
     }
     assert.deepEqual(phoneColumns, ['account.phone_number'], 'only the account record may hold a phone number');
     assert.ok(nameColumns.includes('account.name'));
-    assert.ok(nameColumns.every((column) => ['account.name', 'voting_form.name'].includes(column)), `unexpected name column: ${nameColumns}`);
+    assert.ok(
+      nameColumns.every((column) => ['account.name', 'voting_form.name'].includes(column)),
+      `unexpected name column: ${nameColumns}`,
+    );
     const serialisedRows = storeTables(context.storePath).flatMap((table) =>
       storeRows(context.storePath, table.name).map((row) => JSON.stringify(row)),
     );
     assert.equal(serialisedRows.filter((row) => row.includes('Personal Name')).length, 1);
-    assert.equal(serialisedRows.filter((row) => row.includes('+852 9000 5010')).length, 1);
+    assert.equal(
+      serialisedRows.filter((row) => row.includes(canonicalPhone('+852 9000 5011'))).length,
+      1,
+      'the canonical number appears once, in the account record',
+    );
   });
 });
 
 test('TST-33 — AC-33.1: every interface that shows a phone number shows it masked and never full', async () => {
   await withAcceptanceContext({}, async (context) => {
-    const admin = context.client();
-    expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
-    const created = await createAccount(admin, 'Mask Test', '+852 9000 5011');
-    assert.match(created.masked_phone, /^\*+\d{2}$/);
-    assert.equal(created.masked_phone.slice(-2), '11');
-    const started = await signedInVoter(context, '+852 9000 5011');
-    void started;
-    const voter = context.client();
-    const start = await voter.post('/api/voter/sign-in/start', { phone_number: '+852 9000 5011' });
+    const person = context.client();
+    const created = await createAccount(person, 'Mask Test', '+852 9000 5013');
+    assert.match(created.masked_phone, /^\+\*{12}\d{2}$/);
+    assert.equal(created.masked_phone.slice(-2), '13');
+    const start = await person.post('/api/voter/sign-in/start', phoneParts('+852 9000 5013'));
     expectSuccess(start, 200);
-    assert.match(start.body.masked_phone, /^\*+\d{2}$/);
-    for (const response of [...admin.history, ...voter.history]) {
-      assert.ok(!response.text.includes('+852 9000 5011'), `a response shows the full phone number: ${response.text}`);
+    assert.match(start.body.masked_phone, /^\+\*{12}\d{2}$/);
+    assert.equal(start.body.masked_phone, created.masked_phone);
+    for (const response of person.history) {
+      assert.ok(
+        !response.text.includes(canonicalPhone('+852 9000 5013')),
+        `a response shows the full canonical phone number: ${response.text}`,
+      );
+      assert.ok(!response.text.includes('+852 9000 5013'), 'a response shows the display phone number');
     }
   });
 });

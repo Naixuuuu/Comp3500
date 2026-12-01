@@ -238,11 +238,11 @@ function documentedProbeRequest(operation) {
     case 1:
       return { method: operation.method, path, body: { secret: 'not-the-provisioned-secret' } };
     case 2:
-      return { method: operation.method, path, body: { phone_number: '+852 0000 0000' } };
+      return { method: operation.method, path, body: { calling_code: '852', national_number: '00000000' } };
     case 3:
       return { method: operation.method, path, body: { code: '000000' } };
     case 4:
-      return { method: operation.method, path, body: { phone_number: '+852 0000 0000' } };
+      return { method: operation.method, path, body: { calling_code: '852', national_number: '00000000' } };
     case 5:
     case 6:
     case 7:
@@ -267,7 +267,11 @@ function documentedProbeRequest(operation) {
     case 13:
       return { method: operation.method, path, body: { option_refs: [] } };
     case 14:
-      return { method: operation.method, path, body: { name: 'platform check voter', phone_number: '+852 0000 0001' } };
+      return {
+        method: operation.method,
+        path,
+        body: { name: 'platform check voter', calling_code: '852', national_number: '55550001' },
+      };
     default:
       throw new Error(`no probe request defined for operation ${operation.number}`);
   }

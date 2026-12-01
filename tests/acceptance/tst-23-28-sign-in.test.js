@@ -21,6 +21,8 @@ import {
   expectRefusal,
   expectSuccess,
   failingDelivery,
+  canonicalPhone,
+  phoneParts,
   reissueSignInCode,
   seedForm,
   signInRows,
@@ -56,13 +58,16 @@ test('TST-23 — AC-23.2: the recorded delivery attempt targets the account that
     expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
     const created = await createAccount(admin, 'Voter Target', PHONE);
     await startVoterSignIn(context.client(), PHONE);
-    const accounts = accountRows(context.storePath).filter((row) => row.phone_number === PHONE);
+    const accounts = accountRows(context.storePath).filter((row) => row.phone_number === canonicalPhone(PHONE));
     assert.equal(accounts.length, 1);
     const events = auditEvents(context.storePath);
     const event = events.find((candidate) => candidate.event_kind === 'sign_in_code_generated');
     assert.ok(event !== undefined);
     assert.equal(event.account_ref, accounts[0].account_ref);
-    assert.ok(!JSON.stringify(event).includes(PHONE), 'the audit event must not hold a second copy of the phone number');
+    assert.ok(
+      !JSON.stringify(event).includes(canonicalPhone(PHONE)),
+      'the audit event must not hold a second copy of the canonical phone number',
+    );
     const signIns = signInRows(context.storePath).filter(
       (row) => row.subject_ref === accounts[0].account_ref || row.subject_ref === created.account_ref,
     );
@@ -73,7 +78,10 @@ test('TST-23 — AC-23.2: the recorded delivery attempt targets the account that
 test('TST-23 — AC-23.3: starting sign-in for a phone no account holds is refused account_not_found and generates nothing', async () => {
   await withAcceptanceContext({}, async (context) => {
     const before = { events: auditEvents(context.storePath).length, signIns: signInRows(context.storePath).length };
-    expectRefusal(await context.client().post('/api/voter/sign-in/start', { phone_number: '+852 0000 0000' }), 'account_not_found');
+    expectRefusal(
+      await context.client().post('/api/voter/sign-in/start', phoneParts('+852 0000 0000')),
+      'account_not_found',
+    );
     assert.equal(auditEvents(context.storePath).length, before.events);
     assert.equal(signInRows(context.storePath).length, before.signIns);
   });
@@ -142,7 +150,7 @@ test('TST-26 — AC-26.1: in the release composition the code goes to the text-m
     const admin = context.client();
     expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
     await createAccount(admin, 'Voter Release', PHONE);
-    const response = await context.client().post('/api/voter/sign-in/start', { phone_number: PHONE });
+    const response = await context.client().post('/api/voter/sign-in/start', phoneParts(PHONE));
     expectSuccess(response, 200);
     assert.equal(response.body.signed_in, false);
     assert.equal(response.body.subject, 'account');
@@ -159,7 +167,7 @@ test('TST-26 — AC-26.2: the delivery request conforms to the provider interfac
     const admin = context.client();
     expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
     await createAccount(admin, 'Voter Provider', PHONE);
-    await context.client().post('/api/voter/sign-in/start', { phone_number: PHONE });
+    await context.client().post('/api/voter/sign-in/start', phoneParts(PHONE));
     assert.equal(context.transport.requests.length, 1);
     const request = context.transport.requests[0];
     const messagePath = '/2010-04-01/Accounts/ACcontracttest/Messages.json';
@@ -168,7 +176,7 @@ test('TST-26 — AC-26.2: the delivery request conforms to the provider interfac
     assert.equal(request.headers['Content-Type'], 'application/x-www-form-urlencoded');
     assert.equal(request.headers.Authorization, `Basic ${Buffer.from('ACcontracttest:contract-test-token').toString('base64')}`);
     const body = new URLSearchParams(request.body);
-    assert.equal(body.get('To'), PHONE);
+    assert.equal(body.get('To'), canonicalPhone(PHONE));
     assert.equal(body.get('From'), '+852 1111 2222');
     assert.match(body.get('Body'), /^Your COMP3500SEF sign-in code is \d{6}\.$/, 'the message template carries the six-digit code');
   });
@@ -180,7 +188,7 @@ test('TST-27 — AC-27.1: a failed delivery is reported to the voter and recorde
     expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
     await createAccount(admin, 'Voter Failure', PHONE);
     const voter = context.client();
-    expectRefusal(await voter.post('/api/voter/sign-in/start', { phone_number: PHONE }), 'code_delivery_failed');
+    expectRefusal(await voter.post('/api/voter/sign-in/start', phoneParts(PHONE)), 'code_delivery_failed');
     const events = auditEvents(context.storePath);
     const failure = events.find((event) => event.event_kind === 'sign_in_code_delivery_failed');
     assert.ok(failure !== undefined, 'the delivery failure must be recorded in the audit trail');
@@ -196,7 +204,7 @@ test('TST-27 — AC-27.2: an administrator re-issue delivers a new code, is audi
     expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
     await createAccount(admin, 'Voter Reissue', PHONE);
     const voter = context.client();
-    expectRefusal(await voter.post('/api/voter/sign-in/start', { phone_number: PHONE }), 'code_delivery_failed');
+    expectRefusal(await voter.post('/api/voter/sign-in/start', phoneParts(PHONE)), 'code_delivery_failed');
     const reissued = await reissueSignInCode(admin, PHONE);
     expectSuccess(reissued, 200);
     assert.deepEqual(reissued.body, { reissued: true, delivery_state: 'delivered' });
@@ -217,7 +225,7 @@ test('TST-28 — AC-28.1: no message or response the voter sign-in defines claim
     const voter = context.client();
     await startVoterSignIn(voter, PHONE);
     await voter.post('/api/voter/sign-in/complete', { code: '000000' });
-    await voter.post('/api/voter/sign-in/start', { phone_number: '+852 0000 0000' });
+    await voter.post('/api/voter/sign-in/start', phoneParts('+852 0000 0000'));
     const claimWords = /verified|verifies|confirms? (the|that) .*phone|confirmed|proof of|owned|ownership|proven/gi;
     for (const response of voter.history) {
       assert.ok(!claimWords.test(response.text), `a sign-in response claims verification of the phone number: ${response.text}`);

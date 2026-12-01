@@ -7,15 +7,15 @@ Observed: exit code 1
 
 --- stdout ---
 TST-38 Check A — structural boundary check
-root: C:\Users\Tomor\AppData\Local\Temp\negative-run-check-a-2-service-imports-express-FUIwJM\server\src
-files: 38
+root: C:\Users\Tomor\AppData\Local\Temp\negative-run-check-a-2-service-imports-express-qyxKeW\server\src
+files: 40
 emitter: web/emit-result.js
   edge: 7 file(s)
   views: 1 file(s)
   identity: 3 file(s)
   services: 7 file(s)
-  domain: 4 file(s)
-  persistence: 5 file(s)
+  domain: 5 file(s)
+  persistence: 6 file(s)
   ports-adapters: 5 file(s)
   composition: 6 file(s)
 RESULT: FAIL — 1 violation(s)
