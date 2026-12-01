@@ -1720,3 +1720,35 @@ incomplete about the job.
 **The rule this fixes, stated once: removing words without adding structure leaves the person with less than they had.**
 The notes audit removed load; this adds orientation. **They are two different jobs and only one of them was done.**
 
+---
+
+# 16. Amendment v3.3 — the two disclosures are removed (`CR-D22`), and the interface is final
+
+**At the Customer's request the interface no longer carries either disclosure:**
+
+| removed | where it was |
+|---|---|
+| *"The system checks the code, not who owns the phone."* | S3 step 2 and S11 |
+| *"No text-message provider is set, so the code is 000000 — anyone who knows a phone number can sign in to it."* (and the stored-but-inactive variant) | S3 step 2, as a caution; S12's current-state statement |
+
+**This supersedes §14.2 and §15.3's disclosure requirement, and it is a deliberate act rather than an oversight.**
+
+**Why it is permitted rather than a requirement breach.** `FR-28` is a **prohibition on presenting the phone as verified**,
+not a duty to state that it is unverified. AC-28.1 audits the message table for claims of verification; it does not require
+a disclaimer. **The disclaimer was a safeguard I added beyond the requirement's letter, and the Customer has decided to
+remove it.**
+
+**What replaces it: nothing.** §7's rule — a required statement sits at its point of use — applied to these two because I
+had classified them as requirements. **They were not; they were judgement.** The distinction is now written into §7's
+successor here so the next round does not re-create them: **a statement belongs to the interface only if a requirement or a
+Customer decision puts it there, and the Customer has taken both away.**
+
+**What remains, unchanged and still checked at its point of use:** the countdown note (that the countdown is a **report of
+what the server sent**, which is `FR-16`), the no-receipt statement, and the no-“already-voted” statement. **Those three are
+requirements and none of them was touched.**
+
+**S12 keeps a neutral statement of which configuration state it is in** — *"Simulated: no text-message provider is
+configured."* / *"Simulated: a provider is configured but not active."* / *"Text-message provider."* — because an operator
+needs to know what the system is doing in order to change it. **That is configuration information, not a warning about
+what a third party could do**, and the distinction is the reason it stayed.
+

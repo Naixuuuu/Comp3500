@@ -88,11 +88,11 @@ function messageAudit() {
 const HONESTY_PROBE = `(() => {
   const result = { statements: [] };
   const wanted = [
-    ['code-not-owner', (text) => text.includes('checks the code, not who owns the phone')],
-    ['registration-honesty', (text) => text.includes('does not verify that the number belongs to the voter')],
+      ['registration-honesty', (text) => text.includes('does not verify that the number belongs to the voter')],
     ['countdown-note', (text) => text.includes('The countdown shows the time remaining')],
     ['no-receipt', (text) => text.includes('There is no receipt and no confirmation number')],
-    ['default-code-disclosure', (text) => text.includes('No text-message provider is set, so the code is 000000')],
+  // The 000000 disclosure was removed at the customer's request (CR-D22); it is no longer an
+  // honesty statement the interface carries, so it is not in this list.
     ['stored-inactive-disclosure', (text) => text.includes('The text-message provider is stored but not active')],
   ];
   for (const [name, matches] of wanted) {

@@ -495,3 +495,47 @@ store is not readable by any operation — the setting screen reads back only wh
 - The delivery behaviour changes: **`simulated` becomes "no provider configured → code `000000` shown on screen"**, which
   replaces the random-code-and-show-it behaviour, and the honesty statement about simulated delivery has to be restated.
 
+---
+
+## CR-D22 — the two disclosures are removed, and this is the final version
+
+**The Customer's words:** *"嗯很好了 The system checks the code, not who owns the phone. 还有 000000 的提示不要写出来 这是最终版本"* —
+good, but remove the phone-verification clause and the `000000` warning; this is the final version.
+
+**Ruling: both are removed.** Two sentences leave the interface:
+
+1. **"The system checks the code, not who owns the phone."** — the `FR-28` disclosure, present since `CR-D11`.
+2. **"No text-message provider is set, so the code is 000000 — anyone who knows a phone number can sign in to it."** and its
+   stored-but-inactive variant — the `CR-D15` disclosure, present since the settings screen was built.
+
+### What this does to `FR-28`, checked against the requirement's own text
+
+**`FR-28` says the system never *presents* the phone as verified** — "the sign-in code step confirms that the correct code
+was presented; it does not verify that the phone number belongs to the person", and **AC-28.1 is a prohibition on
+claiming**, not a duty to disclose. **Removing a disclosure does not breach AC-28.1**, because the interface still makes no
+verification claim, and that is now what the test asserts and all it asserts.
+
+**What was removed was a safeguard beyond the requirement's letter.** It is removed by the Customer's decision, and the
+decision is recorded here rather than left in the code, so that **no later reader can conclude the disclosure was dropped
+for convenience.**
+
+### What a person can now believe, and the reversal condition
+
+| | Before | Now |
+|---|---|---|
+| the phone number | the screen said the code is checked, not ownership | **the screen says nothing about ownership**: a person may believe the number was verified |
+| the `000000` code | the screen warned that anyone knowing a number could sign in | **the screen shows the code with no explanation**: a person may not realise the code is a public constant |
+
+**The reversal condition, written before the decision is accepted:** **restore both statements before this system is used
+by anyone outside the project** — a release build, a real pilot, or any deployment where a voter is not already told these
+facts by other means. The requirement and the accepted consequence remain in `docs/01` `CR-10` and `CR-15`/`CR-16`; they
+are no longer repeated on the screen.
+
+### What did not change
+
+- **`CR-D15`'s behaviour is unchanged**: with no provider active the code is still `000000`, and when a provider is active
+  the code is random and never shown.
+- **`FR-28` is unchanged and still tested** — the negative assertion that no screen claims verification is intact and is
+  the requirement's actual criterion.
+- **The remaining required statements stay**: no receipt, the countdown note, the no-"already-voted" statement.
+

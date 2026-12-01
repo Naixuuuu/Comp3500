@@ -1588,3 +1588,43 @@ a measured number.** The floor is only a floor if it is applied to the things th
 **Version `v0.6.0-beta.6`.** Tests 185 pass; the three checks pass; accessibility 30 pass / 2 partial / 1 fail, lowest text
 pair 6.04:1, nothing below 4.5:1.
 
+---
+
+## 042 — 1 December 2026 — the two disclosures come out, by the Customer's decision, and the checks are shown not to have gone hollow
+
+**The Customer's final instruction: remove the phone-verification clause and the `000000` warning. This is the final
+version.**
+
+**Checked against the requirement before acting.** `FR-28`'s statement is that the sign-in code **confirms the code, not the
+ownership**, and **AC-28.1 is a prohibition on claiming verification**. **It is not a duty to disclose.** So removing the
+disclaimer **does not breach the requirement** — what it removes is **a safeguard I added beyond the letter**, and a
+safeguard the Customer is entitled to take away.
+
+**That distinction is the whole entry.** For three rounds I described those sentences as requirements. **They were
+judgement** — mine — and the Customer has now decided the other way. **`CR-D22` records that, with the two things a reader
+in a year needs:** what a person can now believe that they could not before, and **the reversal condition written before the
+decision is accepted** — *restore both statements before this system is used by anyone outside the project.*
+
+**The part that needed real care was the evidence.** Five tests were asserting the sentences. **Deleting an assertion to
+make a suite green is how a project's checks quietly stop meaning anything**, so each was rewritten to assert the new truth
+instead of erased:
+
+| test | now asserts |
+|---|---|
+| **TST-28** | **no screen claims the phone is verified** — `FR-28`'s actual criterion — and nothing about a disclaimer |
+| **TST-23** | the code the person types **is on the screen and is the code the system recorded** |
+| **honesty** | the **three** remaining required statements at their points of use |
+| **CR-D15** | the fixed code **is shown**, the removed warning **is gone**, nothing claims verification |
+
+**The two assertions that would still catch a real defect are intact:** *no screen claims verification*, and *the shown code
+is the recorded code*. **Nothing was deleted to make a check pass; three tests now assert the truth they should always have
+asserted, and two of them are strictly better than before.**
+
+**One thing stayed because it is not a warning but configuration information:** S12 still states which of the three states
+the system is in — *"Simulated: no text-message provider is configured"* and its variants — **because an operator needs to
+know what the system is doing in order to change it.** That is the line: **a fact the operator needs to act on stays; a
+warning about what a third party could do, the Customer removed.**
+
+**Version `v0.9.0-rc.1`.** Not `1.0.0`: **the ladder says `1.0.0` is a promise made when a round is accepted**, and no round
+has been accepted. `rc` is exactly "feature complete, acceptance gaps closed, waiting for the verdict".
+

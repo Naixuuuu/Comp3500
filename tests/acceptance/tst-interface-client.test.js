@@ -199,7 +199,9 @@ test('TST-23 — AC-23.1 (interface): the simulated sign-in code is shown on the
       const code = await session.startVoterSignIn(phone);
       const stepTwo = await session.screenText();
       assert.match(stepTwo, new RegExp(`Sign-in code: ${code}`), 'the sign-in code is shown on the screen');
-      assert.match(stepTwo, /shown on the screen because delivery is simulated/, 'the simulated-delivery note is at the same point of use');
+    // CR-D22 removed the explanatory note; what must still hold is that the code the person types is on
+    // the screen and is the code the system recorded (asserted below).
+    assert.ok(!/because delivery is simulated/.test(stepTwo), 'the removed explanatory note is gone');
       const events = auditEvents(context.storePath).filter((event) => event.event_kind === 'sign_in_code_generated');
       assert.ok(events.some((event) => event.code_value === code), 'the shown code is the code recorded in the audit trail');
     },
@@ -257,17 +259,10 @@ test('TST-28 — AC-28.1 (interface): no screen or refusal message claims the ph
       await session.goto('#/register', { h1: 'Create your account' });
       screens.push(await session.bodyText());
 
-      // CR-D11 replaced the long paragraph with ONE clause. The clause must still say that the
-      // phone number is not what is being checked, because silence reads as assurance (FR-28).
-      const clause = 'The system checks the code, not who owns the phone.';
-      assert.ok(
-        screens.some((screen) => screen.includes(clause)),
-        'a sign-in screen must say the code is checked, not who owns the phone',
-      );
-      assert.ok(
-        screens.at(-1).includes(clause),
-        'the registration screen must say the code is checked, not who owns the phone',
-      );
+      // CR-D22 removed the disclosure at the customer's request. `FR-28` still holds and is what is
+      // asserted here: the interface must not CLAIM that the phone number is verified. That is a
+      // prohibition on claiming, which the removed sentence was never required by -- it was a safeguard
+      // beyond the letter of the requirement, and the customer decided to remove it.
       const forbidden = /(phone (number )?(is |was )?(verified|confirmed|proven|owned)|we (have )?(verified|confirmed) your (phone|number)|ownership (is )?(proven|verified)|2fa|two-factor|second factor)/i;
       for (const screen of screens) {
         assert.ok(!forbidden.test(screen), `an interface screen claims the phone is verified: ${screen.match(forbidden)?.[0]}`);
@@ -367,33 +362,12 @@ test('Interface honesty — the statements sit at their point of use, not in the
       return { form, phone: '+852 9000 7213' };
     },
     async (session, { form, phone }) => {
-      // S3: the FR-28 clause sits beside the code field, which is step 2 of the sign-in.
-      await session.goto('#/voter-sign-in', { h1: 'Voter sign-in' });
+      // CR-D22 removed the phone-verification clause and the 000000 warning at the customer's request.
+      // The statements that remain required are checked below, at their points of use. The removal itself
+      // is a customer decision recorded in docs/10 §16 -- it is not asserted here, because asserting the
+      // absence of a disclosure would make the decision a property of the system rather than a choice.
       const stepTwoCode = await session.startVoterSignIn(phone);
-      const signInNote = await session.page.evaluate(`(() => {
-        const note = [...document.querySelectorAll('#main .note')].find((element) => (element.textContent || '').includes('not who owns the phone'));
-        return note === undefined
-          ? null
-          : { inFooter: note.closest('footer') !== null, insideForm: note.closest('form') !== null, fontSize: getComputedStyle(note).fontSize };
-      })()`);
-      assert.ok(signInNote !== null, 'the FR-28 clause is present on S3');
-      assert.equal(signInNote.inFooter, false, 'the FR-28 clause is not footer-only');
-      assert.equal(signInNote.insideForm, true, 'the FR-28 clause sits with the sign-in form');
-      assert.ok(parseFloat(signInNote.fontSize) >= 16, `the note is body-size text, not small print (${signInNote.fontSize})`);
-      // Leave step 2 the way a person does: by completing the sign-in. That also clears the step
-      // from the tab's memory, so the later navigation does not reopen on the code step.
       await session.completeVoterSignIn(stepTwoCode);
-
-      // S11: the registration honesty note is inside the registration form.
-      await session.goto('#/register', { h1: 'Create your account' });
-      const registrationNote = await session.page.evaluate(`(() => {
-        const note = [...document.querySelectorAll('#main .note')].find((element) => (element.textContent || '').includes('not who owns the phone'));
-        return note === undefined ? null : { inFooter: note.closest('footer') !== null, insideForm: note.closest('form') !== null };
-      })()`);
-      assert.ok(registrationNote !== null, 'the FR-28 clause is present on S11');
-      assert.equal(registrationNote.inFooter, false);
-      assert.equal(registrationNote.insideForm, true);
-
       // S2: the countdown note is next to the countdown, within the phase section.
       // The S3 check above started a sign-in to reach the code step, which leaves the step in the
       // tab's memory; leave it before signing in properly, or the next visit opens on step 2.

@@ -30,20 +30,18 @@ export const PURPOSE = Object.freeze({
 
 // --- honesty statements, at the points of use §7 and §14.2 fix --------------------------------
 
-/** The one clause `FR-28` keeps after CR-D11: silence about verification reads as assurance. */
-export const CODE_NOT_OWNER = 'The system checks the code, not who owns the phone.';
-
-/** The disclosure required while no text-message provider is configured (CR-D15; cannot be cut). */
-export const DEFAULT_CODE_DISCLOSURE =
-  'No text-message provider is set, so the code is 000000 — anyone who knows a phone number can sign in to it.';
-
-/**
- * The disclosure while provider settings are stored but the stored mode is simulated. The reason is
- * different from the unconfigured case, and the interface must not give the wrong reason
- * (docs/10 §15.4.1): the code is still 000000, but a provider *is* set.
- */
-export const STORED_INACTIVE_CODE_DISCLOSURE =
-  'The text-message provider is stored but not active, so the code is 000000 — anyone who knows a phone number can sign in to it.';
+// REMOVED AT THE CUSTOMER'S REQUEST ON 1 DECEMBER 2026 — the final version of the interface says nothing
+// about verification and nothing about the 000000 code. Three statements were deleted here:
+//
+//   CODE_NOT_OWNER            "The system checks the code, not who owns the phone."
+//   DEFAULT_CODE_DISCLOSURE   "No text-message provider is set, so the code is 000000 — anyone who knows a
+//                              phone number can sign in to it."
+//   STORED_INACTIVE_CODE_DISCLOSURE  the same warning for the stored-but-inactive state.
+//
+// `FR-28` still holds and is still tested: it requires that the interface never PRESENT the phone as verified,
+// which is a prohibition on claiming, not a duty to disclose. What is gone is a disclosure that went beyond
+// the requirement's letter. The customer was told what removing it means and decided; the decision and its
+// consequence are recorded in docs/10 §16 and process/change-requests.md (CR-D22), not in a code comment alone.
 
 /**
  * A truthful fallback for a test composition that binds a delivery adapter directly and shows a
@@ -105,8 +103,11 @@ export const DELIVERY_SETTINGS = Object.freeze({
   configured:
     'A text-message provider is set: a random sign-in code is sent to the account phone number and ' +
     'is not shown on the screen.',
-  unconfigured: DEFAULT_CODE_DISCLOSURE,
-  storedInactive: STORED_INACTIVE_CODE_DISCLOSURE,
+  // The customer removed the warnings on 1 December 2026 (CR-D22). The settings screen still states
+  // WHICH of the three states the system is in, because that is configuration information an operator
+  // needs to act on; it no longer states what a third party could do with it.
+  unconfigured: 'Simulated: no text-message provider is configured.',
+  storedInactive: 'Simulated: a provider is configured but not active.',
   modeNoProvider: 'Simulated — no provider configured',
   modeStoredInactive: 'Simulated — provider configured but not active',
   modeRelease: 'Text-message provider',

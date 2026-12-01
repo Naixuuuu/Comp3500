@@ -418,7 +418,7 @@ Where a requirement says a request is **refused** with a code, it means: the req
 **Acceptance criteria.**
 - **AC-28.1** Given every message the interface shows and every response of the voter sign-in, when the wording is audited, then no message or response claims that the phone number is verified, owned, confirmed or proven, and the step is described as a sign-in code check. → **TST-28**
 **Test.** TST-28. **Use cases.** UC-8.
-**Notes.** This is an honesty requirement, not a security claim: the limitation is the customer's decision (journal entry 005, D-SMS) and the system must not dress it up.
+**Notes.** *Amended by `CR-D22` (1 December 2026): the interface no longer carries a disclosure that the phone is not verified. This requirement is unaffected, because it forbids claiming verification rather than requiring a disclaimer; AC-28.1 is unchanged and still asserts the prohibition. See `docs/10` §16.* This is an honesty requirement, not a security claim: the limitation is the customer's decision (journal entry 005, D-SMS) and the system must not dress it up.
 
 ---
 

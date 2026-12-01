@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-01T09:07:18.672Z",
+  "generatedAt": "2026-12-01T09:32:41.116Z",
   "build": "0.6.0-beta.5",
   "browser": "Edg/158.0.4370.45",
-  "baseUrl": "http://127.0.0.1:54201",
+  "baseUrl": "http://127.0.0.1:64564",
   "counts": {
     "pass": 30,
     "partial": 2,
@@ -497,16 +497,6 @@
       ]
     },
     "honestyAtPointOfUse": {
-      "code-not-owner on S3 step 1": {
-        "name": "code-not-owner",
-        "found": 0,
-        "inFooterOnly": false,
-        "insideForm": false,
-        "insideMain": false,
-        "fontSizes": [],
-        "text": [],
-        "parentClasses": []
-      },
       "registration honesty on S11": {
         "name": "registration-honesty",
         "found": 0,
@@ -540,26 +530,9 @@
         "parentClasses": [
           "message message--success"
         ]
-      },
-      "000000 disclosure on S3 step 2": {
-        "name": "default-code-disclosure",
-        "found": 1,
-        "inFooterOnly": false,
-        "insideForm": false,
-        "insideMain": true,
-        "fontSizes": [
-          "16px"
-        ],
-        "text": [
-          "No text-message provider is set, so the code is 000000 — anyone who knows a phone number can sign in to it."
-        ],
-        "parentClasses": [
-          ""
-        ]
       }
     },
     "honestyProblems": [
-      "code-not-owner on S3 step 1",
       "registration honesty on S11"
     ],
     "noReceiptConfirmation": {
@@ -573,7 +546,7 @@
   "interfaceFindings": [
     {
       "id": "HONESTY",
-      "observed": "code-not-owner on S3 step 1, registration honesty on S11"
+      "observed": "registration honesty on S11"
     }
   ],
   "crD15": {
@@ -581,55 +554,22 @@
       "states": {
         "defaultNoProvider": {
           "code": "Sign-in code: 000000",
-          "notes": [
-            {
-              "text": "No text-message provider is set, so the code is 000000 — anyone who knows a phone number can sign in to it.",
-              "inFooter": false,
-              "inMain": true
-            }
-          ],
+          "notes": [],
           "footerHasDisclosure": false,
-          "statement": {
-            "name": "default-code-disclosure",
-            "found": 1,
-            "inFooterOnly": false,
-            "insideForm": false,
-            "insideMain": true,
-            "fontSizes": [
-              "16px"
-            ],
-            "text": [
-              "No text-message provider is set, so the code is 000000 — anyone who knows a phone number can sign in to it."
-            ],
-            "parentClasses": [
-              ""
-            ]
-          }
+          "statement": null
         },
         "storedInactive": {
           "code": "Sign-in code: 000000",
-          "notes": [
-            {
-              "text": "The text-message provider is stored but not active, so the code is 000000 — anyone who knows a phone number can sign in to it.",
-              "inFooter": false,
-              "inMain": true
-            }
-          ],
+          "notes": [],
           "statement": {
             "name": "stored-inactive-disclosure",
-            "found": 1,
+            "found": 0,
             "inFooterOnly": false,
             "insideForm": false,
-            "insideMain": true,
-            "fontSizes": [
-              "16px"
-            ],
-            "text": [
-              "The text-message provider is stored but not active, so the code is 000000 — anyone who knows a phone number can sign in to it."
-            ],
-            "parentClasses": [
-              ""
-            ]
+            "insideMain": false,
+            "fontSizes": [],
+            "text": [],
+            "parentClasses": []
           },
           "claimsNoProvider": false
         },
@@ -637,11 +577,14 @@
           "code": null,
           "notes": [],
           "bodyHas000000": false,
-          "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+503312\"}]",
-          "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nThe system checks the code, not who owns the phone.\nYou stay signed in until you close the browser. There is no sign-out.\nComplete sign-in\nStart again"
+          "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+454388\"}]",
+          "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nYou stay signed in until you close the browser. There is no sign-out.\nComplete sign-in\nStart again"
         }
       },
-      "problems": []
+      "problems": [
+        "default state has no 000000 disclosure",
+        "stored-inactive state lacks its disclosure"
+      ]
     },
     "acceptanceRelevant": true
   },
@@ -1086,15 +1029,15 @@
         },
         {
           "text": "Accessibility closed form",
-          "href": "#/form/2f47536d6c114f7ab30446dd2779c6f9"
+          "href": "#/form/fb2db36fc4274773fb79e79d168ed7b4"
         },
         {
           "text": "Accessibility not-yet-open form",
-          "href": "#/form/638788ec7c69d6bfd3cb80d3df5c821c"
+          "href": "#/form/93a7e683017388b8717f939f3e7d48f1"
         },
         {
           "text": "Accessibility open form",
-          "href": "#/form/5dd253606511b815eb13f097e4229526"
+          "href": "#/form/d02ee1692885d85294c54b5599f0a8ce"
         }
       ]
     },
@@ -1113,7 +1056,7 @@
         "ok": true
       },
       {
-        "hash": "#/form/5dd253606511b815eb13f097e4229526",
+        "hash": "#/form/d02ee1692885d85294c54b5599f0a8ce",
         "first": {
           "tag": "a",
           "text": "Skip to main content",
@@ -1187,8 +1130,8 @@
         "clipped": []
       },
       "snapshot": {
-        "url": "http://127.0.0.1:54201/#/form/5dd253606511b815eb13f097e4229526",
-        "hash": "#/form/5dd253606511b815eb13f097e4229526",
+        "url": "http://127.0.0.1:64564/#/form/d02ee1692885d85294c54b5599f0a8ce",
+        "hash": "#/form/d02ee1692885d85294c54b5599f0a8ce",
         "title": "Voting form: Accessibility open form — Voting system",
         "lang": "en",
         "h1": [
@@ -1331,7 +1274,7 @@
           "The countdown shows the time remaining that the server reported when this page loaded."
         ],
         "phase": "Open for voting",
-        "countdown": "00:57:45",
+        "countdown": "00:57:46",
         "countdownStyle": {
           "color": "rgb(26, 29, 33)",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1381,7 +1324,7 @@
           {
             "tag": "p",
             "top": 905,
-            "text": "Time remaining:00:57:45"
+            "text": "Time remaining:00:57:46"
           },
           {
             "tag": "p",
@@ -1435,8 +1378,8 @@
           "descriptor": "body",
           "role": null
         },
-        "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form",
-        "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:45\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.6.0-beta.6",
+        "screenText": "← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:46\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form",
+        "bodyText": "Skip to main content\n\nVoting system\n\nSign in\n\n← Back to voting forms\nVoting form: Accessibility open form\n1\nChoose an option\n2\nCast your ballot\n3\nDone\n\nCast your ballot while this voting form is open.\n\nPhase\n\nOpen for voting Voting on this form is open.\n\nOpening time\n2026年12月1日 20:01 (Asia/Shanghai)\nClosing time\n2026年12月1日 21:00 (Asia/Shanghai)\n\nTime remaining:\n00:57:46\n\nThe countdown shows the time remaining that the server reported when this page loaded.\n\nOptions\nFirst option\nSecond option\nCast a ballot\n\nSign in to cast a ballot.\n\nRefresh this voting form\n\nVoting system 0.6.0-beta.6",
         "skipLink": "Skip to main content"
       }
     },
@@ -1516,16 +1459,6 @@
       "fontSize": "16px"
     },
     "honesty": {
-      "code-not-owner on S3 step 1": {
-        "name": "code-not-owner",
-        "found": 0,
-        "inFooterOnly": false,
-        "insideForm": false,
-        "insideMain": false,
-        "fontSizes": [],
-        "text": [],
-        "parentClasses": []
-      },
       "registration honesty on S11": {
         "name": "registration-honesty",
         "found": 0,
@@ -1559,76 +1492,27 @@
         "parentClasses": [
           "message message--success"
         ]
-      },
-      "000000 disclosure on S3 step 2": {
-        "name": "default-code-disclosure",
-        "found": 1,
-        "inFooterOnly": false,
-        "insideForm": false,
-        "insideMain": true,
-        "fontSizes": [
-          "16px"
-        ],
-        "text": [
-          "No text-message provider is set, so the code is 000000 — anyone who knows a phone number can sign in to it."
-        ],
-        "parentClasses": [
-          ""
-        ]
       }
     },
     "disclosureStates": {
       "defaultNoProvider": {
         "code": "Sign-in code: 000000",
-        "notes": [
-          {
-            "text": "No text-message provider is set, so the code is 000000 — anyone who knows a phone number can sign in to it.",
-            "inFooter": false,
-            "inMain": true
-          }
-        ],
+        "notes": [],
         "footerHasDisclosure": false,
-        "statement": {
-          "name": "default-code-disclosure",
-          "found": 1,
-          "inFooterOnly": false,
-          "insideForm": false,
-          "insideMain": true,
-          "fontSizes": [
-            "16px"
-          ],
-          "text": [
-            "No text-message provider is set, so the code is 000000 — anyone who knows a phone number can sign in to it."
-          ],
-          "parentClasses": [
-            ""
-          ]
-        }
+        "statement": null
       },
       "storedInactive": {
         "code": "Sign-in code: 000000",
-        "notes": [
-          {
-            "text": "The text-message provider is stored but not active, so the code is 000000 — anyone who knows a phone number can sign in to it.",
-            "inFooter": false,
-            "inMain": true
-          }
-        ],
+        "notes": [],
         "statement": {
           "name": "stored-inactive-disclosure",
-          "found": 1,
+          "found": 0,
           "inFooterOnly": false,
           "insideForm": false,
-          "insideMain": true,
-          "fontSizes": [
-            "16px"
-          ],
-          "text": [
-            "The text-message provider is stored but not active, so the code is 000000 — anyone who knows a phone number can sign in to it."
-          ],
-          "parentClasses": [
-            ""
-          ]
+          "insideMain": false,
+          "fontSizes": [],
+          "text": [],
+          "parentClasses": []
         },
         "claimsNoProvider": false
       },
@@ -1636,8 +1520,8 @@
         "code": null,
         "notes": [],
         "bodyHas000000": false,
-        "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+503312\"}]",
-        "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nThe system checks the code, not who owns the phone.\nYou stay signed in until you close the browser. There is no sign-out.\nComplete sign-in\nStart again"
+        "transportRequests": "[{\"method\":\"POST\",\"url\":\"https://api.twilio.com/2010-04-01/Accounts/AC1234567890/Messages.json\",\"headers\":{\"Authorization\":\"Basic QUMxMjM0NTY3ODkwOlRFU1QtVE9LRU4=\",\"Content-Type\":\"application/x-www-form-urlencoded\",\"Accept\":\"application/json\"},\"body\":\"To=%2B85290007092&From=%2B852+1111+2222&Body=Your+sign-in+code%3A+454388\"}]",
+        "stepText": "← Back to voting forms\nVoter sign-in\n1\nThe phone number\n2\nThe code\n\nEnter the sign-in code to finish signing in.\n\nStep 2: the sign-in code\n\nSigning in to the account with the phone number ending +************92.\n\nA sign-in code has been sent as a text message to the phone number on the account.\n\nSign-in code\nYou stay signed in until you close the browser. There is no sign-out.\nComplete sign-in\nStart again"
       }
     },
     "paletteRoles": {

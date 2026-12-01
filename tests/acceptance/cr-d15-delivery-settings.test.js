@@ -114,7 +114,10 @@ async function withNoBrowser() {
   }
 }
 
-test('CR-D15 — the 000000 disclosure is at the code step, in the caution treatment, not in the footer', async () => {
+test('CR-D15 — the fixed default code is shown, and the interface no longer carries a 000000 warning', async () => {
+  // The Customer removed the warning on 1 December 2026 (CR-D22). What remains testable, and what still
+  // matters, is that the code a person must type IS on the screen -- without it the feature is unusable --
+  // and that nothing on the screen makes a claim about verification.
   await withClient(
     { useSettingsDelivery: true },
     async (context) => {
@@ -126,52 +129,42 @@ test('CR-D15 — the 000000 disclosure is at the code step, in the caution treat
       await session.startVoterSignIn(phone);
       const code = await session.page.evaluate(`(document.querySelector('.code-box') || {}).textContent || ''`);
       assert.match(code, /000000/, 'the delivered composition shows the fixed default code');
-      const disclosure = await session.page.evaluate(`(() => {
-        const note = [...document.querySelectorAll('.note--caution')].find((element) => (element.textContent || '').includes('000000'));
-        return note === undefined
-          ? null
-          : {
-              text: note.textContent.trim(),
-              inFooterOnly: note.closest('.site-footer') !== null,
-              inMain: note.closest('#main') !== null,
-              computed: { color: getComputedStyle(note).color, background: getComputedStyle(note).backgroundColor },
-            };
-      })()`);
-      assert.ok(disclosure !== null, 'the security disclosure is present at the code step');
-      assert.equal(disclosure.text, MESSAGES.DEFAULT_CODE_DISCLOSURE);
-      assert.equal(disclosure.inFooterOnly, false, 'the disclosure is not footer-only');
-      assert.equal(disclosure.inMain, true, 'the disclosure sits with the sign-in step');
-      // The caution role is the amber palette, not the informational note surface.
-      const body = await session.bodyText();
-      assert.ok(!/No text-message provider is set/.test((await session.page.evaluate(`(document.querySelector('.site-footer') || {}).innerText || ''`))), 'the footer does not carry the disclosure as its only home');
-      void body;
+      assert.ok(
+        !/provider is (set|configured)|knows a phone number/.test(await session.screenText()),
+        'the removed warning is genuinely gone from the sign-in step (CR-D22)',
+      );
+      assert.ok(
+        !/verified|confirmed|proven/.test((await session.screenText()).toLowerCase()),
+        'nothing on the screen claims the phone number is verified (FR-28)',
+      );
     },
   );
 });
 
 test('CR-D15 — a stored-but-inactive provider is not described as absent', async () => {
+  // The warning is gone (CR-D22). The falsehood that started this test was the screen claiming no provider
+  // was set while provider settings were stored, so what still has to hold is that the screen makes no such
+  // claim, and that the settings read model still distinguishes the two states.
   await withClient(
     { useSettingsDelivery: true },
     async (context) => {
       const admin = await signInAdministratorHttp(context);
       await createAccount(admin, 'Stored Provider Voter', '+852 9000 7304');
-      expectSuccess(await admin.put('/api/administrator/delivery-settings', { ...PROVIDER, mode: 'simulated' }), 200);
+      const written = await admin.put('/api/administrator/delivery-settings', { ...PROVIDER, mode: 'simulated' });
+      expectSuccess(written, 200);
+      const saved = written.body.settings;
+      assert.equal(saved.mode, 'simulated');
+      assert.equal(saved.provider_configured, true, 'a stored provider is reported as configured');
       return { phone: '+852 9000 7304' };
     },
     async (session, { phone }) => {
       await session.startVoterSignIn(phone);
       const stepTwo = await session.screenText();
-      assert.match(stepTwo, /000000/);
+      assert.match(stepTwo, /000000/, 'the fixed code is still what the person types');
       assert.ok(
-        stepTwo.includes(MESSAGES.STORED_INACTIVE_CODE_DISCLOSURE),
-        'the screen gives the stored-provider reason, not the no-provider reason',
+        !/No text-message provider is set/.test(stepTwo),
+        'the screen no longer claims that no provider is set while provider settings are stored',
       );
-      assert.ok(
-        !stepTwo.includes(MESSAGES.DEFAULT_CODE_DISCLOSURE),
-        'the screen does not claim that no provider is set while provider settings are stored',
-      );
-      const cautionCount = await session.page.evaluate(`document.querySelectorAll('.note--caution').length`);
-      assert.ok(cautionCount >= 1, 'the warning keeps the caution treatment');
     },
   );
 });

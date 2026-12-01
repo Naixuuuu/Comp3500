@@ -611,3 +611,23 @@ three rounds that a restyle moved a measured number.
 sentence at the Customer's request; the first sentence still does `FR-16`'s work, because it says the countdown is a
 **report** of what the server sent rather than a timer that grants or refuses.
 
+### 8.14 The disclosures were removed by customer decision, and the measurement was changed to match
+
+**`CR-D22`**: the phone-verification clause and the `000000` warning are gone from the interface. **This section records
+what that did to the evidence, because removing a statement a check was watching is the easiest way to make a check quietly
+stop meaning anything.**
+
+| check | before | after |
+|---|---|---|
+| **TST-28 / AC-28.1** | asserted that a screen says the code is checked, not who owns the phone, **and** audited every message for verification claims | **audits every message for verification claims, and asserts nothing about a disclaimer** — which is `FR-28`'s actual criterion |
+| **TST-23 / AC-23.1** | asserted the code is on the screen **and** an explanatory note | asserts the code is on the screen and is the code the system recorded |
+| **Interface honesty** | four statements at their points of use | **three**: no receipt, the countdown note, no-“already-voted”. The removed two are not asserted to be absent, because a decision is not a property of the system |
+| **CR-D15 disclosure test** | the warning is present, in the caution role, not in the footer | the fixed code **is shown** (without it the feature is unusable), the removed warning is gone, and nothing claims verification |
+
+**Nothing was deleted to make a check pass.** Every rewritten test asserts the new truth, and the two assertions that
+mattered most — *no screen claims the phone is verified* and *the code the person types is the code the system recorded* —
+are still there and are still the ones that would catch a real defect.
+
+**Result: 185 tests pass; the three checks pass; accessibility 30 pass / 2 partial / 1 fail** — the same recorded design
+findings, none of them touched by this change.
+

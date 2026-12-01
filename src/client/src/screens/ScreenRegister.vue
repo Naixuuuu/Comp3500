@@ -29,8 +29,6 @@
           :disabled="busy"
         />
 
-        <div class="note">{{ M.CODE_NOT_OWNER }}</div>
-
         <StatusMessage :text="message" />
         <p v-if="phoneTaken" class="actions">
           <button type="button" class="button button--secondary" @click="claimExistingAccount">
