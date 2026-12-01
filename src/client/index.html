@@ -3,26 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Voting forms — Voting system</title>
-    <link rel="stylesheet" href="/styles.css" />
-    <script type="module" src="/app.js"></script>
+    <link rel="icon" href="data:," />
+    <script type="module" src="/src/main.js"></script>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to main content</a>
-    <header class="site-header">
-      <p class="product"><a href="#/">Voting system</a></p>
-      <p id="sign-in-state" class="sign-in-state"></p>
-    </header>
-    <main id="main" tabindex="-1">
-      <div id="screen"></div>
-    </main>
-    <div id="announcer" class="visually-hidden" role="status" aria-live="polite"></div>
-    <footer class="site-footer">
-      <p>
-        Prototype: text-message delivery is simulated until release; the phone number is not
-        verified; casting a ballot gives no receipt.
-      </p>
-      <p class="version">Voting system <span id="app-version">__APP_VERSION__</span></p>
-    </footer>
+    <div id="app"></div>
   </body>
 </html>

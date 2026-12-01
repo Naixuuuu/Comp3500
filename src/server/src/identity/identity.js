@@ -30,6 +30,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 import { maskPhoneNumber } from '../model/domain/masked-phone.js';
+import { canonicalPhoneNumber } from '../model/domain/phone-number.js';
 import { runWithContentionRetry } from '../model/persistence/retry.js';
 import { OPERATION } from './operations.js';
 import { REQUESTER, requesterFromSignIn } from './requester.js';
@@ -101,10 +102,10 @@ export function createIdentityService({ store, random, delivery, mint, verifyCre
   }
 
   // ------------------------------------------------------------------ voter sign-in start (FR-23/FR-27)
-  async function startVoterSignIn({ phoneNumber }) {
+  async function startVoterSignIn({ callingCode, nationalNumber }) {
     return runWithContentionRetry(async () => {
-      // Exact-text lookup, no normalisation (ADR-011). No account means no code is generated.
-      const account = repositories.account.findByPhone(phoneNumber);
+      // The canonical value, not the typed text, is what is compared (ADR-011 Amendment 2).
+      const account = repositories.account.findByPhone(canonicalPhoneNumber(callingCode, nationalNumber));
       if (account === undefined) {
         return mint({ code: 'account_not_found', operation: OPERATION.VOTER_SIGN_IN_START });
       }
@@ -211,7 +212,7 @@ export function createIdentityService({ store, random, delivery, mint, verifyCre
   }
 
   // ------------------------------------------------------------------ re-issue (FR-27, UC-13)
-  async function reissueSignInCode({ sessionRef, phoneNumber }) {
+  async function reissueSignInCode({ sessionRef, callingCode, nationalNumber }) {
     return runWithContentionRetry(async () => {
       const requester = resolveRequester(sessionRef);
       if (requester.kind !== REQUESTER.ADMINISTRATOR) {
@@ -227,7 +228,7 @@ export function createIdentityService({ store, random, delivery, mint, verifyCre
       // typed when creating the account, so the request carries that and the identity part resolves
       // the account's recorded failure here. A target that is not exactly one current failed started
       // sign-in is a transport-level input error, not a refusal (docs/04 §3.6, operation 4).
-      const account = repositories.account.findByPhone(phoneNumber);
+      const account = repositories.account.findByPhone(canonicalPhoneNumber(callingCode, nationalNumber));
       if (account === undefined) {
         return { kind: 'input_error', operation: OPERATION.REISSUE_SIGN_IN_CODE, detail: 'reissue_target_account_not_found' };
       }

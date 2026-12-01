@@ -87,14 +87,15 @@ test('refusal capability: a start failure may carry the opaque session reference
   );
 });
 
-test('masked phone: the full value is not recoverable and the mask hides the leading characters', () => {
-  const masked = maskPhoneNumber('+852 1234 5678');
-  assert.equal(String(masked), '************78');
-  assert.equal(`${masked}`, '************78');
+test('masked phone: the canonical mask is +************ and the last two national digits (ADR-011 Amendment 2)', () => {
+  const masked = maskPhoneNumber('+85291234567');
+  assert.equal(String(masked), '+************67');
+  assert.equal(`${masked}`, '+************67');
   assert.equal(JSON.stringify(String(masked)).includes('852'), false);
+  assert.equal(JSON.stringify(String(masked)).includes('9123'), false);
   assert.equal(Object.getOwnPropertyNames(masked).includes('phoneNumber'), false);
 });
 
-test('masked phone: a short number is masked entirely', () => {
-  assert.equal(String(maskPhoneNumber('12345')), '*****');
+test('masked phone: the mask hides the canonical length as well as the calling code', () => {
+  assert.equal(String(maskPhoneNumber('+33555')), '+************55');
 });

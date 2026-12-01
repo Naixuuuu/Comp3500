@@ -25,6 +25,7 @@ import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 import { SCHEMA_STATEMENTS } from './schema.js';
+import { migratePhoneNumbers, PhoneMigrationError } from './migrate-phone-numbers.js';
 import { createRepositories } from './repositories.js';
 import { classifyStoreError } from './sqlite-errors.js';
 
@@ -34,12 +35,17 @@ function isThenable(value) {
 
 /**
  * Open the store, creating the file and the schema when they are absent. Reopening an existing file
- * keeps its records: every statement is `IF NOT EXISTS`, and there is no migration step
- * (`docs/05-data-model.md` §5.4 — a schema change is a decision change, not a routine migration).
+ * keeps its records: every statement is `IF NOT EXISTS`.
  *
- * @param {{path: string}} options
+ * One migration runs at open (`docs/05-data-model.md` §5.4; `ADR-011` Amendment 2): a pre-selector
+ * store's free-text phone numbers are converted to the canonical form in the same one transaction that
+ * checks them. If any value cannot be converted, or two collapse to the same canonical value, the
+ * migration rolls back and this function refuses to return a store, so the server cannot start and no
+ * record is partly changed. A canonical store is a no-op and needs no schema-version marker.
+ *
+ * @param {{path: string, legacyCallingCode?: string}} options
  */
-export function createStore({ path }) {
+export function createStore({ path, legacyCallingCode }) {
   if (typeof path !== 'string' || path.length === 0) {
     throw new Error('the persistence store needs a database file path');
   }
@@ -93,6 +99,21 @@ export function createStore({ path }) {
       }
       throw classifyStoreError(error);
     }
+  }
+
+  // The phone canonicalisation migration, in its own one transaction before the store is handed out.
+  // A failure closes the connection and refuses the open; the rollback has already left the records
+  // exactly as they were, so the operator can correct the value or the configured code and restart.
+  try {
+    runTransaction((transactionRepositories) =>
+      migratePhoneNumbers(transactionRepositories, { legacyCallingCode }),
+    );
+  } catch (error) {
+    connection.close();
+    if (error instanceof PhoneMigrationError) {
+      throw new Error(`the store cannot start: ${error.message}`);
+    }
+    throw error;
   }
 
   return Object.freeze({

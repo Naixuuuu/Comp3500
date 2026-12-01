@@ -65,7 +65,9 @@ checked by `TST-38` Check A.
 | `model/domain/phase.js` | domain | — |
 | `model/domain/masked-phone.js` | domain | — |
 | `model/domain/ballot.js` | domain | — |
+| `model/domain/phone-number.js` | domain | — |
 | `model/persistence/schema.js` | persistence | — |
+| `model/persistence/migrate-phone-numbers.js` | persistence | domain (`phone-number.js`) |
 | `model/persistence/sqlite-errors.js` | persistence | — |
 | `model/persistence/repositories.js` | persistence | `sqlite-errors.js` |
 | `model/persistence/database.js` | persistence | `schema.js`, `repositories.js`, `sqlite-errors.js` |
@@ -562,7 +564,7 @@ access, no transaction, no second routing mechanism. It is the only part that im
 | Credential verifier construction | scrypt with a random per-provisioning salt and constant-time comparison | ADR-012 says "salted, deliberately slow verifier"; the parameters are the adapter's choice. |
 | The re-issue request's target | The account's exact phone text | The design assigns the re-issue to the administrator but the catalogue has no operation that lists sign-ins or accounts; the phone number is the only account identifier the system stores. Recorded as a design gap with the lead's ruling that `ADR-011`'s enumerated phone-number uses are amended in parallel. |
 | Duplicate option references in one ballot | Treated as naming one option | No requirement defines the duplicate case; this reading refuses nothing a voter could intend. |
-| How the browser client is served | Terminal static-file middleware in the edge, resolved by `web/client-assets.js` and written by the one emitter; client files in `src/client/`, outside the checked server root | The design already gives the edge "static files for a later browser client"; a middleware layer adds no Express route, so the documented operation list stays exactly fourteen, and the emitter stays the only response writer. |
+| How the browser client is served | Terminal static-file middleware in the edge, resolved by `web/client-assets.js` and written by the one emitter; the Vue/Vite build output in `src/client/dist/`, outside the checked server root | The design gives the edge "static files for a later browser client"; a middleware layer adds no Express route, so the documented operation list stays exactly fourteen, and the emitter stays the only response writer. |
 | Version display | `composition/version.js` reads the package manifest; `main.js` prints it and the served document substitutes it into the footer | `VERSIONS.md`: the running system and a screenshot must name the build. |
 
 **Known limitations carried into the prototype report.** No migration mechanism; the re-issue target
@@ -697,4 +699,87 @@ the simulated composition; their wording is implemented and the HTTP acceptance 
 server side. The one deviation from the literal design: while a sign-in is remembered, the header
 carries a link to the other sign-in (so the design's own replacement warning is reachable and a
 person who holds both can switch without reloading); reported to the design owner.
+
+---
+
+## 14. The rebuild round (`v0.6.0-beta.1`): Vue 3 + Vite, public registration, canonical phone
+
+**What changed and why.** The Customer accepted four change requests (`process/change-requests.md`,
+Rulings): back navigation on every screen (§3.6 of the UX design), a country-code selector amending
+`ADR-011` rather than `CR-12`, both a richer visual design **and** a framework, and public
+self-registration (`CR-16`, M3 = 3). The browser client is rebuilt on **Vue 3 with Vite**; the server
+gains the canonical phone form, its one-time legacy migration, and public account creation.
+
+**The framework change and the one-command property.** The client is a single Vue 3 application under
+`src/client/` (`index.html`, `src/main.js`, `src/App.vue`, one component per screen, `src/lib/`
+helpers and the message register, `src/styles.css`). It is bundled by Vite into `src/client/dist/`.
+`npm start` runs a **prestart build** (`src/server/scripts/build-client.mjs`, with the Vite config in
+`src/server/scripts/vite.config.mjs` so Vite and the Vue plugin resolve from the server package's one
+dependency tree). Vue, Vite and the Vue plugin are **dev dependencies**: the build output is static
+files, the server imports none of them, and **Express remains the only runtime dependency**. A
+server-only copy (the recorded negative runs copy `src/server` alone) has no client source; the
+prestart step reports that and exits 0, and the server starts with no client assets. `README.md`'s
+earlier "no build step" claim is corrected to "one command, which builds the client".
+
+**The eleven screens and their hash routes.** S1 `#/`, S2 `#/form/<form_ref>`, S3 `#/voter-sign-in`,
+S4 `#/administrator-sign-in`, S5 `#/create-form`, S6 `#/form/<form_ref>/manage`,
+S7 `#/form/<form_ref>/delete`, S8 `#/create-account` (administrator convenience, the same public
+operation), S9 `#/reissue-sign-in-code`, S10 `#/problem/<case>`, S11 `#/register` (public
+self-registration). Each calls only the documented operations; the client's routing adds no server
+route, so the Express route table stays exactly fourteen.
+
+**Back navigation.** `src/client/src/lib/back.js` implements the design's one rule: the control returns
+to the screen the person came from when that screen is known and usable, otherwise to the screen's fixed
+parent; its label names the destination (`Back to voting forms`, `Back to the voting form`,
+`Back to managing this voting form`, `Back to sign in`, …). The router remembers the previous screen in
+the tab; a reload starts with no previous screen and therefore uses the parent. The control is the first
+thing in `<main>` on every non-home screen, is keyboard reachable, and shows the shared 3 px ring. S5
+and S6 install a **back guard**: with unsaved edits, the control shows the inline confirmation
+"You have unsaved changes. Leave without saving? Leave / Stay" instead of discarding the edits.
+
+**Canonical phone storage.** `model/domain/phone-number.js` owns the one canonicalisation rule
+(`ADR-011` Amendment 2): calling code 1–3 digits, national number 2–15 digits after removing ASCII
+spaces, hyphens, parentheses and dots (leading zeros significant), total 4–15 digits, stored as
+`+<calling-code><national-number>`; it also owns the legacy-conversion outcome function.
+`model/domain/masked-phone.js` produces the amended mask `+************<last two national digits>`.
+The HTTP edge validates the documented request shape (operations 2, 4 and 14 take `calling_code` and
+`national_number`; free text is a transport input error); the identity part and the account service
+canonicalise and look up/store the canonical value, and every refusal and the unique constraint use it.
+
+**The legacy migration.** `model/persistence/migrate-phone-numbers.js` runs at store open, inside one
+`BEGIN IMMEDIATE` transaction: it strips separators, keeps an international value's digits (checking
+only the total rule), prefixes the operator's `ELECTION_LEGACY_CALLING_CODE` to a legacy national
+number, rejects a value with no digits or a failing length, and detects values collapsing to one
+canonical number. Any failure throws, the transaction rolls back, `createStore` refuses to return the
+store, and `main.js` prints `election server cannot start: …` and exits non-zero — **no partial
+change**. A canonical store is a no-op, so no schema-version marker is needed.
+
+**Public account creation.** `services/accounts.js` no longer checks an entitlement condition:
+operation 14's ordered refusal list is **`phone_taken` only**; a signed-in administrator uses the same
+public operation (S8's third-person wording) and there is no privileged route. Creating an account
+does not create a sign-in record.
+
+**Test evidence for this round.** `tests/unit/` (the implementer's own): 76 tests pass, including new
+`phone-number.test.js` and `migration.test.js`; the migration test proves a colliding/unconvertible/
+unconfigurable legacy store refuses to open and is left byte-for-byte unchanged. A real-browser
+walkthrough (Edge/Chromium over the DevTools protocol; harness and screenshots in
+`_build/browser-walkthrough-v2.mjs` and `_build/client-evidence-v2/`, local run artefacts) completed
+**18/18** steps: all eleven screens and their routes, the admin and public-registration paths, the
+canonical phone and mask on screen, back controls and the unsaved-change confirmation, the honesty
+statements at their points of use, 200% text, 320 px reflow, text-spacing overrides, keyboard-only
+sign-in, focused `role="alert"` refusals, the 3 px focus ring, and measured contrast (lowest text pair
+5.98:1 — the delivered floor; link 6.57:1; primary 6.57:1; hover 9.12:1; danger 7.22:1; selected row
+15.28:1; focus ring 16.91:1 at 3 px).
+
+**Checks after the rebuild.** `TST-38` Check A passes unamended (39 files; the client build is outside
+`src/server/src`, and `web/emit-result.js` remains the only response writer). `TST-37` and `TST-38`
+Check B **do not pass as currently written**: both files hardcode the pre-amendment request bodies
+(`phone_number`) and the pre-amendment operation-14 audience, so they fail with real transport errors
+and a scenario count, not because the route table, manifest or emitter changed. The required fixture
+amendments (verifier's files) and the negative-run regeneration are reported in the round reply; Check
+A needs no amendment. The acceptance suite is likewise still written against the pre-amendment API
+(168 tests: 112 pass, 56 fail), including its new browser-client test file which imports the removed
+`src/client/messages.js` path and the old client DOM flow; those are the verification role's files to
+update against `docs/08` v1.3 and `docs/10` v2.0.
+
 

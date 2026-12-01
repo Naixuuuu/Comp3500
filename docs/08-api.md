@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document | A6 — the interface reference: how to run the system, and the request and response of every delivered operation |
-| Version | 1.2 — amended for `CR-16` (public account creation) and the country-code selector (canonical phone form); the operation list is still fourteen |
+| Version | 1.3 — delivered with `v0.6.0-beta.1`: the client is rebuilt on Vue 3 + Vite and `npm start` builds it first; the operation list is unchanged at fourteen, operation 14 public and operations 2, 4 and 14 on the canonical phone form |
 | Status | **Amended for the next round.** `TST-37` reads the operation list below and matches it against the Express route table. The browser client (`src/client/`, served at `/`) calls these operations and none other. `docs/10` v2.0 already designs the public registration screen and the calling-code selector; the client implementation still reflects the delivered v1.1 and is rebuilt against this document, not edited here. |
 | Prepared by | `dv-impl`, implementation (development group); amended by `dg-design` |
 | Prepared for | `dv-verify` (TST-37, the platform check), `ca`, the Customer, and any later browser client |
@@ -24,9 +24,9 @@ second HTTP surface and no hand-rolled dispatcher beneath Express.
 Run from `src/server/`:
 
 ```sh
-npm install                 # installs the declared runtime dependency (Express) from the lock file
+npm install                 # installs Express plus the build dev dependencies (Vue, Vite, the Vue plugin)
 npm run provision-administrator   # the one out-of-band setup step, once per store (ADR-012)
-npm start                   # the documented start command: node src/main.js
+npm start                   # the documented start command: builds the client (prestart), then node src/main.js
 npm test                    # runs the repository's automated test tree
 ```
 
@@ -90,24 +90,29 @@ fields `To`, `From` and `Body`.
 
 ### 1.4 The browser client
 
-The browser client is the separate artefact of `docs/10-ux-design.md`: plain HTML, CSS and JavaScript
-in `src/client/`, with no framework and no build step. A person opens `http://<host>:<port>/`; the
-edge serves the client's static files from the same Express application and origin, and the client
-calls the fourteen operations below at `/api/…` with the session cookie of §2.2.
+The browser client is the separate artefact of `docs/10-ux-design.md` v2.0: a Vue 3 application built by
+Vite into static files in `src/client/dist/`. `npm start` runs a **prestart build** (`scripts/build-client.mjs`,
+which runs Vite from the server package's single dev-dependency tree) and then serves the built files. A
+person opens `http://<host>:<port>/`; the edge serves the client from the same Express application and
+origin, and the client calls the fourteen operations below at `/api/…` with the session cookie of §2.2.
+A server-only copy (the recorded negative runs) has no client source: the prestart step reports that and
+the server still starts, with no client assets.
 
 - **The operation list is unchanged.** Serving the client adds **no route and no operation**: the
   static files are transport-level delivery by the edge (the middleware `web/client-assets.js` plus
   the terminal emitter), so the live Express route table is still exactly the fourteen operations in
   §3. A request under `/api/` is never served as a static file; an unknown `/api` path stays the
   transport `404 not_found` of §2.5.
+- **Runtime dependencies stay at one.** Express is the only runtime dependency; Vue, Vite and the Vue
+  plugin are dev dependencies whose output is static files. The server imports none of them.
 - **The client calls only these operations.** It has no side channel, no state operation and no
   server-rendered page: there is no operation to read the requester's sign-in state, so the client
   remembers what a sign-in response told it, in the tab, and corrects that memory on a refusal.
-- **Routing is the client's.** The ten screens are hash routes on the one page (`#/`,
-  `#/form/<form_ref>`, `#/voter-sign-in`, …); an unknown hash renders the client's page-not-found
-  screen. The server sees only `/` and the static asset paths.
-- **The footer shows the build version** (the same `v0.5.0-alpha.1` the server prints at start-up),
-  so a screenshot names the build it came from.
+- **Routing is the client's.** The eleven screens are hash routes on the one page (`#/`,
+  `#/form/<form_ref>`, `#/voter-sign-in`, `#/register` for public self-registration, …); an unknown
+  hash renders the client's page-not-found screen. The server sees only `/` and the built asset paths.
+- **The footer shows the build version** (the same `v0.6.0-beta.1` the server prints at start-up), so a
+  screenshot names the build it came from.
 - **The interface's wording is the UX design's.** These operations carry refusal codes, not sentences;
   the client maps each code to the exact message of `docs/10-ux-design.md` §7.7 and shows the honesty
   statements where that document puts them.

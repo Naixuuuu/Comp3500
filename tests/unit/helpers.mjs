@@ -72,7 +72,7 @@ export function withOpenStore(path, callback) {
 export const ADMINISTRATOR_KEY = 'administrator';
 
 /** Seed one account through the repository; the phone number is exact text. */
-export function seedAccount(store, { accountRef = 'a1', name = 'Ada', phoneNumber = '+852 1234 5678' } = {}) {
+export function seedAccount(store, { accountRef = 'a1', name = 'Ada', phoneNumber = '+85291234567' } = {}) {
   const outcome = store.repositories.account.insert({ accountRef, name, phoneNumber });
   if (outcome.outcome !== 'inserted') throw new Error(`could not seed the account: ${outcome.outcome}`);
   return { accountRef, name, phoneNumber };

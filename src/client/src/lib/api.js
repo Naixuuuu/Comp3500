@@ -1,11 +1,10 @@
 /**
  * The API client: one function per documented operation, and nothing else.
  *
- * The fourteen functions below are the whole command set of the browser client (`docs/08-api.md` §3).
- * The client invents no operation, adds no endpoint and reads no field the interface reference does not
- * document. A response is returned as data; classifying it as success, refusal, transport input error,
- * fault or network failure is the caller's job, because only the caller knows which screen region the
- * answer belongs to.
+ * The fourteen functions below are the whole command set of the browser client (`docs/08-api.md` v1.2).
+ * Operations 2, 4 and 14 take `calling_code` + `national_number`; the client sends the two fields and does
+ * not normalise them (the server owns the canonical form). A response is returned as data; classifying it
+ * as success, refusal, transport input error, fault or network failure is the caller's job.
  */
 
 async function request(method, path, body) {
@@ -40,17 +39,23 @@ export const operations = Object.freeze({
   signInAdministrator(secret) {
     return request('POST', '/api/administrator/sign-in', { secret });
   },
-  // 2 — voter sign-in start
-  startVoterSignIn(phoneNumber) {
-    return request('POST', '/api/voter/sign-in/start', { phone_number: phoneNumber });
+  // 2 — voter sign-in start (calling code + national number)
+  startVoterSignIn(callingCode, nationalNumber) {
+    return request('POST', '/api/voter/sign-in/start', {
+      calling_code: callingCode,
+      national_number: nationalNumber,
+    });
   },
   // 3 — voter sign-in complete
   completeVoterSignIn(code) {
     return request('POST', '/api/voter/sign-in/complete', { code });
   },
-  // 4 — re-issue a sign-in code
-  reissueSignInCode(phoneNumber) {
-    return request('POST', '/api/administrator/sign-in-codes/reissue', { phone_number: phoneNumber });
+  // 4 — re-issue a sign-in code (calling code + national number)
+  reissueSignInCode(callingCode, nationalNumber) {
+    return request('POST', '/api/administrator/sign-in-codes/reissue', {
+      calling_code: callingCode,
+      national_number: nationalNumber,
+    });
   },
   // 5 — list voting forms
   listVotingForms() {
@@ -93,16 +98,19 @@ export const operations = Object.freeze({
   castBallot(formRef, optionRefs) {
     return request('POST', formPath(formRef, '/ballots'), { option_refs: optionRefs });
   },
-  // 14 — create a voter account
-  createVoterAccount({ name, phoneNumber }) {
-    return request('POST', '/api/accounts', { name, phone_number: phoneNumber });
+  // 14 — create a voter account (public since CR-16)
+  createVoterAccount({ name, callingCode, nationalNumber }) {
+    return request('POST', '/api/accounts', {
+      name,
+      calling_code: callingCode,
+      national_number: nationalNumber,
+    });
   },
 });
 
 /**
- * Classify a request result into the interface's cases:
- * success, refusal (with its code), input error (with its detail), fault, network failure, or the
- * unmatched-route transport not-found. The list is the API's, not the interface's invention.
+ * Classify a request result into the interface's cases: success, refusal (with its code), input error
+ * (with its detail), fault, network failure, or the unmatched-route transport not-found.
  */
 export function classify(result) {
   if (result.networkError === true) return { kind: 'network' };

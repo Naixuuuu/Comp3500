@@ -12,7 +12,16 @@
 
 import { createSystem } from './composition/create-system.js';
 
-const system = createSystem();
+let system;
+try {
+  system = createSystem();
+} catch (error) {
+  // A store that cannot be migrated is an operator-actionable refusal to start, not a crash: state the
+  // reason plainly and exit non-zero. No record was partially changed (the migration rolls back).
+  console.error(`election server cannot start: ${error.message}`);
+  process.exit(1);
+}
+
 const address = await system.start();
 const base = `http://${address.host}:${address.port}`;
 

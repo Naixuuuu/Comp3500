@@ -617,3 +617,103 @@ halves are `dv-verify`'s to extend with this delivered client; A12 (no countdown
 not attempted) and A17 (no second route to a page) remain the design's recorded failures; the browser
 walkthrough harness and screenshots are local run artefacts in `_build/`, not committed; no automated
 client tests were added to `tests/` (that directory is the verifier's).
+
+---
+
+# Round 4 — rebuild round, v0.6.0-beta.1: Vue 3 + Vite, public registration, canonical phone, back navigation
+
+**Read first.** `docs/10-ux-design.md` v2.0 (11 screens, §3.6 back rule, §3.7 calling code, §7 honesty,
+§8 measurement floor, §9 visual design), `docs/08-api.md` v1.2, `ADR-011` Amendment 2, the `ADR-012`
+amendment, `docs/01` `CR-16`, `process/change-requests.md` Rulings, `VERSIONS.md`, and the current
+`tests/checks` + acceptance expectations so the contract changes could be checked against them.
+
+**Version.** `src/server/package.json` and the lock are `0.6.0-beta.1`; the start banner and the client
+footer show that number (client via the Vite `define`, read from the same package manifest). No tag was
+made — the lead's call at hand-over.
+
+**Built — server amendments.**
+- `model/domain/phone-number.js`: the one canonical form (`+<calling-code><national-number>`), the input
+  rules (calling code 1–3 digits; national number 2–15 digits after removing ASCII spaces, hyphens,
+  parentheses and dots; leading zeros significant; total 4–15) and the legacy-normalisation outcome
+  function. `model/domain/masked-phone.js` now produces `+************<last two national digits>`.
+- `web/request-shapes.js`: operations 2, 4 and 14 take `calling_code` + `national_number`; free text is
+  a transport input error with the documented field detail. `identity.js` and `services/accounts.js`
+  canonicalise and match/store the canonical value; the delivery target is the canonical number.
+- `services/accounts.js`: operation 14 is **public**; its ordered refusal list is `phone_taken` only;
+  creating an account writes no sign-in record.
+- `model/persistence/migrate-phone-numbers.js` + `database.js`: the phone migration at open, in one
+  `BEGIN IMMEDIATE` transaction, using `ELECTION_LEGACY_CALLING_CODE` for legacy national values;
+  collisions, invalid values and a missing configured code abort, roll back and refuse the open. `main.js`
+  catches a failed start and prints the reason, exiting non-zero.
+- `web/client-assets.js` now serves the Vite build output from `src/client/dist/`.
+
+**Built — the Vue 3 client (`src/client/`).** `index.html`, Vite entry, `src/main.js`, `src/App.vue`
+(shell: skip link, header sign-in state, back control with unsaved-edit confirmation, main, footer
+honesty + build version, polite announcer), one component per screen S1–S11, components `PhoneFields`,
+`OptionEditor`, `StatusMessage`, and `src/lib/` (`api.js`, `messages.js` — the only wording register,
+`phone.js` calling-code list, `router.js` hash routes + previous screen, `back.js` the §3.6 rule and
+back guard, `memory.js` tab-only sign-in memory, `ui.js`, `feedback.js`), `src/styles.css` (the §9
+visual design and the §8.3 colour values). The registration flow S11 is public, carries the phone values
+to S3, does not sign the person in, and offers sign-in on `phone_taken`; S8 keeps third-person wording
+and calls the same public operation.
+
+**Framework invocation.** Vue 3.5, Vite 8.4 and @vitejs/plugin-vue are **dev dependencies** (runtime
+dependency count stays one: Express). `npm start` runs `prestart` → `scripts/build-client.mjs` → Vite
+build into `src/client/dist/`, then starts the server. A server-only copy (negative runs) has no client
+source; the build step reports that and the server still starts. README corrected: it now says one
+command that builds the client, not "no build step".
+
+**Evidence recorded.**
+- `node --test "tests/unit/*.test.js"` → **76 pass, 0 fail** (my unit tests, including the new
+  `phone-number.test.js` and `migration.test.js`; the migration test proves an unconvertible/colliding/
+  unconfigured legacy store refuses to start and leaves every stored row unchanged).
+- Documented start command run against a real store: prestart build log + `election server v0.6.0-beta.1
+  listening on http://…`; built client served at `/`; a real-browser walkthrough (Edge/Chromium over the
+  DevTools protocol, harness `_build/browser-walkthrough-v2.mjs`, evidence
+  `_build/client-evidence-v2/report.json` + 26 screenshots, local run artefacts) **18/18 steps**: all
+  eleven screens/routes, admin and public-registration paths, canonical phone + mask on screen, back
+  controls with destination names and the unsaved-edit confirmation, honesty statements at their points
+  of use, keyboard-only sign-in, focused alerts, 3 px focus ring, 200% text / 320 px reflow / text-spacing
+  with no clipping, and measured contrast (lowest text pair 5.98:1; primary 6.57; hover 9.12; link 6.57;
+  danger 7.22; selected row 15.28; focus ring 16.91 at 3 px).
+- `node tests/checks/check-a-boundary.mjs` → **PASS**, 39 files, emitter `web/emit-result.js`.
+- `TST-37` → **FAIL** as currently written: its probe bodies for operations 2, 4 and 14 still send
+  `phone_number`, so the server returns the documented transport error and the check reports operation 2
+  unanswered. `TST-38` Check B → **FAIL**: its scenarios still drive operation 14's old
+  `not_administrator` refusal and old phone bodies (recording view 43 results for 54 driven responses).
+  These are verifier fixtures encoding the previous API, not changes in the route table, manifest or
+  emitter; the exact amendments are in the round reply, and the recorded negative runs must be
+  regenerated by `record-negative-runs.mjs` after them. Check A needed no amendment.
+- Full suite: **168 tests, 112 pass, 56 fail** — the failures are the pre-amendment acceptance and
+  browser-interface tests (old request shapes, old operation-14 audience, the removed
+  `src/client/messages.js` path) and the two fixtures above; the implementer's 76 unit tests all pass.
+  Verifier-owned files to update: `tests/checks/tst-37-platform.test.js` (probe bodies),
+  `tests/checks/tst-38-check-b.test.js` (scenarios), `tests/acceptance/**` (canonical input, public
+  operation 14, new client DOM and paths), then regenerate `tests/checks/negative-runs/`.
+
+**Document defects found this round (reported, not worked around).**
+1. `tests/checks/tst-37-platform.test.js` reads the operation list from `docs/08` but hardcodes the
+   request bodies; the amended contract changes operations 2/4/14, so it must build probes from the
+   documented shapes (or from a documented probe example). Same for Check B's drive fixtures and its
+   operation-14 `not_administrator` scenario, which the amended ordered list removes.
+2. The acceptance suite and the new browser-interface tests are written against the pre-amendment API and
+   the previous plain-JS client DOM/paths (e.g. `import … from '../../src/client/messages.js'`, which
+   the rebuild moved to `src/client/src/lib/messages.js`). They are verifier-owned.
+3. `docs/10` §7.6 says the administrator's phone fields are cleared on S8 `phone_taken` "only if the
+   administrator must enter a different number", while §4.8 says the number fields stay for correction.
+   Implemented §4.8 (fields stay).
+4. `docs/01` §3's actor table still lists "create voter accounts" as an Administrator entitlement; CR-16
+   makes account creation public. The requirements' CR-16 text governs; the actor table is stale.
+5. `docs/10` §8.4's measurement table is for the delivered `v0.5.0-beta.1` client and says the rebuilt
+   client must re-measure every row; the rebuilt client's measurement (above) is now available for the
+   verifier to merge and must not be presented as the old client's results.
+6. `VERSIONS.md` §5 still describes `v0.5.0-beta.N` as the current interface build; the lead assigned
+   `v0.6.0-beta.1` for this rebuild (the version table needs the lead's update).
+7. `docs/08` §1.1/§1.4 still described `node src/main.js` as the whole start command and "plain HTML, no
+   build step" for the client; both are updated by this increment (v1.3) because the build step is now
+   part of the documented start path.
+
+**Not done / left to others.** The three check fixtures and the acceptance suite (verifier's); the
+regenerated negative runs; `docs/09` measurement merge and `VERSIONS.md` table; the lead's `-beta` tag;
+`docs/10` §8 A12/A16/A17 remain as recorded (A16 now measured pass at 320 px on the rebuilt client; A12
+and A17 unchanged); the browser walkthrough harness/screenshots are local run artefacts in `_build/`.

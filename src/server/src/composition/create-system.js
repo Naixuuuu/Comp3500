@@ -52,7 +52,7 @@ function deliveryForConfig(config) {
 export function createSystem(bindings = {}) {
   const config = bindings.config ?? loadConfig();
   const ownsStore = bindings.store === undefined;
-  const store = bindings.store ?? createStore({ path: config.storePath });
+  const store = bindings.store ?? createStore({ path: config.storePath, legacyCallingCode: config.legacyCallingCode });
   const clock = bindings.clock ?? createSystemClock();
   const random = bindings.random ?? createRandomSource();
   const delivery = bindings.delivery ?? deliveryForConfig(config);

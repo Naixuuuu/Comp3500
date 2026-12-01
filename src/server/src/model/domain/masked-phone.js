@@ -1,20 +1,20 @@
 /**
- * The masked-phone value type (FR-33; ADR-007).
+ * The masked-phone value type (FR-33; ADR-007; ADR-011 Amendment 2).
  *
  * The full phone number may exist in the account record and inside the identity part's lookup and
- * delivery path, but no interface may show it. This value is the only phone representation a rule
- * part can return: it can only be constructed by `maskPhoneNumber`, and the class is not exported,
- * so nothing outside this module can build one. `toString()` yields the masked text; there is no
- * method or field that yields the stored text back.
+ * delivery path, but no interface may show it. This value is the only phone representation a rule part
+ * can return: it can only be constructed by `maskPhoneNumber`, and the class is not exported, so nothing
+ * outside this module can build one. `toString()` yields the masked text; there is no method or field
+ * that yields the stored text back.
  *
- * The mask rule is a design matter (FR-33 note; `docs/00-glossary.md`, "masked phone number"). The
- * implemented shape keeps the last two characters visible and replaces every earlier character
- * with `*` once the text is at least six characters long; a shorter text is masked entirely. No
- * phone-number format is assumed (G-11): the rule works on arbitrary text.
+ * The mask of the canonical phone form is fixed by `ADR-011` Amendment 2 and
+ * `docs/05-data-model.md` §2: a `+`, twelve `*` characters, and the last two national digits — for
+ * example `+************34`. It hides the calling code and all but the last two digits; the length of
+ * the canonical number is not revealed either. The shape is the domain's, so the interface only ever
+ * displays what the server's value type produces.
  */
 
-const MINIMUM_LENGTH_FOR_VISIBLE_CHARACTERS = 6;
-const VISIBLE_CHARACTERS = 2;
+const MASK_ASTERISKS = 12;
 
 class MaskedPhone {
   #masked;
@@ -29,10 +29,8 @@ class MaskedPhone {
   }
 }
 
-export function maskPhoneNumber(phoneNumber) {
-  const text = String(phoneNumber);
-  const visible =
-    text.length >= MINIMUM_LENGTH_FOR_VISIBLE_CHARACTERS ? VISIBLE_CHARACTERS : 0;
-  const masked = '*'.repeat(text.length - visible) + text.slice(text.length - visible);
-  return new MaskedPhone(masked);
+export function maskPhoneNumber(canonicalPhoneNumber) {
+  const text = String(canonicalPhoneNumber);
+  const lastTwo = text.slice(-2);
+  return new MaskedPhone(`+${'*'.repeat(MASK_ASTERISKS)}${lastTwo}`);
 }

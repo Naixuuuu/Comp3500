@@ -23,8 +23,10 @@ requirements to a single agent in one request.
 ## Quick start
 
 **You need [Node.js](https://nodejs.org/) 24 or newer.** The server uses Node's built-in SQLite (`node:sqlite`), which
-is why the requirement is 24 and not 18 or 20. Nothing else is required — no database server, no build step, no global
-tooling.
+is why the requirement is 24 and not 18 or 20. **One command, `npm start`, does everything:** it builds the browser
+client (Vue 3, bundled by Vite) and then serves the built client and the API from one process. The framework and the
+build tool are **dev dependencies**; the built client is static files and Express remains the only runtime dependency.
+No database server and no global tooling are required.
 
 Check your version first:
 
@@ -32,14 +34,15 @@ Check your version first:
 node --version     # must be v24.0.0 or newer
 ```
 
-### 1. Install the dependency
+### 1. Install the dependencies
 
 ```sh
 cd src/server
 npm install
 ```
 
-There is exactly one runtime dependency: Express. Everything else is Node's standard library.
+There is exactly one runtime dependency: Express. Vue, Vite and the Vue plugin are development dependencies used only
+to build the browser client.
 
 ### 2. Create the administrator account — once per store
 
@@ -66,12 +69,14 @@ npm start
 You should see:
 
 ```
-election server v0.5.0-beta.1 listening on http://127.0.0.1:3000
+election server v0.6.0-beta.1 listening on http://127.0.0.1:3000
 browser client: http://127.0.0.1:3000/
 api: http://127.0.0.1:3000/api/voting-forms
 store: …\data\election.sqlite
 delivery: simulated; views: simulated
 ```
+
+`npm start` runs a `prestart` step that builds the client first; the output is the static client the server serves.
 
 ### 4. Open it
 
@@ -81,7 +86,8 @@ The store starts empty. To try the whole thing in a couple of minutes:
 
 1. sign in as administrator using the secret from step 2;
 2. create a voting form with two or three options and a window that includes now;
-3. create a voter account with a name and a phone number;
+3. **or** create your own account from **Create your account** on the home page (the public self-registration route),
+   then sign in with it (a voter does not need an administrator to create the account);
 4. sign in as that voter (the code is shown on screen — delivery is simulated, see below);
 5. cast a ballot, then try to cast a second one and watch it be refused.
 
@@ -99,6 +105,7 @@ All configuration is environment variables. The defaults run a local prototype w
 | `ELECTION_STORE_PATH` | `data/election.sqlite` | The one SQLite file. Created on first start. |
 | `ELECTION_DELIVERY_MODE` | `simulated` | `simulated` shows the sign-in code on screen; `release` sends it by text message. |
 | `ELECTION_ADMINISTRATOR_SECRET` | — | Used only by `provision-administrator`. |
+| `ELECTION_LEGACY_CALLING_CODE` | — | Only for opening a store written before the country-code selector: the calling code given to legacy national numbers during the one-time phone migration. A store that cannot be migrated refuses to start and is left unchanged. |
 | `ELECTION_SMS_ACCOUNT_SID`, `ELECTION_SMS_AUTH_TOKEN`, `ELECTION_SMS_FROM`, `ELECTION_SMS_MESSAGE_TEMPLATE`, `ELECTION_SMS_ENDPOINT` | — | Release delivery only. Never needed for the prototype. |
 
 **No secret is ever stored in the repository.** Release delivery settings come only from the environment.
@@ -113,7 +120,8 @@ From the **repository root** (not from `src/server`):
 node --test
 ```
 
-From `src/server`, `npm test` runs the same suite. Expect **165 tests, all passing**.
+From `src/server`, `npm test` runs the same suite. The verification record (`docs/09-verification.md`) names the
+current count and state; this README does not restate it.
 
 ---
 
@@ -154,7 +162,7 @@ Both start the delivered server themselves and drive the delivered client in a r
 
 ```
 src/server/        the server — eight parts, fourteen operations, eight tables
-src/client/        the browser client — plain HTML/CSS/JS, no framework, no build step
+src/client/        the browser client — Vue 3, bundled by Vite; `npm start` builds it into `src/client/dist/`
 tests/             unit, acceptance, boundary checks, browser measurements
 docs/              the engineering documents
 decisions/         12 architecture decision records, each with a rejected alternative

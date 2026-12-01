@@ -44,9 +44,19 @@ function parsePort(environment) {
   return port;
 }
 
+function parseLegacyCallingCode(environment) {
+  const text = optionalText(environment, 'ELECTION_LEGACY_CALLING_CODE');
+  if (text === undefined) return undefined;
+  if (!/^\d{1,3}$/.test(text)) {
+    throw new Error('ELECTION_LEGACY_CALLING_CODE must be 1-3 digits without a leading +');
+  }
+  return text;
+}
+
 /**
  * @param {Record<string, string|undefined>} environment
  * @returns {{storePath: string, httpHost: string, httpPort: number, deliveryMode: string,
+ *            legacyCallingCode?: string,
  *            release?: {accountSid: string, authToken: string, fromNumber: string,
  *                       messageTemplate: string, endpoint: string}}}
  */
@@ -55,11 +65,15 @@ export function loadConfig(environment = process.env) {
   if (deliveryMode !== DELIVERY_MODE.SIMULATED && deliveryMode !== DELIVERY_MODE.RELEASE) {
     throw new Error(`ELECTION_DELIVERY_MODE must be 'simulated' or 'release', not '${deliveryMode}'`);
   }
+  const legacyCallingCode = parseLegacyCallingCode(environment);
   const config = {
     storePath: optionalText(environment, 'ELECTION_STORE_PATH') ?? DEVELOPMENT_DEFAULTS.storePath,
     httpHost: optionalText(environment, 'ELECTION_HOST') ?? DEVELOPMENT_DEFAULTS.httpHost,
     httpPort: parsePort(environment),
     deliveryMode,
+    // Required only when a pre-selector store still holds a free-text national number; the migration
+    // uses it and aborts the start if a legacy national number needs it and it is absent.
+    ...(legacyCallingCode === undefined ? {} : { legacyCallingCode }),
   };
 
   if (deliveryMode === DELIVERY_MODE.RELEASE) {

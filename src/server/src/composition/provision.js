@@ -14,12 +14,12 @@ import { createStore } from '../model/persistence/database.js';
  * @param {{storePath: string, secret: string, store?: object}} options
  * @returns {{storePath: string, administratorKey: string}}
  */
-export function provisionAdministrator({ storePath, secret, store }) {
+export function provisionAdministrator({ storePath, secret, store, legacyCallingCode }) {
   if (typeof secret !== 'string' || secret.length === 0) {
     throw new Error('the administrator secret must be a non-empty string');
   }
   const ownsStore = store === undefined;
-  const target = store ?? createStore({ path: storePath });
+  const target = store ?? createStore({ path: storePath, legacyCallingCode });
   try {
     const verifier = createCredentialVerifier(secret);
     target.runTransaction((transaction) => transaction.signIn.provisionAdministrator(verifier));

@@ -109,11 +109,23 @@ export function createRepositories(connection) {
 
   // ------------------------------------------------------------------------- account
   const account = {
-    /** Exact-text lookup, the voter sign-in identification step (ADR-011): no normalisation. */
+    /** Exact-text lookup on the canonical value, the sign-in identification step (ADR-011 Amendment 2). */
     findByPhone(phoneNumber) {
       return connection
         .prepare('SELECT account_ref, name, phone_number FROM account WHERE phone_number = ? COLLATE BINARY')
         .get(phoneNumber);
+    },
+    /** The rows the phone canonicalisation migration converts at open (one transaction). */
+    listForPhoneMigration() {
+      return connection
+        .prepare('SELECT account_ref, phone_number FROM account ORDER BY account_ref')
+        .all();
+    },
+    /** Write a migrated canonical value. Only the migration calls this. */
+    updatePhoneNumber(accountRef, phoneNumber) {
+      connection
+        .prepare('UPDATE account SET phone_number = ? WHERE account_ref = ?')
+        .run(phoneNumber, accountRef);
     },
     findByRef(accountRef) {
       return connection

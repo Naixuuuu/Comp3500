@@ -16,7 +16,7 @@ if (typeof secret !== 'string' || secret.length === 0) {
 } else {
   try {
     const config = loadConfig();
-    const result = provisionAdministrator({ storePath: config.storePath, secret });
+    const result = provisionAdministrator({ storePath: config.storePath, secret, legacyCallingCode: config.legacyCallingCode });
     console.log(`provision-administrator: administrator identity written in ${result.storePath}`);
   } catch (error) {
     console.error(`provision-administrator: ${error.message}`);

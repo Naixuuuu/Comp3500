@@ -63,6 +63,39 @@ function requirePathReference(context, detail) {
 }
 
 /**
+ * The separators the documented phone input ignores: ASCII spaces, hyphens, parentheses and dots.
+ * The edge validates the shape; the canonical form is computed by the rule part through the domain's
+ * one canonicalisation function (`ADR-011` Amendment 2).
+ */
+function phoneDigits(value) {
+  return value.replace(/[ \t\r\n\-().]/g, '');
+}
+
+function requireCallingCode(value) {
+  if (typeof value !== 'string' || !/^\d{1,3}$/.test(value)) {
+    throw new TransportInputError('body.calling_code');
+  }
+  return value;
+}
+
+function requireNationalNumber(value) {
+  if (typeof value !== 'string') throw new TransportInputError('body.national_number');
+  const digits = phoneDigits(value);
+  if (!/^\d{2,15}$/.test(digits)) throw new TransportInputError('body.national_number');
+  return value;
+}
+
+function requirePhoneParts(body) {
+  const callingCode = requireCallingCode(body.calling_code);
+  const nationalNumber = requireNationalNumber(body.national_number);
+  const totalDigits = callingCode.length + phoneDigits(nationalNumber).length;
+  if (totalDigits < 4 || totalDigits > 15) {
+    throw new TransportInputError('body.national_number');
+  }
+  return { callingCode, nationalNumber };
+}
+
+/**
  * The parser table. A parser receives the plain request context and returns the operation's typed
  * input; a missing or misshapen value throws `TransportInputError`.
  */
@@ -73,7 +106,7 @@ const PARSERS = Object.freeze({
   },
   voterSignInStart: (context) => {
     const body = requireBody(context);
-    return { phoneNumber: requireText(body.phone_number, 'body.phone_number', MAXIMUM_SHORT_TEXT) };
+    return requirePhoneParts(body);
   },
   voterSignInComplete: (context) => {
     const body = requireBody(context);
@@ -81,7 +114,7 @@ const PARSERS = Object.freeze({
   },
   reissueSignInCode: (context) => {
     const body = requireBody(context);
-    return { phoneNumber: requireText(body.phone_number, 'body.phone_number', MAXIMUM_SHORT_TEXT) };
+    return requirePhoneParts(body);
   },
   listVotingForms: () => ({}),
   viewVotingForm: (context) => ({ formRef: requirePathReference(context, 'params.form_ref') }),
@@ -122,7 +155,7 @@ const PARSERS = Object.freeze({
     const body = requireBody(context);
     return {
       name: requireText(body.name, 'body.name', MAXIMUM_LONG_TEXT),
-      phoneNumber: requireText(body.phone_number, 'body.phone_number', MAXIMUM_SHORT_TEXT),
+      ...requirePhoneParts(body),
     };
   },
 });

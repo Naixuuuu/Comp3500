@@ -1,0 +1,196 @@
+<template>
+  <div>
+    <h1>Voter sign-in</h1>
+
+    <template v-if="done">
+      <div class="message message--success" role="status">
+        <p>{{ M.signedInAsAccount(doneMaskedPhone) }}</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="button button--primary" @click="continueAfter">Continue</button>
+      </div>
+    </template>
+
+    <template v-else-if="started === null">
+      <h2>Step 1: the phone number on your account</h2>
+
+      <StatusMessage v-if="memory.adminSignedIn" :text="M.REPLACEMENT_ADMIN_TO_VOTER" kind="warning" />
+
+      <form @submit.prevent="startSignIn">
+        <PhoneFields
+          id-prefix="voter-sign-in"
+          v-model:calling-code="callingCode"
+          v-model:national-number="nationalNumber"
+          :disabled="busy"
+        />
+        <StatusMessage :text="stepMessage" />
+        <div class="note">{{ M.PHONE_NOT_VERIFIED }}</div>
+        <p class="helper">If you reload or open a new tab, you may need to start the sign-in again.</p>
+        <p class="helper">
+          Administrator sign-in and voter sign-in are separate. Signing in here replaces any sign-in in
+          this browser.
+        </p>
+        <div class="actions">
+          <button type="submit" class="button button--primary" :disabled="busy">
+            {{ busy ? 'Starting…' : 'Start sign-in' }}
+          </button>
+        </div>
+      </form>
+
+      <p>
+        <a href="#/register" @click.prevent="createAccount">No account? Create your account</a>
+      </p>
+      <p>
+        <span>Are you an administrator? </span>
+        <a href="#/administrator-sign-in" @click.prevent="adminSignIn">Administrator sign-in</a>
+      </p>
+    </template>
+
+    <template v-else>
+      <h2>Step 2: the sign-in code</h2>
+      <p>Signing in to the account with the phone number ending {{ started.maskedPhone }}.</p>
+
+      <p v-if="started.signInCode" class="code-box">Sign-in code: {{ started.signInCode }}</p>
+      <p v-if="started.signInCode" class="note">{{ M.SIMULATED_CODE }}</p>
+      <p v-else>{{ M.RELEASE_CODE_SENT }}</p>
+
+      <form @submit.prevent="completeSignIn">
+        <div class="field">
+          <label for="sign-in-code">Sign-in code</label>
+          <input
+            id="sign-in-code"
+            v-model="code"
+            type="text"
+            autocomplete="one-time-code"
+            inputmode="numeric"
+          />
+        </div>
+        <StatusMessage :text="codeMessage" />
+        <div class="note">{{ M.PHONE_NOT_VERIFIED }}</div>
+        <p class="note">{{ M.NO_SIGN_OUT }}</p>
+        <div class="actions">
+          <button type="submit" class="button button--primary" :disabled="busy">
+            {{ busy ? 'Completing…' : 'Complete sign-in' }}
+          </button>
+          <button type="button" class="button button--secondary" @click="startAgain">Start again</button>
+        </div>
+      </form>
+    </template>
+  </div>
+</template>
+
+<script setup>
+import { computed, onMounted, ref } from 'vue';
+
+import PhoneFields from '../components/PhoneFields.vue';
+import StatusMessage from '../components/StatusMessage.vue';
+import { classify, operations } from '../lib/api.js';
+import {
+  completeVoterSignIn,
+  forgetStartedSignIn,
+  memory,
+  startedVoterSignIn,
+} from '../lib/memory.js';
+import * as M from '../lib/messages.js';
+import { navigate, router } from '../lib/router.js';
+import { continueAfterSignIn, requireAdministratorSignIn } from '../lib/ui.js';
+import { DEFAULT_CALLING_CODE } from '../lib/phone.js';
+
+const callingCode = ref(DEFAULT_CALLING_CODE);
+const nationalNumber = ref('');
+const code = ref('');
+const busy = ref(false);
+const stepMessage = ref('');
+const codeMessage = ref('');
+const done = ref(false);
+const doneMaskedPhone = ref('');
+
+const started = computed(() => memory.startedSignIn);
+
+onMounted(() => {
+  if (memory.phonePrefill !== null) {
+    callingCode.value = memory.phonePrefill.callingCode;
+    nationalNumber.value = memory.phonePrefill.nationalNumber;
+    memory.phonePrefill = null;
+  }
+});
+
+async function startSignIn() {
+  if (nationalNumber.value.length === 0) {
+    stepMessage.value = M.INPUT_ERROR;
+    return;
+  }
+  busy.value = true;
+  stepMessage.value = '';
+  const result = classify(await operations.startVoterSignIn(callingCode.value, nationalNumber.value));
+  busy.value = false;
+  if (result.kind === 'success') {
+    startedVoterSignIn({
+      maskedPhone: result.data.masked_phone,
+      signInCode: result.data.sign_in_code,
+    });
+    return;
+  }
+  if (result.kind === 'refusal') {
+    if (result.code === 'account_not_found') {
+      stepMessage.value = M.accountNotFound(callingCode.value, nationalNumber.value);
+      return;
+    }
+    if (result.code === 'code_delivery_failed') {
+      stepMessage.value = M.REFUSAL.code_delivery_failed;
+      return;
+    }
+  }
+  stepMessage.value = result.kind === 'network' ? M.NETWORK : M.FAULT;
+}
+
+async function completeSignIn() {
+  if (code.value.length === 0) {
+    codeMessage.value = M.INPUT_ERROR;
+    return;
+  }
+  busy.value = true;
+  codeMessage.value = '';
+  const result = classify(await operations.completeVoterSignIn(code.value));
+  busy.value = false;
+  if (result.kind === 'success') {
+    doneMaskedPhone.value = memory.startedSignIn?.maskedPhone ?? '';
+    completeVoterSignIn();
+    done.value = true;
+    return;
+  }
+  if (result.kind === 'refusal') {
+    if (result.code === 'wrong_sign_in_code') {
+      codeMessage.value = M.REFUSAL.wrong_sign_in_code;
+      return;
+    }
+    if (result.code === 'code_delivery_failed') {
+      codeMessage.value = M.REFUSAL.code_delivery_failed;
+      return;
+    }
+  }
+  codeMessage.value = result.kind === 'network' ? M.NETWORK : M.FAULT;
+}
+
+function startAgain() {
+  forgetStartedSignIn();
+  codeMessage.value = '';
+  navigate({ name: 'voter-sign-in' });
+}
+
+function createAccount() {
+  memory.phonePrefill = {
+    callingCode: callingCode.value,
+    nationalNumber: nationalNumber.value,
+  };
+  navigate({ name: 'register' });
+}
+
+function adminSignIn() {
+  requireAdministratorSignIn(router.current);
+}
+
+function continueAfter() {
+  continueAfterSignIn();
+}
+</script>
