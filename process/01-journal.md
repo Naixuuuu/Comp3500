@@ -1798,3 +1798,38 @@ something false about the system.
 rather than implemented quietly**, because **a store that seeds itself is a behaviour an operator has to know about**, and a
 seeded form named like a real election is the kind of thing that ends up in a demo labelled as real data.
 
+---
+
+## 048 — 1 December 2026 — sixty tests stopped describing the system, and that is what a fixture failure is
+
+**`CR-D30` put the code step into registration.** Operation 14 stopped taking a name and a phone number and became a
+completion step; operation 19 starts it. **Sixty-odd acceptance tests then failed, and every one of them was right to fail** —
+they described a system that no longer exists. **A fixture is a claim about the system, and a fixture that still passes after
+the behaviour changes was never checking the behaviour.**
+
+**The migration is the work, and it is mostly one helper.** `createAccount` became two steps, so **sixty tests healed in one
+place** — which is the argument for a shared helper that no one has to be told about. The tests that talk to the **screen**
+needed more: `client-flow.register` now drives *name and phone → Send the code → code → Create my account*, because that is
+what a person does.
+
+**Three fixture changes are worth recording because they are stronger statements, not weaker ones.**
+
+1. **`TST-32`'s column audit** now names **`pending_registration`** as a second place a phone number lives — **and says why it
+   is not a regression: the row is deleted the moment the code is accepted.** The old assertion would now be false; the new
+   one states the property that still holds.
+2. **The delivery-count tests** had to learn that **registration issues a code**, so a fixture leaves one delivery behind. The
+   record is cleared explicitly and the reason is in the helper, **because clearing it automatically would erase the very
+   record some tests are about.**
+3. **`TST-37`'s operation-14 probe** now runs the real two-step flow. A probe that sends a name and a number is **correctly
+   rejected as an input error** — which proves the route exists and proves nothing about the operation.
+
+**One check needed a real fix, not a fixture fix:** Check B's recording composition built the accounts service **without the
+delivery binding** the composition root gives it, so operation 19 faulted. **A composition that differs from the real one is a
+test of a different system**, and the failure was the only thing that revealed it.
+
+**And one deliberate non-reversal:** `CR-D31` brought the `000000` **fact** back and `CR-D22`'s removal of the **third-party
+warning** still stands. A test now asserts **both** — the fact present, the warning absent — because **"the warning came back"
+would be the easiest wrong reading of the request.**
+
+**200 tests pass; nineteen operations, sixteen refusal codes; accessibility 30 / 2 / 1.**
+

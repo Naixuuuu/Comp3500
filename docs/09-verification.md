@@ -696,3 +696,27 @@ measurement, and it is the third time this round that one caught something no as
 **Result: 194 tests pass; `TST-37`, `TST-38` Check A and Check B pass; accessibility 30 pass / 2 partial / 1 fail, 0 focus-ring
 failures, lowest text pair 6.04:1** — A17, A12 and A13 the same recorded design findings.
 
+### 8.17 `v0.9.0-rc.4` — the fixture migration, and what the tests had to learn
+
+**Five hundred and seventy lines of change landed here, and none of it was product code.** `CR-D30` put the code step into
+registration, which changed operation 14's shape and added operation 19; **every fixture that had ever created an account in
+one call stopped being a description of the system.** Sixty-odd tests failed, and this is what they needed:
+
+| fixture | what it had to learn |
+|---|---|
+| the shared `createAccount` helper | **two steps** — start a registration, then complete it with the code. One helper changed in one place instead of sixty tests in sixty |
+| `client-flow.register()` and the interface tests | **two steps through the real screen**: name and phone → *Send the code* → the code → *Create my account* |
+| the delivery-count tests | **registration issues a code**, so a fixture leaves one delivery in the recording transport. A test counting deliveries must count its own, and now says so explicitly |
+| `TST-32`'s column audit | a **pending registration** holds a phone number and a name — **and is deleted the moment the code is accepted.** The assertion now names both, which is a stronger statement than the old one, not a weakened one |
+| the check compositions | operation 19 is **bound and driven**, and the accounts service needs the **delivery** binding the composition root gives it — without it operation 19 faults |
+| `TST-37`'s operation-14 probe | runs the **real two-step flow**; a probe that sends a name and a number is now correctly rejected and would prove nothing |
+| the keyboard-flow step | the header says **"You are signed in as <name>"** now (`CR-D32`), so the step asserts that rather than the old masked-phone text |
+
+**Two things stayed deliberately unchanged.** The check A boundary file was untouched — no server part moved. And **the
+receipt, countdown and no-already-voted statements are still asserted at their points of use**, because `CR-D31` brought back
+the `000000` **fact** without reversing `CR-D22`'s removal of the **third-party warning**, and a test now asserts exactly that
+distinction: the fact present, the warning absent.
+
+**Result: 200 tests pass; `TST-37`, `TST-38` Check A and Check B pass (19 operations, 16 refusal codes); accessibility 30 pass
+/ 2 partial / 1 fail**, lowest text pair 6.04:1 — A17, A12 and A13 the same recorded design findings throughout.
+

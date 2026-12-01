@@ -29,6 +29,7 @@ import {
   startVoterSignIn,
   viewForm,
   withAcceptanceContext,
+  forgetDeliveryRecord,
 } from './support/harness.mjs';
 
 const PHONE = '+852 9000 4001';
@@ -150,6 +151,7 @@ test('TST-26 — AC-26.1: in the release composition the code goes to the text-m
     const admin = context.client();
     expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
     await createAccount(admin, 'Voter Release', PHONE);
+    forgetDeliveryRecord(context);
     const response = await context.client().post('/api/voter/sign-in/start', phoneParts(PHONE));
     expectSuccess(response, 200);
     assert.equal(response.body.signed_in, false);
@@ -167,6 +169,7 @@ test('TST-26 — AC-26.2: the delivery request conforms to the provider interfac
     const admin = context.client();
     expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
     await createAccount(admin, 'Voter Provider', PHONE);
+    forgetDeliveryRecord(context);
     await context.client().post('/api/voter/sign-in/start', phoneParts(PHONE));
     assert.equal(context.transport.requests.length, 1);
     const request = context.transport.requests[0];
@@ -183,7 +186,7 @@ test('TST-26 — AC-26.2: the delivery request conforms to the provider interfac
 });
 
 test('TST-27 — AC-27.1: a failed delivery is reported to the voter and recorded in the audit trail', async () => {
-  await withAcceptanceContext({ delivery: failingDelivery({ failAttempts: [1] }) }, async (context) => {
+  await withAcceptanceContext({ delivery: failingDelivery({ failAttempts: [2] }) }, async (context) => {
     const admin = context.client();
     expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
     await createAccount(admin, 'Voter Failure', PHONE);
@@ -199,7 +202,7 @@ test('TST-27 — AC-27.1: a failed delivery is reported to the voter and recorde
 });
 
 test('TST-27 — AC-27.2: an administrator re-issue delivers a new code, is audited, and completes sign-in', async () => {
-  await withAcceptanceContext({ delivery: failingDelivery({ failAttempts: [1] }) }, async (context) => {
+  await withAcceptanceContext({ delivery: failingDelivery({ failAttempts: [2] }) }, async (context) => {
     const admin = context.client();
     expectSuccess(await admin.post('/api/administrator/sign-in', { secret: context.secret }), 200);
     await createAccount(admin, 'Voter Reissue', PHONE);

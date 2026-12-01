@@ -559,10 +559,11 @@ async function main() {
     await page.pressKey('a', { modifiers: 2, code: 'KeyA', windowsVirtualKeyCode: 65 });
     await page.typeText(shownCode[1]);
     await page.evaluate(`document.querySelector('#main form').requestSubmit()`);
-    await page.waitFor(`document.body.innerText.includes('You are signed in to the account')`, { description: 'voter signed in' });
+    await page.waitFor(`document.body.innerText.includes('You are signed in as ')`, { description: 'voter signed in' });
     raw.voterSignedIn = await inspectPage(page);
     raw.voterSignedInShot = await shot('s3-signed-in.png');
-    raw.keyboardFlow.push({ step: 'voter sign-in completed with the shown code', ok: raw.voterSignedIn.headerState.includes('account'), detail: raw.voterSignedIn.headerState });
+    raw.keyboardFlow.push({ step: 'voter sign-in completed with the shown code', // CR-D32: the header names the person now, so the state text is 'You are signed in as <name>'.
+      ok: /You are signed in as /.test(raw.voterSignedIn.headerState), detail: raw.voterSignedIn.headerState });
 
     // -------------------------------------- S2 as voter: keyboard cast, no-receipt honesty ------
     await session.hash(`#/form/${formRefOf(openForm)}`, { countdown: true });

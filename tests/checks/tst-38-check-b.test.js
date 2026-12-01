@@ -127,7 +127,7 @@ async function startRecordingComposition({ deliveryMode = 'simulated' } = {}) {
   const random = createRandomSource();
   const delivery =
     deliveryMode === 'failing'
-      ? createFailingDelivery({ failAttempts: [1], delegate: createSimulatedDelivery() })
+      ? createFailingDelivery({ failAttempts: [2], delegate: createSimulatedDelivery() })
       : createSimulatedDelivery();
 
   const identity = createIdentityService({ store, random, delivery, mint: capability.mint, verifyCredential });
@@ -136,7 +136,9 @@ async function startRecordingComposition({ deliveryMode = 'simulated' } = {}) {
     forms: createFormService({ store, clock, identity, mint: capability.mint, random }),
     balloting: createBallotService({ store, clock, identity, mint: capability.mint, random }),
     counts: createCountService({ store, clock, identity, mint: capability.mint }),
-    accounts: createAccountService({ store, identity, mint: capability.mint, random }),
+    // CR-D30: registration issues a code through the same delivery path as sign-in, so the service
+    // needs the delivery binding the composition root gives it. Without it, operation 19 faults.
+    accounts: createAccountService({ store, identity, mint: capability.mint, random, delivery }),
     // CR-D15: the catalogue's operations 15 and 16 must be bound and reached like every other
     // entry; the recording composition therefore builds the settings service too.
     deliverySettings: createDeliverySettingsService({ store, identity, mint: capability.mint }),
@@ -285,11 +287,30 @@ async function driveScenarios(main, failing, documentedOperations) {
   await drive(15, 'not_administrator', () => anonymous.get('/api/administrator/delivery-settings'));
   await drive(16, 'not_administrator', () => anonymous.put('/api/administrator/delivery-settings', { mode: 'simulated' }));
 
-  // --- operation 14: create voter account ---
-  await drive(14, 'success', () => admin.post('/api/accounts', { name: 'Voter One', calling_code: '852', national_number: '90007001' }));
-  await drive(14, 'phone_taken', () => admin.post('/api/accounts', { name: 'Voter Again', calling_code: '852', national_number: '90007001' }));
-  // Operation 14 is public (CR-16); it has no not_administrator case to drive.
-  await drive(14, 'success', () => admin.post('/api/accounts', { name: 'Voter Two', calling_code: '852', national_number: '90007003' }));
+  // --- operations 19 and 14: registration is two steps after CR-D30 ---
+  const firstRegistration = await drive(19, 'success', () =>
+    anonymous.post('/api/registration/start', { name: 'Voter One', calling_code: '852', national_number: '90007001' }),
+  );
+  await drive(14, 'success', () =>
+    anonymous.post('/api/accounts', {
+      registration_ref: firstRegistration.body.registration_ref,
+      code: firstRegistration.body.sign_in_code,
+    }),
+  );
+  // A taken number is refused at the START, before a code is spent. Operation 14 is public (CR-16)
+  // and has no not_administrator case to drive.
+  await drive(19, 'phone_taken', () =>
+    anonymous.post('/api/registration/start', { name: 'Voter Again', calling_code: '852', national_number: '90007001' }),
+  );
+  const secondRegistration = await drive(19, 'success', () =>
+    anonymous.post('/api/registration/start', { name: 'Voter Two', calling_code: '852', national_number: '90007003' }),
+  );
+  await drive(14, 'success', () =>
+    anonymous.post('/api/accounts', {
+      registration_ref: secondRegistration.body.registration_ref,
+      code: secondRegistration.body.sign_in_code,
+    }),
+  );
 
   // --- operations 10 and 11: changes before opening ---
   await drive(10, 'success', () =>
@@ -404,8 +425,15 @@ async function driveScenarios(main, failing, documentedOperations) {
   await failingDrive(1, 'success', () =>
     failingAnonymous.post('/api/administrator/sign-in', { secret: SECRET }),
   );
+  // CR-D30: registration is two steps, so the failing composition drives both.
+  const failingRegistration = await failingDrive(19, 'success', () =>
+    failingAnonymous.post('/api/registration/start', { name: 'Voter Failure', calling_code: '852', national_number: '90007004' }),
+  );
   await failingDrive(14, 'success', () =>
-    failingAnonymous.post('/api/accounts', { name: 'Voter Failure', calling_code: '852', national_number: '90007004' }),
+    failingAnonymous.post('/api/accounts', {
+      registration_ref: failingRegistration.body.registration_ref,
+      code: failingRegistration.body.sign_in_code,
+    }),
   );
   const failingVoter = failing.client();
   await failingDrive(2, 'code_delivery_failed', () =>

@@ -124,18 +124,25 @@ export class ClientSession {
 
   /** Create an account on the public registration screen (S11); returns the shown success text. */
   async register(phoneText, name) {
+    // CR-D30: registration is two steps, like sign-in. Step 1 asks for a code, step 2 completes.
     await this.goto('#/register', { h1: 'Create your account' });
     await this.setField('register-name', name);
     await this.fillPhoneGroup('register', phoneText);
-    // S11's primary action is named for the person doing it; S8 keeps the third-person label.
-    // The design made the two screens distinct on purpose (docs/10 §13.3), so the helper must be too.
+    await this.clickButton('Send the code');
+    await this.page.waitFor(`document.querySelector('.code-box') !== null`, {
+      description: 'registration code step',
+    });
+    const codeBox = await this.page.evaluate(`(document.querySelector('.code-box') || {}).textContent || ''`);
+    const match = /(\d{6})/.exec(String(codeBox));
+    if (match === null) throw new Error(`the registration code was not shown: ${codeBox}`);
+    await this.setField('register-code', match[1]);
     await this.clickButton('Create my account');
     await this.page.waitFor(
-      `document.getElementById('main').innerText.includes('Your account was created') || document.querySelector('[role=\"alert\"]') !== null`,
+      `document.getElementById('main').innerText.includes('Your account was created') || document.querySelector('[role="alert"]') !== null`,
       { description: 'registration outcome' },
     );
-    await new Promise((resolveWait) => setTimeout(resolveWait, 150));
   }
+
 
   async castFirstOption(formRef) {
     await this.hash(`#/form/${formRef}`, { countdown: true });

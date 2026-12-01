@@ -27,6 +27,7 @@ import {
   storeTables,
   viewForm,
   withAcceptanceContext,
+  startRegistration,
 } from './support/harness.mjs';
 
 async function closedFormWithBallots(context, labels = ['One', 'Two']) {
@@ -132,14 +133,16 @@ test('TST-31 — AC-31.1: a person who is not signed in creates an account holdi
 test('TST-31 — AC-31.2: two spellings of one number collapse to one account and the second is refused phone_taken', async () => {
   await withAcceptanceContext({}, async (context) => {
     const person = context.client();
+    const firstStarted = await startRegistration(person, 'Spelling One', '+852 9000 5012');
     const first = await person.post('/api/accounts', {
-      name: 'Spelling One',
-      calling_code: '852',
-      national_number: '9000 5012',
+      registration_ref: firstStarted.registration_ref,
+      code: firstStarted.sign_in_code,
     });
     expectSuccess(first, 201);
     const before = storeRows(context.storePath, 'account');
-    const second = await person.post('/api/accounts', {
+    // CR-D30: a number that already belongs to an account is refused when the registration STARTS,
+    // before a code is spent. That is a stronger guarantee than refusing at completion.
+    const second = await person.post('/api/registration/start', {
       name: 'Spelling Two',
       calling_code: '852',
       national_number: '90005012',
@@ -186,7 +189,7 @@ test('TST-31 — AC-31.4: anyone may create an account — signed in or not, adm
 
     // Case 4: a duplicate canonical number is phone_taken for an administrator too.
     expectRefusal(
-      await admin.post('/api/accounts', { name: 'Administrator Duplicate', ...phoneParts('+852 9000 5010') }),
+      await admin.post('/api/registration/start', { name: 'Administrator Duplicate', ...phoneParts('+852 9000 5010') }),
       'phone_taken',
     );
 
@@ -211,10 +214,19 @@ test('TST-32 — AC-32.1: after creation and sign-in use the only personal data 
         if (/name/i.test(column)) nameColumns.push(`${table.name}.${column}`);
       }
     }
-    assert.deepEqual(phoneColumns, ['account.phone_number'], 'only the account record may hold a phone number');
+    // CR-D30 added one more place a phone number lives: a PENDING registration, which must hold it so the
+  // completion can find it. It is deleted the moment the registration completes or is superseded, so the
+  // account table is still the only durable home for it. That is the property this assertion protects.
+  assert.deepEqual(
+    phoneColumns,
+    ['account.phone_number', 'pending_registration.phone_number'],
+    'a phone number lives only in the account record and in a pending registration that is deleted on completion',
+  );
     assert.ok(nameColumns.includes('account.name'));
     assert.ok(
-      nameColumns.every((column) => ['account.name', 'voting_form.name'].includes(column)),
+      nameColumns.every((column) => // CR-D30 added pending_registration.name: the typed name waits there until the code is accepted
+      // and the row is deleted. The account and the form stay the only durable homes for a name.
+      ['account.name', 'voting_form.name', 'pending_registration.name'].includes(column)),
       `unexpected name column: ${nameColumns}`,
     );
     const serialisedRows = storeTables(context.storePath).flatMap((table) =>

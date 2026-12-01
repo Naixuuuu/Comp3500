@@ -286,13 +286,41 @@ function documentedProbeRequest(operation) {
     // {signed_in:false}, which is a successful answer rather than a refusal.
     case 18:
       return { method: operation.method, path };
+    // Operation 19 starts a registration. A fresh number is a success; the probe only has to prove
+    // the route is answered by the running application.
+    case 19:
+      return {
+        method: operation.method,
+        path,
+        body: { name: 'platform check registration', calling_code: '852', national_number: '55551234' },
+      };
     default:
       throw new Error(`no probe request defined for operation ${operation.number}`);
   }
 }
 
 async function request(baseUrl, operation) {
-  const probe = documentedProbeRequest(operation);
+  let probe = documentedProbeRequest(operation);
+  // CR-D30: operation 14 completes a registration started by operation 19, so a probe that sends a
+  // name and a phone number is correctly rejected as an input error and would prove nothing. The probe
+  // runs the real two-step flow instead, with a number chosen to be free.
+  if (operation.number === 14) {
+    const started = await fetch(`${baseUrl}/api/registration/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'platform check registration',
+        calling_code: '852',
+        national_number: `5555${String(Date.now()).slice(-4)}`,
+      }),
+    });
+    const startedBody = await started.json();
+    probe = {
+      method: operation.method,
+      path: probe.path,
+      body: { registration_ref: startedBody.registration_ref, code: startedBody.sign_in_code },
+    };
+  }
   const response = await fetch(`${baseUrl}${probe.path}`, {
     method: probe.method,
     headers: probe.body === undefined ? {} : { 'Content-Type': 'application/json' },
@@ -368,7 +396,7 @@ test('TST-37: the platform evidence for C-3 (Node.js + Express, every operation 
   assert.deepEqual(manifestProblems, [], `the route manifest and docs/08-api.md disagree:\n${manifestProblems.join('\n')}`);
   const liveProblems = compareRouteSets('live Express routes', liveRoutes, 'documented', documentedRoutes);
   assert.deepEqual(liveProblems, [], `the live Express route stack and docs/08-api.md disagree:\n${liveProblems.join('\n')}`);
-  assert.equal(liveRoutes.length, 18, `the live Express application must carry eighteen routes; found ${liveRoutes.length}`);
+  assert.equal(liveRoutes.length, 19, `the live Express application must carry eighteen routes; found ${liveRoutes.length}`);
 
   // (3) No hand-rolled dispatcher beneath Express.
   const expressImporters = [];
@@ -412,7 +440,10 @@ test('TST-37: the platform evidence for C-3 (Node.js + Express, every operation 
     const listing = await fetch(`${server.baseUrl}/api/voting-forms`);
     assert.equal(listing.status, 200, 'the started system must answer a documented operation');
     const listingBody = await listing.json();
-    assert.deepEqual(listingBody, { forms: [] }, 'a fresh store must list no voting forms');
+    // CR-D33 seeds one clearly labelled demo form the first time an empty store is opened, so a fresh
+  // store lists exactly that one form -- and its name must make its demo nature unmistakable.
+  assert.equal(listingBody.forms.length, 1, 'a fresh store must list exactly the seeded demo form');
+  assert.match(listingBody.forms[0].name, /Demo/i, 'the seeded form is labelled as demo content');
 
     for (const operation of operations) {
       const response = await request(server.baseUrl, operation);

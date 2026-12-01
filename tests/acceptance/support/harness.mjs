@@ -154,6 +154,24 @@ function requireAssert() {
  *
  * @param {{clockStart?: number, delivery?: object, provision?: boolean, secret?: string}} [options]
  */
+/**
+ * Remove the first-start demo content (CR-D33) from a freshly provisioned store.
+ *
+ * The seed marker is deliberately left in place: it is what keeps the seed idempotent, and keeping it
+ * means the demo cannot reappear later in the same test store.
+ */
+function removeSeededDemoForm(storePath) {
+  const database = new DatabaseSync(storePath);
+  try {
+    database.exec('PRAGMA foreign_keys = ON');
+    database.prepare("DELETE FROM recorded_ballot WHERE form_ref = 'demo-form-v1'").run();
+    database.prepare("DELETE FROM option WHERE form_ref = 'demo-form-v1'").run();
+    database.prepare("DELETE FROM voting_form WHERE form_ref = 'demo-form-v1'").run();
+  } finally {
+    database.close();
+  }
+}
+
 export async function createAcceptanceContext({
   clockStart = BASE_INSTANT,
   delivery,
@@ -164,10 +182,15 @@ export async function createAcceptanceContext({
   useSettingsDelivery = false,
   deliveryTransport = undefined,
   directory = undefined,
+  // CR-D33 seeds one demo form the first time an empty store is opened. Acceptance contexts start
+  // from a store whose demo has been removed, so a test that counts forms counts only its own. The
+  // first-start behaviour has its own test; the contexts here describe the system afterwards.
+  seedDemoForm = false,
 } = {}) {
   const workDirectory = directory ?? mkdtempSync(join(tmpdir(), 'acceptance-'));
   const storePath = join(workDirectory, 'store.sqlite');
   if (provision) provisionAdministrator({ storePath, secret });
+  if (seedDemoForm === false) removeSeededDemoForm(storePath);
 
   const environment = {
     ELECTION_STORE_PATH: storePath,
@@ -234,6 +257,18 @@ export async function withAcceptanceContext(options, fn) {
   }
 }
 
+/**
+ * Forget the delivery requests recorded so far.
+ *
+ * Registration issues a code (`CR-D30`), so a fixture that creates an account leaves one delivery in
+ * the recording transport. A test that counts deliveries must count its own, so it calls this once at
+ * the start of its body. It is a helper rather than something the harness does automatically because
+ * clearing at the wrong moment would erase the very record a test is about.
+ */
+export function forgetDeliveryRecord(context) {
+  if (context.transport?.requests !== undefined) context.transport.requests.length = 0;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Fixtures — every one drives the delivered HTTP operations, never a store write.
 // ---------------------------------------------------------------------------------------------
@@ -274,15 +309,47 @@ export async function changeClosingTime(client, formRef, closesAt) {
   return response.body.form;
 }
 
+/**
+ * Create an account the way the delivered system now requires: two steps.
+ *
+ * `CR-D30` put the code step into registration, so operation 14 no longer takes a name and a phone
+ * number. Every test that used to create an account in one call goes through here, which is the point
+ * of a shared helper: the fixture changed in one place instead of in sixty.
+ */
 export async function createAccount(client, name, phoneText) {
-  const response = await client.post('/api/accounts', { name, ...phoneParts(phoneText) });
+  const started = await startRegistration(client, name, phoneText);
+  const response = await client.post('/api/accounts', {
+    registration_ref: started.registration_ref,
+    code: started.sign_in_code,
+  });
   expectSuccess(response, 201);
   return response.body.account;
 }
 
-/** The raw account-creation request, for the CR-16 tests that assert its actual outcome. */
+/**
+ * Create an account and then forget the delivery it caused.
+ *
+ * Registration issues a code (`CR-D30`), so a fixture that creates an account now leaves one delivery
+ * request in the recording transport. A test that counts deliveries is counting the one it causes, not
+ * the fixture's, so the fixture clears the record.
+ */
+export async function createAccountClearingDelivery(context, name, phoneText) {
+  const account = await createAccount(context.client(), name, phoneText);
+  context.transport.requests.length = 0;
+  return account;
+}
+
+/** Step one of registration: the server answers with a reference and, on the simulated route, the code. */
+export async function startRegistration(client, name, phoneText) {
+  const response = await client.post('/api/registration/start', { name, ...phoneParts(phoneText) });
+  expectSuccess(response, 200);
+  return response.body;
+}
+
+/** The raw account-creation request, for the tests that assert its actual outcome. */
 export async function requestCreateAccount(client, name, phoneText) {
-  return client.post('/api/accounts', { name, ...phoneParts(phoneText) });
+  const started = await startRegistration(client, name, phoneText);
+  return client.post('/api/accounts', { registration_ref: started.registration_ref, code: started.sign_in_code });
 }
 
 export async function startVoterSignIn(client, phoneText) {

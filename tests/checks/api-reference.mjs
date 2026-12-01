@@ -41,7 +41,7 @@ export function parseDocumentedOperations(apiReference) {
   }
   // Seventeen operations, sixteen refusal codes: operation 17 (sign out) is not an entitlement decision
   // and introduces no new refusal. The two numbers are allowed to differ, and the check says so.
-  assert.equal(operations.length, 18, `docs/08-api.md §3 must list eighteen operations; parsed ${operations.length}`);
+  assert.equal(operations.length, 19, `docs/08-api.md §3 must list nineteen operations; parsed ${operations.length}`);
   return operations;
 }
 

@@ -18,10 +18,11 @@ import * as MESSAGES from '../../src/client/src/lib/messages.js';
 import {
   BASE_INSTANT,
   createAcceptanceContext,
-  createAccount,
+  createAccount, createAccountClearingDelivery,
   canonicalPhone,
   expectRefusal,
   expectSuccess,
+  forgetDeliveryRecord,
 } from './support/harness.mjs';
 
 async function withClient(contextOptions, setup, run) {
@@ -57,7 +58,7 @@ test('CR-D15 — operations 15/16 are administrator-only and the auth token is n
 async function withNoBrowser() {
   const context = await createAcceptanceContext({ useSettingsDelivery: true });
   try {
-    await createAccount(context.client(), 'Settings Voter', '+852 9000 7301');
+    await createAccountClearingDelivery(context, 'Settings Voter', '+852 9000 7301');
     const anonymous = context.client();
     expectRefusal(await anonymous.get('/api/administrator/delivery-settings'), 'not_administrator');
     expectRefusal(await anonymous.put('/api/administrator/delivery-settings', { mode: 'simulated' }), 'not_administrator');
@@ -114,10 +115,10 @@ async function withNoBrowser() {
   }
 }
 
-test('CR-D15 — the fixed default code is shown, and the interface no longer carries a 000000 warning', async () => {
-  // The Customer removed the warning on 1 December 2026 (CR-D22). What remains testable, and what still
-  // matters, is that the code a person must type IS on the screen -- without it the feature is unusable --
-  // and that nothing on the screen makes a claim about verification.
+test('CR-D15 — the fixed default code is shown, with the administrator reminder and no verification claim', async () => {
+  // CR-D22 removed the third-party warning; CR-D31 brought back the FACT that no provider is set, plus a
+  // reminder addressed to the administrator. Both are asserted here, and so is the absence of any claim
+  // that the phone number is verified (FR-28).
   await withClient(
     { useSettingsDelivery: true },
     async (context) => {
@@ -129,9 +130,16 @@ test('CR-D15 — the fixed default code is shown, and the interface no longer ca
       await session.startVoterSignIn(phone);
       const code = await session.page.evaluate(`(document.querySelector('.code-box') || {}).textContent || ''`);
       assert.match(code, /000000/, 'the delivered composition shows the fixed default code');
+      const codesStep = await session.screenText();
+      assert.match(codesStep, /No text-message provider is (set|active)/, 'the fact is stated (CR-D31)');
+      assert.match(
+        codesStep,
+        /Administrator: set the text-message API in Delivery settings/i,
+        'the administrator reminder is present (CR-D31)',
+      );
       assert.ok(
-        !/provider is (set|configured)|knows a phone number/.test(await session.screenText()),
-        'the removed warning is genuinely gone from the sign-in step (CR-D22)',
+        !/anyone who knows a phone number/i.test(codesStep),
+        'the third-party warning stays removed (CR-D22 not reversed)',
       );
       assert.ok(
         !/verified|confirmed|proven/.test((await session.screenText()).toLowerCase()),
@@ -179,6 +187,7 @@ test('CR-D15 — an active provider hides the code and the disclosure, and sends
       return { phone: '+852 9000 7305' };
     },
     async (session, { phone }, context) => {
+      forgetDeliveryRecord(context);
       await session.goto('#/voter-sign-in', { h1: 'Voter sign-in' });
       await session.fillPhoneGroup('voter-sign-in', phone);
       await session.clickButton('Start sign-in');

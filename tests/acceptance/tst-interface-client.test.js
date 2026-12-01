@@ -21,6 +21,7 @@ import {
   createAcceptanceContext,
   createAccount,
   createForm,
+  forgetDeliveryRecord,
 } from './support/harness.mjs';
 
 async function withClient(contextOptions, setup, run) {
@@ -218,6 +219,7 @@ test('TST-26 — AC-26.1 (interface): the release composition sends the code and
       return { phone: '+852 9000 7204' };
     },
     async (session, { phone }, context) => {
+      forgetDeliveryRecord(context);
       await session.goto('#/voter-sign-in', { h1: 'Voter sign-in' });
       await session.fillPhoneGroup('voter-sign-in', phone);
       await session.clickButton('Start sign-in');
@@ -297,7 +299,8 @@ test('TST-31 — AC-31.4 (interface): anyone can create an account from the publ
       const parts = { callingCode: '852', nationalNumber: '9000 7210' };
       await session.setSelect('register-calling-code', parts.callingCode);
       await session.setField('register-national-number', parts.nationalNumber);
-      await session.clickButton('Create my account');
+      // CR-D30: the taken number is refused when the registration STARTS, before a code is spent.
+      await session.clickButton('Send the code');
       await session.page.waitFor(`document.querySelector('[role="alert"]') !== null`, { description: 'phone_taken refusal' });
       const refusal = await session.screenText();
       assert.match(refusal, /already belongs to an account/i);
@@ -312,6 +315,11 @@ test('TST-31 — AC-31.4 (interface): anyone can create an account from the publ
       await session.setField('register-name', 'Administrator Creates');
       await session.setSelect('register-calling-code', '852');
       await session.setField('register-national-number', '90007211');
+      await session.clickButton('Send the code');
+      await session.page.waitFor(`document.querySelector('.code-box') !== null`, { description: 'code step' });
+      const adminCode = await session.page.evaluate(`(document.querySelector('.code-box') || {}).textContent || ''`);
+      const adminMatch = /(\d{6})/.exec(String(adminCode));
+      await session.setField('register-code', adminMatch[1]);
       await session.clickButton('Create my account');
       await session.page.waitFor(`document.getElementById('main').innerText.includes('Your account was created')`, {
         description: 'administrator creation success',
