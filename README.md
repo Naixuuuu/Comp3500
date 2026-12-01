@@ -176,6 +176,12 @@ process/           the process itself: charter, journal, prompts, logs, round re
 process/review/    review material and the screenshot evidence packs
 ```
 
+### What every document is for
+
+[`DOCUMENTS.md`](DOCUMENTS.md) lists the whole repository's paperwork — every file, **what it is for**, who it is
+for, and what state it is in — with a ten-minute reading path for a new reviewer. A printable copy is at
+[`docs/Document-Index.pdf`](docs/Document-Index.pdf).
+
 ### The documents, in reading order
 
 | Document | What it is |
