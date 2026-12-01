@@ -1026,3 +1026,33 @@ the incomplete-provider input error and the `000000` default.
 line ~357 live-route count 14 → 16; `tests/checks/tst-38-check-b.test.js` recording composition must
 add the delivery-settings service and drive operations 15/16 (or count them), and its expected counts
 move from 14 to 16; the acceptance/browser harness may still assert the old simulated-note wording.
+
+## Round 8 addendum — §15.4 correction (same version `v0.6.0-beta.5`)
+
+The lead's screenshot review found the honesty-class defect in S12: with provider values stored and
+mode simulated, the screen said “No text-message provider is set”. Fixed:
+
+- **Three states in the copy** (S12 and S3 step 2): no provider stored → “Simulated — no provider
+  configured” + the no-provider disclosure; provider stored but mode simulated → “Simulated — provider
+  configured but not active” + “The text-message provider is stored but not active, so the code is
+  000000 — anyone who knows a phone number can sign in to it.”; provider active → “Text-message
+  provider” + the random-code statement. Operation 2 carries `provider_stored` with the shown code so
+  S3 can choose the correct reason; a configured provider's response has no code.
+- **Provider stored all-or-none:** operation 16 now refuses a write that would leave only some of
+  identifier/token/sender (in either mode) with `delivery_settings_incomplete_provider`, and the table
+  CHECK enforces the same shape — no unnameable fourth state.
+- **Caution role:** `.note--caution` (amber `#7A4F01` on `#FDF1D6`) for the S3 disclosure and S12's
+  statement in both simulated states; informational notes and the active-provider statement stay
+  neutral. Measured caution text **6.36:1**, caution border **6.36:1**.
+- **Start banner** now distinguishes no provider / provider stored but mode simulated / active release.
+- **Screenshots looked at:** `_build/client-evidence-v8/` and committed
+  `process/review/screens-v0.6.0-beta.5/`: `s12-state-no-provider.png`,
+  `s12-state-stored-inactive.png`, `s12-state-release.png`, `s3-disclosure-no-provider.png`,
+  `s3-disclosure-stored-inactive.png`. In the stored-inactive S12 screenshot the mode label and the
+  amber statement agree with the masked identifier/token/sender shown; the release screenshot shows
+  the neutral statement and no secret; the two S3 screenshots show `000000`, the correct reason, and
+  the amber caution treatment distinct from the neutral FR-28/no-sign-out notes. The old misleading
+  captures were removed.
+- **Unit test** extended: operation 2 returns `provider_stored: false` with no provider and `true` when
+  stored-but-simulated; a partial provider write is refused and changes nothing. 78/78 pass.
+- **Suite and checks re-run; state recorded in the reply. `tests/checks/` untouched.**

@@ -44,9 +44,7 @@
       <p>Signing in to the account with the phone number ending {{ started.maskedPhone }}.</p>
 
       <p v-if="started.signInCode" class="code-box">Sign-in code: {{ started.signInCode }}</p>
-      <p v-if="started.signInCode" class="note">
-        {{ started.signInCode === '000000' ? M.DEFAULT_CODE_DISCLOSURE : M.SIMULATED_CODE_SHOWN }}
-      </p>
+      <p v-if="started.signInCode" class="note note--caution">{{ codeDisclosure }}</p>
       <p v-else>{{ M.RELEASE_CODE_SENT }}</p>
 
       <form class="card card--primary" @submit.prevent="completeSignIn">
@@ -102,6 +100,15 @@ const doneMaskedPhone = ref('');
 
 const started = computed(() => memory.startedSignIn);
 
+/** The disclosure follows the three stored states (docs/10 §15.4.1): no provider, stored-but-simulated,
+ * and provider active. The first two issue 000000 and state different reasons. */
+const codeDisclosure = computed(() => {
+  if (started.value.signInCode !== '000000') return M.SIMULATED_CODE_SHOWN;
+  return started.value.providerStored === true
+    ? M.STORED_INACTIVE_CODE_DISCLOSURE
+    : M.DEFAULT_CODE_DISCLOSURE;
+});
+
 // The two steps are two different pages to a person and to WCAG 2.4.2: one asks for the phone
 // number, the other for the code. They must not share a title.
 watch(
@@ -133,6 +140,7 @@ async function startSignIn() {
     startedVoterSignIn({
       maskedPhone: result.data.masked_phone,
       signInCode: result.data.sign_in_code,
+      providerStored: result.data.provider_stored,
     });
     return;
   }

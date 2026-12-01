@@ -224,6 +224,7 @@ export function createSettingsViews() {
         subject: 'account',
         masked_phone: maskedPhone(view.maskedPhone),
         ...(view.signInCode === undefined ? {} : { sign_in_code: view.signInCode }),
+        ...(typeof view.providerStored === 'boolean' ? { provider_stored: view.providerStored } : {}),
       }),
     }),
   );

@@ -272,6 +272,12 @@ function documentedProbeRequest(operation) {
         path,
         body: { name: 'platform check voter', calling_code: '852', national_number: '55550001' },
       };
+    // Operations 15 and 16 are administrator-only: anonymous requests must reach the ordered
+    // not_administrator refusal, not an unmatched route. 15 is a GET with no body; 16 is a PUT.
+    case 15:
+      return { method: operation.method, path };
+    case 16:
+      return { method: operation.method, path, body: { mode: 'simulated' } };
     default:
       throw new Error(`no probe request defined for operation ${operation.number}`);
   }
@@ -354,7 +360,7 @@ test('TST-37: the platform evidence for C-3 (Node.js + Express, every operation 
   assert.deepEqual(manifestProblems, [], `the route manifest and docs/08-api.md disagree:\n${manifestProblems.join('\n')}`);
   const liveProblems = compareRouteSets('live Express routes', liveRoutes, 'documented', documentedRoutes);
   assert.deepEqual(liveProblems, [], `the live Express route stack and docs/08-api.md disagree:\n${liveProblems.join('\n')}`);
-  assert.equal(liveRoutes.length, 14, `the live Express application must carry fourteen routes; found ${liveRoutes.length}`);
+  assert.equal(liveRoutes.length, 16, `the live Express application must carry sixteen routes; found ${liveRoutes.length}`);
 
   // (3) No hand-rolled dispatcher beneath Express.
   const expressImporters = [];

@@ -1625,3 +1625,50 @@ in until you close the browser"**. The palette already has a caution role — am
 **this is the one statement on the interface that is a warning about what someone else could do.** It uses the caution
 treatment; the informational notes keep the neutral treatment. **The words do not change; only the role does.**
 
+## 15.5 The colour correction, the account route, and the header on a sign-in screen (`CR-D16` … `CR-D18`)
+
+### 15.5.1 Green is a state colour and nothing else
+
+**The Customer:** *"绿色不要都换…你这样让标题和状态一个颜色了用户分不清"* — don't turn everything green; the title and the status
+end up the same colour and the user cannot tell them apart.
+
+**§15.2 was right about the diagnosis and wrong about the application.** It split one accent into five roles and then used
+the new hue too widely, so **a screen title and an open-status badge both arrived green** — the roles were separated on
+paper and merged on the screen. **This is the third time a colour rule has been written correctly and applied too
+broadly; the pattern is worth naming: a colour role is defined by what is excluded from it, not by what it is assigned
+to.**
+
+**The final split:**
+
+| job | colour | treatment |
+|---|---|---|
+| **structure and titles** | navy `#0B3D66` | header band, screen headings, **and the voting form's own title** — **blue** |
+| **navigation** | accent blue `#0B5FA5` | links, **underlined** |
+| **the action** | accent blue `#0B5FA5`, filled | the one primary control per screen |
+| **state — and only state** | green `#12634A` | phase badges, recorded-ballot confirmation |
+| **caution** | amber `#7A4F01` | the security disclosure and other warnings |
+| **destruction** | red `#A32A1E` | the delete confirmation |
+
+**Stated positively so the next round cannot widen it again: green marks a state and never anything else.** Blue carries
+structure and navigation, and **treatment** separates a link (underlined) from a title (not) from an action (filled). The
+Customer's original instruction — that links must be distinguishable from the theme — is met by the underline, which is a
+stronger and more reliable separator than a second hue.
+
+### 15.5.2 The account route lives inside the sign-in screen
+
+**The Customer:** the create-account route belongs inside sign-in.
+
+**S3 carries "No account? Create your account."** and **S1 no longer offers it.** A person who needs an account finds the
+route **where accounts are handled**, not on the front page among the forms. The `account_not_found` refusal keeps offering
+the same route with the number carried over, so the refusal and the entry point agree.
+
+### 15.5.3 The header does not invite a person to the page they are on
+
+**The Customer:** once on the sign-in screen the header must not still show **Sign in**.
+
+**A control that leads to the page you are already on is a dead end wearing an invitation.** The header's Sign in is
+therefore **absent on S3, S4 and S11** — the whole account path — and **present everywhere else**, because a person on a
+voting form who is not signed in must still be able to reach sign-in. The signed-in state text is unchanged.
+
+**This is the general rule the item establishes:** *a navigation control is not shown on the destination it leads to.*
+

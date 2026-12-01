@@ -73,6 +73,15 @@ export const SCHEMA_STATEMENTS = Object.freeze([
      provider_account_identifier TEXT,
      provider_auth_token TEXT,
      sender TEXT,
+     -- A provider is stored all-or-none, independent of the mode: the read screen must never say
+     -- "no provider is set" while showing stored provider values, and a half-stored provider has no
+     -- honest active/inactive description.
+     CHECK (
+       (provider_account_identifier IS NULL AND provider_auth_token IS NULL AND sender IS NULL)
+       OR (provider_account_identifier IS NOT NULL AND length(provider_account_identifier) > 0
+           AND provider_auth_token IS NOT NULL AND length(provider_auth_token) > 0
+           AND sender IS NOT NULL AND length(sender) > 0)
+     ),
      CHECK (
        mode = 'simulated'
        OR (provider_account_identifier IS NOT NULL AND length(provider_account_identifier) > 0

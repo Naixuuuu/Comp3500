@@ -38,6 +38,14 @@ export const DEFAULT_CODE_DISCLOSURE =
   'No text-message provider is set, so the code is 000000 — anyone who knows a phone number can sign in to it.';
 
 /**
+ * The disclosure while provider settings are stored but the stored mode is simulated. The reason is
+ * different from the unconfigured case, and the interface must not give the wrong reason
+ * (docs/10 §15.4.1): the code is still 000000, but a provider *is* set.
+ */
+export const STORED_INACTIVE_CODE_DISCLOSURE =
+  'The text-message provider is stored but not active, so the code is 000000 — anyone who knows a phone number can sign in to it.';
+
+/**
  * A truthful fallback for a test composition that binds a delivery adapter directly and shows a
  * random code. The delivered composition has only two states: the unconfigured `000000` (the
  * disclosure above) and a configured provider (no code on screen); this sentence is unreachable in
@@ -95,6 +103,10 @@ export const DELIVERY_SETTINGS = Object.freeze({
     'A text-message provider is set: a random sign-in code is sent to the account phone number and ' +
     'is not shown on the screen.',
   unconfigured: DEFAULT_CODE_DISCLOSURE,
+  storedInactive: STORED_INACTIVE_CODE_DISCLOSURE,
+  modeNoProvider: 'Simulated — no provider configured',
+  modeStoredInactive: 'Simulated — provider configured but not active',
+  modeRelease: 'Text-message provider',
   tokenSet: 'Set',
   tokenNotSet: 'Not set',
   leaveTokenEmpty: 'Leave empty to keep the current token.',

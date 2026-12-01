@@ -32,12 +32,18 @@ function viewOf(row) {
     sender: row.sender ?? null,
   };
   const behaviour = deliveryBehaviour(settings);
+  // `provider_configured` means a complete provider is stored, whether it is active or not; the
+  // mode and `code_behaviour` say whether it is in use. This is the field the S12/CR-D15 contract
+  // and the verifier read as "the stored provider stays stored".
+  const storedProvider = [settings.providerAccountIdentifier, settings.providerAuthToken, settings.sender].every(
+    (value) => typeof value === 'string' && value.length > 0,
+  );
   return {
     mode: settings.mode,
     providerAccountIdentifierMasked: maskProviderAccountIdentifier(settings.providerAccountIdentifier),
     providerAuthTokenSet: typeof settings.providerAuthToken === 'string' && settings.providerAuthToken.length > 0,
     sender: settings.sender,
-    providerConfigured: behaviour.providerConfigured,
+    providerConfigured: storedProvider,
     codeBehaviour: behaviour.codeBehaviour,
   };
 }
@@ -87,7 +93,18 @@ export function createDeliverySettingsService({ store, identity, mint }) {
         providerAuthToken: mergedString(providerAuthToken, current.provider_auth_token),
         sender: mergedString(sender, current.sender),
       };
-      if (merged.mode === 'release' && !providerConfigured(merged)) {
+      const providerValues = [
+        merged.providerAccountIdentifier,
+        merged.providerAuthToken,
+        merged.sender,
+      ].filter((value) => typeof value === 'string' && value.length > 0);
+      const completeProvider = providerValues.length === 3;
+      // A provider is stored all-or-none, in either mode: a partial provider has no honest
+      // active/inactive description and the read screen would otherwise contradict itself.
+      if (providerValues.length > 0 && !completeProvider) {
+        return inputError(OPERATION.UPDATE_DELIVERY_SETTINGS, 'delivery_settings_incomplete_provider');
+      }
+      if (merged.mode === 'release' && !completeProvider) {
         // The refusal list for this operation has no code for an incomplete provider, so this is the
         // transport-level input error the interface reference documents (docs/08 §4.16).
         return inputError(OPERATION.UPDATE_DELIVERY_SETTINGS, 'delivery_settings_incomplete_provider');
@@ -109,10 +126,25 @@ export function createDeliverySettingsService({ store, identity, mint }) {
 export function createSignInCodePolicy({ readSettings, random }) {
   return Object.freeze({
     async nextCode() {
-      if (providerConfigured(readSettings())) {
-        return { code: random.signInCode(), visible: false, defaultCode: false };
+      const row = readSettings();
+      // The repository returns snake_case column names; the domain predicate takes the record's
+      // field names. Mapping here is what makes an active stored provider actually active for the
+      // code policy — the S12 screen and the operations use the same mapping in viewOf.
+      const settings = {
+        mode: row.mode,
+        providerAccountIdentifier: row.provider_account_identifier ?? null,
+        providerAuthToken: row.provider_auth_token ?? null,
+        sender: row.sender ?? null,
+      };
+      const providerStored = [
+        settings.providerAccountIdentifier,
+        settings.providerAuthToken,
+        settings.sender,
+      ].some((value) => typeof value === 'string' && value.length > 0);
+      if (providerConfigured(settings)) {
+        return { code: random.signInCode(), visible: false, defaultCode: false, providerStored: true };
       }
-      return { code: DEFAULT_SIGN_IN_CODE, visible: true, defaultCode: true };
+      return { code: DEFAULT_SIGN_IN_CODE, visible: true, defaultCode: true, providerStored };
     },
   });
 }

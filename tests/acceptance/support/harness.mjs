@@ -161,6 +161,8 @@ export async function createAcceptanceContext({
   secret = ADMIN_SECRET,
   deliveryMode = 'simulated',
   releaseTransport,
+  useSettingsDelivery = false,
+  deliveryTransport = undefined,
   directory = undefined,
 } = {}) {
   const workDirectory = directory ?? mkdtempSync(join(tmpdir(), 'acceptance-'));
@@ -181,16 +183,23 @@ export async function createAcceptanceContext({
   }
   const config = loadConfig(environment);
   const transport = deliveryMode === 'release' ? (releaseTransport ?? createRecordingTransport()) : undefined;
+  // `useSettingsDelivery` builds the delivered CR-D15 composition: no delivery binding is injected,
+  // so createSystem builds the stored-settings delivery and the 000000/random code policy. The
+  // transport is injected so a release-mode probe never sends a real message.
+  const settingsTransport = deliveryTransport ?? (useSettingsDelivery ? createRecordingTransport() : undefined);
   const boundDelivery =
     delivery ??
-    (deliveryMode === 'release'
-      ? createReleaseDelivery({ transport, ...config.release })
-      : createSimulatedDelivery());
+    (useSettingsDelivery
+      ? undefined
+      : deliveryMode === 'release'
+        ? createReleaseDelivery({ transport, ...config.release })
+        : createSimulatedDelivery());
   const clock = createControllableClock(clockStart);
   const system = createSystem({
     config,
     clock,
     delivery: boundDelivery,
+    deliveryTransport: settingsTransport,
   });
   const { port } = await system.start({ host: '127.0.0.1', port: 0 });
   const baseUrl = `http://127.0.0.1:${port}`;
@@ -203,7 +212,8 @@ export async function createAcceptanceContext({
     baseUrl,
     secret,
     deliveryMode,
-    transport,
+    useSettingsDelivery,
+    transport: useSettingsDelivery ? settingsTransport : transport,
     client() {
       return new HttpClient(baseUrl);
     },

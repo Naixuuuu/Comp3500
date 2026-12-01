@@ -50,11 +50,19 @@ test('delivery settings: administrator-only, masked read, token never returned, 
     await httpCall(base, 'POST', '/api/accounts', {
       body: { name: 'Ada', calling_code: '852', national_number: '9000 9901' },
     });
+    // A provider is stored all-or-none, in either mode: a partial write is refused and changes nothing.
+    const partial = await httpCall(base, 'PUT', '/api/administrator/delivery-settings', {
+      sessionRef: admin.sessionRef,
+      body: { mode: 'simulated', sender: '+852 3333 4444' },
+    });
+    assert.equal(partial.status, 400);
+    assert.equal(partial.body.error.detail, 'delivery_settings_incomplete_provider');
     const started = await httpCall(base, 'POST', '/api/voter/sign-in/start', {
       body: { calling_code: '852', national_number: '9000 9901' },
     });
     assert.equal(started.status, 200);
     assert.equal(started.body.sign_in_code, '000000');
+    assert.equal(started.body.provider_stored, false);
 
     // Sign in as administrator again (the voter start replaced the cookie).
     const adminAgain = await signInAsAdministrator(base);
@@ -107,9 +115,18 @@ test('delivery settings: administrator-only, masked read, token never returned, 
       body: { mode: 'simulated' },
     });
     assert.equal(simulated.status, 200);
-    assert.equal(simulated.body.settings.provider_configured, false);
+    assert.equal(simulated.body.settings.provider_configured, true, 'the stored provider stays stored');
     assert.equal(simulated.body.settings.code_behaviour, 'default_code_000000');
     assert.equal(simulated.body.settings.provider_auth_token_set, true, 'the token stays stored');
+
+    // The two simulated states must be distinguishable to the sign-in screen: the provider is
+    // stored but inactive, so the response says provider_stored true and the client gives the
+    // stored-but-inactive disclosure rather than the no-provider one (docs/10 §15.4.1).
+    const startInactive = await httpCall(base, 'POST', '/api/voter/sign-in/start', {
+      body: { calling_code: '852', national_number: '9000 9901' },
+    });
+    assert.equal(startInactive.body.sign_in_code, '000000');
+    assert.equal(startInactive.body.provider_stored, true);
   } finally {
     await server.stop();
   }

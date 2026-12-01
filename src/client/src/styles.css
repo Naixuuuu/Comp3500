@@ -442,6 +442,13 @@ main {
   font-weight: 500;
 }
 
+/* The security disclosure is a caution, not an informational note (docs/10 §15.4.2). */
+.note--caution {
+  background: var(--warning-surface);
+  border-left-color: var(--caution);
+  color: var(--caution);
+}
+
 .helper {
   color: var(--text-secondary);
   font-size: var(--font-small);

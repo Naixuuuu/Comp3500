@@ -24,7 +24,7 @@
         <h2>Current settings</h2>
         <dl class="data-list">
           <dt>Mode</dt>
-          <dd>{{ settings.mode === 'release' ? 'Text-message provider (release)' : 'Simulated (no provider)' }}</dd>
+          <dd>{{ modeLabel }}</dd>
           <dt>Provider account identifier</dt>
           <dd>{{ settings.provider_account_identifier_masked ?? M.DELIVERY_SETTINGS.maskedIdentifierNone }}</dd>
           <dt>Provider auth token</dt>
@@ -32,7 +32,7 @@
           <dt>Sender</dt>
           <dd>{{ settings.sender ?? M.DELIVERY_SETTINGS.maskedIdentifierNone }}</dd>
         </dl>
-        <p class="note">{{ behaviourStatement }}</p>
+        <p :class="['note', settings.mode === 'simulated' ? 'note--caution' : '']">{{ behaviourStatement }}</p>
       </section>
 
       <form class="card card--primary" @submit.prevent="save">
@@ -103,9 +103,32 @@ const message = ref('');
 const messageKind = ref('error');
 const administratorRejected = ref(false);
 
-const behaviourStatement = computed(() =>
-  settings.value?.provider_configured === true ? M.DELIVERY_SETTINGS.configured : M.DELIVERY_SETTINGS.unconfigured,
-);
+const behaviourStatement = computed(() => {
+  if (settings.value === null) return '';
+  if (settings.value.mode === 'release') return M.DELIVERY_SETTINGS.configured;
+  return providerStored.value ? M.DELIVERY_SETTINGS.storedInactive : M.DELIVERY_SETTINGS.unconfigured;
+});
+
+/** A provider is "stored" when any of its three values is present. The write path stores it
+ * all-or-none, so this also means a complete stored provider. */
+const providerStored = computed(() => {
+  const current = settings.value;
+  if (current === null) return false;
+  return (
+    current.provider_account_identifier_masked !== null ||
+    current.provider_auth_token_set === true ||
+    current.sender !== null
+  );
+});
+
+/** The three mode labels of docs/10 §15.4.1: two simulated states and the release state. */
+const modeLabel = computed(() => {
+  if (settings.value === null) return '';
+  if (settings.value.mode === 'release') return M.DELIVERY_SETTINGS.modeRelease;
+  return providerStored.value
+    ? M.DELIVERY_SETTINGS.modeStoredInactive
+    : M.DELIVERY_SETTINGS.modeNoProvider;
+});
 
 function signIn() {
   administratorRejected.value = false;

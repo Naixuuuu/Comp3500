@@ -177,6 +177,9 @@ export function createIdentityService({ store, random, delivery, mint, codePolic
           // composition that is the unconfigured `000000`; a configured provider never returns it.
           signInCode: issuedCode.visible === true ? outcome.displayCode ?? code : undefined,
           defaultCode: issuedCode.defaultCode === true,
+          // Why the default code is being issued: false = no provider stored; true = provider stored
+          // but not active. The two states carry different disclosures (docs/10 §15.4.1).
+          providerStored: issuedCode.providerStored,
         },
         signInRef,
       );

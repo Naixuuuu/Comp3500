@@ -964,3 +964,37 @@ stored secret and **two operations, taking the catalogue to sixteen**.
   switch has no cases 15/16; Check B's recording composition also does not build the delivery-settings
   service. Those are verifier-owned and are reported with the exact required amendments; the manifest,
   catalogue and live Express route table themselves carry sixteen.
+
+#### 14.4.1 Correction after the screenshot review (`docs/10` §15.4; same version)
+
+A screenshot review of S12 found the interface stating something false about its own configuration:
+with a provider stored and the mode simulated, the card showed the masked identifier, token “Set” and
+a sender while the statement still said “No text-message provider is set”. That was a defect of the
+honesty class, not a wording preference, and no assertion caught it because it tested the sentence's
+presence.
+
+- **Three stored states, three statements.** The read model carries `mode`, the masked identifier,
+  `provider_auth_token_set` and the sender, so the client distinguishes: **no provider stored** —
+  label “Simulated — no provider configured” and the no-provider disclosure; **provider stored, mode
+  simulated** — label “Simulated — provider configured but not active” and “The text-message provider
+  is stored but not active, so the code is 000000 — anyone who knows a phone number can sign in to
+  it.”; **provider active (mode release)** — label “Text-message provider” and the random-code
+  statement. Both simulated states warn because both issue `000000`; only the reason differs.
+  Operation 2's response now carries `provider_stored` alongside a shown `000000` code so S3 gives
+  the same three-state reason (absent for a configured provider, whose response has no code).
+- **A provider is stored all-or-none.** The service refuses a write that would store only some of
+  identifier/token/sender (in either mode) with the documented input error, and the table's CHECK
+  enforces the same shape; this removes a fourth, partial state that would have no honest
+  description.
+- **The disclosure is a caution, not an informational note.** `.note--caution` uses amber `#7A4F01`
+  on the amber surface for the S3 disclosure and for S12's statement in both simulated states (where
+  it is a warning about what someone else can do); the informational notes and the configured-provider
+  statement keep the neutral note. **Measured caution text 6.36:1 and caution border 6.36:1 against
+  its surface.**
+- **The start banner follows the same three states**, so the operator is not told “no provider” while
+  settings are stored.
+- **Screenshots (looked at, not only asserted):**
+  `process/review/screens-v0.6.0-beta.5/s12-state-no-provider.png`,
+  `s12-state-stored-inactive.png`, `s12-state-release.png`, `s3-disclosure-no-provider.png`,
+  `s3-disclosure-stored-inactive.png`. The old `s12-delivery-settings*.png` and
+  `s3-default-code-disclosure.png` captures were removed rather than left beside the correction.

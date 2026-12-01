@@ -23,7 +23,7 @@ function sectionBetween(text, startHeading, endHeading) {
   return text.slice(start, end);
 }
 
-/** The fourteen documented operations, from `docs/08-api.md` §3. */
+/** The sixteen documented operations, from `docs/08-api.md` §3. */
 export function parseDocumentedOperations(apiReference) {
   const section = sectionBetween(apiReference, '## 3. The operation list', '## 4. The operations');
   const operations = [];
@@ -39,7 +39,7 @@ export function parseDocumentedOperations(apiReference) {
       refusals,
     });
   }
-  assert.equal(operations.length, 14, `docs/08-api.md §3 must list fourteen operations; parsed ${operations.length}`);
+  assert.equal(operations.length, 16, `docs/08-api.md §3 must list sixteen operations; parsed ${operations.length}`);
   return operations;
 }
 

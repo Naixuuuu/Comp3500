@@ -79,12 +79,16 @@ fields `To`, `From` and `Body`.
 - **FR-22 holds while the release host clock is monotonic.** The design stores no closing fact, so a
   backwards clock adjustment can make a closed voting form return to the open phase. This is accepted
   limitation `T-17` (`ADR-008` amendment); it is not claimed away.
-- **No provider configured vs provider configured (stored).** The mode and provider live in the
-  `delivery_settings` row (operations 15/16). While **no provider is configured**, the sign-in code is
-  the fixed **`000000`**, is shown on the sign-in screen and is recorded in the simulated audit route;
-  the screen carries the required disclosure. When a **provider is configured**, the code is random,
-  sent through the provider and **not shown**; the response of operation 2 has no code field. The code
-  field is present in the response only in the unconfigured state (`ADR-007` as amended by `CR-D15`).
+- **No provider stored, provider stored but inactive, or provider active (stored).** The mode and
+  provider live in the `delivery_settings` row (operations 15/16). While **no provider is stored**,
+  the sign-in code is the fixed **`000000`**, is shown and is disclosed as the unconfigured case. While
+  a provider **is stored but the mode is simulated**, the code is still `000000` and is shown, but the
+  response carries `provider_stored: true` and the screen says the provider is stored but inactive —
+  the reason differs and must not be reported as "no provider". When a **provider is active** (mode
+  `release`), the code is random, sent through the provider and **not shown**; the response of
+  operation 2 has no code field. The code field is present in the response only in the two `000000`
+  states (`ADR-007` as amended by `CR-D15`; `docs/10` §15.4.1). A provider is stored all-or-none:
+  operation 16 refuses a write that would store only some of identifier/token/sender.
 - **Account creation is public.** Operation 14 requires no administrator sign-in and returns
   `phone_taken` as its only requirement refusal (`CR-16`; ADR-012 amendment). A signed-in administrator
   or voter may call the same operation; the operation does not sign anyone in.
@@ -311,14 +315,15 @@ canonical form `+<calling-code><national-number>` and matches that canonical tex
 | `calling_code` | string | yes | 1–3 digits, no `+`; the selector's country calling code. |
 | `national_number` | string | yes | 2–15 digits after removing spaces, hyphens, parentheses and dots; leading zeros are significant. |
 
-**Success — 200, no provider configured (the default)**
+**Success — 200, no provider stored (the default)**
 
 ```json
 {
   "signed_in": false,
   "subject": "account",
   "masked_phone": "+************34",
-  "sign_in_code": "000000"
+  "sign_in_code": "000000",
+  "provider_stored": false
 }
 ```
 
@@ -326,16 +331,33 @@ The code is always `000000` in this state and the sign-in screen states plainly 
 a phone number can sign in to it (`CR-D15`). It is recorded in the audit event on the simulated route
 (`FR-23`).
 
-**Success — 200, provider configured**
+**Success — 200, provider stored but mode simulated**
+
+```json
+{
+  "signed_in": false,
+  "subject": "account",
+  "masked_phone": "+************34",
+  "sign_in_code": "000000",
+  "provider_stored": true
+}
+```
+
+The code is still `000000`, but the reason is different: the provider settings are stored and the
+stored mode is simulated. The screen says so — it must not claim that no provider is set while
+provider values are stored (`docs/10` §15.4.1).
+
+**Success — 200, provider active (mode release)**
 
 ```json
 { "signed_in": false, "subject": "account", "masked_phone": "+************34" }
 ```
 
-The `sign_in_code` field is present only while no provider is configured (`FR-23`/`FR-26`;
-`ADR-007` as amended by `CR-D15`). When a provider is configured a random code is sent by text message,
-the field is absent from the response, and no plaintext code is stored. Starting a voter sign-in is
-**not** a completed sign-in: a ballot still requires operation 3.
+The `sign_in_code` field is present only while the code is `000000` (`FR-23`/`FR-26`; `ADR-007` as
+amended by `CR-D15`). When a provider is active a random code is sent by text message, the field is
+absent from the response, and no plaintext code is stored. `provider_stored` is present only
+alongside a shown code and says whether provider settings are stored but inactive. Starting a voter
+sign-in is **not** a completed sign-in: a ballot still requires operation 3.
 
 Sets the session cookie. The sign-in is `started` and has a current code (stored only as a digest)
 until it is completed or re-issued.
@@ -779,7 +801,7 @@ the one row and returns the same read model as 4.15. **The token is stored** (da
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `mode` | string | yes | `simulated` or `release`. `release` needs a complete provider (below). |
+| `mode` | string | yes | `simulated` or `release`. `release` needs a complete provider (below); a provider is stored all-or-none in either mode. |
 | `provider_account_identifier` | string | no | The provider's account identifier. Omitted or empty **leaves the current value unchanged**; the response masks it. |
 | `provider_auth_token` | string | no | The provider's auth token. Omitted or empty **leaves the current value unchanged**; it is never returned. |
 | `sender` | string | no | The number or name the message comes from. Omitted or empty leaves the current value unchanged. |

@@ -33,6 +33,11 @@ console.log(`store: ${system.store.path}`);
 console.log(`delivery: ${system.bindings.delivery}; views: ${system.bindings.views}`);
 console.log('delivery settings: stored in the store; edit them on the Delivery settings screen (S12).');
 const settings = system.store.repositories.deliverySettings.get();
+const providerStored = [
+  settings.provider_account_identifier,
+  settings.provider_auth_token,
+  settings.sender,
+].some((value) => typeof value === 'string' && value.length > 0);
 if (
   providerConfigured({
     mode: settings.mode,
@@ -45,9 +50,13 @@ if (
     'release condition: FR-22 holds while the release host clock is monotonic; a backwards clock ' +
       'adjustment can reopen a closed voting form (accepted limitation T-17, ADR-008 amendment).',
   );
+} else if (providerStored) {
+  console.log(
+    'the text-message provider settings are stored but the mode is simulated: the sign-in code is 000000 and is shown on the sign-in screen.',
+  );
 } else {
   console.log(
-    'no text-message provider is configured: the sign-in code is 000000 and is shown on the sign-in screen.',
+    'no text-message provider is stored: the sign-in code is 000000 and is shown on the sign-in screen.',
   );
 }
 

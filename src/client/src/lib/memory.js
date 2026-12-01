@@ -37,11 +37,11 @@ export function completeAdministratorSignIn() {
   memory.startedSignIn = null;
 }
 
-export function startedVoterSignIn({ maskedPhone, signInCode }) {
+export function startedVoterSignIn({ maskedPhone, signInCode, providerStored }) {
   // Starting any sign-in replaces the previous sign-in for this browser session (§3.4 point 5).
   forgetAdministrator();
   forgetVoter();
-  memory.startedSignIn = { maskedPhone, signInCode };
+  memory.startedSignIn = { maskedPhone, signInCode, providerStored };
 }
 
 export function completeVoterSignIn() {

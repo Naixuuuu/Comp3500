@@ -75,6 +75,7 @@ async function startRecordingComposition({ deliveryMode = 'simulated' } = {}) {
     module('services/balloting.js'),
     module('services/counts.js'),
     module('services/accounts.js'),
+    module('services/delivery-settings.js'),
     module('adapters/clock.js'),
     module('adapters/random.js'),
     module('adapters/delivery.js'),
@@ -91,10 +92,11 @@ async function startRecordingComposition({ deliveryMode = 'simulated' } = {}) {
     { createBallotService },
     { createCountService },
     { createAccountService },
+    { createDeliverySettingsService },
     { createControllableClock },
     { createRandomSource },
     { createSimulatedDelivery, createFailingDelivery },
-    { createSimulatedViews },
+    { createSettingsViews },
     { verifyCredential },
     { createApp },
     { provisionAdministrator },
@@ -113,7 +115,7 @@ async function startRecordingComposition({ deliveryMode = 'simulated' } = {}) {
     verifierCalls.push({ value, verified });
     return verified;
   };
-  const realViews = createSimulatedViews();
+  const realViews = createSettingsViews();
   const recordingViews = {
     render(result) {
       viewCalls.push(result);
@@ -135,6 +137,9 @@ async function startRecordingComposition({ deliveryMode = 'simulated' } = {}) {
     balloting: createBallotService({ store, clock, identity, mint: capability.mint, random }),
     counts: createCountService({ store, clock, identity, mint: capability.mint }),
     accounts: createAccountService({ store, identity, mint: capability.mint, random }),
+    // CR-D15: the catalogue's operations 15 and 16 must be bound and reached like every other
+    // entry; the recording composition therefore builds the settings service too.
+    deliverySettings: createDeliverySettingsService({ store, identity, mint: capability.mint }),
   };
   const edge = createApp({ operations, views: recordingViews, verifyRefusal: recordingVerifier });
   const server = edge.app.listen(0, '127.0.0.1');
@@ -274,6 +279,11 @@ async function driveScenarios(main, failing, documentedOperations) {
   await drive(5, 'success', () => anonymous.get('/api/voting-forms'));
   await drive(6, 'success', () => anonymous.get(`/api/voting-forms/${formRef}`));
   await drive(6, 'form_not_found', () => anonymous.get(`/api/voting-forms/${RANDOM_REF}`));
+
+  // --- operations 15 and 16: delivery settings, administrator-only ---
+  // 15 is an anonymous GET with no body; 16 is an anonymous PUT. Both reach the ordered refusal.
+  await drive(15, 'not_administrator', () => anonymous.get('/api/administrator/delivery-settings'));
+  await drive(16, 'not_administrator', () => anonymous.put('/api/administrator/delivery-settings', { mode: 'simulated' }));
 
   // --- operation 14: create voter account ---
   await drive(14, 'success', () => admin.post('/api/accounts', { name: 'Voter One', calling_code: '852', national_number: '90007001' }));
