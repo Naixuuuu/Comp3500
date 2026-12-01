@@ -811,3 +811,32 @@ choice, and a sentence implying a record would contradict the no-receipt stateme
 options twice**. `CR-D29` had already suppressed that for a signed-in reader; `CR-D36` made the final count public, so the
 duplicate was there for everyone. The Options card is now hidden whenever the final-count rows carry the options.
 
+---
+
+## CR-D39 — after voting, the ballot control looks the way the record really is
+
+**The Customer:** *"投完票后 your choice 前面的圆圈也该选上 同时不能再点别的圆圈 也不该能再点 cast ballot（变成灰色）"* — after voting, the
+radio beside **your choice** must be selected, the other radios must not be selectable, and **Cast ballot must be disabled
+and grey**.
+
+**Two of the three were real inconsistencies between what the page showed and what the system would do.**
+
+| the page before | the system would have |
+|---|---|
+| **no radio selected** under a row marked "your choice" | the account has already voted; a second ballot is refused |
+| **other radios selectable** | pressing cast would be refused `already_voted` |
+| **Cast ballot enabled** | the same refusal |
+
+**A marked row above an unchecked circle reads as "maybe".** The page was advertising three choices and a live button for a
+decision that was already final, and the server was the only thing that knew it — which is exactly the asymmetry `CR-D25`
+fixed for the header and this fixes for the ballot.
+
+**The rule, now stated once for both places:** **once this browser records a ballot, the ballot control takes the shape of
+the record** — the remembered option is **selected**, every option is **disabled**, and the action is **disabled and grey**.
+It is not a hint and not a preference: the control stops offering what the system will not accept.
+
+**And it is still the browser's knowledge, not the system's.** `CR-13` forbids the server knowing the choice, so the
+disabled state is derived from the same `localStorage` memory as the marking (`CR-D38`). **On a device that did not cast,
+the form stays live and the server still decides** — which is why `already_voted` remains a real refusal and is still
+tested.
+

@@ -85,6 +85,7 @@
                 name="ballot-option"
                 :value="option.option_ref"
                 :checked="selectedOption === option.option_ref"
+                :disabled="rememberedLabel !== null"
                 @change="selectedOption = option.option_ref"
               />
               <span>{{ option.label }}</span>
@@ -94,7 +95,12 @@
           </fieldset>
           <StatusMessage :text="castMessage" />
           <div class="actions">
-            <button type="button" class="button button--primary" :disabled="casting" @click="cast">
+            <button
+              type="button"
+              class="button button--primary"
+              :disabled="casting || rememberedLabel !== null"
+              @click="cast"
+            >
               {{ casting ? 'Casting…' : 'Cast ballot' }}
             </button>
           </div>
@@ -285,6 +291,12 @@ async function loadForm() {
   if (result.kind === 'success') {
     form.value = result.data.form;
     rememberedLabel.value = rememberedChoice(formRef.value);
+    // CR-D39: when this browser remembers a choice, preselect it so its radio is CHECKED, and let the
+    // template disable the rest. A marked row above an unchecked circle reads as "maybe".
+    if (rememberedLabel.value !== null) {
+      const remembered = result.data.form.options.find((option) => option.label === rememberedLabel.value);
+      if (remembered !== undefined) selectedOption.value = remembered.option_ref;
+    }
   setPageTitle(`Voting form: ${result.data.form.name}`);
     state.value = 'ready';
     startCountdown();
