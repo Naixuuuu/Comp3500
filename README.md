@@ -166,7 +166,7 @@ Both start the delivered server themselves and drive the delivered client in a r
 ## What is in the repository
 
 ```
-src/server/        the server — eight parts, sixteen operations, nine tables
+src/server/        the server — eight parts, seventeen operations, nine tables
 src/client/        the browser client — Vue 3, bundled by Vite; `npm start` builds it into `src/client/dist/`
 tests/             unit, acceptance, boundary checks, browser measurements
 docs/              the engineering documents
@@ -186,7 +186,7 @@ process/review/    review material and the screenshot evidence packs
 | [`docs/03-use-cases.md`](docs/03-use-cases.md) | 13 use cases |
 | [`docs/04-architecture.md`](docs/04-architecture.md) | the settled architecture and the permitted import edges |
 | [`docs/05-data-model.md`](docs/05-data-model.md) | the eight records and what is deliberately not stored |
-| [`docs/08-api.md`](docs/08-api.md) | the sixteen operations, their shapes and their refusal codes |
+| [`docs/08-api.md`](docs/08-api.md) | the seventeen operations, their shapes and their refusal codes |
 | [`docs/10-ux-design.md`](docs/10-ux-design.md) | the ten screens and the accessibility measurement |
 | [`docs/09-verification.md`](docs/09-verification.md) | what was verified, how, and with what evidence |
 | [`process/rounds/`](process/rounds/) | the round reports handed to the Group Leader |
@@ -236,7 +236,13 @@ on a person is in the round report, [`process/rounds/round-02.md`](process/round
 - **There is no "you have already voted" state.** No operation exposes one, so the page cannot tell you; the
   `already_voted` refusal is the only truth.
 - **One way to find a form** — the list, or typing the address. (Accessibility check A17 fails on this.)
-- **No mobile layout**, no sign-out, no session expiry, no migration mechanism.
+- **No mobile layout**, no session expiry, and no general migration mechanism (the one additive
+  migration is the `sign_in.ended_at` column added in operation 17's build).
+- **Sign out exists (operation 17).** It ends the session on the server and clears the cookie; the
+  header shows it beside the signed-in state text. The "no sign-out" statement is gone.
+- **The remembered choice is this browser's, not a record.** After a cast, S2 can say "In this
+  browser, you chose: …"; it is `localStorage`, keyed by form, never sent to the server and never in
+  the audit log. Another device shows nothing, and clearing site data loses it.
 - **Text messages are simulated until release**; no real handset has received a code.
 - Two limitations were put to the Customer as named conditions and **accepted**: `T-2` (the stored records cannot be
   joined, but raw database-file internals could still reveal same-transaction grouping) and `T-17` (`FR-22`, a closed

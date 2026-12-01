@@ -54,3 +54,11 @@ export function completeVoterSignIn() {
 export function forgetStartedSignIn() {
   memory.startedSignIn = null;
 }
+
+/** Clear every client copy of a signed-in state after the server has ended the session (CR-D24). */
+export function clearSignInMemory() {
+  forgetAdministrator();
+  forgetVoter();
+  memory.startedSignIn = null;
+  memory.returnTo = null;
+}

@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Document | A6 — the interface reference: how to run the system, and the request and response of every delivered operation |
-| Version | 1.6 — delivered with `v0.6.0-beta.5`: operations 15 and 16 (delivery settings) take the catalogue to sixteen; the stored delivery settings replace the environment-selected composition; the token is stored (accepted limitation T-19, ADR-013) and the README/docs promise that it never is corrected |
-| Status | **Amended for the next round.** `TST-37` reads the operation list below and matches it against the Express route table. The browser client (`src/client/`, served at `/`) calls these operations and none other. `docs/10` v2.0 already designs the public registration screen and the calling-code selector; the client implementation still reflects the delivered v1.1 and is rebuilt against this document, not edited here. |
+| Version | 1.7 — delivered with `v0.9.0-rc.1`: operation 17 (sign out) takes the catalogue to seventeen; operations 15 and 16 keep the stored delivery settings; the two sign-in disclosures are removed by `CR-D22`; the remembered choice is client-only and adds no operation |
+| Status | **Amended for the next round.** `TST-37` reads the operation list below and matches it against the Express route table. The browser client (`src/client/`, served at `/`) calls these operations and none other. |
 | Prepared by | `dv-impl`, implementation (development group); amended by `dg-design` |
 | Prepared for | `dv-verify` (TST-37, the platform check), `ca`, the Customer, and any later browser client |
-| Input | `docs/07-software-specification.md` (the sixteen operations and the interface contract); `docs/04-architecture.md` §3.6 (the ordered refusal lists); `docs/05-data-model.md`; `ADR-001` … `ADR-012` |
+| Input | `docs/07-software-specification.md` (the seventeen operations and the interface contract); `docs/04-architecture.md` §3.6 (the ordered refusal lists); `docs/05-data-model.md`; `ADR-001` … `ADR-013` |
 | Date | 1 December 2026 |
 
 ---
@@ -43,7 +43,7 @@ no text-message provider is configured: the sign-in code is 000000 and is shown 
 ```
 
 The default address is `http://127.0.0.1:3000`; a person opens that address for the browser client
-(§1.4) and the sixteen operations are under `/api/`.
+(§1.4) and the seventeen operations are under `/api/`.
 
 ### 1.2 Environment
 
@@ -111,13 +111,13 @@ The browser client is the separate artefact of `docs/10-ux-design.md` v2.0: a Vu
 Vite into static files in `src/client/dist/`. `npm start` runs a **prestart build** (`scripts/build-client.mjs`,
 which runs Vite from the server package's single dev-dependency tree) and then serves the built files. A
 person opens `http://<host>:<port>/`; the edge serves the client from the same Express application and
-origin, and the client calls the sixteen operations below at `/api/…` with the session cookie of §2.2.
+origin, and the client calls the seventeen operations below at `/api/…` with the session cookie of §2.2.
 A server-only copy (the recorded negative runs) has no client source: the prestart step reports that and
 the server still starts, with no client assets.
 
 - **The operation list is unchanged.** Serving the client adds **no route and no operation**: the
   static files are transport-level delivery by the edge (the middleware `web/client-assets.js` plus
-  the terminal emitter), so the live Express route table is still exactly the sixteen operations in
+  the terminal emitter), so the live Express route table is still exactly the seventeen operations in
   §3. A request under `/api/` is never served as a static file; an unknown `/api` path stays the
   transport `404 not_found` of §2.5.
 - **Runtime dependencies stay at one.** Express is the only runtime dependency; Vue, Vite and the Vue
@@ -175,6 +175,18 @@ cookie value is never an account or administrator identifier (`ADR-002`). Starti
 replaces the previous one for that browser session. A voter sign-in start whose delivery failed still
 sets the cookie, because the started sign-in is kept so the administrator can re-issue the code
 (`FR-27`).
+
+**Ending the session (operation 17, `CR-D24`).** A successful sign-out sets `ended_at` on the stored
+sign-in row and answers with the clearing header:
+
+```
+Set-Cookie: election_session=; Max-Age=0; HttpOnly; SameSite=Lax; Path=/
+```
+
+The server resolves an ended reference to **no requester at all**, so replaying the old cookie after
+sign-out is anonymous: an authenticated read is refused with its normal first refusal (for example
+`not_administrator`), and casting a ballot is refused as `not_signed_in`. Signing out is idempotent —
+an absent, unknown or already-ended reference is the same successful no-op with the clearing header.
 
 ### 2.3 Refusals
 
@@ -239,7 +251,7 @@ response that looks like a decision.
 
 ## 3. The operation list
 
-Sixteen operations (`docs/07-software-specification.md` §2), one Express route each. This table is the
+Seventeen operations (`docs/07-software-specification.md` §2), one Express route each. This table is the
 operation list the platform check reads.
 
 | # | Operation | Method | Path | Audience | Refusals |
@@ -260,6 +272,7 @@ operation list the platform check reads.
 | 14 | Create a voter account | `POST` | `/api/accounts` | Anyone | `phone_taken` |
 | 15 | Read the delivery settings | `GET` | `/api/administrator/delivery-settings` | Administrator | `not_administrator` |
 | 16 | Write the delivery settings | `PUT` | `/api/administrator/delivery-settings` | Administrator | `not_administrator` |
+| 17 | Sign out | `POST` | `/api/sign-out` | Anyone, with or without a session | None; idempotent |
 
 **Operation 14 is public.** It has no administrator entitlement condition; its only requirement
 refusal is `phone_taken` (CR-16; ADR-012 amendment). A signed-in administrator or voter gets the same
@@ -822,13 +835,37 @@ identifier, token and sender). A rejected write changes nothing.
 
 ---
 
+### 4.17 Sign out
+
+`POST /api/sign-out` — `CR-D24`; `docs/10` §17.2. Ends the session of the presented cookie on the
+server and clears the cookie.
+
+**Request** — no body fields are required; an empty JSON object is accepted.
+
+**Success — 200**
+
+```json
+{ "signed_in": false }
+```
+
+The response carries the clearing `Set-Cookie` header of §2.2. The row stays for its audit reference,
+but its `ended_at` value makes it resolve to no requester, so the same reference can no longer
+authenticate even if it is replayed. The operation is idempotent: no cookie, an unknown reference or
+an already-ended reference produces the same successful body and clearing header. The client clears
+its own memory and lands on S1 only after this success.
+
+**Refusals** — none. Sign-out is not an entitlement decision; there is nothing to refuse.
+
+---
+
 ## 5. What this interface deliberately does not have
 
 - **No operation to read the requester's sign-in state**: the browser client remembers what it was
-  told; the design's operation catalogue is exactly the sixteen above.
+  told; the design's operation catalogue is exactly the seventeen above. Operation 17 ends a session;
+  it does not report one.
 - No operation exposing the clock, the delivery mode, the delivery adapter, the store, the transaction
   boundary or the refusal capability: those are composition bindings and process operations, never
-  routes (`ADR-009`). There is no sign-out, no lockout and no rate limiting (ADR-010).
+  routes (`ADR-009`). There is no lockout and no rate limiting (ADR-010).
 - **No server-rendered pages**: the browser client of §1.4 is a static single-page client, and the
   views part remains the only server-side response representation. The client's page structure and
   screen wording are the UX design's, not the server views'.

@@ -24,6 +24,9 @@
 
     <p class="purpose">{{ M.PURPOSE.form }}</p>
 
+    <p v-if="rememberedLabel !== null" class="memory-line">{{ M.REMEMBERED_CHOICE(rememberedLabel) }}</p>
+    <p v-else-if="choiceNotRemembered" class="memory-line">{{ M.REMEMBERED_CHOICE_NONE }}</p>
+
     <p v-if="state === 'loading'" class="loading">Loading the voting form…</p>
 
     <template v-else-if="state === 'ready' && form !== null">
@@ -160,6 +163,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import StatusMessage from '../components/StatusMessage.vue';
 import { classify, operations } from '../lib/api.js';
 import { forgetAdministrator, forgetVoter, memory } from '../lib/memory.js';
+import { rememberedChoice, rememberChoice } from '../lib/remembered-choice.js';
 import * as M from '../lib/messages.js';
 import { navigate, setPageTitle } from '../lib/router.js';
 import {
@@ -178,10 +182,15 @@ const selectedOption = ref(null);
 const casting = ref(false);
 const castMessage = ref('');
 const confirmation = ref(null);
+/** This browser's memory of the choice for this form (CR-D23); null when it remembers none. */
+const rememberedLabel = ref(null);
+/** True only after an `already_voted` refusal in a browser that remembers no choice. */
+const choiceNotRemembered = ref(false);
 
-/** Where the person is in the form's three-step task path. Guidance is structure, not prose. */
+/** Where the person is in the form's three-step task path. Guidance is structure, not prose. A
+ *  browser that remembers a choice for this form has completed the task, even after a refresh. */
 const currentStep = computed(() => {
-  if (confirmation.value !== null) return 3;
+  if (confirmation.value !== null || rememberedLabel.value !== null) return 3;
   if (selectedOption.value !== null) return 2;
   return 1;
 });
@@ -227,6 +236,7 @@ async function loadForm() {
   const result = classify(await operations.viewVotingForm(formRef.value));
   if (result.kind === 'success') {
     form.value = result.data.form;
+    rememberedLabel.value = rememberedChoice(formRef.value);
   setPageTitle(`Voting form: ${result.data.form.name}`);
     state.value = 'ready';
     startCountdown();
@@ -253,6 +263,11 @@ async function cast() {
   const result = classify(await operations.castBallot(formRef.value, [selectedOption.value]));
   casting.value = false;
   if (result.kind === 'success') {
+    const chosen = form.value?.options.find((option) => option.option_ref === selectedOption.value);
+    if (chosen !== undefined) {
+      rememberChoice(formRef.value, chosen.label);
+      rememberedLabel.value = chosen.label;
+    }
     confirmation.value = M.MESSAGES.ballotRecorded;
     return;
   }
@@ -260,6 +275,7 @@ async function cast() {
     switch (result.code) {
       case 'already_voted':
         castMessage.value = M.REFUSAL.already_voted;
+        if (rememberedLabel.value === null) choiceNotRemembered.value = true;
         return;
       case 'not_signed_in':
         forgetVoter();

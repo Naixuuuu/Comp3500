@@ -140,6 +140,7 @@ function releaseSuccessRenderers() {
     }),
     'view-delivery-settings': deliverySettingsBody,
     'update-delivery-settings': deliverySettingsBody,
+    'sign-out': () => ({ signed_in: false }),
   });
 }
 
@@ -189,6 +190,7 @@ function createViews(successRenderers) {
         status: CREATED_BY_OPERATION[result.operation] ?? 200,
         body: renderer(result.view),
         sessionRef: result.sessionRef,
+        ...(result.clearSession === true ? { clearSession: true } : {}),
       };
     }
 

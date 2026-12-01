@@ -31,7 +31,7 @@
 | **`CR-D3`** visual design and framework | accepted, both this round | §9 specifies the visual design: type scale, spacing rhythm, colour roles beyond contrast, component treatment, and the values a restyle must not lose. The client may be rebuilt on a framework; **this design names no framework** and is expressible in any. The "no build step" delivery property is deliberately replaced by the implementer's decision, not by this document. |
 | **`CR-D4` → `CR-16`** self-registration | accepted; **`CR-16`, M3 = 3** | A new public screen, **S11 Create your account** (§4.11), opened from the home and from the `account_not_found` dead end on the sign-in screen. The out-of-scope item "No self-registration" is withdrawn. The account-creation operation is public in the amended API (`docs/08-api.md` v1.2; `ADR-012` amendment), and S11 is its public screen (§11.3). |
 
-**The client calls the delivered operations.** The fourteen operations are the whole command set. The amended API working copy (`docs/08-api.md` v1.2) makes the account-creation operation **public** (`CR-16`) and changes the phone fields of voter sign-in, the re-issue and account creation to `calling_code` + `national_number`, normalised to the canonical `+<calling-code><national-number>`. `CR-16` changes the **audience** of account creation, not the need for a new operation; `CR-D2` changes the **phone representation**, not the operation set. If the server lands the amendment differently, the screen calls the operation it is given and the wording here does not change. The client does not invent an operation.
+**The client calls the delivered operations.** The seventeen operations are the whole command set. The amended API working copy (`docs/08-api.md` v1.2) makes the account-creation operation **public** (`CR-16`) and changes the phone fields of voter sign-in, the re-issue and account creation to `calling_code` + `national_number`, normalised to the canonical `+<calling-code><national-number>`. `CR-16` changes the **audience** of account creation, not the need for a new operation; `CR-D2` changes the **phone representation**, not the operation set. If the server lands the amendment differently, the screen calls the operation it is given and the wording here does not change. The client does not invent an operation.
 
 **Desktop-first.** The customer confirmed that a mobile-specific layout is out of scope (`docs/01-requirements.md` §4.3). The design is a single-column desktop layout, usable with a keyboard and a screen reader, and it makes no claim about phones. The delivered client happened to reflow at 320 CSS px and the verification group measured that as a pass (`docs/09-verification.md` §8.3, A16); that is a measured fact about that build, not a mobile design claim, and the rebuild must not turn it into one.
 
@@ -93,7 +93,7 @@ The customer accepted two named limitations (`T-2`, `T-17`), the requirements re
 | **`T-4` — the live count and observation** | "The live count is anonymous", "watching the count cannot reveal a vote". | "The live count is the number of recorded ballots per option; only the administrator sees it while voting is open." |
 | **`T-5` — the server clock is the authority** (`ADR-008`) | "The closing time is proof", "the countdown closes the form". | "The countdown shows the time remaining that the server reported. The server decides whether a ballot is accepted." |
 | **`T-9` / `CR-D2` — the phone entry is now structured** (`ADR-011` Amendment 2) | "We will find your account whatever you type"; "any format is fine"; a claim that the national number has been validated against a real numbering plan. | "Choose the calling code, then type the national number. Spaces, hyphens, brackets and dots are ignored; leading zeros are significant. The system matches the number in its stored form." The interface does not add a format rule of its own (§3.7). |
-| **`T-11` — no sign-out, no expiry** (`ADR-010`) | "Sign out", "your session will expire", "log out". | "You stay signed in until you close the browser. There is no sign-out." |
+| **`T-11` — no session expiry** (`ADR-010`) | "Your session will expire", "log out" (the word "Sign out" is now the delivered control: `CR-D24`, §17.2). | "You stay signed in until you close the browser." |
 | **`T-12` — the administrator secret has no reset** (`ADR-012`) | "Reset your secret", "forgot secret". | "The administrator secret is set when the system is installed. There is no reset; if it is lost, the person who installed the system must set it again." |
 | **`T-17` — a closed form and a backwards clock** (`ADR-008` amendment) | "This form can never be reopened", "closed for ever", "permanent closure". | "Voting on this form has closed. No ballot can be cast now." The administrator may be told: "The system refuses changes to a closed voting form." |
 | **`T-15` — no undo, no receipt** (`ADR-004`, `ADR-008`) | "You can correct your ballot", "keep your confirmation", "check your ballot later". | "Your ballot was recorded. There is no receipt and no confirmation number." |
@@ -364,7 +364,7 @@ Each screen section gives its purpose, its actor, the operations it calls, what 
 - **Release composition** (the code is absent): "A sign-in code has been sent as a text message to the phone number on the account. Enter it below." No code is displayed, and the client must not display one.
 - The labelled code field; the "Complete sign-in" button; a "Start again" action that returns to step 1. The code field and the button are one form; pressing Enter completes the sign-in.
 - The honesty note again, next to the code entry: "This checks the code; it does not prove that the phone number belongs to you."
-- A note: "You stay signed in until you close the browser. There is no sign-out."
+- A note: "You stay signed in until Sign out is used." (The old "there is no sign-out" clause is removed by §17.2.)
 - **Success:** the client remembers the completed voter sign-in and the masked phone. The screen shows "You are signed in to the account ending ••••42." and a "Continue" action that returns to the screen the person came from (a voting form, or S1). The confirmation is a message, not a standing page.
 - **Refusal `wrong_sign_in_code`:** "That sign-in code is not correct. If you have not started the sign-in in this browser, start it again." The code field is kept so a single character can be corrected. The client keeps the started state; the API says the sign-in stays started, so a correct code can still be presented.
 - **Refusal `code_delivery_failed`:** the same delivery-failure message as step 1: start the sign-in again; if it fails again, ask the administrator. The screen says plainly that the code cannot succeed while the recorded failure stands.
@@ -386,7 +386,7 @@ Each screen section gives its purpose, its actor, the operations it calls, what 
 
 **Operations called.** 1 — administrator sign-in with the secret.
 
-**What it shows.** Heading "Administrator sign-in". A labelled secret field ("Administrator secret"); a "Sign in as administrator" button. Helper: "The administrator secret is set when the system is installed. There is no reset; if it is lost, the person who installed the system must set it again." A note: "Administrator sign-in and voter sign-in are separate. Signing in here replaces any sign-in in this browser." A note: "You stay signed in until you close the browser. There is no sign-out." A link to S3.
+**What it shows.** Heading "Administrator sign-in". A labelled secret field ("Administrator secret"); a "Sign in as administrator" button. Helper: "The administrator secret is set when the system is installed. There is no reset; if it is lost, the person who installed the system must set it again." A note: "Administrator sign-in and voter sign-in are separate. Signing in here replaces any sign-in in this browser." (The former "there is no sign-out" note is deleted by §17.2.) A link to S3.
 
 **States.**
 - **Success:** the client remembers the administrator sign-in; the screen shows "Signed in as administrator." and returns to the screen that asked for the sign-in (or S1).
@@ -725,7 +725,7 @@ The interface does not recite the limitations, but it must not contradict them (
 - **`T-2` (the raw database file).** The interface makes no absolute unlinkability claim. The strongest statement it may use is about the records: "The ballot is recorded without your account being recorded on it." It must not say that no one can ever connect a ballot to an account, and it must not extend the claim to a copy of the database file.
 - **`T-17` (a backwards clock can reopen a closed form).** The interface says "Voting on this form has closed. No ballot can be cast now." It does not say "cannot ever be reopened" and does not promise permanent closure. The administrator screen says "The system refuses changes to a closed voting form." — the operation's behaviour — not "the form can never be reopened".
 - **`T-4` (the live count and observation).** The interface makes no anonymity claim about the live count; it is the administrator's per-option count, nothing more.
-- **`T-11` (no sign-out, no expiry).** The sign-in screens say "You stay signed in until you close the browser. There is no sign-out." No screen shows a sign-out control.
+- **`T-11` (no session expiry).** A sign-in lasts until Sign out (§17.2) or the browser session ends; there is still no expiry.
 - **`T-12` (the administrator secret has no reset).** S4 says so in plain words. There is no reset link.
 - **`CR-16`'s open account creation.** The registration screen states the consequence (§7.1): anyone can create an account with any phone number. The interface never claims that account creation is bounded, gated or verified.
 
@@ -1131,7 +1131,7 @@ Plain language, so that no one is surprised by an absence.
 - **It is not designed for a phone.** The layout is desktop-first; the customer put a mobile layout out of scope. It may reflow on a narrow window, but it does not claim a phone design.
 - **It has no dark mode, no themes, no animations and no sounds.** Selecting a voting form is text and clicks.
 - **It is English only.** There is no localisation and no second language.
-- **It has no sign-out.** A sign-in lasts until the browser session ends; the sign-in screens say so.
+- **It has a sign-out (added by `CR-D24`, §17.2).** A sign-in lasts until Sign out or the browser session ends.
 - **It does not let a voter create an account for someone else, and it does not let anyone change, reset or delete an account.** A voter creates their own account (S11); the account-creation operation is the only account operation.
 - **It does not show whether an account has already voted.** No operation exposes that; the `already_voted` refusal is the only statement, and the page never shows a "voted" marker.
 - **It does not give a receipt, a confirmation number, a ballot reference, a print-out or a history of votes.** A cast ballot cannot be changed or checked later.
@@ -1234,7 +1234,7 @@ plainest possible breach of hierarchy: a voter arriving at the page is asked to 
 | State | Header right |
 |---|---|
 | Signed out | **one** control: **Sign in** → voter sign-in (S3) |
-| Signed in as a voter | `Signed in as the account ending …` — no sign-out control exists |
+| Signed in as a voter | `Signed in as the account ending …` — Sign out sits beside it (§17.2) |
 | Signed in as an administrator | `Signed in as administrator` |
 
 **The administrator entrance moves inside the voter sign-in screen**, as a plain text link below the form:
@@ -1308,7 +1308,7 @@ answer is an **inventory**, not an assurance, because "we simplified it" cannot 
 | the countdown is a **display**; the server decides | S2, beside the countdown | `FR-16`; the interface must not imply the timer refuses |
 | there is **no "already voted" state** | S2, above the cast control | `ADR-013`; the page must not pretend to know |
 | **open registration admits any number of accounts** | S11, inside the form | `CR-16`; the consequence the Customer accepted must be visible where it is created |
-| **no sign-out**, no session expiry | S3 once, S4 once | not a requirement, but a person who expects to sign out must be told once that they cannot |
+| no session expiry | — | not a requirement, and Sign out exists by Customer decision (`CR-D24`, §17.2) |
 
 **Cut, merged or shortened — these were load:**
 
@@ -1769,8 +1769,10 @@ saying "your vote" or "your ballot" would contradict it and would imply a system
 the client. **No operation, no table, no column, no audit entry, no server file.** `CR-13` and `ADR-004` are untouched: the
 system still cannot connect a ballot to an account, and this feature deliberately does not give it that ability.
 
-**When nothing is remembered** — a cast refused as `alread_voted` on a device that did not cast it — the line is absent
-rather than guessed at. **The page does not invent a memory it does not have.**
+**When nothing is remembered** — a cast refused as `alread_voted` on a device that did not cast it — the
+remembered-choice line is absent rather than guessed at. After that refusal the page may state the honest
+limitation that **no choice is remembered in this browser, so the chosen option cannot be shown**; it
+never invents a memory it does not have.
 
 **Limitations, recorded here and not on the screen:** per browser, lost when site data is cleared, readable by anyone using
 the same browser profile. The voter's own device is the boundary, and keeping a memory there is the voter's choice.
@@ -1789,7 +1791,7 @@ document: a statement the system has outgrown is not softened, it is removed.**
 | a voter signed in | the account state text, and **Sign out** |
 | an administrator signed in | the administrator state text, and **Sign out** |
 
-**Sign out ends the session on the server** — not only the client's memory — because **a control that says "sign out" and
+**Sign out ends the session on the server** (operation 17, `CR-D24`) — not only the client's memory — because **a control that says "sign out" and
 leaves a live session is a lie**. The person lands on S1 with the header showing **Sign in**.
 
 **This is the fourth honest statement this project has had to change because the product moved under it**, and the first

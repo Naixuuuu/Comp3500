@@ -124,5 +124,12 @@ export const OPERATION_CATALOGUE = Object.freeze(
       request: 'updateDeliverySettings',
       invoke: { part: 'deliverySettings', action: 'updateDeliverySettings' },
     },
+    {
+      operation: OPERATION.SIGN_OUT,
+      method: 'POST',
+      path: '/api/sign-out',
+      request: 'signOut',
+      invoke: { part: 'identity', action: 'signOut' },
+    },
   ].map((descriptor) => Object.freeze(descriptor)),
 );

@@ -19,7 +19,7 @@
  * are machine-readable tokens.
  */
 
-import { sessionCookieHeader } from './request-context.js';
+import { clearedSessionCookieHeader, sessionCookieHeader } from './request-context.js';
 import { TransportInputError } from './request-shapes.js';
 
 function emitJson(response, status, body, headers) {
@@ -74,9 +74,11 @@ export function createResultEmitter({ views, verifyRefusal }) {
     }
 
     const headers =
-      typeof rendered.sessionRef === 'string'
-        ? { 'Set-Cookie': sessionCookieHeader(rendered.sessionRef) }
-        : undefined;
+      rendered.clearSession === true
+        ? { 'Set-Cookie': clearedSessionCookieHeader() }
+        : typeof rendered.sessionRef === 'string'
+          ? { 'Set-Cookie': sessionCookieHeader(rendered.sessionRef) }
+          : undefined;
     emitJson(response, rendered.status, rendered.body, headers);
   };
 }

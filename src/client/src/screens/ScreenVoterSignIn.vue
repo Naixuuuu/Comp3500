@@ -70,7 +70,6 @@
           />
         </div>
         <StatusMessage :text="codeMessage" />
-        <div class="note">{{ M.NO_SIGN_OUT }}</div>
         <div class="actions">
           <button type="submit" class="button button--primary" :disabled="busy">
             {{ busy ? 'Completing…' : 'Complete sign-in' }}

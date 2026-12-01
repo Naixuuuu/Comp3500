@@ -25,7 +25,6 @@
       <template v-else>
         <StatusMessage v-if="memory.voterSignedIn" :text="M.replacementVoterToAdmin(memory.voterMaskedPhone)" kind="warning" />
         <p>{{ M.ADMIN_NO_RESET }}</p>
-        <p class="helper">{{ M.NO_SIGN_OUT }}</p>
 
         <form class="card card--primary" @submit.prevent="signIn">
           <div class="field">

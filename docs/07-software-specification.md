@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Document | The **software specification** — the technical annex to the contract, part B |
-| Version | 1.2 — reviewed after the 30 November design settlement; amended for `CR-16` public self-registration and the country-code selector on 1 December 2026 |
-| Status | **Settled; amended for the two accepted changes.** It states how the system that `docs/06-system-specification.md` describes is built. It supersedes the 1.0 draft, which had not been through the design group. A change to it is a change request. |
-| Reads with | `docs/06-system-specification.md` (part A), `docs/04-architecture.md` (the architecture in full), `docs/05-data-model.md` (the data model in full), `decisions/ADR-001.md` … `ADR-012.md` |
+| Version | 1.3 — operation 17 sign out and the client-only remembered choice (`CR-D23`/`CR-D24`) plus the `v0.9.0-rc.1` interface, 1 December 2026; earlier amendments cover `CR-16` public self-registration, the country-code selector and the delivery settings |
+| Status | **Settled; amended for the accepted changes.** It states how the system that `docs/06-system-specification.md` describes is built. It supersedes the 1.0 draft, which had not been through the design group. A change to it is a change request. |
+| Reads with | `docs/06-system-specification.md` (part A), `docs/04-architecture.md` (the architecture in full), `docs/05-data-model.md` (the data model in full), `decisions/ADR-001.md` … `ADR-013.md` |
 | Prepared by | First draft: the project manager. Design-group review and corrections: `dg-design`. Gated by the project manager. |
 | Authority | Where this document and `docs/04`/`docs/05` could be read differently, those documents govern. This one is the **index and the interface contract**; they are the reasoning. |
 
@@ -20,7 +20,7 @@
 | **The boundaries and the checks** | `docs/04-architecture.md` §4 | `B-1a`, `B-1b`, `B-2`, and `TST-37`/`TST-38` with their failure modes |
 | **The records** | `docs/05-data-model.md` | the entities, keys, constraints, what is deliberately not stored, and the ordering/timing properties |
 | **The decisions** | `decisions/ADR-001.md` … `ADR-012.md` | every architecturally significant choice, with its rejected alternative, trade-off, accepted risk and checkable reversal condition |
-| **The interface** | this document §2–§3 | the sixteen operations and the response boundary |
+| **The interface** | this document §2–§3 | the seventeen operations and the response boundary |
 | **The models** | `docs/diagrams/fig1…fig9` | context, use case, two sequences, class, states, activity, architecture |
 
 **Twelve decision records, and each one carries a rejected alternative and a checkable reversal condition.**
@@ -28,7 +28,7 @@ That is not decoration: it is the only way a reader can tell a considered decisi
 
 ---
 
-## 2. The operation catalogue — sixteen operations
+## 2. The operation catalogue — seventeen operations
 
 The catalogue is the design's command set, derived from the thirteen use cases and the functional
 requirements. **It adds no capability**: every operation traces back to a use case and a requirement, and an
@@ -52,20 +52,23 @@ operation that could not is a defect.
 | 14 | Create a voter account | Anyone | `CR-16`; `FR-31` (restated for public creation); UC-7 |
 | 15 | Read the delivery settings | Administrator | `CR-D15`; `docs/10` §15.3 |
 | 16 | Write the delivery settings | Administrator | `CR-D15`; `docs/10` §15.3 |
+| 17 | Sign out | Anyone, with or without a session | `CR-D24`; `docs/10` §17.2 |
 
 **Operation 4's address.** The re-issue is addressed by the account's **canonical phone number** — the only addressable identifier the account record holds (a name and one number; CR-12), and the delivery address of the re-issued code. The administrator supplies `calling_code` and `national_number`; the system normalises them and exactly one current started voter sign-in for that account with a recorded delivery failure is the target; none, or more than one such failed sign-in, is a **transport-level input error**, changes nothing, and is not one of the sixteen refusal codes. This is the use added to `decisions/ADR-011.md` by Amendment 1: delivery addressing inside the sign-in/recovery step, not person identification or authorisation. It adds no operation for the re-issue beyond operation 4 and no failed-sign-in listing.
 
-**The delivery settings and the default code.** Operations 15 and 16 (CR-D15) read and write the one stored provider row; they are administrator-only and their ordered refusal list is `not_administrator` alone. While **no provider is configured** the sign-in code is **`000000`**, is shown on the sign-in screen, and the screen discloses that anyone who knows a phone number can sign in to it; when a provider is configured the code is random, is sent by text message, and is not shown. The token is stored (accepted limitation T-19, `decisions/ADR-013.md`) and is never returned by any operation.
+**The delivery settings and the default code.** Operations 15 and 16 (CR-D15) read and write the one stored provider row; they are administrator-only and their ordered refusal list is `not_administrator` alone. While **no provider is configured** the sign-in code is **`000000`**, is shown on the sign-in screen, and S12 states its own configuration state neutrally; when a provider is configured the code is random, is sent by text message, and is not shown. (The two sign-in disclosures were removed at the Customer's request by `CR-D22`; the behaviour did not change.) The token is stored (accepted limitation T-19, `decisions/ADR-013.md`) and is never returned by any operation.
+
+**The recorded choice and sign out.** The remembered choice (`CR-D23`) is client-only in `localStorage`; it adds no operation, table, column or audit entry. Operation 17 (`CR-D24`) ends the session on the server (`ended_at` on the stored sign-in) and clears the cookie; it is idempotent, public and has no refusals.
 
 **Phone input.** Operations 2, 4 and 14 take `calling_code` and `national_number`; the canonical form, mask and legacy migration are `decisions/ADR-011.md` Amendment 2 and `docs/05` §5.4.
 
-**Operation 14 is public.** It has no administrator entitlement condition and its only requirement refusal is `phone_taken` (CR-16; ADR-012 amendment); the catalogue stays at fourteen, and TST-37 reads the same operation list with operation 14 public.
+**Operation 14 is public.** It has no administrator entitlement condition and its only requirement refusal is `phone_taken` (CR-16; ADR-012 amendment); the catalogue has since grown to seventeen with operation 17, and TST-37 reads the same operation list.
 
 **Refusals are values, not exceptions.** Every operation returns a typed result: either a safe view model or a
 refusal carrying one of the specification's codes. The edge does not catch business exceptions, because there
 are none to catch — that is what makes the ordered refusal list checkable.
 
-**The ordered refusal list is written for all sixteen operations** in `docs/04-architecture.md` §3.6. It is
+**The ordered refusal list is written for all seventeen operations** in `docs/04-architecture.md` §3.6. It is
 authoritative: an operation that returns the right set of refusals in the wrong order has failed.
 
 ---
@@ -136,7 +139,7 @@ The implementation must, and the verification group will check:
    a time, sequence, counter or transaction identifier.
 6. **No test-only control reachable through the delivered interface** — test arrangements are bound at
    composition (`ADR-009`).
-7. **The ordered refusal lists** of all fourteen operations are `docs/04-architecture.md` §3.6 and are
+7. **The ordered refusal lists** of all seventeen operations are `docs/04-architecture.md` §3.6 and are
    authoritative; the specification's seven precedence lists are preserved in them.
 
 ---
@@ -150,7 +153,7 @@ mistaken for gaps.
 |---|---|
 | the SQLite driver package | must expose a **synchronous** connection and real transactions |
 | the Express major version and middleware set | transport-only middleware; no business rule in the pipeline |
-| the exact operation paths and body shapes | the fourteen operations and their audiences are fixed; the paths are not |
+| the exact operation paths and body shapes | the seventeen operations and their audiences are fixed; the paths are not |
 | module file names | the dependency rule is the contract, not the directory names |
 | the migration mechanism | a migration that adds an account value, time, sequence or row identifier to either privacy-critical record is not routine; it needs a new decision (ADR-004, ADR-008; `docs/05-data-model.md` §5.4) |
 | how a transport-level input error is represented | it is **not** a specification refusal and changes nothing; it is a transport error only where the specification names no refusal, and it must never be used in place of an ordered refusal |

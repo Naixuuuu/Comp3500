@@ -13,6 +13,8 @@
  * - administrator sign-in: `wrong_credentials`
  * - re-issue: `not_administrator` first, then the target is a transport-level input error (not a
  *   refusal), because the specification gives operation 4 no other refusal code.
+ * - sign out (operation 17, CR-D24): no refusals. It is idempotent: an absent, unknown or already
+ *   ended session is a successful no-op that still clears the cookie.
  *
  * Refusals are values: every one below is created by the injected `mint` capability, so its provenance
  * is the domain capability's and the edge's verifier can accept it (ADR-006). Nothing here throws a
@@ -206,6 +208,13 @@ export function createIdentityService({ store, random, delivery, mint, codePolic
             operation: OPERATION.VOTER_SIGN_IN_COMPLETE,
           });
         }
+        // An ended session (operation 17) is not a live sign-in, so its code cannot complete it.
+        if (row.ended_at !== null && row.ended_at !== undefined) {
+          return mint({
+            code: 'wrong_sign_in_code',
+            operation: OPERATION.VOTER_SIGN_IN_COMPLETE,
+          });
+        }
         // A completed sign-in is terminal (ADR-010): a further completion on it is an idempotent
         // success, never a state change, so a double submit cannot undo a sign-in.
         if (row.state === 'completed') {
@@ -281,7 +290,12 @@ export function createIdentityService({ store, random, delivery, mint, codePolic
         // the meantime. A target that is no longer a started voter sign-in is again an input error;
         // nothing is changed.
         const current = transaction.signIn.get(target.sign_in_ref);
-        if (current === undefined || current.subject_kind !== 'account' || current.state !== 'started') {
+        if (
+          current === undefined ||
+          current.subject_kind !== 'account' ||
+          current.state !== 'started' ||
+          (current.ended_at !== null && current.ended_at !== undefined)
+        ) {
           return { applied: false, detail: 'reissue_target_no_longer_started' };
         }
         transaction.signIn.updateCode({
@@ -313,11 +327,33 @@ export function createIdentityService({ store, random, delivery, mint, codePolic
     });
   }
 
+  // ------------------------------------------------------------------ sign out (operation 17; CR-D24)
+  async function signOut({ sessionRef }) {
+    return runWithContentionRetry(async () => {
+      if (typeof sessionRef === 'string' && sessionRef.length > 0) {
+        // The row stays for its audit reference; ended_at makes it resolve to no requester. The update
+        // is idempotent, and an unknown reference is treated the same as an absent one.
+        store.runTransaction((transaction) => {
+          transaction.signIn.endSession(sessionRef);
+        });
+      }
+      return {
+        kind: 'success',
+        operation: OPERATION.SIGN_OUT,
+        view: {},
+        // The emitter translates this into the cookie-clearing Set-Cookie header; the client also
+        // clears its own memory after a successful response.
+        clearSession: true,
+      };
+    });
+  }
+
   return Object.freeze({
     resolveRequester,
     signInAdministrator,
     startVoterSignIn,
     completeVoterSignIn,
     reissueSignInCode,
+    signOut,
   });
 }

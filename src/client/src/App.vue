@@ -8,15 +8,22 @@
       <p id="sign-in-state" class="sign-in-state">
         <template v-if="memory.adminSignedIn">
           <span>Signed in as administrator</span>
+          <button type="button" class="header-sign-out" :disabled="signingOut" @click="signOut">
+            {{ signingOut ? 'Signing out…' : 'Sign out' }}
+          </button>
         </template>
         <template v-else-if="memory.voterSignedIn">
           <span>{{ M.signedInAsAccount(memory.voterMaskedPhone) }}</span>
+          <button type="button" class="header-sign-out" :disabled="signingOut" @click="signOut">
+            {{ signingOut ? 'Signing out…' : 'Sign out' }}
+          </button>
         </template>
         <template v-else-if="!onAccountPath">
           <a class="header-sign-in" href="#/voter-sign-in" @click.prevent="goTo({ name: 'voter-sign-in' })">
             Sign in
           </a>
         </template>
+        <span v-if="signOutMessage !== ''" class="header-error" role="alert">{{ signOutMessage }}</span>
       </p>
     </div>
   </header>
@@ -63,8 +70,9 @@
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { backIsAllowed, backTargetFor, clearBackGuard } from './lib/back.js';
+import { classify, operations } from './lib/api.js';
 import { feedback } from './lib/feedback.js';
-import { memory } from './lib/memory.js';
+import { clearSignInMemory, memory } from './lib/memory.js';
 import * as M from './lib/messages.js';
 import { navigate, router, toHash } from './lib/router.js';
 
@@ -98,6 +106,8 @@ const SCREENS = {
 
 const main = ref(null);
 const leaveConfirmOpen = ref(false);
+const signingOut = ref(false);
+const signOutMessage = ref('');
 
 const screenComponent = computed(() => SCREENS[router.current.name] ?? ScreenProblem);
 const backTarget = computed(() => backTargetFor(router.current, router.previous));
@@ -141,6 +151,25 @@ function leaveWithoutSaving() {
 
 function stayOnScreen() {
   leaveConfirmOpen.value = false;
+}
+
+/**
+ * Sign out (CR-D24). The server operation ends the session row and clears the cookie; only after a
+ * successful response does the client clear its own memory and land on S1. A failed request changes
+ * nothing — a control that says "sign out" while the session is still live must not pretend.
+ */
+async function signOut() {
+  if (signingOut.value) return;
+  signingOut.value = true;
+  signOutMessage.value = '';
+  const result = classify(await operations.signOut());
+  signingOut.value = false;
+  if (result.kind !== 'success') {
+    signOutMessage.value = M.SIGN_OUT_FAILED;
+    return;
+  }
+  clearSignInMemory();
+  goHome();
 }
 
 // A new screen is focused at its heading, so a route change is announced; the back control and the

@@ -56,7 +56,7 @@ export const SIMULATED_CODE_SHOWN =
 export const RELEASE_CODE_SENT =
   'A sign-in code has been sent as a text message to the phone number on the account.';
 
-export const NO_SIGN_OUT = 'You stay signed in until you close the browser. There is no sign-out.';
+// CR-D24 removed the old "there is no sign-out" statement; a false statement is deleted, not softened.
 
 export const COUNTDOWN_NOTE =
   // The second sentence, 'The server decides whether a ballot is accepted', was removed at the customer's
@@ -72,6 +72,10 @@ export const ONE_BALLOT_NOTE =
 export const NO_RECEIPT =
   'There is no receipt and no confirmation number. The system keeps no record you can use to check ' +
   'this ballot later, and a cast ballot cannot be changed.';
+export const SIGN_OUT_FAILED = 'The session could not be ended. Check the connection and try again.';
+export const REMEMBERED_CHOICE = (label) => `In this browser, you chose: ${label}.`;
+export const REMEMBERED_CHOICE_NONE =
+  'In this browser, no choice is remembered for this form, so the chosen option cannot be shown.';
 
 export const ADMIN_NO_RESET =
   'The administrator secret is set when the system is installed; there is no reset.';

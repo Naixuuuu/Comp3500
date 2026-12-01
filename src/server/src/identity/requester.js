@@ -33,6 +33,8 @@ export const ANONYMOUS_REQUESTER = Object.freeze({ kind: REQUESTER.NONE });
  */
 export function requesterFromSignIn(row) {
   if (row === undefined) return ANONYMOUS_REQUESTER;
+  // Operation 17 (CR-D24): an ended session is no session, whatever its historical state says.
+  if (row.ended_at !== null && row.ended_at !== undefined) return ANONYMOUS_REQUESTER;
   if (row.subject_kind === 'administrator' && row.state === 'completed') {
     return Object.freeze({ kind: REQUESTER.ADMINISTRATOR, signInRef: row.sign_in_ref });
   }

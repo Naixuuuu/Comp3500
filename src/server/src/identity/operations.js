@@ -29,6 +29,7 @@ export const OPERATION = Object.freeze({
   CREATE_VOTER_ACCOUNT: 'create-voter-account',
   VIEW_DELIVERY_SETTINGS: 'view-delivery-settings',
   UPDATE_DELIVERY_SETTINGS: 'update-delivery-settings',
+  SIGN_OUT: 'sign-out',
 });
 
 /** The 16 refusal codes are the domain's closed vocabulary (`docs/02-specification.md` §3.0). */

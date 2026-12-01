@@ -64,6 +64,13 @@ export function createStore({ path, legacyCallingCode }) {
     // is immediate and is classified as contention instead of blocking the only connection.
     connection.exec('PRAGMA busy_timeout = 0');
     for (const statement of SCHEMA_STATEMENTS) connection.exec(statement);
+    // CR-D24 (operation 17): an existing store written before sign-out existed has no ended_at column.
+    // SQLite cannot add it in CREATE TABLE IF NOT EXISTS, so add it once, idempotently, before any
+    // session row is read. No row changes; the column defaults to NULL (session still live).
+    const signInColumns = connection.prepare('PRAGMA table_info(sign_in)').all();
+    if (!signInColumns.some((column) => column.name === 'ended_at')) {
+      connection.exec('ALTER TABLE sign_in ADD COLUMN ended_at TEXT');
+    }
   } catch (error) {
     connection.close();
     throw error;

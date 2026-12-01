@@ -51,3 +51,11 @@ export function requestContext(request, _response, next) {
 export function sessionCookieHeader(sessionRef) {
   return `${SESSION_COOKIE_NAME}=${encodeURIComponent(sessionRef)}; HttpOnly; SameSite=Lax; Path=/`;
 }
+
+/**
+ * The `Set-Cookie` value that clears the session cookie (operation 17, CR-D24). Same attributes as the
+ * setting header and the same name and path, so the browser removes exactly the cookie it was given.
+ */
+export function clearedSessionCookieHeader() {
+  return `${SESSION_COOKIE_NAME}=; Max-Age=0; HttpOnly; SameSite=Lax; Path=/`;
+}

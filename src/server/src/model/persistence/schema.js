@@ -107,6 +107,9 @@ export const SCHEMA_STATEMENTS = Object.freeze([
      state TEXT NOT NULL CHECK (state IN ('started', 'completed')),
      code_digest TEXT,
      delivery_state TEXT CHECK (delivery_state IN ('delivered', 'failed')),
+     -- Operation 17 (CR-D24): ending the session sets this value. A row with a non-null ended_at
+     -- resolves to no requester at all, so the old cookie is dead even if it is replayed.
+     ended_at TEXT,
      CHECK (
        (subject_kind = 'administrator' AND state = 'completed'
           AND code_digest IS NULL AND delivery_state IS NULL)

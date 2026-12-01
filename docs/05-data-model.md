@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document | A3 — the data model: the entities, keys, constraints and invariants, what the schema deliberately does not store, and the ordering/timing properties NFR-2 depends on |
-| Version | 1.1 — settled with `docs/04-architecture.md`; amended for public account creation (`CR-16`) and the canonical phone form / legacy migration (ADR-011 Amendment 2) on 1 December 2026 |
+| Version | 1.2 — amended for `sign_in.ended_at` and operation 17 sign out (`CR-D24`) on 1 December 2026; earlier amendments: public account creation (`CR-16`) and the canonical phone form / legacy migration (ADR-011 Amendment 2) |
 | Status | **Settled; for implementation and verification.** The records and representation here are the ones the architecture's enforcement table, TST-35 and TST-36 describe. The 1.1 amendment adds the canonical phone value and the one-time legacy migration; it adds no field that holds additional personal data. |
 | Prepared by | `dg-design`, architect, design group |
 | Prepared for | `dv-impl` (schema and repositories), `dv-verify` (TST-32, TST-35, TST-36 and the inspections), `ca` (the inspection criteria FR-32, FR-34) |
@@ -143,11 +143,12 @@ This is the security-relevant record. Its definition is deliberately three colum
 | `state` | enum `started` \| `completed` | no | — | An administrator sign-in is created `completed` on a valid credential; a voter sign-in is `started` until the correct code is presented, then `completed` (FR-24). A `started` voter sign-in does not count as signed in (FR-25) |
 | `code_digest` | opaque value | yes | required when `subject_kind` = `account` and `state` = `started` | The digest of the current voter sign-in code; the plaintext is not stored here. A re-issue replaces the digest, so the previous code stops matching (ADR-010) |
 | `delivery_state` | enum `delivered` \| `failed` | yes | required when `subject_kind` = `account` and `state` = `started` | The outcome of the most recent delivery attempt for this sign-in; the administrator's recorded-failure list is built from rows where this is `failed` (FR-27, UC-13) |
-| — | — | — | no other column | No timestamp, validity end, idle count, IP address, browser identification string or account metadata. Sign-ins do not expire by time (ADR-010); the browser session ends the sign-in |
+| `ended_at` | text (UTC instant) | yes | — | Operation 17 (`CR-D24`) sets it when the session is signed out. A row with a non-null value resolves to **no requester**, so its cookie cannot authenticate even if replayed. The row is not deleted, because the audit event references it; a sign-out changes no ballot, account or audit record |
+| — | — | — | no other column | No validity end, idle count, IP address, browser identification string or account metadata. `ended_at` is the only end of a sign-in (sign-out), not an expiry; sign-ins do not expire by time (ADR-010) |
 
 **Indexes.** Primary key `sign_in_ref`; a secondary index on `delivery_state` for the recorded-failure list (the only filtered sign-in query; it joins to the account for the masked display).
 
-**State semantics.** Completing a sign-in consumes its code by moving the row to `completed`; a further completion attempt on the same completed sign-in is idempotent success (there is no second step to perform), and a code cannot complete a different sign-in because it is scoped to its sign-in reference. A wrong code leaves the row `started` and the digest unchanged, so a correct code can still be presented (ADR-010). The sign-in state is resolved by the identity part per operation (ADR-002).
+**State semantics.** Completing a sign-in consumes its code by moving the row to `completed`; a further completion attempt on the same completed sign-in is idempotent success (there is no second step to perform), and a code cannot complete a different sign-in because it is scoped to its sign-in reference. A wrong code leaves the row `started` and the digest unchanged, so a correct code can still be presented (ADR-010). The sign-in state is resolved by the identity part per operation (ADR-002). **Sign out** (`CR-D24`, operation 17) sets `ended_at` on the row whatever its historical state; resolution checks that value before the state, so an ended completed sign-in is anonymous and an ended started sign-in cannot be completed. The operation is idempotent and never deletes the row.
 
 ### 3.8 audit_event (append-only)
 
@@ -238,6 +239,8 @@ A migration that adds to `recorded_ballot` or `account_right` an account identif
 
 This is a routine migration: it changes representation only, adds no personal data and no ballot–account correlation surface, and does not touch the privacy-critical records. It is verified by a recorded run on a copy of a legacy store; it has no new TST id because it is an operator set-up, not a customer-visible operation.
 
+**The session-end column migration (operation 17, `CR-D24`).** A store written before sign-out existed has a `sign_in` table without `ended_at`. At open, if the column is absent, the schema step adds it once with `ALTER TABLE sign_in ADD COLUMN ended_at TEXT`; every existing row gets `NULL`, which means "still live", so no session is ended or changed by the migration. It is idempotent, adds no record type and no personal data, and cannot create a ballot–account link; it only records the session end that operation 17 writes. A store created after this build already has the column.
+
 ### 5.5 The schema is not a tamper-evidence mechanism
 
 The append-only rules are software/schema conventions. Someone with write access to the database file can alter the records, and the requirements confirm that no tamper-evident record is in scope. The design does not claim otherwise. The engine-internal limitation of §6 is disclosed for the same reason.
@@ -315,7 +318,7 @@ TST-36 is not a column-presence check; it can fail on an order channel. It asser
 | Any record that could be edited or deleted to change a recorded ballot, an FR-36 row or the audit trail | CR-3 protects the record; no operation on an individual recorded ballot is required (§6.4 of the specification) and none is added |
 | A receipt, a ballot token or voter-usable evidence of a ballot | A receipt is a reserved concept and a scope addition; a ballot token would be a voter-usable pairing value |
 | Any state for a test arrangement (a fake clock value, a delivery-failure flag, a pause flag) | Test seams are composition bindings, not stored data (ES-6; ADR-009) |
-| A stored sign-out/lockout/rate-limit state | Those behaviours are not required (ADR-010) |
+| A lockout or rate-limit state | Those behaviours are not required (ADR-010). The one stored session end is operation 17's `ended_at` on `sign_in` (§3.7); it is not a lockout and holds no login attempt data |
 
 ---
 

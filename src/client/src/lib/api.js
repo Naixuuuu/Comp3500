@@ -119,6 +119,10 @@ export const operations = Object.freeze({
       sender,
     });
   },
+  // 17 — sign out (CR-D24): ends this session on the server and clears the cookie.
+  signOut() {
+    return request('POST', '/api/sign-out', {});
+  },
 });
 
 /**

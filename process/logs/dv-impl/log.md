@@ -1056,3 +1056,69 @@ mode simulated, the screen said “No text-message provider is set”. Fixed:
 - **Unit test** extended: operation 2 returns `provider_stored: false` with no provider and `true` when
   stored-but-simulated; a partial provider write is refused and changes nothing. 78/78 pass.
 - **Suite and checks re-run; state recorded in the reply. `tests/checks/` untouched.**
+
+---
+
+# Round 9 — `v0.9.0-rc.1`: the remembered choice (`CR-D23`) and sign out (`CR-D24`)
+
+**Operation 17 was needed.** The cookie carries an opaque sign-in reference; the server resolves it to
+requester state from the `sign_in` row. No existing operation ends that row, and deleting it would be
+blocked by the audit event's restrictive foreign key (and would erase an audit reference). I added
+**operation 17 `POST /api/sign-out`** (public, idempotent, **no refusals**) rather than stretch an
+operation that means something else. It sets `sign_in.ended_at` (new nullable column; idempotent
+`ALTER TABLE` at open for existing stores, every old row NULL = live), clears the cookie with
+`Set-Cookie: election_session=; Max-Age=0; HttpOnly; SameSite=Lax; Path=/`, and leaves the row for its
+audit reference. Resolution checks `ended_at` before the historical state, so a replayed old cookie is
+anonymous: administrator reads get `not_administrator`, casts get `not_signed_in`; a started-but-ended
+sign-in is excluded from re-issue targets. Probe `_build/sign-out-probe.mjs` confirmed both roles, the
+clearing header and the replay refusal (403 / 401). The catalogue is now **seventeen**, and the client
+calls it from the header: signed-in state text plus **Sign out**; only a successful response clears
+client memory and lands on S1 with **Sign in**.
+
+**The remembered choice is browser memory, not a record.** `src/client/src/lib/remembered-choice.js`
+writes the chosen option label to `localStorage['election.remembered-choice.<form-ref>']` after a
+successful cast and reads it when S2 loads. **No server file mentions it**: the unit test
+`tests/unit/remembered-choice.test.js` scans every `.js` under `src/server/src` for
+`localStorage|sessionStorage|remembered-choice|rememberedChoice` and fails if one does. No operation,
+table, column or audit entry was added for it. S2 shows the neutral line **"In this browser, you chose:
+<label>."**; when an `already_voted` refusal arrives in a browser that remembers nothing, it shows
+**"In this browser, no choice is remembered for this form, so the chosen option cannot be shown."**
+(the design §17.1 said the line is absent in that case; the direct request asked for the cannot-be-shown
+line, so I implemented the request and recorded the divergence in docs/10 and docs/07-modules). The
+task strip jumps to step 3 when this browser remembers a choice, so a refresh does not put the person
+back at step 1. Limitations are per browser, lost on clearing site data, readable by anyone using the
+profile — recorded in docs/10 §17.1, not on the screen.
+
+**The false statement is deleted, not softened.** `NO_SIGN_OUT` and its two renderings (S3 step 2 and
+S4) are gone; the text no longer exists in the client. The header shows Sign out beside the signed-in
+state text and Sign in otherwise; after signing out it shows Sign in on S1 with no stale banner.
+
+**Documents corrected:** `README.md` (sixteen→seventeen, sign-out and remembered-choice statements,
+limitation list), `docs/08-api.md` v1.7 (17-row table, §4.17, clearing-cookie paragraph, counts,
+no-sign-out exception in §5), `docs/04-architecture.md` v1.3 (operation 17 row, refusal row, T-11,
+ADR-010 row, amendment item 12), `docs/05-data-model.md` v1.2 (`ended_at` column, state semantics,
+additive migration, removed “no stored sign-out state”), `docs/07-software-specification.md` v1.3
+(seventeen, operation 17 row, remembered/sign-out paragraph), `docs/07-modules.md` §14.5,
+`docs/10-ux-design.md` (older T-11/header/S3/S4 statements updated; §17 no-memory line and operation 17
+number). `docs/09-verification.md` still says sixteen in its beta.5 history and its TST-37 table is
+verifier-owned; reported.
+
+**Screenshots looked at:** `process/review/screens-v0.9.0-rc.1/`:
+- `s2-after-cast-remembered.png`: task strip at Done, “In this browser, you chose: Candidate B.”, the
+  ballot-recorded/no-receipt message, and the header with Sign out.
+- `s2-after-refresh-remembered.png`: after a real reload, the selected strip is Done and the remembered
+  line remains; the header shows Sign in because client memory does not survive a reload (the server
+  cookie does; the UI has no read operation by design).
+- `s2-already-voted-no-memory.png`: after clearing site data and signing in again, the cast is refused
+  `already_voted` and the honest no-memory line is shown; no invented choice.
+- `header-signed-in-sign-out.png`, `header-administrator-sign-out.png`, `header-after-signout.png`:
+  voter/admin state text + Sign out, then S1 with Sign in and no session cookie. CDP recorded no
+  request carrying the remembered label during the refresh and `Network.getAllCookies` found no
+  session cookie after sign out.
+
+**Suite and checks.** Full suite **189 tests, 187 pass, 2 fail**: `TST-37` and `TST-38 Check B`, both
+because the verifier's `tests/checks/api-reference.mjs` still hard-codes **sixteen** operations
+(`docs/08` now parses 17). TST-37's probe switch has no case 17 and its live-route count is 16; Check B's
+recording composition has no operation 17. I did not edit `tests/checks/`. Check A **PASS**. My added
+unit tests (`sign-out.test.js`, `remembered-choice.test.js`) cover the server-ending/cookie-clearing/
+replay behaviour and the client-only storage plus the no-server-references scan.

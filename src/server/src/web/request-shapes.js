@@ -188,6 +188,8 @@ const PARSERS = Object.freeze({
       sender: requireOptionalText(body.sender, 'body.sender', MAXIMUM_SHORT_TEXT),
     };
   },
+  // Operation 17 takes no input; the request body is ignored and the cookie carries the session.
+  signOut: () => ({}),
 });
 
 /**

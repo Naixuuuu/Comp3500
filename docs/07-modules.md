@@ -418,7 +418,7 @@ access, no transaction, no second routing mechanism. It is the only part that im
 | Implementation | Maps `/` to `index.html` and other paths to `.html`/`.css`/`.js` files under the resolved client root; rejects traversal, unknown extensions and missing files by returning nothing (the edge then answers its transport 404); substitutes the version placeholder in the document with the version the composition root read from the package manifest. A missing client directory is not a start-up error — the recorded negative runs copy the server tree without the client and must still start. |
 | Interface | `createClientAssets({clientRoot?, version?}) → {version, lookup(requestUrl) → undefined | {status, contentType, cacheControl, body}}`. |
 | Depends on / must never do | Node built-ins only. Must never write a response, add a route, decide a rule, or import Express. |
-| Tests | The browser walkthrough recorded in the implementation log (document, CSS, JS, MIME types, version substitution, 404 for an unknown asset); `check-a-boundary.mjs` (classification and import edges); `tst-37` (the route table stays exactly the fourteen operations). |
+| Tests | The browser walkthrough recorded in the implementation log (document, CSS, JS, MIME types, version substitution, 404 for an unknown asset); `check-a-boundary.mjs` (classification and import edges); `tst-37` (the route table stays exactly the documented operations, now seventeen). |
 
 ---
 
@@ -998,3 +998,39 @@ presence.
   `s12-state-stored-inactive.png`, `s12-state-release.png`, `s3-disclosure-no-provider.png`,
   `s3-disclosure-stored-inactive.png`. The old `s12-delivery-settings*.png` and
   `s3-default-code-disclosure.png` captures were removed rather than left beside the correction.
+
+### 14.5 Amendment v3.4 — the remembered choice and sign out (`v0.9.0-rc.1`; `CR-D23`, `CR-D24`)
+
+**The remembered choice is client-only.** `src/client/src/lib/remembered-choice.js` writes the chosen
+option label to `localStorage` under `election.remembered-choice.<form-ref>` after a successful cast and
+reads it when S2 loads. No operation, table, column, audit entry or server file participates: the unit
+test `tests/unit/remembered-choice.test.js` also scans `src/server/src` and fails if any server source
+mentions `localStorage`, `sessionStorage`, `remembered-choice` or `rememberedChoice`. S2 shows the
+neutral line **"In this browser, you chose: <label>."**; when a cast is refused `already_voted` and the
+browser remembers nothing, it shows the honest limitation **"In this browser, no choice is remembered
+for this form, so the chosen option cannot be shown."** (The design text §17.1 says the line is absent
+in that case; the Customer's direct request asks for the cannot-be-shown line, so the screens implement
+the request and this divergence is recorded here.) The line is per browser and per form; another device
+shows nothing and clearing site data loses it.
+
+**Sign out is operation 17, and the old statement is deleted.** The catalogue grows to **seventeen**
+(`POST /api/sign-out`, request shape `signOut`, no refusals, idempotent). `sign_in.ended_at` (new
+nullable column, added idempotently at open for existing stores) is set in one transaction; the cookie
+is cleared with `Set-Cookie: election_session=; Max-Age=0; HttpOnly; SameSite=Lax; Path=/`. Session
+resolution treats an ended row as **no requester**, so replaying the old cookie is anonymous — an
+administrator read gets `not_administrator`, a cast gets `not_signed_in`. The App header shows the
+signed-in state text and **Sign out**; only after a successful response does the client clear
+`memory` and land on S1 with **Sign in**. A failed request leaves the state unchanged and shows a
+header error. The message `NO_SIGN_OUT` and its two renderings were deleted, not softened; the text
+"there is no sign-out" no longer exists in the interface. `docs/08` §4.17, `docs/04`'s catalogue and
+§3.6, `docs/05` §3.7/§5.4 and `README.md` record the operation, the column/migration and the deletion.
+
+**Evidence.** Browser walkthrough `_build/rc1-flow.mjs` (6/6) and the committed screenshots
+`process/review/screens-v0.9.0-rc.1/`: `s2-after-cast-remembered.png`,
+`s2-after-refresh-remembered.png`, `s2-already-voted-no-memory.png`,
+`header-signed-in-sign-out.png`, `header-administrator-sign-out.png`, `header-after-signout.png`.
+The screenshots were looked at: the line reads "In this browser, you chose: Candidate B." after the
+cast and after a refresh; the no-memory line appears only after `already_voted`; the header shows
+Sign out beside the signed-in text and Sign in after signing out. The CDP check confirmed no request
+carried the remembered label during the refresh, and `Network.getAllCookies` found no session cookie
+after sign out.

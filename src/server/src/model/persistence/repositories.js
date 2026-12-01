@@ -225,7 +225,7 @@ export function createRepositories(connection) {
     get(signInRef) {
       return connection
         .prepare(
-          `SELECT sign_in_ref, subject_kind, subject_ref, state, code_digest, delivery_state
+          `SELECT sign_in_ref, subject_kind, subject_ref, state, code_digest, delivery_state, ended_at
              FROM sign_in WHERE sign_in_ref = ?`,
         )
         .get(signInRef);
@@ -247,6 +247,19 @@ export function createRepositories(connection) {
         .run(signInRef);
     },
     /**
+     * End one session on the server (operation 17, CR-D24). The row stays for its audit reference;
+     * the ended_at value makes it resolve to no requester. Idempotent: a second call changes nothing.
+     */
+    endSession(signInRef) {
+      const result = connection
+        .prepare(
+          `UPDATE sign_in SET ended_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+            WHERE sign_in_ref = ? AND ended_at IS NULL`,
+        )
+        .run(signInRef);
+      return { outcome: result.changes === 0 ? 'not_live' : 'ended' };
+    },
+    /**
      * The started voter sign-ins of one account. Used only to resolve the target of a re-issue: there
      * is no per-account sign-in listing and no time or sequence to order them by (the design stores
      * neither, ADR-010 and data model §3.7).
@@ -257,6 +270,7 @@ export function createRepositories(connection) {
           `SELECT sign_in_ref, subject_ref, state, delivery_state
              FROM sign_in
             WHERE subject_kind = 'account' AND subject_ref = ? AND state = 'started'
+              AND ended_at IS NULL
             ORDER BY sign_in_ref`,
         )
         .all(accountRef);

@@ -278,7 +278,8 @@ h2:focus {
 
 /* The band's one control: a stronger white outline and a larger target. It is the only control on the
    navy band, so it can carry presence without competing with a page's primary action. */
-.header-sign-in {
+.header-sign-in,
+.header-sign-out {
   display: inline-flex;
   align-items: center;
   min-height: 3.25rem;
@@ -289,12 +290,29 @@ h2:focus {
   background: transparent;
   font-weight: 700;
   font-size: var(--font-h3);
+  font-family: inherit;
   text-decoration: none;
 }
 
-.header-sign-in:hover {
+.header-sign-out {
+  cursor: pointer;
+}
+
+.header-sign-out:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.header-sign-in:hover,
+.header-sign-out:hover:not(:disabled) {
   background: #ffffff;
   color: var(--structure);
+}
+
+.header-error {
+  font-size: var(--font-small);
+  font-weight: 700;
+  color: #ffd9a8;
 }
 
 /* On the deep-blue band the accent ring has too little contrast; white is the focus indicator there. */
@@ -306,6 +324,13 @@ h2:focus {
 .purpose {
   color: var(--text-secondary);
   margin: calc(-1 * var(--space-2)) 0 var(--space-6);
+  max-width: var(--content-width);
+}
+
+/* CR-D23: this browser's memory, not a system record. Deliberately quiet and not a note. */
+.memory-line {
+  color: var(--text-secondary);
+  margin: calc(-1 * var(--space-4)) 0 var(--space-4);
   max-width: var(--content-width);
 }
 
