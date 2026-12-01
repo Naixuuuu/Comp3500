@@ -1628,3 +1628,37 @@ warning about what a third party could do, the Customer removed.**
 **Version `v0.9.0-rc.1`.** Not `1.0.0`: **the ladder says `1.0.0` is a promise made when a round is accepted**, and no round
 has been accepted. `rc` is exactly "feature complete, acceptance gaps closed, waiting for the verdict".
 
+---
+
+## 043 — 1 December 2026 — "show me what I chose" collides with the one property the customer accepted as a limitation
+
+**Two more requests on what was to be the final version.**
+
+**`CR-D24` is ordinary.** Sign out in the top right. **It deletes a statement that was true and is about to stop being
+true** — *"You stay signed in until you close the browser. There is no sign-out."* — and the test that asserted it goes with
+it. **Same rule as the two disclosures earlier today: a statement the system has outgrown is removed, not softened.** The
+one part that needed saying is that **sign out must end the session on the server**, because **a control that says "sign out"
+and leaves a live session is a lie**, and that is the class of defect this project keeps being bitten by.
+
+**`CR-D23` is not ordinary.** *"After casting, a refresh should show what I chose"* — and **the obvious implementation breaks
+`CR-13`.**
+
+`CR-13` says **a recorded ballot must not be connectable to the account that cast it**, and permits only *"a separate record of
+which ACCOUNTS"* voted — **not which option.** Storing the choice against the account would turn `T-2` from "the only accepted
+unlinkability limitation" into "the unlinkability guarantee is void", and **the Customer accepted `T-2` on the explicit
+promise that the record surface stays unlinkable.**
+
+**So the request is met without the system learning anything.** The choice is remembered in the **browser** — `localStorage`,
+per form, written and read only by the client, **never sent, never logged, never in a ballot or account record.** The voter
+gets their memory; the record keeps its guarantee. **The two were never actually in conflict once the question "who needs to
+hold this fact" was asked properly** — the system did not need it, only the person did.
+
+**And the wording is nailed to a statement that already exists.** The interface says **there is no receipt**, so the line is
+**"In this browser, you chose: …"** — not "your vote", not "your ballot". **A line that read like a record would contradict a
+promise made two screens away**, and this project has already spent two rounds learning what happens when a sentence and the
+system disagree.
+
+**`M3` becomes 5**, because sign out withdraws "no account lifecycle" from the out-of-scope list — **the second time a
+Customer request has removed an item from that list, and both times the removal is recorded rather than the list quietly
+updated.**
+

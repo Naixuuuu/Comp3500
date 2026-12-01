@@ -539,3 +539,51 @@ are no longer repeated on the screen.
   the requirement's actual criterion.
 - **The remaining required statements stay**: no receipt, the countdown note, the no-"already-voted" statement.
 
+---
+
+## CR-D23 — "show me what I chose", and the requirement it collides with
+
+**The Customer's words:** *"用户选完刷新后需要能看到自己选了什么"* — after casting, a refresh should show what they picked.
+
+**The collision, stated before the solution.** `CR-13` says **a recorded ballot must not be connectable to the account that
+cast it**, and it permits only *"a separate record of which accounts [cast a ballot]"* — **not which option.** Storing the
+chosen option against the account would break `CR-13` and `ADR-004`, and `T-2` is a named, accepted limitation that would
+stop being the only one.
+
+**So the request is met without the system learning it.** The choice is remembered **in the browser** (`localStorage`, per
+form), read only by the client, never sent to the server, never in the audit log, and never in a ballot or account record.
+**The system's unlinkability property is untouched** — which is the point: the person gets their memory back and the
+record keeps its guarantee.
+
+**The wording is constrained by a statement that already exists.** The interface says **there is no receipt**. A line
+reading "your vote" or "your ballot" would contradict that, so the line is **"In this browser, you chose: <label>."** —
+three words that make its scope unmistakable.
+
+**Limitations, recorded and not put on the screen:** it is per browser, so another device shows nothing; clearing site data
+loses it; and anyone using the same browser profile can read it. **The voter's own device is the boundary**, and it is the
+voter who chose to keep the memory.
+
+**Touches:** the client only. **No operation, no table, no column, no server file.**
+
+## CR-D24 — sign out, and a statement that becomes false
+
+**The Customer's words:** *"右上角需要有登出的功能"* — there must be a sign-out in the top right.
+
+**The interface currently says, in as many words: *"You stay signed in until you close the browser. There is no sign-out."***
+That statement was true and is about to stop being true, so **it is deleted rather than softened** — and every test that
+asserts it is deleted with it. **A document that keeps a statement the system has outgrown is the same class of error as a
+screen that makes a false claim**, which this project has already had to fix twice.
+
+**Restatement.** When anyone is signed in, the top-right carries **Sign out** beside the signed-in state; when nobody is, it
+carries **Sign in**.
+
+**The constraint that makes it real rather than cosmetic:** sign out must **end the session on the server**, not merely
+clear the client's memory. **A control that says "sign out" and leaves a live session is a lie**, and it is exactly the kind
+of lie this project's honesty rules exist to prevent. If ending a session requires a **seventeenth operation**, it is added,
+and `TST-37`'s catalogue count moves with it.
+
+**What it must not break:** `FR-27`/`FR-28`, the administrator `not_administrator` behaviour, the audit log, or the
+unlinkability tests. **What it must do:** clear client memory, clear the cookie, land on S1 with the header showing Sign in.
+
+**This is a requirement change** — "no account lifecycle" was an out-of-scope item — so **M3 becomes 5.**
+

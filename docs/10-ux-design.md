@@ -1752,3 +1752,47 @@ configured."* / *"Simulated: a provider is configured but not active."* / *"Text
 needs to know what the system is doing in order to change it. **That is configuration information, not a warning about
 what a third party could do**, and the distinction is the reason it stayed.
 
+---
+
+# 17. Amendment v3.4 — the remembered choice, and sign out (`CR-D23`, `CR-D24`)
+
+## 17.1 The remembered choice, and why it is not a record
+
+**S2 gains one line when this browser remembers a choice for that form:**
+
+> **"In this browser, you chose: <label>."**
+
+**Three words carry the whole distinction: "in this browser".** The interface already says **there is no receipt**; a line
+saying "your vote" or "your ballot" would contradict it and would imply a system record that does not and must not exist.
+
+**Where it lives:** `localStorage`, keyed by the form reference, written by the client after a successful cast, read only by
+the client. **No operation, no table, no column, no audit entry, no server file.** `CR-13` and `ADR-004` are untouched: the
+system still cannot connect a ballot to an account, and this feature deliberately does not give it that ability.
+
+**When nothing is remembered** — a cast refused as `alread_voted` on a device that did not cast it — the line is absent
+rather than guessed at. **The page does not invent a memory it does not have.**
+
+**Limitations, recorded here and not on the screen:** per browser, lost when site data is cleared, readable by anyone using
+the same browser profile. The voter's own device is the boundary, and keeping a memory there is the voter's choice.
+
+## 17.2 Sign out, and the deletion of a statement that became false
+
+**The interface said: *"You stay signed in until you close the browser. There is no sign-out."*** It was true and is now
+false, so **it is deleted**, and the test that asserted it is deleted too. **The same rule as everywhere else in this
+document: a statement the system has outgrown is not softened, it is removed.**
+
+**The header:**
+
+| state | top-right |
+|---|---|
+| nobody signed in | **Sign in** |
+| a voter signed in | the account state text, and **Sign out** |
+| an administrator signed in | the administrator state text, and **Sign out** |
+
+**Sign out ends the session on the server** — not only the client's memory — because **a control that says "sign out" and
+leaves a live session is a lie**. The person lands on S1 with the header showing **Sign in**.
+
+**This is the fourth honest statement this project has had to change because the product moved under it**, and the first
+one that stopped being true because **a missing feature was added** rather than because a wording was wrong. **Both are the
+same obligation: the words follow the system, not the other way round.**
+
