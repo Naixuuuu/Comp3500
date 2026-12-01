@@ -1192,3 +1192,48 @@ part of the amendment rather than decided in a chat.
 **M3 = 3.** One requirement added after a delivered round. The number is the project's honest measure of how much it has
 had to change its mind, and it has just gone up because the Customer changed theirs — which is the correct reason for it
 to move.
+
+---
+
+## 031 — 1 December 2026 — the design absorbed four changes, and both agents reported the contradictions they could not edit
+
+**What the two design roles delivered.**
+
+`dg-design` amended `ADR-011` and `ADR-012` **in place** — no thirteenth record, no fourteenth — because both are the same
+decisions maturing rather than new ones. Two substantive calls came out of it:
+
+1. **Storage: normalise.** A number is supplied as a calling code plus a national number and stored as
+   `+<calling-code><national-number>`. The canonical value is what the `UNIQUE` constraint, every lookup, every refusal and
+   every mask uses. The rejected alternative (keep the typed form) is recorded with its cost, and it is the reversal path.
+2. **`CR-16` is met by making operation 14 public, not by adding a fifteenth.** The catalogue stays at fourteen, so
+   `TST-37` keeps reading the same list; the administrator keeps the capability through the same public operation; and
+   creating an account does **not** sign the person in.
+
+**The migration is the part that could quietly ruin a store, and it is specified as a sequence that refuses to be partial:**
+one transaction at open, separators stripped, `ELECTION_LEGACY_CALLING_CODE` prefixed where the legacy value carries no
+international prefix, and **an empty, invalid or colliding value aborts the migration and stops the server from starting**.
+
+**BOTH AGENTS REPORTED WHAT THEY COULD NOT EDIT, AND THEY WERE RIGHT TO.** `dg-design` found that `docs/02` still said an
+administrator creates voter accounts, asserted `not_administrator` in AC-31.4, listed account creation's refusals as
+"`not_administrator` then `phone_taken`", kept self-registration in the out-of-scope table and still said "fourteen frozen
+requirements". It also found `docs/03`'s UC-7 still written as an administrator use case whose exception flow refused
+self-registration — a use case that would have contradicted the requirement the same round introduced.
+
+**Closed here, in this order, so the record shows them as one act:** `docs/01`'s CR-12 check method and the CR-16
+deferral; `docs/02`'s FR-31, AC-31.1/31.2/31.4, the refusal sequence, the out-of-scope row and the requirement count;
+`docs/03`'s UC-7 rewritten with a **Voter** primary actor, no precondition that the person is signed in, and an exception
+flow that no longer refuses the thing the requirement asks for; and `docs/09`'s TST-31, restated with a note that **the
+delivered tests still assert the old behaviour and will fail against a `CR-16` build — which is the correct first signal
+that the requirement changed.**
+
+**`dg-ux` delivered `docs/10` v2.0: eleven screens.** The new one is S11, the voter's own route into an account, reachable
+from the home screen and from `account_not_found` — which until now was a dead end. It also named **the three places its
+own restyle most endangers a measured check**: focus visibility on the new selector and back control, contrast on new
+surfaces, and the honesty statements migrating into a footer. A designer naming the risks of their own work is worth more
+than a design that claims none.
+
+**One thing `docs/10` reported that is now a correction to the record:** the draft criterion for the back-navigation
+request says "every screen", but the home screen cannot have a back control. The design treats S1 as the root, and the
+criterion should read "every screen except the home". Recorded rather than silently reinterpreted.
+
+**M3 = 3.** One requirement added. The selector and the styling are design and delivery decisions and move nothing.
