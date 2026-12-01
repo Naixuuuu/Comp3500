@@ -32,7 +32,7 @@
     </template>
 
     <template v-else>
-      <form @submit.prevent="submit">
+      <form class="card card--primary" @submit.prevent="submit">
         <div class="field">
           <label for="form-name">Name</label>
           <input id="form-name" v-model="name" type="text" />

@@ -34,8 +34,9 @@
         </dl>
       </section>
 
-      <section class="section">
-        <h2>Options</h2>
+      <section :class="['section', form.phase !== 'closed' ? 'section--accent' : '']">
+        <h2>Changes</h2>
+        <h3>Options</h3>
         <template v-if="form.phase === 'not_open'">
           <OptionEditor v-model:labels="optionLabels" id-prefix="manage-option" />
         </template>
@@ -45,10 +46,8 @@
           </ul>
         </template>
         <StatusMessage :text="optionsMessage" :kind="optionsMessageKind" />
-      </section>
 
-      <section class="section">
-        <h2>Closing time</h2>
+        <h3>Closing time</h3>
         <template v-if="form.phase === 'closed'">
           <p>{{ localTimeText(form.closes_at) }}</p>
         </template>
@@ -59,13 +58,13 @@
           </div>
         </template>
         <StatusMessage :text="closingMessage" :kind="closingMessageKind" />
-      </section>
 
-      <div v-if="form.phase !== 'closed'" class="actions">
-        <button type="button" class="button button--primary" :disabled="busy || !dirty" @click="saveChanges">
-          {{ busy ? 'Saving…' : 'Save changes' }}
-        </button>
-      </div>
+        <div v-if="form.phase !== 'closed'" class="actions">
+          <button type="button" class="button button--primary" :disabled="busy || !dirty" @click="saveChanges">
+            {{ busy ? 'Saving…' : 'Save changes' }}
+          </button>
+        </div>
+      </section>
 
       <StatusMessage :text="generalMessage" />
 

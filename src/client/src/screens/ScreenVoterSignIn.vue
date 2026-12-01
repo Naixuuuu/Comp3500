@@ -17,7 +17,7 @@
 
       <StatusMessage v-if="memory.adminSignedIn" :text="M.REPLACEMENT_ADMIN_TO_VOTER" kind="warning" />
 
-      <form @submit.prevent="startSignIn">
+      <form class="card card--primary" @submit.prevent="startSignIn">
         <PhoneFields
           id-prefix="voter-sign-in"
           v-model:calling-code="callingCode"
@@ -25,7 +25,6 @@
           :disabled="busy"
         />
         <StatusMessage :text="stepMessage" />
-        <div class="note">{{ M.PHONE_NOT_VERIFIED }}</div>
         <div class="actions">
           <button type="submit" class="button button--primary" :disabled="busy">
             {{ busy ? 'Starting…' : 'Start sign-in' }}
@@ -49,7 +48,7 @@
       <p v-if="started.signInCode" class="note">{{ M.SIMULATED_CODE }}</p>
       <p v-else>{{ M.RELEASE_CODE_SENT }}</p>
 
-      <form @submit.prevent="completeSignIn">
+      <form class="card card--primary" @submit.prevent="completeSignIn">
         <div class="field">
           <label for="sign-in-code">Sign-in code</label>
           <input
@@ -61,7 +60,7 @@
           />
         </div>
         <StatusMessage :text="codeMessage" />
-        <div class="note">{{ M.PHONE_NOT_VERIFIED }}</div>
+        <div class="note">{{ M.CODE_NOT_OWNER }}</div>
         <div class="note">{{ M.NO_SIGN_OUT }}</div>
         <div class="actions">
           <button type="submit" class="button button--primary" :disabled="busy">

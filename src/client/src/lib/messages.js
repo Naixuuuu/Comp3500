@@ -27,10 +27,10 @@ export const PURPOSE = Object.freeze({
   register: 'Create your account so you can sign in and cast a ballot.',
 });
 
-// --- honesty statements, at the points of use §7.1–§7.5 fixes --------------------------------
+// --- honesty statements, at the points of use §7 and §14.2 fix --------------------------------
 
-export const PHONE_NOT_VERIFIED =
-  'This step checks the sign-in code. It does not verify that the phone number belongs to you.';
+/** The one clause `FR-28` keeps after CR-D11: silence about verification reads as assurance. */
+export const CODE_NOT_OWNER = 'The system checks the code, not who owns the phone.';
 
 export const SIMULATED_CODE =
   'This code is shown on the screen because delivery is simulated in this prototype. Anyone who can ' +
@@ -52,11 +52,6 @@ export const ONE_BALLOT_NOTE =
 export const NO_RECEIPT =
   'There is no receipt and no confirmation number. The system keeps no record you can use to check ' +
   'this ballot later, and a cast ballot cannot be changed.';
-
-export const REGISTRATION_HONESTY =
-  'The system does not verify that the phone number belongs to you. When you sign in, it checks the ' +
-  'code, not who owns the phone. Anyone can create an account with any phone number, and the system ' +
-  'cannot tell whether two accounts belong to the same person.';
 
 export const ADMIN_NO_RESET =
   'The administrator secret is set when the system is installed; there is no reset.';

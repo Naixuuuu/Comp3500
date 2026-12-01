@@ -37,7 +37,7 @@
         </ul>
       </section>
 
-      <section v-if="form.phase === 'open'" class="section" aria-labelledby="cast-heading">
+      <section v-if="form.phase === 'open'" class="section section--accent" aria-labelledby="cast-heading">
         <h2 id="cast-heading">Cast a ballot</h2>
 
         <template v-if="confirmation !== null">

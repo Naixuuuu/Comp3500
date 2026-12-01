@@ -9,27 +9,35 @@
  */
 
 :root {
-  /* Palette (design values; the contrast arithmetic is in docs/10 §8.3 / §9.5) */
-  --page: #ffffff;
+  /* Palette v3.1 §14.3: six colours, six jobs. Structure is not an action. */
+  --structure: #0b3d66; /* header band and dark structure */
+  --accent: #0b5fa5; /* primary action, links, selection */
+  --accent-hover: #084a80;
+  --green: #12634a; /* open phase and a recorded ballot */
+  --amber: #7a4f01; /* not-yet-open phase and caution */
+  --neutral: #5a6474; /* closed phase and secondary text */
+  --danger: #a32a1e; /* delete confirmation only */
+
+  --page: #f4f7fa; /* the tinted surface the white cards sit on */
+  --card: #ffffff;
   --text: #1a1d21;
   --text-secondary: #3f464e;
-  --text-meta: #5b6472;
-  --link: #0b5fa5;
-  --link-hover: #084a80;
-  --primary: #0b5fa5;
-  --primary-hover: #084a80;
-  --danger: #a32a1e;
-  --caution: #7a4f01;
-  --success: #1b5e20;
-  --warning: #7a4f01;
-  --panel: #f5f7f9;
-  --note: #eef4fb;
-  --error-surface: #fdecea;
-  --success-surface: #e8f5e9;
-  --warning-surface: #fff4d6;
-  --strong-border: #6b7480;
+  --text-meta: #5a6474;
+  --link: var(--accent);
+  --link-hover: var(--accent-hover);
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --caution: var(--amber);
+  --success: var(--green);
+  --warning: var(--amber);
+  --panel: #f4f7fa;
+  --note: #e7f0f8;
+  --error-surface: #fdf1d6;
+  --success-surface: #e3f1ea;
+  --warning-surface: #fdf1d6;
+  --strong-border: #5a6474;
   --divider: #c9cfd7;
-  --focus: #0b5fa5;
+  --focus: var(--accent);
 
   /* Spacing rhythm: 4 px base, 8 px dominant */
   --space-1: 0.25rem;
@@ -75,9 +83,20 @@ body {
 }
 
 #app {
-  margin: 0 auto;
+  margin: 0;
+  width: 100%;
+}
+
+.container {
   max-width: var(--list-width);
-  padding: 0 var(--space-8) var(--space-8);
+  margin: 0 auto;
+  padding-left: var(--space-8);
+  padding-right: var(--space-8);
+}
+
+main.container {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-8);
 }
 
 h1,
@@ -94,7 +113,7 @@ fieldset {
 h1,
 h2,
 h3 {
-  color: var(--text);
+  color: var(--structure);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -164,7 +183,7 @@ h2:focus {
 
 .button--primary:focus-visible,
 .button--danger:focus-visible {
-  box-shadow: inset 0 0 0 3px var(--page);
+  box-shadow: inset 0 0 0 3px #ffffff;
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -201,13 +220,18 @@ h2:focus {
 }
 
 .site-header {
+  background: var(--structure);
+  color: #ffffff;
+}
+
+.site-header__inner {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-6);
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  padding: var(--space-4) 0 var(--space-3);
-  border-bottom: 1px solid var(--divider);
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
 }
 
 .product {
@@ -218,42 +242,49 @@ h2:focus {
 }
 
 .product a {
-  color: var(--text);
+  color: #ffffff;
   text-decoration: none;
 }
 
 .product a:hover {
+  color: #ffffff;
   text-decoration: underline;
 }
 
 .sign-in-state {
   margin: 0;
   font-size: var(--font-body);
-  color: var(--text-secondary);
+  color: #ffffff;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
   align-items: center;
 }
 
-/* The header's one control. It is an outline control, not a filled primary: the primary action of a
-   screen belongs in the page, and S1 has none (§13.3). */
+/* The header's one control. It is an outline control on the structural band, not a filled primary:
+   the primary action of a screen belongs in the page, and S1 has none (§13.3). */
 .header-sign-in {
   display: inline-flex;
   align-items: center;
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--strong-border);
+  border: 1px solid #ffffff;
   border-radius: var(--radius-control);
-  color: var(--text);
-  background: var(--page);
+  color: #ffffff;
+  background: transparent;
   font-weight: 600;
   text-decoration: none;
 }
 
 .header-sign-in:hover {
-  border-color: var(--text);
-  color: var(--text);
+  background: #ffffff;
+  color: var(--structure);
+}
+
+/* On the deep-blue band the accent ring has too little contrast; white is the focus indicator there. */
+.site-header :focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .purpose {
@@ -300,11 +331,14 @@ main {
 
 .site-footer {
   margin-top: var(--space-16);
-  padding-top: var(--space-4);
   border-top: 1px solid var(--divider);
   color: var(--text-secondary);
   font-size: var(--font-small);
-  max-width: var(--content-width);
+}
+
+.site-footer .container {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-6);
 }
 
 .site-footer p {
@@ -312,20 +346,45 @@ main {
 }
 
 .site-footer .version {
-  color: var(--text-meta);
+  color: var(--text-secondary);
 }
 
 /* ---------------------------------------------------------------------------------------------
-   Sections, panels, notes, messages
+   Sections, cards, notes, messages
    --------------------------------------------------------------------------------------------- */
 
-.section {
-  margin: var(--space-12) 0 0;
+/* White objects on the tinted page: the card is the readable surface, the page is the ground. */
+.section,
+.card {
+  background: var(--card);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-panel);
+  padding: var(--space-6);
+  margin: 0 0 var(--space-6);
+  max-width: var(--list-width);
+}
+
+/* The accent bar marks the one card carrying the screen's primary action. It is structure, so it
+   uses the accent for action, not the deep blue used for the header and headings. */
+.section--accent,
+.card--accent,
+.card--primary {
+  border-left: 4px solid var(--accent);
+}
+
+.section h2:first-child,
+.card h2:first-child {
+  margin-top: 0;
+}
+
+.section h2,
+.card h2 {
+  margin-top: var(--space-6);
 }
 
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--strong-border);
+  background: var(--card);
+  border: 1px solid var(--divider);
   border-radius: var(--radius-panel);
   padding: var(--space-6);
   margin: 0 0 var(--space-6);
@@ -334,7 +393,7 @@ main {
 
 .note {
   background: var(--note);
-  border-left: 4px solid var(--strong-border);
+  border-left: 4px solid var(--accent);
   border-radius: var(--radius-control);
   padding: var(--space-4);
   margin: 0 0 var(--space-4);
@@ -382,8 +441,8 @@ main {
 
 .message--error {
   background: var(--error-surface);
-  border-color: var(--danger);
-  color: var(--danger);
+  border-color: var(--caution);
+  color: var(--caution);
 }
 
 .message--success {
@@ -400,7 +459,7 @@ main {
 
 .message--note {
   background: var(--note);
-  border-color: var(--strong-border);
+  border-color: var(--accent);
   color: var(--text);
 }
 
@@ -457,13 +516,13 @@ input:invalid {
 }
 
 .field--calling {
-  flex: 0 1 10rem;
-  min-width: 8rem;
+  flex: 0 1 14rem;
+  min-width: 10rem;
   margin-bottom: 0;
 }
 
-.field--calling select {
-  max-width: 100%;
+.field--calling .listbox-wrap {
+  width: 100%;
 }
 
 .field--national {
@@ -484,7 +543,7 @@ input:invalid {
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-control);
   border: 1px solid var(--strong-border);
-  background: var(--page);
+  background: var(--card);
   color: var(--text);
   font: inherit;
   font-weight: 600;
@@ -498,14 +557,20 @@ input:invalid {
 .button:disabled {
   opacity: 1;
   color: var(--text-secondary);
-  border-color: var(--text-metadata, var(--text-meta));
+  border-color: var(--text-meta);
   cursor: default;
 }
 
+/* The primary action: the accent, filled and deliberately larger than every other control. */
 .button--primary {
   background: var(--primary);
   border-color: var(--primary);
-  color: var(--page);
+  color: #ffffff;
+  min-height: 3.25rem;
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--font-h3);
+  font-weight: 700;
+  border-radius: 8px;
 }
 
 .button--primary:hover {
@@ -513,10 +578,21 @@ input:invalid {
   border-color: var(--primary-hover);
 }
 
+.button--primary:disabled {
+  background: var(--neutral);
+  border-color: var(--neutral);
+  color: #ffffff;
+}
+
 .button--danger {
   background: var(--danger);
   border-color: var(--danger);
-  color: var(--page);
+  color: #ffffff;
+  min-height: 3.25rem;
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--font-h3);
+  font-weight: 700;
+  border-radius: 8px;
 }
 
 .button--danger:hover {
@@ -524,7 +600,7 @@ input:invalid {
 }
 
 .button--secondary {
-  background: var(--page);
+  background: var(--card);
   border: 1px solid var(--strong-border);
   color: var(--text);
 }
@@ -553,16 +629,106 @@ input:invalid {
   margin-top: var(--space-2);
 }
 
-.calling-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 .phone-flag {
   font-size: 1.5rem;
   line-height: 1;
   flex: none;
+}
+
+/* Custom listbox: the flag is visible on every row, and the row's aria-label excludes it. */
+.field-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.listbox-wrap {
+  position: relative;
+}
+
+.listbox-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--strong-border);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.listbox-trigger:hover {
+  border-color: var(--text);
+}
+
+.listbox-trigger:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.listbox-value {
+  flex: 1 1 auto;
+}
+
+.listbox-chevron {
+  color: var(--neutral);
+  flex: none;
+}
+
+.listbox {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  right: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--strong-border);
+  border-radius: var(--radius-control);
+  box-shadow: 0 8px 24px rgba(11, 61, 102, 0.18);
+}
+
+.listbox:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.listbox-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 4px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.listbox-option--active {
+  background: var(--note);
+}
+
+.listbox-option--selected {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.listbox-option--selected.listbox-option--active {
+  background: var(--accent-hover);
+}
+
+.listbox-option__text {
+  flex: 1 1 auto;
 }
 
 .choice-list {
@@ -689,6 +855,7 @@ input:invalid {
 
 .form-list__row {
   padding: var(--space-4);
+  background: var(--card);
   border: 1px solid var(--divider);
   border-radius: var(--radius-panel);
   margin: 0 0 var(--space-3);
@@ -717,27 +884,28 @@ input:invalid {
   display: inline-block;
   padding: 0.15rem var(--space-2);
   border-radius: 999px;
-  border: 1px solid var(--strong-border);
+  border: 1px solid var(--neutral);
   font-size: var(--font-small);
-  font-weight: 600;
+  font-weight: 700;
 }
 
+/* Colour is never the only channel: the words are always rendered beside the badge. */
 .phase-badge--not_open {
   background: var(--warning-surface);
-  border-color: var(--warning);
-  color: var(--warning);
+  border-color: var(--amber);
+  color: var(--amber);
 }
 
 .phase-badge--open {
   background: var(--success-surface);
-  border-color: var(--success);
-  color: var(--success);
+  border-color: var(--green);
+  color: var(--green);
 }
 
 .phase-badge--closed {
-  background: var(--panel);
-  border-color: var(--strong-border);
-  color: var(--text);
+  background: var(--card);
+  border-color: var(--neutral);
+  color: var(--neutral);
 }
 
 .countdown {
@@ -769,14 +937,22 @@ input:invalid {
 .count-list li {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: var(--space-4);
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--divider);
 }
 
+.count-list li > span:first-child {
+  font-size: var(--font-small);
+  color: var(--text-secondary);
+}
+
 .count-list__number {
-  font-size: var(--font-h3);
-  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1.1;
+  font-weight: 800;
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -785,7 +961,7 @@ input:invalid {
   font-weight: 700;
   letter-spacing: 0.06em;
   background: var(--note);
-  border-left: 4px solid var(--strong-border);
+  border-left: 4px solid var(--accent);
   border-radius: var(--radius-control);
   padding: var(--space-4);
   max-width: var(--content-width);

@@ -22,7 +22,7 @@
       </template>
 
       <template v-else>
-        <form @submit.prevent="submit">
+        <form class="card card--primary" @submit.prevent="submit">
           <div class="field">
             <label for="account-name">Name</label>
             <input id="account-name" v-model="name" type="text" autocomplete="name" />

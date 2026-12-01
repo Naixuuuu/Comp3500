@@ -811,3 +811,85 @@ that should assert the v3.0 wording (the ones that still pass do so because they
 statements, not the cut notes); `docs/09` re-measurement of the restyled client; the uncommitted
 `docs/10` v3.0 amendment belongs to the designer/lead.
 
+
+---
+
+# Round 6 — second UX review, client only, version `v0.6.0-beta.3`
+
+**Read first.** `docs/10-ux-design.md` §14 (v3.1, the designer's working-tree amendment),
+`process/change-requests.md` CR-D10…CR-D12. Client only; no operation, route, refusal, storage or
+server part changed.
+
+**1. Flags inside the list (`CR-D10`).** I shipped the **custom listbox**, not the fallback. The
+native `<select>` in `PhoneFields.vue` is replaced by a button trigger (`aria-haspopup="listbox"`,
+`aria-expanded`, `aria-controls`, accessible name `Calling code +852 Hong Kong SAR`) showing the
+selected flag `aria-hidden`, code and country; the popup is `role="listbox"` with seven
+`role="option"` rows, each carrying a visible `<span aria-hidden="true">🇭🇰</span>` plus the text
+`+852 Hong Kong SAR` and an explicit `aria-label="+852 Hong Kong SAR"`, so every row shows its flag
+and no accessible name contains it. Keyboard: ArrowDown/ArrowUp move the active option,
+Home/End jump, Enter/Space choose, Escape closes and returns focus to the trigger, a buffered digit
+typeahead jumps to the code and also opens the closed list, Tab closes; the listbox takes DOM focus
+with `aria-activedescendant` naming the active option and scrolls it into view, so the active option
+is both visible and announced. The list remains the short fixed list in `lib/phone.js`, now with
+Unicode regional-indicator pairs.
+
+**2. One-clause honesty (`CR-D11`).** On S3 beside the code field and inside the S11 form the only
+statement is now **"The system checks the code, not who owns the phone."** The long paragraph and
+the open-registration consequence are cut from the interface; `CR-16` keeps the consequence in the
+requirement record and `FR-28` keeps the one clause so silence cannot read as assurance. The S3
+phone step no longer carries the paragraph (the design puts the one clause at the code entry); the
+distinct guidance inventory drops from 13 to 12.
+
+**3. Colour at page scale and a focal point (`CR-D12`).** Six colours, six jobs: `#0B3D66`
+structure (full-width 76 px header band, h1/h2 headings), `#0B5FA5` accent (primary action, links,
+selection, accent bars), `#12634A` open phase and recorded ballot, `#7A4F01` not-yet-open and
+caution, `#5A6474` closed and secondary text, `#A32A1E` delete only. Page `#F4F7FA`, cards white;
+the card carrying each screen's primary action has a 4 px accent bar: S2 Cast card, S3 both step
+forms, S4 form, S5 form, S6 Changes card, S7 confirmation card, S8 form, S9 form, S10 action card,
+S11 form; S1 has none (no primary action). Primary/danger controls are 53 px high versus 44 px
+secondary controls; count numbers are 32 px accent with 14 px neutral labels; phase badges are
+green/amber/neutral and keep their words beside them; error/refusal messages use the caution colour
+(red is reserved for the delete confirmation); the focus ring is accent on the page and white on the
+deep-blue band, because accent-on-structure cannot reach 3:1. The header's `Sign in` remains an
+outline control on the band; the accent never does both structure and action.
+
+**Measured (browser, `_build/browser-walkthrough-v4.mjs`, evidence `_build/client-evidence-v4/`):**
+white on header `#0B3D66` **11.21:1**; body text on tinted page **15.73:1**; links on cards
+**7.13:1**; primary fill **6.57:1**, hover fill `#084A80` **9.12:1**, disabled primary **5.98:1**;
+danger fill **7.22:1**; caution text **7.13:1**; secondary text **16.91:1**; open badge **6.20:1**;
+not-open badge **6.36:1**; closed badge **5.98:1**; recorded-ballot green **6.20:1**; count number
+**6.57:1**; non-text: primary fill boundary **6.57:1**, secondary border **5.98:1**, accent bar on
+card **6.57:1**, accent bar on page **6.11:1**; card white on page tint **1.08:1** — a decorative
+surface distinction, reported as measured, with the actionable card marked by the accent bar rather
+than the surface. Nothing text-bearing is below the project's 5.98:1 floor (the closed badge and the
+disabled primary sit exactly on it).
+
+**One-second test, applied to three screens** (screenshots `s1-one-second.png`, `s2-one-second.png`,
+`s11-one-second.png`): S1 shows the deep-blue band, the heading and the list of phase-badged forms
+with no competing filled action; S2 shows the coloured band, the heading, the accent bar on the cast
+card and a single 146×53 px accent Cast ballot; S11 shows the band, the heading, the accent-barred
+form and a single 219×53 px accent Create my account. Header text on the band is 11.21:1, h1 is
+structure-coloured, and the accent appears only on the action.
+
+**Evidence.** Walkthrough **13/13** steps (listbox flags/keyboard, honesty, colour layers, badges
+with words, counts, one primary per screen, green recorded ballot with its words and the no-receipt
+statement, measured pairings, 200% text / 320 px / text-spacing reflow). Version is
+`v0.6.0-beta.3` in package, lock, start banner and footer.
+
+**Checks (unamended).** Check A **PASS** (39 files, emitter `web/emit-result.js`); `TST-37`
+**PASS**; `TST-38` Check B **PASS**.
+
+**Suite.** 178 tests: **176 pass, 2 fail**, both verifier interface tests that still assert the v3.0
+longer wording: `TST-28 — AC-28.1 (interface)` ("the sign-in step must say it does not verify the
+phone number") and "Interface honesty — the statements sit at their point of use, not in the
+footer" (looks for the old phone-not-verified note on S3). Under v3.1 the required screen wording is
+the one clause above at the code entry/S11; the tests need that update. No server, operation or data
+test failed.
+
+**Not done / left to others.** The verifier's two wording assertions above; `docs/09` measurement of
+the new palette is the verification role's; the uncommitted `docs/10` v3.1 amendment belongs to the
+designer/lead. Document defects reported in the round reply: the design does not specify the
+trigger's accessible name (I used label+value), does not say which cards carry the accent bar by
+name (I marked the primary-action card on the ten screens that have one), is silent on error-message
+colour in the six-colour palette (caution is used; red is delete-only), and requires a focus token
+that fails on the header band (white is used there).

@@ -27,7 +27,7 @@
         <p>{{ M.ADMIN_NO_RESET }}</p>
         <p class="helper">{{ M.NO_SIGN_OUT }}</p>
 
-        <form @submit.prevent="signIn">
+        <form class="card card--primary" @submit.prevent="signIn">
           <div class="field">
             <label for="administrator-secret">Administrator secret</label>
             <input

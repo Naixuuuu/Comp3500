@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document | A6 — the interface reference: how to run the system, and the request and response of every delivered operation |
-| Version | 1.3 — delivered with `v0.6.0-beta.1`: the client is rebuilt on Vue 3 + Vite and `npm start` builds it first; the operation list is unchanged at fourteen, operation 14 public and operations 2, 4 and 14 on the canonical phone form |
+| Version | 1.4 — delivered with `v0.6.0-beta.3`: the client is rebuilt on Vue 3 + Vite and `npm start` builds it first; the operation list is unchanged at fourteen, operation 14 public and operations 2, 4 and 14 on the canonical phone form |
 | Status | **Amended for the next round.** `TST-37` reads the operation list below and matches it against the Express route table. The browser client (`src/client/`, served at `/`) calls these operations and none other. `docs/10` v2.0 already designs the public registration screen and the calling-code selector; the client implementation still reflects the delivered v1.1 and is rebuilt against this document, not edited here. |
 | Prepared by | `dv-impl`, implementation (development group); amended by `dg-design` |
 | Prepared for | `dv-verify` (TST-37, the platform check), `ca`, the Customer, and any later browser client |
@@ -116,7 +116,7 @@ the server still starts, with no client assets.
 - **Routing is the client's.** The eleven screens are hash routes on the one page (`#/`,
   `#/form/<form_ref>`, `#/voter-sign-in`, `#/register` for public self-registration, …); an unknown
   hash renders the client's page-not-found screen. The server sees only `/` and the built asset paths.
-- **The footer shows the build version** (the same `v0.6.0-beta.1` the server prints at start-up), so a
+- **The footer shows the build version** (the same `v0.6.0-beta.3` the server prints at start-up), so a
   screenshot names the build it came from.
 - **The interface's wording is the UX design's.** These operations carry refusal codes, not sentences;
   the client maps each code to the exact message of `docs/10-ux-design.md` §7.7 and shows the honesty

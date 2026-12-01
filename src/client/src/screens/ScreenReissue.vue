@@ -12,7 +12,7 @@
     </template>
 
     <template v-else>
-      <form @submit.prevent="submit">
+      <form class="card card--primary" @submit.prevent="submit">
         <PhoneFields
           id-prefix="reissue"
           v-model:calling-code="callingCode"

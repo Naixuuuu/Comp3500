@@ -69,7 +69,7 @@ npm start
 You should see:
 
 ```
-election server v0.6.0-beta.1 listening on http://127.0.0.1:3000
+election server v0.6.0-beta.3 listening on http://127.0.0.1:3000
 browser client: http://127.0.0.1:3000/
 api: http://127.0.0.1:3000/api/voting-forms
 store: …\data\election.sqlite

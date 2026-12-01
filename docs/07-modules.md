@@ -825,3 +825,48 @@ storage or server part changed.
   tertiary 9.56, link 6.57, focus ring 6.57 at 3 px), 200% text / 320 px / text-spacing reflow.
   The verification suite's interface tests that assert the superseded v2.0 wording or the old header
   are reported as expected failures for the verifier to update; no server-side test is affected.
+
+### 14.2 Amendment v3.1 — the second UX review (`CR-D10` … `CR-D12`), client only, `v0.6.0-beta.3`
+
+The Customer rejected the visual result again; the design amended it in `docs/10-ux-design.md` §14
+(v3.1). Client only: no operation, response, refusal, route, storage or server part changed.
+
+- **Flags inside the list (`CR-D10`).** The native `<select>` is replaced by a **custom listbox**
+  (`components/PhoneFields.vue`): a button trigger (`aria-haspopup="listbox"`, `aria-expanded`,
+  `aria-controls`) showing the selected flag `aria-hidden`, the code and the country; each row is
+  `role="option"` with a visible `aria-hidden` flag span, the text `+852 Hong Kong SAR`, and an
+  explicit `aria-label="+852 Hong Kong SAR"` so the flag never enters the accessible name. The
+  keyboard is implemented deliberately: ArrowDown/ArrowUp move, Home/End jump, Enter/Space choose,
+  Escape closes and returns focus to the trigger, digit typeahead (buffered) jumps to the code and
+  opens the list while it is closed; the listbox takes focus with `aria-activedescendant` on the
+  active option and scrolls it into view. `lib/phone.js` keeps the short fixed list, now with Unicode
+  regional-indicator pairs.
+- **One-clause honesty (`CR-D11`).** The long paragraph is gone from S11 and S3. The only statement
+  is `M.CODE_NOT_OWNER` = **"The system checks the code, not who owns the phone."**, beside the code
+  field on S3 step 2 and inside the S11 form. The open-registration consequence is cut from the
+  interface and stays in `CR-16` in the requirement record (`FR-28` keeps the one clause so silence
+  cannot read as assurance). The distinct guidance-text inventory drops from 13 to 12.
+- **Colour at page scale (`CR-D12`).** Six colours, six jobs: `#0B3D66` structure (full-width header
+  band, headings), `#0B5FA5` accent (primary action, links, selection, accent bars), `#12634A` open
+  phase and recorded ballot, `#7A4F01` not-yet-open and caution, `#5A6474` closed and secondary
+  text, `#A32A1E` delete only. The page is tinted `#F4F7FA`; cards are white; the card carrying the
+  screen's primary action has a 4 px accent bar (S2 cast card, S3 both step cards, S4/S5/S8/S9/S11
+  forms, S6 changes card, S7 confirmation card, S10 action card; S1 has none because it has no
+  primary action). Primary/danger controls are larger (53 px vs 44 px secondary); count numbers are
+  32 px in the accent with 14 px neutral labels; phase badges are green/amber/neutral with their
+  words always beside them. Error/refusal messages use the caution colour, because red is reserved
+  for the delete confirmation by the palette rule; the focus ring is accent on the page and white on
+  the deep-blue band (accent cannot reach 3:1 there).
+- **Measured pairings** (browser, `_build/browser-walkthrough-v4.mjs`): header white on `#0B3D66`
+  **11.21:1**; body text on the tinted page **15.73:1**; links on cards **7.13:1**; primary fill
+  **6.57:1**; its hover fill `#084A80` **9.12:1**; the disabled primary fill (neutral) **5.98:1**;
+  danger fill **7.22:1**; caution text
+  **7.13:1**; secondary text **16.91:1**; open badge **6.20:1**; not-open badge **6.36:1**; closed
+  badge **5.98:1**; recorded-ballot green **6.20:1**; count number **6.57:1**; non-text: primary
+  fill boundary **6.57:1** (disabled primary **5.98:1**), secondary border **5.98:1**, accent bar on
+  card **6.57:1**, accent bar on
+  page **6.11:1**. The white card on the tinted page is a decorative surface distinction measured at
+  **1.08:1** (not a text or control boundary; the card's own border is 1.46:1 and the accent bar
+  marks the actionable card at 6.11–6.57:1) — reported as measured, not asserted as a control floor.
+- **Evidence.** 13/13 walkthrough steps (pass 12 = the one-second test on S1/S2/S11), and the three
+  checks pass unamended. Version `v0.6.0-beta.3` in the package, lock, start banner and footer.

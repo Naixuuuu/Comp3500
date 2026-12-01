@@ -19,18 +19,20 @@
     </template>
 
     <template v-else-if="form !== null">
-      <dl class="data-list">
-        <dt>Name</dt>
-        <dd>{{ form.name }}</dd>
-        <dt>Phase</dt>
-        <dd>{{ M.PHASE[form.phase] }}</dd>
-      </dl>
-      <StatusMessage :text="message" />
-      <div class="actions">
-        <button type="button" class="button button--danger" :disabled="busy" @click="remove">
-          {{ busy ? 'Deleting…' : 'Delete this voting form' }}
-        </button>
-        <button type="button" class="button button--secondary" @click="goManage">Cancel</button>
+      <div class="card card--accent">
+        <dl class="data-list">
+          <dt>Name</dt>
+          <dd>{{ form.name }}</dd>
+          <dt>Phase</dt>
+          <dd>{{ M.PHASE[form.phase] }}</dd>
+        </dl>
+        <StatusMessage :text="message" />
+        <div class="actions">
+          <button type="button" class="button button--danger" :disabled="busy" @click="remove">
+            {{ busy ? 'Deleting…' : 'Delete this voting form' }}
+          </button>
+          <button type="button" class="button button--secondary" @click="goManage">Cancel</button>
+        </div>
       </div>
     </template>
 

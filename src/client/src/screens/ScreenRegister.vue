@@ -15,7 +15,7 @@
     </template>
 
     <template v-else>
-      <form @submit.prevent="submit">
+      <form class="card card--primary" @submit.prevent="submit">
         <div class="field">
           <label for="register-name">Name</label>
           <input id="register-name" v-model="name" type="text" autocomplete="name" />
@@ -28,7 +28,7 @@
           :disabled="busy"
         />
 
-        <div class="note">{{ M.REGISTRATION_HONESTY }}</div>
+        <div class="note">{{ M.CODE_NOT_OWNER }}</div>
 
         <StatusMessage :text="message" />
         <p v-if="phoneTaken" class="actions">

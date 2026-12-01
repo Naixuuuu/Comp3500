@@ -1,25 +1,27 @@
 <template>
   <a class="skip-link" href="#main" @click.prevent="skipToMain">Skip to main content</a>
   <header class="site-header">
-    <p class="product">
-      <a href="#/" @click.prevent="goHome">Voting system</a>
-    </p>
-    <p id="sign-in-state" class="sign-in-state">
-      <template v-if="memory.adminSignedIn">
-        <span>Signed in as administrator</span>
-      </template>
-      <template v-else-if="memory.voterSignedIn">
-        <span>{{ M.signedInAsAccount(memory.voterMaskedPhone) }}</span>
-      </template>
-      <template v-else>
-        <a class="header-sign-in" href="#/voter-sign-in" @click.prevent="goTo({ name: 'voter-sign-in' })">
-          Sign in
-        </a>
-      </template>
-    </p>
+    <div class="site-header__inner container">
+      <p class="product">
+        <a href="#/" @click.prevent="goHome">Voting system</a>
+      </p>
+      <p id="sign-in-state" class="sign-in-state">
+        <template v-if="memory.adminSignedIn">
+          <span>Signed in as administrator</span>
+        </template>
+        <template v-else-if="memory.voterSignedIn">
+          <span>{{ M.signedInAsAccount(memory.voterMaskedPhone) }}</span>
+        </template>
+        <template v-else>
+          <a class="header-sign-in" href="#/voter-sign-in" @click.prevent="goTo({ name: 'voter-sign-in' })">
+            Sign in
+          </a>
+        </template>
+      </p>
+    </div>
   </header>
 
-  <main id="main" ref="main" tabindex="-1">
+  <main id="main" class="container" ref="main" tabindex="-1">
     <div v-if="backTarget !== null" class="back-block">
       <template v-if="!leaveConfirmOpen">
         <a
@@ -49,7 +51,9 @@
   </main>
 
   <footer class="site-footer">
-    <p class="version">Voting system <span id="app-version">{{ M.APP_VERSION }}</span></p>
+    <div class="container">
+      <p class="version">Voting system <span id="app-version">{{ M.APP_VERSION }}</span></p>
+    </div>
   </footer>
 
   <div id="announcer" class="visually-hidden" role="status" aria-live="polite">{{ feedback.text }}</div>
