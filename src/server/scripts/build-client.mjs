@@ -19,9 +19,13 @@ import { fileURLToPath } from 'node:url';
 
 const SERVER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CLIENT_ROOT = resolve(SERVER_ROOT, '..', 'client');
+const CLIENT_ENTRY = join(CLIENT_ROOT, 'index.html');
 const CONFIG = join(SERVER_ROOT, 'scripts', 'vite.config.mjs');
 
-if (!existsSync(CONFIG)) {
+// The client source, not this build script, is what a full tree has and a server-only copy lacks.
+// The recorded negative runs copy `src/server` alone and must still start, so the absence of
+// `src/client/index.html` is reported and the server continues with no client assets.
+if (!existsSync(CLIENT_ENTRY)) {
   console.log(
     'build-client: no client source in this tree (a server-only copy); skipping the client build',
   );
