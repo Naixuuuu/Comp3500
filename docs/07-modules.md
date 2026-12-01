@@ -870,3 +870,39 @@ The Customer rejected the visual result again; the design amended it in `docs/10
   marks the actionable card at 6.11–6.57:1) — reported as measured, not asserted as a control floor.
 - **Evidence.** 13/13 walkthrough steps (pass 12 = the one-second test on S1/S2/S11), and the three
   checks pass unamended. Version `v0.6.0-beta.3` in the package, lock, start banner and footer.
+
+### 14.3 Amendment v3.2 — the flags were letters on Windows; SVG assets, `v0.6.0-beta.4`
+
+A screenshot of the delivered `v0.6.0-beta.3` on Windows showed the calling-code list as `HK +852
+Hong Kong SAR`, `CN +86 China`, …: Windows ships no flag-emoji font, so the regional-indicator pairs
+rendered as the two-letter codes. The v3.0 verification had checked the code points, `textContent`
+and `aria-label` — all correct — and could not see the platform rendering; the design records the
+error in `docs/10` §14.5.
+
+- **The seven flags are committed SVG assets** under `src/client/src/assets/flags/` (`hk.svg`,
+  `cn.svg`, `gb.svg`, `us.svg`, `au.svg`, `sg.svg`, `jp.svg`), drawn for this project as simple
+  geometry — recognisable approximations, not official artwork, no licence and no network fetch.
+  `lib/phone.js` remains the one list; its `flag` field is now the imported asset URL. Vite inlines
+  these small assets as data URLs in the built JavaScript (the default asset limit), so the edge
+  needs no extra asset route or file extension and `npm start` still builds and serves from a clean
+  clone with one command. (Emitting them as files would have required the terminal static middleware
+  to serve `.svg` — a server change this correction did not need and did not make.)
+- **Markup:** trigger and every row render `<img class="listbox-flag" :src="flag" alt=""
+  aria-hidden="true" />`; the option keeps its explicit `aria-label="+852 Hong Kong SAR"`, so the
+  flag is visible on every row and absent from every accessible name. The selected flag on the
+  trigger switches with the choice; if an image ever fails, the row text still reads
+  `+852 Hong Kong SAR`, so the control remains usable.
+- **Screenshot evidence:** `process/review/screens-v0.6.0-beta.4/listbox-flags-open.png` shows the
+  open listbox with all seven flags (HK, CN, GB, US, AU, SG, JP) in real headless Chromium on
+  Windows, with the one-clause `FR-28` note and the single accent `Create my account` below.
+  `…/s11-trigger-flag-uk.png` shows the trigger switching to the United Kingdom flag;
+  `…/s3-voter-sign-in.png` and `…/s11-register-closed.png` are the closed-registration and sign-in
+  captures used for the visual pass.
+- **Screenshot-found fixes beside the flags:** the seven-row list initially clipped Japan behind a
+  scrollbar at 1280 px, the calling-code field was narrow enough to wrap `Hong Kong SAR` and `United
+  Kingdom`, and the footer sat above empty space on short pages. The list now shows all seven rows at
+  desktop size (calling-code field widened to 18 rem, `United States & Canada` shortened, list
+  max-height raised), the flag images carry a 1 px neutral ring so a white flag is visible, and
+  `#app` is a viewport-height column so the footer sits at the bottom on short screens.
+- **Version** `v0.6.0-beta.4` in package, lock, start banner and footer; the three checks were run
+  unamended (server source unchanged) and the suite is green.

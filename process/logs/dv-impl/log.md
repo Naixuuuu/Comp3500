@@ -893,3 +893,49 @@ trigger's accessible name (I used label+value), does not say which cards carry t
 name (I marked the primary-action card on the ten screens that have one), is silent on error-message
 colour in the six-colour palette (caution is used; red is delete-only), and requires a focus token
 that fails on the header band (white is used there).
+
+---
+
+# Round 7 — flags must be visible on Windows: SVG assets, version `v0.6.0-beta.4`
+
+**What the screenshot found.** The `v0.6.0-beta.3` delivery rendered calling codes with
+regional-indicator pairs; on Windows (the reviewer's platform) those draw as the letters `HK`, `CN`,
+`GB`, because no flag-emoji font is shipped. The earlier verification checked code points,
+`textContent` and `aria-label` — the data was right and the rendering was wrong — so the evidence
+could not have caught it. `docs/10` §14.5 records the design error.
+
+**The fix (client only).** The seven SVG files supplied in `src/client/src/assets/flags/` are wired
+through `lib/phone.js` (its one list; `flag` is now the imported asset URL), and `PhoneFields.vue`
+renders `<img class="listbox-flag" :src="…" alt="" aria-hidden="true" />` in the trigger and in
+every option row. The option's accessible name is still its explicit
+`aria-label="+852 Hong Kong SAR"`; the flag adds nothing to it. The selected trigger flag switches
+with the choice; if an image fails the row text still reads code and country. The assets are
+committed, drawn for the project as simple geometry (no licence, no network fetch), and Vite inlines
+them as data URLs under its default asset limit — so no edge asset route or `.svg` extension change
+was needed, and `npm start`/clean-clone build work as before. (Emitting them as files would have
+required a server static-file change; inlining kept the round client-only.)
+
+**Screenshot verification, as asked.** `_build/flags-screenshot.mjs` opens the listbox in headless
+Chromium on Windows and saves `listbox-flags-open.png`; I inspected the image itself with the image
+reader rather than the accessibility tree. All seven flags are visible (HK, CN, GB, US, AU, SG, JP),
+the trigger shows the selected HK flag, and a second capture shows the trigger switching to the UK
+flag. Committed evidence: `process/review/screens-v0.6.0-beta.4/` (open listbox, UK trigger, closed
+registration, sign-in).
+
+**Other defects the screenshot pass found and fixed.**
+- The seven-row list was clipped at 1280 px (Japan behind a scrollbar): calling-code field widened to
+  18 rem, `United States & Canada` shortened, list max-height raised — all seven rows now visible.
+- The trigger/option text wrapped (`+852 Hong Kong` / `SAR`, `United Kingdom`); fixed by the width.
+- A white flag (Japan) disappeared against the white row; the flag image now has a 1 px neutral ring.
+- On short pages the footer sat above a large empty band; `#app` is now a viewport-height flex column
+  so the footer sits at the bottom after the content.
+- Initial emitted-SVG attempt was screenshotted and visibly failed (the edge's static middleware
+  does not serve `.svg`, so every image was a broken icon); I reverted to Vite's inlining rather than
+  widen the server's served-file allowlist, keeping the round client-only. This is the one place the
+  screenshot pass changed the implementation plan, and it is why the report says the assets are
+  inlined rather than served as files.
+
+**Version and checks.** `v0.6.0-beta.4` in package, lock, README start banner, client footer. Server
+source unchanged → Check A, TST-37 and Check B all PASS unamended. Full suite: 178/178 after the
+final build. The verifier's current working-tree updates (interface wording for §14.2 and flag
+screenshots) are theirs and were not edited by me.

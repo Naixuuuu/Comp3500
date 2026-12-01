@@ -35,6 +35,9 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     sourcemap: false,
+    // The seven flag SVGs are small committed assets imported by `lib/phone.js`; Vite inlines them as
+    // data URLs (the default asset limit), so the built client needs no extra asset route or file
+    // extension served by the edge. The build works from a clean clone with no extra step.
   },
   cacheDir: fileURLToPath(new URL('../node_modules/.vite-cache', import.meta.url)),
 });

@@ -18,7 +18,7 @@
             @keydown="onTriggerKeydown"
             @change="onExternalChange"
           >
-            <span class="listbox-flag" aria-hidden="true">{{ selectedEntry.flag }}</span>
+            <img class="listbox-flag" :src="selectedEntry.flag" alt="" aria-hidden="true" />
             <span class="listbox-value">+{{ selectedEntry.code }} {{ selectedEntry.label }}</span>
             <span class="listbox-chevron" aria-hidden="true">▾</span>
           </button>
@@ -46,7 +46,7 @@
               @click="choose(entry)"
               @mousemove="activeIndex = index"
             >
-              <span class="listbox-flag" aria-hidden="true">{{ entry.flag }}</span>
+              <img class="listbox-flag" :src="entry.flag" alt="" aria-hidden="true" />
               <span class="listbox-option__text">+{{ entry.code }} {{ entry.label }}</span>
             </li>
           </ul>
