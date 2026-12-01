@@ -1345,3 +1345,43 @@ the main thing to do is.**
 the **action**, or the header and the button compete for the same signal.
 
 **M3 = 3.** No requirement moved. One Customer ruling about the interface was recorded.
+
+---
+
+## 035 — 1 December 2026 — a screenshot found what every test missed
+
+**`v0.6.0-beta.3` passed 178 tests, both contract checks and the accessibility measurement, and it still did not show the
+Customer the thing that was asked for.** I captured the registration screen from the running build and looked at it:
+
+```
+HK  +852 Hong Kong SAR
+CN  +86 China
+GB  +44 United Kingdom
+```
+
+**The flags are not missing from the data — they are missing from the platform.** Regional-indicator pairs render as flags
+only where a flag-emoji font exists, and **Windows ships none**. Every Windows browser draws `🇭🇰` as `HK`. **The reviewer
+is on Windows.**
+
+**Why no test caught it, and this is the part worth keeping.** The DOM assertions checked `textContent` and `aria-label`
+and both were right; the accessibility tree reported the region and the name and it was right; the contrast
+measurement measured colour pairs and they were right. **Every one of them asked a question that the defect did not
+answer wrongly.** The data was correct; **the rendering was not**, and only an image shows a rendering.
+
+**The design error is mine and it is the second one of the same shape this round.** §14.1 chose Unicode over images because
+it "degrades to a letter pair where it does not render" — a defensible principle, applied without checking **who was
+looking**. The degradation it accepted as a graceful fallback **is the default experience on the only platform this build
+is reviewed on**. A fallback is only a fallback if the primary path is the one in use. §13.2 made the same mistake from the
+other side: it protected the accessible name by putting the flag where nobody could see it.
+
+**The correction:** seven SVG flags, **drawn for this project as simple geometry** — recognisable approximations, not
+official artwork, no licence to record, no network fetch — with `alt=""` and `aria-hidden` so the accessible name stays
+code plus country. And the verification for this one is a **screenshot of the open listbox**, not an assertion, because an
+assertion was already answering and answering correctly.
+
+**Two tests also had to change for `CR-D11`, and the reason is worth recording:** they asserted the *long* honesty
+paragraph, which the Customer then removed. They were rewritten to assert the surviving clause **at the place the person
+meets it** — the code step — which meant the test had to complete a sign-in to get there. **A test that asserts a sentence
+is asserting the sentence; a test that asserts a requirement has to survive the sentence changing.**
+
+**M3 = 3.** No requirement moved.

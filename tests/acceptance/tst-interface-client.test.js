@@ -257,14 +257,16 @@ test('TST-28 — AC-28.1 (interface): no screen or refusal message claims the ph
       await session.goto('#/register', { h1: 'Create your account' });
       screens.push(await session.bodyText());
 
-      // The required negative is present at the point of use on both sign-in and registration.
+      // CR-D11 replaced the long paragraph with ONE clause. The clause must still say that the
+      // phone number is not what is being checked, because silence reads as assurance (FR-28).
+      const clause = 'The system checks the code, not who owns the phone.';
       assert.ok(
-        screens[0].includes('It does not verify that the phone number belongs to you.'),
-        'the sign-in step must say it does not verify the phone number',
+        screens.some((screen) => screen.includes(clause)),
+        'a sign-in screen must say the code is checked, not who owns the phone',
       );
       assert.ok(
-        screens.at(-1).includes('The system does not verify that the phone number belongs to you.'),
-        'the registration screen must say it does not verify the phone number',
+        screens.at(-1).includes(clause),
+        'the registration screen must say the code is checked, not who owns the phone',
       );
       const forbidden = /(phone (number )?(is |was )?(verified|confirmed|proven|owned)|we (have )?(verified|confirmed) your (phone|number)|ownership (is )?(proven|verified)|2fa|two-factor|second factor)/i;
       for (const screen of screens) {
@@ -365,31 +367,37 @@ test('Interface honesty — the statements sit at their point of use, not in the
       return { form, phone: '+852 9000 7213' };
     },
     async (session, { form, phone }) => {
-      // S3: the phone-not-verified note is inside the sign-in form, not in the footer.
+      // S3: the FR-28 clause sits beside the code field, which is step 2 of the sign-in.
       await session.goto('#/voter-sign-in', { h1: 'Voter sign-in' });
+      const stepTwoCode = await session.startVoterSignIn(phone);
       const signInNote = await session.page.evaluate(`(() => {
-        const note = [...document.querySelectorAll('#main .note')].find((element) => (element.textContent || '').includes('does not verify'));
+        const note = [...document.querySelectorAll('#main .note')].find((element) => (element.textContent || '').includes('not who owns the phone'));
         return note === undefined
           ? null
           : { inFooter: note.closest('footer') !== null, insideForm: note.closest('form') !== null, fontSize: getComputedStyle(note).fontSize };
       })()`);
-      assert.ok(signInNote !== null, 'the phone-not-verified note is present on S3');
-      assert.equal(signInNote.inFooter, false, 'the phone-not-verified note is not footer-only');
-      assert.equal(signInNote.insideForm, true, 'the phone-not-verified note sits with the sign-in form');
+      assert.ok(signInNote !== null, 'the FR-28 clause is present on S3');
+      assert.equal(signInNote.inFooter, false, 'the FR-28 clause is not footer-only');
+      assert.equal(signInNote.insideForm, true, 'the FR-28 clause sits with the sign-in form');
       assert.ok(parseFloat(signInNote.fontSize) >= 16, `the note is body-size text, not small print (${signInNote.fontSize})`);
+      // Leave step 2 the way a person does: by completing the sign-in. That also clears the step
+      // from the tab's memory, so the later navigation does not reopen on the code step.
+      await session.completeVoterSignIn(stepTwoCode);
 
       // S11: the registration honesty note is inside the registration form.
       await session.goto('#/register', { h1: 'Create your account' });
       const registrationNote = await session.page.evaluate(`(() => {
-        const note = [...document.querySelectorAll('#main .note')].find((element) => (element.textContent || '').includes('does not verify'));
+        const note = [...document.querySelectorAll('#main .note')].find((element) => (element.textContent || '').includes('not who owns the phone'));
         return note === undefined ? null : { inFooter: note.closest('footer') !== null, insideForm: note.closest('form') !== null };
       })()`);
-      assert.ok(registrationNote !== null, 'the registration honesty note is present on S11');
+      assert.ok(registrationNote !== null, 'the FR-28 clause is present on S11');
       assert.equal(registrationNote.inFooter, false);
       assert.equal(registrationNote.insideForm, true);
 
       // S2: the countdown note is next to the countdown, within the phase section.
-      await session.signInVoter(phone);
+      // The S3 check above started a sign-in to reach the code step, which leaves the step in the
+      // tab's memory; leave it before signing in properly, or the next visit opens on step 2.
+      // The voter is already signed in from the step above.
       await session.hash(`#/form/${form.form_ref}`, { countdown: true });
       const countdownNote = await session.page.evaluate(`(() => {
         const digits = document.querySelector('.countdown__digits');

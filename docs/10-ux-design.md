@@ -1247,7 +1247,7 @@ its heading stays *"Administrator sign-in"* so the title remains true in a tab s
 
 ## 13.2 The calling-code selector, with flags
 
-**Flag source: Unicode regional-indicator pairs, not image assets.** 🇭🇰 is two code points, renders as a flag on the
+**Flag source: Unicode regional-indicator pairs, not image assets.** **(SUPERSEDED — see §14.5: they do not render as flags on Windows.)** 🇭🇰 is two code points, renders as a flag on the
 platforms that support it, needs no asset, adds no dependency and no licence question, and degrades to a readable letter
 pair where it does not render. Images would need a set, a licence and a build step for sixteen or a hundred and fifty
 files, to buy nothing this project needs.
@@ -1453,4 +1453,39 @@ is for and what the main thing to do is.* If the answer requires reading, the co
 
 **No conformance claim is made.** Measuring the restyle is the verification role's work against the built client, and this
 chapter changes the interface, not the record of what has been measured.
+
+## 14.5 The flags render as letters on Windows, and the design's premise was wrong
+
+**Found in a screenshot of the delivered build, not by a test.** The `v0.6.0-beta.3` registration screen, captured in
+headless Chromium on Windows, shows the calling-code list as:
+
+```
+HK  +852 Hong Kong SAR
+CN  +86 China
+GB  +44 United Kingdom
+```
+
+**The flag is not missing from the data; it is missing from the platform.** Regional-indicator pairs display as flags only
+where a flag-emoji font is installed. **Windows ships no flag emoji**, so every Windows browser renders `🇭🇰` as the letters
+`HK` — and the person who asked for flags is on Windows.
+
+**§14.1 chose Unicode over images on a stated reason — "no assets, no licence, degrades to a letter pair where it does
+not render" — and that reason was sound in general and wrong here.** The degradation it accepted is **the default
+experience on the only platform this build is reviewed on**, which means the design quietly chose the degraded path for
+its actual reader. That is the same kind of mistake as placing the flag beside the list: a defensible principle applied
+without checking who was looking.
+
+**The correction: draw the flags as SVG assets, committed with the client.**
+
+| Decision | Detail |
+|---|---|
+| **format** | **inline or file SVG**, one per calling code, rendered as `<img>` or inline `<svg>` |
+| **accessibility** | the image carries `alt=""` **and** `aria-hidden="true"`; the option's `aria-label` still carries code and country. **The rule from §13.2 is unchanged: decoration adds no information the accessible name lacks** |
+| **licence** | the seven flags are **drawn for this project as simple geometry**, not copied from a flag set, so there is no licence to record and no attribution to owe. They are **recognisable approximations, not official artwork**, and the design says so rather than implying otherwise |
+| **the list** | the same short fixed seven codes; one SVG each; no network fetch, no CDN, no runtime dependency |
+| **fallback** | if an SVG fails to load, the visible text still carries code and country, so the control remains usable |
+
+**What the earlier reasoning got right and keeps:** the flag must stay out of the accessible name, the list stays short and
+fixed, and no country list is added. **What it got wrong:** "degrades gracefully" is not a design property when the
+degraded form is **what every reviewer sees**. A fallback is only a fallback if the primary path is the one in use.
 
