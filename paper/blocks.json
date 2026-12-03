@@ -73,12 +73,6 @@
   "The system is a web-based voting service for clubs and societies, developed with an incremental model: the work moved through a series of rounds, each producing a working version that was reviewed before the next round started."
  ],
  [
-  "fig",
-  "paper/fig-form.png",
-  "The voting form as a voter sees it: the phase, the opening and closing times, and the time remaining.",
-  "wide"
- ],
- [
   "p",
   "It is built on Node.js with the Express framework in a model–view–controller structure: models hold the domain rules and the stored data, controllers expose the documented operations, and views render the responses. Storage is SQLite, and the browser client is a single-page application."
  ],
@@ -200,5 +194,15 @@
    "S. Peng et al., “The impact of AI on developer productivity,” arXiv:2302.06590, 2023.",
    "R. K. Yin, Case Study Research and Applications, 6th ed. Sage, 2018."
   ]
+ ],
+ [
+  "h1",
+  "Appendix"
+ ],
+ [
+  "fig",
+  "paper/fig-form-page.png",
+  "The voting form page as a voter sees it, from the header to the footer.",
+  "wide"
  ]
 ]

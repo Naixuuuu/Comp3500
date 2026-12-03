@@ -7,6 +7,8 @@ def linkify(text):
 
 tbl = fign = 0
 body = []
+tail = []
+in_appendix = False
 
 # group consecutive figures so two share one full-width band (a band per figure leaves half-empty pages)
 groups = []
@@ -24,20 +26,24 @@ while i < len(B):
 for kind, payload in groups:
     blk = payload
     k = 'figs' if kind == 'figs' else blk[0]
+    if k == "h1" and str(blk[1]).strip().lower().startswith("appendix"):
+        in_appendix = True
+    target = tail if in_appendix else body
     if k in ("title", "subtitle", "authors", "affiliation"): continue
     if k == "abstract":
         lines = blk[1].split(chr(10))
-        body.append(f'<p class="abstract"><strong>Abstract&mdash;</strong>{linkify(lines[0])}</p>')
+        target.append(f'<p class="abstract"><strong>Abstract&mdash;</strong>{linkify(lines[0])}</p>')
         for extra in lines[1:]:
-            body.append(f'<p class="abstract repo">{linkify(extra)}</p>')
+            target.append(f'<p class="abstract repo">{linkify(extra)}</p>')
     elif k == "terms":
-        body.append(f'<p class="terms">{html.escape(blk[1])}</p>')
+        target.append(f'<p class="terms">{html.escape(blk[1])}</p>')
     elif k == "h1":
-        body.append(f'<h1>{html.escape(blk[1].upper())}</h1>')
+        cls = ' class="newpage"' if blk[1].strip().lower().startswith("appendix") else ""
+        target.append(f'<h1{cls}>{html.escape(blk[1].upper())}</h1>')
     elif k == "h2":
-        body.append(f'<h2>{html.escape(blk[1])}</h2>')
+        target.append(f'<h2>{html.escape(blk[1])}</h2>')
     elif k == "p":
-        body.append(f'<p>{linkify(blk[1])}</p>')
+        target.append(f'<p>{linkify(blk[1])}</p>')
     elif k == "table":
         tbl += 1
         head = "".join(f"<th>{html.escape(h)}</th>" for h in blk[2])
@@ -50,10 +56,10 @@ for kind, payload in groups:
             src = fig[1].replace("\\", "/")
             wide = len(fig) > 3 and fig[3] == "wide"
             cls = "figwide" if wide else "block"
-            body.append(f'<div class="{cls}"><img src="file:///E:/HKMU/comp3500sef/project_election/{src}" alt="">'
+            target.append(f'<div class="{cls}"><img src="file:///E:/HKMU/comp3500sef/project_election/{src}" alt="">'
                         f'<p class="cap fig">Fig. {fign}. {html.escape(fig[2])}</p></div>')
     elif k == "refs":
-        body.append('<h1>REFERENCES</h1><ol class="refs">' + "".join(f"<li>{linkify(r)}</li>" for r in blk[1]) + "</ol>")
+        target.append('<h1>REFERENCES</h1><ol class="refs">' + "".join(f"<li>{linkify(r)}</li>" for r in blk[1]) + "</ol>")
 
 title = next(b[1] for b in B if b[0] == "title")
 subtitle = next((b[1] for b in B if b[0] == "subtitle"), "")
@@ -88,13 +94,14 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
   p.abstract {{ font-size: 10pt; font-weight: bold; text-indent: 0; margin: 0 0 7pt; text-align: left; }}
   p.abstract.repo {{ text-align: left; margin-top: -3pt; }}
   p.terms {{ font-size: 10pt; font-style: italic; text-indent: 0; margin: 0 0 9pt; }}
+  .newpage {{ break-before: page; page-break-before: always; margin-top: 0; }}
   h1 {{ font-size: 11pt; font-variant: small-caps; text-align: center; margin: 12pt 0 5pt; font-weight: normal; break-after: avoid; }}
   h2 {{ font-size: 11pt; font-style: italic; font-weight: normal; margin: 9pt 0 3pt; break-after: avoid; }}
   .block {{ break-inside: avoid; margin: 6pt 0 10pt; }}
 
   .block img {{ width: 100%; max-height: 2.1in; object-fit: contain; display: block; margin: 0 auto; }}
   .figwide {{ column-span: all; break-inside: avoid; margin: 6pt 0 8pt; text-align: center; }}
-  .figwide img {{ width: 100%; display: block; margin: 0 auto; }}
+  .figwide img {{ width: auto; max-width: 100%; max-height: 7.6in; display: block; margin: 0 auto; }}
 
   p.cap {{ font-size: 9pt; text-align: center; text-indent: 0; margin: 3pt 0 0; line-height: 1.15; }}
   table {{ border-collapse: collapse; width: 100%; font-size: 9pt; margin-top: 3pt; }}
@@ -113,6 +120,7 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <div class="body">
 {chr(10).join(body)}
 </div>
+{chr(10).join(tail)}
 </body></html>"""
 pathlib.Path("paper/IEEE-report.html").write_text(page, encoding="utf-8")
 print("HTML ok")

@@ -32,16 +32,16 @@ and implementation under the group's direction and wrote the tests and documenta
 **Six figures, no table.** Superscript MUIDs under the ten names; affiliation "Group 5 · Autumn 2026"; no first author.
 
 
-## The screenshot in the introduction
+## The appendix
 
-`paper/fig-form.png` is a real screenshot of the running system's voting form: the phase badge, the opening and closing
-times, the time remaining, and the note that says what the countdown actually is.
+The report ends with **an appendix holding one full-page screenshot** of the running system's voting form - header, page
+title, the three-step guide, the phase card with its countdown, the options, the ballot card and the footer. It is Figure 7.
 
-It was captured in a headless browser at twice the pixel density, from a clean store so the demo form was open, and cropped
-to the phase card only. Because the card is wide (2.55:1), it is placed as a **full-width figure** across both columns - at
-column width the text would print around four points and be unreadable. The HTML builder gives it `column-span: all`; the
-DOCX builder opens a single-column continuous section for it and returns to two columns afterwards, which is why the Word
-version runs to four pages while the PDF stays at three.
+It was tried in the introduction first, cropped to the phase card, but a 2.5:1 crop cannot be read at column width and the
+full page cannot be read at any width smaller than the page. The appendix is the right place for it: the appendix starts on
+its own page, the screenshot is set at 7.6 inches wide with a maximum height so that it keeps its caption on the same page,
+and the section after the columns is rendered outside the two-column container - a page break inside a column container is
+not honoured by the print engine, which is why the heading first appeared at the bottom of the previous page.
 
 ## The length constraint
 
