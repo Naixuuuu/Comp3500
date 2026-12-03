@@ -54,7 +54,7 @@
  ],
  [
   "abstract",
-  "This report describes a group exercise in applying a software engineering process. We are Group 5, and the delivery work in this project was carried out by AI agents while the group itself made the decisions. The report follows the five stages the course assesses: turning a customer statement into requirements and use cases, three rounds of design review that settled the architecture, implementation, testing checked against deliberately broken copies, and the change requests that led to a release the customer accepted. What matters is the order the work happened in, and what that order caught.\nRepository: https://github.com/Naixuuuu/Comp3500"
+  "Our group carried out a voting-system project for the course. People led the agents: we held the design decisions and accepted each round, while the agents produced the design and implementation work under that direction. It follows the five assessed stages: a customer statement turned into requirements and use cases, three rounds of design review, an implementation whose central rule is enforced in one place, testing checked against deliberately broken copies, and the change requests that led to an accepted release. It ends with our reflection on what the method gave us.\nRepository: https://github.com/Naixuuuu/Comp3500"
  ],
  [
   "terms",
@@ -62,11 +62,11 @@
  ],
  [
   "h1",
-  "I. The Exercise"
+  "I. The Project"
  ],
  [
   "p",
-  "The course asked for one system taken through the whole software engineering process, from requirements to release. Our group chose a web-based voting service for clubs and societies: an administrator creates a form with options and a time window, a voter registers with a phone number and signs in with a one-time code, and results are readable once the form closes. It was an exercise in the process rather than in building a large product, so this report describes how we worked."
+  "The course asked for one system taken through the whole software engineering process. Our group built a web-based voting service for clubs and societies: an administrator creates a form with options and a time window, a voter registers with a phone number and signs in with a one-time code, and results become readable once the form closes. Our interest was the process, so this report describes how the work was organised."
  ],
  [
   "h1",
@@ -74,7 +74,7 @@
  ],
  [
   "p",
-  "People held the deciding work and AI agents held the delivery work. A group leader gave the verdict on each round; a customer stated what was wanted and accepted the result; the other members reviewed our output. Agents did the design, implementation, verification and documentation. Four rules kept the two sides apart: the leader never dealt with the project manager directly; reviewers were people, because the authors were agents and an agent reviewing them would not be independent; the technical assistant sat on the customer side, so the side proposing a technology was not the side approving it; and only people accepted a round."
+  "People led and agents executed. A group leader gave the verdict on each round; a customer stated what was wanted and accepted the result; the other members reviewed the agents' output. We held the design decisions and the acceptance of each round; the agents did design and implementation under that direction. Four rules kept the two sides apart: the leader never dealt with the project manager directly; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat on the customer side, so the proposer of a technology was not its approver; and only people accepted a round."
  ],
  [
   "p",
@@ -91,7 +91,7 @@
  ],
  [
   "p",
-  "We froze the customer's own words before writing anything, so that a later change could be told apart from the original wish. From that statement we wrote requirements, each naming a testable acceptance criterion and the decision that produced it, and they expanded into a set of functional requirements and thirteen use cases. A requirement found outside the agreed scope was withdrawn rather than quietly dropped, and every later request became a written change request."
+  "We froze the customer's own words before writing anything, so that a later change could be told apart from the original wish. From that statement we wrote requirements, each naming a testable acceptance criterion and the decision that produced it, and they expanded into functional requirements and thirteen use cases. A requirement outside the agreed scope was withdrawn rather than quietly dropped, and every later request became a written change request."
  ],
  [
   "fig",
@@ -113,7 +113,7 @@
  ],
  [
   "p",
-  "Each decision was recorded with the alternative we rejected and a condition that would make us revisit it. The architecture separates web, services, domain, storage and composition, and the schema is deliberately small. The privacy property is structural: the record that an account used its vote and the ballot it cast share no key, so a stored ballot cannot be linked back to a person."
+  "Each decision was recorded with the alternative we rejected and a condition that would make us revisit it. The architecture separates web, services, domain, storage and composition. The privacy property is structural: the record that an account used its vote and the ballot it cast share no key, so a stored ballot cannot be linked back to a person."
  ],
  [
   "fig",
@@ -136,7 +136,7 @@
  ],
  [
   "p",
-  "The server exposes a documented set of operations with its own refusal codes, and the client calls only those operations, so the routes are exactly the documented list. One example carried through from design to release is the single-ballot rule: the used vote and the ballot are written in one transaction, and the database refuses a second use of the same vote, so a double click cannot produce two ballots."
+  "The server exposes a documented set of operations with its own refusal codes, and the client calls only those operations, so the routes are the documented list. One rule carried through is the single-ballot one: the used vote and the ballot are written in one transaction, and the database refuses a second use of the same vote, so a double click cannot produce two ballots."
  ],
  [
   "h1",
@@ -144,11 +144,11 @@
  ],
  [
   "p",
-  "Testing ran in four layers: small unit rules, component tests against the database, HTTP tests of the documented operations, and browser tests of the interface. We also broke the two boundary checks on purpose and kept the record of them failing, because a check nobody has seen fail is not evidence. Accessibility was measured in a browser and the findings were reported rather than closed by inspection."
+  "Testing ran in four layers: unit rules, component tests against the database, HTTP tests of the operations, and browser tests of the interface. We also broke the two boundary checks on purpose, because a check nobody has seen fail is not evidence. Accessibility was measured in a browser and the findings were reported rather than closed by inspection."
  ],
  [
   "p",
-  "Looking back, the defects that survived were the ones a test could not see: a flag rendered as letters, a focus ring invisible on a white button, a date in the wrong locale. The checks all passed because the data was right; only looking at the screen showed the problem."
+  "The defects that survived were the ones a test could not see: a flag rendered as letters, a focus ring invisible on a white button, a date in the wrong locale. The checks passed because the data was right; only looking at the screen showed the problem."
  ],
  [
   "h1",
@@ -156,15 +156,19 @@
  ],
  [
   "p",
-  "One round was voided by the customer, not for a bug but because we started implementing before the required technology and architecture were settled. We deleted that round's artefacts, reopened the requirements and recorded the platform changes. After that the work moved in small steps: each change request was recorded with the customer's words, its size and what it would touch, and the system moved through small releases to a version the customer accepted on 2 December 2026."
+  "One round was voided by the customer, not for a bug but because we started before the required technology and architecture were settled. We deleted its artefacts, reopened the requirements and recorded the platform changes. After that the work moved in small steps: each change request was recorded with the customer's words, its size and what it would touch, and the system moved through small releases to a version the customer accepted on 2 December 2026."
  ],
  [
   "h1",
-  "VIII. What We Learned"
+  "VIII. Reflection"
  ],
  [
   "p",
-  "The process was slower than asking one agent for a program in a single request. What it gave us was something to check at every stage: requirements had criteria, design had a rejected alternative recorded, implementation had documented operations, and tests had to be shown to fail. Compared with a one-prompt build, the difference is not the feature list but knowing why each part exists. The rule we would carry into another project is that design is reviewed by someone who did not write it, because that is where our most serious design defect was caught."
+  "What the software engineering method added, with agents doing the work, is best described as checkability. Requirements written before the work began gave the agents a fixed target, so what came back could be checked against a criterion, not judged by preference. Review by someone who did not write the design caught a defect the agents' own review had passed. Recorded decisions let work pass between agents without losing the reason behind it. Tests and boundary checks turned the agents' claims into evidence, and measurement found what assertions could not. Change requests let rework happen in bounded steps rather than as a rewrite."
+ ],
+ [
+  "p",
+  "Another project with agents would keep the same order: requirements and criteria first, design reviewed by a second party, decisions recorded with the alternative, and checks shown to fail before they are trusted. That order is what made an agent's work reviewable at all."
  ],
  [
   "refs",
