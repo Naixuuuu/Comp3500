@@ -57,7 +57,10 @@ for kind, payload in groups:
             fign += 1
             src = fig[1].replace("\\", "/")
             wide = len(fig) > 3 and fig[3] == "wide"
+            tall = len(fig) > 4 and fig[4] == "tall"
             cls = "figwide" if wide else "block"
+            if tall:
+                cls += " figtall"
             target.append(f'<div class="{cls}"><img src="file:///E:/HKMU/comp3500sef/project_election/{src}" alt="">'
                         f'<p class="cap fig">Fig. {fign}. {html.escape(fig[2])}</p></div>')
     elif k == "break":
@@ -106,7 +109,8 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 
   .block img {{ width: 100%; max-height: 2.1in; object-fit: contain; display: block; margin: 0 auto; }}
   .figwide {{ column-span: all; break-inside: avoid; margin: 6pt 0 8pt; text-align: center; }}
-  .figwide img {{ width: auto; max-width: 100%; max-height: 3.9in; display: block; margin: 0 auto; }}
+  .figwide img {{ width: auto; max-width: 100%; max-height: 3.6in; display: block; margin: 0 auto; }}
+  .figwide.figtall img {{ max-height: 7.7in; }}
 
   p.cap {{ font-size: 9pt; text-align: center; text-indent: 0; margin: 3pt 0 0; line-height: 1.15; }}
   table {{ border-collapse: collapse; width: 100%; font-size: 9pt; margin-top: 3pt; }}

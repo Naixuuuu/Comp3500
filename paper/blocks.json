@@ -82,7 +82,7 @@
  ],
  [
   "p",
-  "Common architectures include layered, client–server, pipeline and MVC. Layered designs call downwards; client–server splits asker from provider; a pipeline passes output from stage to stage; and model–view–controller separates domain state, request handling and presentation [13]. Our system has server-side rules and a simple interface, so MVC fits: rules sit in the model, requests in the controller, pages in the view. Frameworks supply plumbing, such as Node.js [14] and Express [15]."
+  "Common architectures include layered, client–server, pipeline and MVC. Layered designs call downwards; client–server splits asker from provider; a pipeline passes output between stages; and model–view–controller separates state, request handling and presentation [13]. Our system has server-side rules and a simple interface, so MVC fits: rules sit in the model, requests in the controller, pages in the view. Frameworks supply plumbing, such as Node.js [14] and Express [15]."
  ],
  [
   "p",
@@ -98,7 +98,7 @@
  ],
  [
   "p",
-  "The work was organised in two layers: people decided, agents delivered. A group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output; our group designed the requirements, framework and prompts [8]–[11]. The agents were a technical assistant, a project manager, a design group and a development group (Figure 1)."
+  "The work was organised in two layers: people decided, agents delivered. A group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the output; our group designed the requirements, framework and prompts [8]–[11]. The agents were a technical assistant, a project manager, a design group and a development group (Figure 1)."
  ],
  [
   "fig",
@@ -135,17 +135,13 @@
  ],
  [
   "p",
-  "The customer's own words were recorded first, so a later change could be told from the wish. Requirements were written from them, each with a testable acceptance criterion [5], [6], and grew into thirteen use cases traced to tests [6]. A requirement outside the agreed scope was withdrawn; later requests became written change requests."
+  "Requirements were captured from the customer's words. Each was written as said, given a testable acceptance criterion [5], [6], and traced to tests through thirteen use cases (Figure 4). One request fell outside the agreed scope and was withdrawn; later requests became written change requests."
  ],
  [
   "fig",
-  "docs/diagrams/fig1_context.png",
-  "Anyone can vote; the administrator runs the forms."
- ],
- [
-  "fig",
-  "docs/diagrams/fig2_usecase.png",
-  "Thirteen use cases: the voter path, the administrator path, two extensions."
+  "paper/diagrams/m-usecase.png",
+  "Thirteen use cases: the voter path, the administrator path, and the extensions between them.",
+  "wide"
  ],
  [
   "h1",
@@ -153,26 +149,17 @@
  ],
  [
   "p",
-  " The clearest case was the duplicate ballot: the first design read the database to see whether an account had voted, which the review rejected because two simultaneous requests could both pass; the second left it to the database."
+  "Design was decided by argument, not default. The clearest case was the duplicate ballot: the first design read the database to see whether an account had voted, which review rejected because two simultaneous requests could both pass; the second left it to the database."
  ],
  [
   "p",
-  "For each decision, the rejected alternative and the condition to reopen it were recorded [7]. The architecture separates web, services, domain, storage and composition; the record that an account used its vote and its ballot share no key."
+  "Every decision recorded the alternative it rejected [7]. The architecture separates web, services, domain, storage and composition (Figure 5); Appendix A shows the schema, where the record that an account used its vote and its ballot share no key."
  ],
  [
   "fig",
-  "docs/diagrams/fig3_seq_cast.png",
-  "Casting a ballot: checks and write in one transaction."
- ],
- [
-  "fig",
-  "docs/diagrams/fig8_architecture.png",
-  "Parts separated, with one-way imports."
- ],
- [
-  "fig",
-  "docs/diagrams/fig9_er.png",
-  "The schema; the used vote and the ballot share no key."
+  "paper/diagrams/m-architecture.png",
+  "Parts separated, with one-way imports.",
+  "wide"
  ],
  [
   "h1",
@@ -180,19 +167,21 @@
  ],
  [
   "p",
-  "The server has documented operations with refusal codes; the client calls only them. One design rule is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use."
+  "Implementation followed the boundaries the design set. The server has documented operations with refusal codes; the client calls only them. One design rule is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use (Figure 6). Appendix A holds the remaining models."
  ],
  [
-  "h1",
-  "VII. Testing"
+  "fig",
+  "paper/diagrams/m-seq-cast.png",
+  "Casting a ballot: checks and write in one transaction.",
+  "wide"
  ],
  [
   "p",
-  "Tests were written against the acceptance criteria rather than the code, in four layers: unit, components, HTTP and browser. The boundary checks were broken on purpose, because a check never seen to fail is no evidence; accessibility was measured."
+  "Tests were written against the acceptance criteria rather than the code, in four layers: unit, components, HTTP, browser. The boundary checks were broken on purpose, because a check never seen to fail is no evidence; accessibility was measured."
  ],
  [
   "p",
-  "Some problems did not appear in testing: a flag rendered as letters, a focus ring invisible on a white button, a date in the wrong locale. The data was correct, so tests passed."
+  "Some problems did not appear in testing: a flag rendered as letters, a focus ring invisible on a white button, a date in the wrong locale. The data was right, so tests passed."
  ],
  [
   "h1",
@@ -200,7 +189,7 @@
  ],
  [
   "p",
-  "One round was voided, not for a bug but because implementation started before the technology and architecture were settled; its artefacts deleted and requirements reopened. Later requests were recorded with the customer's words and impact, and small releases led to acceptance in December 2026."
+  "One round was voided, not for a bug but because implementation started before the technology and architecture were settled; its artefacts deleted and requirements reopened. Later requests were recorded with the customer's words and impact, and small releases led to acceptance in December."
  ],
  [
   "h1",
@@ -208,7 +197,7 @@
  ],
  [
   "p",
-  "Three advantages were clear [12]. Requirements written first gave the agents a target, so output could be checked against criteria. Review by a member who had not written the design found a fault the producer's review had passed. Testing in four layers showed which changes broke behaviour."
+  "Three advantages were clear [12]. Requirements first gave the agents a target, so output could be checked against criteria. Review by a member who had not written the design found a fault the producer had passed. Testing in four layers showed which changes broke behaviour."
  ],
  [
   "p",
@@ -239,12 +228,53 @@
  ],
  [
   "h1",
-  "Appendix"
+  "Appendix A. Models"
+ ],
+ [
+  "fig",
+  "paper/diagrams/m-context.png",
+  "The system and its two actors.",
+  "wide"
+ ],
+ [
+  "fig",
+  "paper/diagrams/m-er.png",
+  "The schema; the used vote and the ballot share no key.",
+  "wide"
+ ],
+ [
+  "fig",
+  "paper/diagrams/m-class.png",
+  "The classes of the domain, and what each one may call.",
+  "wide"
+ ],
+ [
+  "fig",
+  "paper/diagrams/m-state.png",
+  "The states of a voting form, and the transitions the rules allow.",
+  "wide"
+ ],
+ [
+  "fig",
+  "paper/diagrams/m-activity.png",
+  "Casting a ballot as an activity: checks, the write, and the two ways out.",
+  "wide"
+ ],
+ [
+  "fig",
+  "paper/diagrams/m-seq-signin.png",
+  "Sign-in: the code is issued, delivered and entered.",
+  "wide"
+ ],
+ [
+  "h1",
+  "Appendix B. The Delivered Interface"
  ],
  [
   "fig",
   "paper/fig-form-page.png",
   "The voting form page as a voter sees it, from the header to the footer.",
-  "wide"
+  "wide",
+  "tall"
  ]
 ]

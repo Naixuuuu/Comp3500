@@ -60,6 +60,31 @@ delivers (Figure 1), then how the work repeats (Figure 2).
 **Section IV starts a new page.** A `break` block in `blocks.json` closes the current column container and opens a new one
 with `break-before: page`, because a page break set on a heading inside a two-column container is ignored by the renderer
 (the same reason the appendix is rendered outside the columns). The DOCX builder turns the same block into a page break.
+
+## Figure inventory
+
+The course assesses modelling and design, so every model the project produced is in the report. Thirteen figures:
+
+| # | Figure | Where |
+|---|---|---|
+| 1 | organisational structure (drawn for the paper) | Section III |
+| 2 | the loop inside the design step (drawn for the paper) | Section III |
+| 3 | one round (drawn for the paper) | Section III |
+| 4 | use case model | Section IV |
+| 5 | architecture, parts separated | Section V |
+| 6 | sequence: casting a ballot | Section VI |
+| 7 | context model | Appendix A |
+| 8 | entity-relationship schema | Appendix A |
+| 9 | class model | Appendix A |
+| 10 | state machine of a voting form | Appendix A |
+| 11 | activity: casting a ballot | Appendix A |
+| 12 | sequence: sign-in code | Appendix A |
+| 13 | the delivered interface, full page | Appendix B |
+
+Figures 4-12 come from `docs/diagrams/` and were cropped to their content and stripped of the in-figure title, which the
+caption now carries; `paper/diagrams/m-*.png` are those crops. The interface screenshot keeps a taller cap (`tall` flag on the
+figure block) so it prints at full-page size rather than at column scale.
+
 ## The appendix
 
 The report ends with **an appendix holding one full-page screenshot** of the running system's voting form - header, page
