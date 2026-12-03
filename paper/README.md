@@ -1,9 +1,11 @@
 # The paper
 
-**Title:** *An Agent-Involved Software Engineering Process in Practice: A Voting System Project* — with the subtitle
-*delivery by agents, decisions by people*, set in small italic type beneath it. The main title is broken after "Process" on
-purpose: left to wrap on its own, the second line would have been the single word "Practice:" or "Project", which is the
-worst thing a title can look like. The break is written into `blocks.json` as a newline and both builders honour it.
+**Title:** *An Agent-Involved Software Engineering Process in Practice: A Voting System Project*, broken into two lines
+after "Process". The break is written into `blocks.json` as a newline and both builders honour it, so the PDF and the DOCX
+paginate the same way; left to wrap naturally the first line ended at "in" and pushed "Practice:" onto a line of its own.
+
+**No subtitle.** An earlier revision carried "delivery by agents, decisions by people" in small italic type under the
+title; the customer removed it. The agent collaboration is stated in the abstract and in Section I instead, where it belongs.
 
 **`IEEE-report.pdf`** is the submitted-length draft. **`IEEE-report.docx`** is the one to edit.
 
