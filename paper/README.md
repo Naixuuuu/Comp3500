@@ -125,6 +125,23 @@ The sources are `_build/figs/*.html`, rendered by `_build/figs/render.py`. That 
 per render: without one, Edge reattaches to a running instance and silently keeps the previous screenshot. Figures are
 full-width bands capped at 3.3 in (7.7 in for the interface screenshot, which has a `tall` flag).
 
+
+## Appendix evidence
+
+The appendix holds five figures, all reproducible rather than hand-taken:
+
+| Figure | What it shows | Produced by |
+|---|---|---|
+| 13 | the voting form page, header to footer | captured earlier from the running server |
+| 14 | the ballot list with each form's phase | `node tests/browser/capture-screens.mjs _build/paper-shots` |
+| 15 | sign-in, second step, with the demo provider's code | same script |
+| 16 | the page after casting: a choice confirmed in this browser, no receipt | same script |
+| 17 | the verification suite as it ran | `node --test "tests/**/*.test.js"`, 200 tests / 200 passed |
+
+The capture script starts the delivered server, seeds a known state through the delivered provisioning steps and drives the
+delivered client in a real browser; the images are therefore evidence about the delivered build, not mock-ups. The transcript
+is the reporter's own output, shortened with an ellipsis between the individual rows and the totals.
+
 ## The appendix
 
 The report ends with **an appendix holding one full-page screenshot** of the running system's voting form - header, page

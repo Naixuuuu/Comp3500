@@ -263,7 +263,7 @@
  ],
  [
   "h1",
-  "Appendix. The Delivered Interface"
+  "Appendix. The Delivered Interface and the Verification Run"
  ],
  [
   "fig",
@@ -271,5 +271,32 @@
   "The voting form page as a voter sees it, from the header to the footer.",
   "wide",
   "tall"
+ ],
+ [
+  "fig",
+  "paper/fig-app-list.png",
+  "The ballot list: every form with its phase.",
+  "wide",
+  "medium"
+ ],
+ [
+  "fig",
+  "paper/fig-app-signin.png",
+  "Sign-in, second step: the simulated code for the demo provider.",
+  "wide",
+  "medium"
+ ],
+ [
+  "fig",
+  "paper/fig-app-confirm.png",
+  "After casting: the choice is confirmed in this browser; no receipt is issued.",
+  "wide",
+  "medium"
+ ],
+ [
+  "fig",
+  "paper/fig-test-run.png",
+  "The verification suite as it ran: 200 tests, 200 passed, 0 failed (output shortened).",
+  "wide"
  ]
 ]
