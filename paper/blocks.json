@@ -82,7 +82,7 @@
  ],
  [
   "p",
-  "Common architectures include layered, client–server, pipeline and MVC. Layered designs call downwards; client–server splits the side that asks from the side that provides; a pipeline passes output from stage to stage; and model–view–controller separates domain state, request handling and presentation [13]. Our system has server-side rules and a simple interface, so MVC fits: rules sit in the model, requests in the controller, pages in the view. Frameworks supply plumbing, such as Node.js [14] and Express [15]."
+  "Common architectures include layered, client–server, pipeline and MVC. Layered designs call downwards; client–server splits asker from provider; a pipeline passes output from stage to stage; and model–view–controller separates domain state, request handling and presentation [13]. Our system has server-side rules and a simple interface, so MVC fits: rules sit in the model, requests in the controller, pages in the view. Frameworks supply plumbing, such as Node.js [14] and Express [15]."
  ],
  [
   "p",
@@ -98,7 +98,11 @@
  ],
  [
   "p",
-  "Work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, framework and prompts [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat with the customer, not delivery."
+  "This section covers how the work was organised and how it repeated."
+ ],
+ [
+  "p",
+  "The work had two sides. People decided: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, framework and prompts [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager; reviewers were people, because agents reviewing agents is not independent; the technical assistant sat with the customer."
  ],
  [
   "fig",
@@ -108,7 +112,7 @@
  ],
  [
   "p",
-  "Inside the design step the group iterated: a pass was written, a role that had not written it criticised it, and the pass was revised until the design settled (Figure 2)."
+  "Design was itself a loop. A pass was written, a role that had not written it criticised it, and the pass was revised until the design settled (Figure 2)."
  ],
  [
   "fig",
@@ -118,7 +122,7 @@
  ],
  [
   "p",
-  "A round then took a customer statement to a verdict through specification, design, implementation and gate; a rejected round returned to design, and the verdict opened the next (Figure 3)."
+  "A round took a customer statement through specification, design, implementation and gate to a verdict. A rejected round returned to design; the verdict opened the next round (Figure 3)."
  ],
  [
   "fig",
