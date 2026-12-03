@@ -63,15 +63,21 @@ A Case Study of a Voting System Project</title>
 </div>
 <div class="body" style="break-before: page; page-break-before: always;">
 <h1>IV. REQUIREMENTS</h1>
-<p>Requirements were captured from the customer&#x27;s words. Each was written as said, given a testable acceptance criterion [5], [6], and traced to tests through thirteen use cases (Figure 4). One request fell outside the agreed scope and was withdrawn; later requests became written change requests.</p>
-<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-usecase.png" alt=""><p class="cap fig">Fig. 4. Thirteen use cases: the administrator&#x27;s nine and the voter&#x27;s four; UC-11 and UC-13 extend the voter&#x27;s views and sign-in.</p></div>
+<p>Requirements were captured from the customer&#x27;s words. Each was written as said, given a testable acceptance criterion [5], [6], and traced to tests through the thirteen use cases the two actors share (Figures 4 and 5). One request fell outside the agreed scope and was withdrawn; later requests became written change requests.</p>
+<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-context.png" alt=""><p class="cap fig">Fig. 4. The system and its two actors.</p></div>
+<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-usecase.png" alt=""><p class="cap fig">Fig. 5. Thirteen use cases.</p></div>
 <h1>V. DESIGN</h1>
 <p>Design was decided by argument, not default. The clearest case was the duplicate ballot: the first design read the database to see whether an account had voted, which review rejected because two simultaneous requests could both pass; the second left it to the database.</p>
-<p>Every decision recorded the alternative it rejected [7]. The architecture separates web, services, domain, storage and composition (Figure 5); Appendix A shows the schema, where the record that an account used its vote and its ballot share no key.</p>
-<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/diagrams/m-architecture.png" alt=""><p class="cap fig">Fig. 5. Parts separated, with one-way imports.</p></div>
+<p>Every decision recorded the alternative it rejected [7]. The architecture separates web, services, domain, storage and composition (Figure 6); the class model names the fields (Figure 7), and the schema keeps the records apart (Figure 8).</p>
+<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-architecture.png" alt=""><p class="cap fig">Fig. 6. Parts separated, with one-way imports.</p></div>
+<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-class.png" alt=""><p class="cap fig">Fig. 7. Class model.</p></div>
+<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-state.png" alt=""><p class="cap fig">Fig. 8. The states of a voting form.</p></div>
+<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-er.png" alt=""><p class="cap fig">Fig. 9. The schema.</p></div>
+<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-activity.png" alt=""><p class="cap fig">Fig. 10. Casting a ballot as an activity.</p></div>
 <h1>VI. IMPLEMENTATION</h1>
-<p>Implementation followed the boundaries the design set. The server has documented operations with refusal codes; the client calls only them. One design rule is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use (Figure 6). Appendix A holds the remaining models.</p>
-<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/diagrams/m-seq-cast.png" alt=""><p class="cap fig">Fig. 6. Casting a ballot: checks and write in one transaction.</p></div>
+<p>Implementation followed the boundaries the design set. The server has documented operations with refusal codes; the client calls only them (Figure 11). One design rule is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use.</p>
+<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-seq-cast.png" alt=""><p class="cap fig">Fig. 11. Casting a ballot.</p></div>
+<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-seq-signin.png" alt=""><p class="cap fig">Fig. 12. Sign-in.</p></div>
 <p>Tests were written against the acceptance criteria rather than the code, in four layers: unit, components, HTTP, browser. The boundary checks were broken on purpose, because a check never seen to fail is no evidence; accessibility was measured.</p>
 <p>Some problems did not appear in testing: a flag rendered as letters, a focus ring invisible on a white button, a date in the wrong locale. The data was right, so tests passed.</p>
 <h1>VIII. CHANGES AND RELEASE</h1>
@@ -81,13 +87,6 @@ A Case Study of a Voting System Project</title>
 <p>Costs are real: requirements, reviews and records delay the first working code; agents need supervision because their review missed their design&#x27;s fault; records need maintenance.</p>
 <h1>REFERENCES</h1><ol class="refs"><li>I. Sommerville, Software Engineering, 10th ed. Pearson, 2016.</li><li>W. W. Royce, “Managing the development of large software systems,” Proc. IEEE WESCON, 1970.</li><li>B. W. Boehm, “A spiral model of software development and enhancement,” Computer, vol. 21, no. 5, 1988.</li><li>K. Schwaber and J. Sutherland, The Scrum Guide, 2020.</li><li>ISO/IEC/IEEE 29148:2018, Requirements engineering, 2018.</li><li>IEEE Std 830-1998, Recommended Practice for Software Requirements Specifications, 1998.</li><li>M. Nygard, Documenting Architecture Decisions, 2011.</li><li>M. Chen et al., “Evaluating large language models trained on code,” arXiv:2107.03374, 2021.</li><li>Y. Li et al., “Competition-level code generation with AlphaCode,” Science, vol. 378, 2022.</li><li>C. E. Jimenez et al., “SWE-bench,” Proc. ICLR, 2024.</li><li>S. Peng et al., “The impact of AI on developer productivity,” arXiv:2302.06590, 2023.</li><li>R. K. Yin, Case Study Research and Applications, 6th ed. Sage, 2018.</li><li>T. Reenskaug, Models-Views-Controllers. Xerox PARC, 1979.</li><li>Node.js Foundation, “Node.js documentation,” 2024. [Online]. Available: <a href="https://nodejs.org/docs/">https://nodejs.org/docs/</a></li><li>Express, “Express web framework,” 2024. [Online]. Available: <a href="https://expressjs.com/">https://expressjs.com/</a></li><li>X. Hou et al., “Large language models for software engineering: A systematic literature review,” arXiv:2308.10620, 2023.</li><li>S. Hong et al., “MetaGPT: Meta programming for a multi-agent collaborative framework,” in Proc. ICLR, 2024.</li><li>C. Qian et al., “ChatDev: Communicative agents for software development,” in Proc. ACL, 2024.</li></ol>
 </div>
-<h1 class="newpage">APPENDIX A. MODELS</h1>
-<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/diagrams/m-context.png" alt=""><p class="cap fig">Fig. 7. The system and its two actors.</p></div>
-<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/diagrams/m-er.png" alt=""><p class="cap fig">Fig. 8. The schema; the used vote and the ballot share no key.</p></div>
-<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/diagrams/m-class.png" alt=""><p class="cap fig">Fig. 9. The classes of the domain, and what each one may call.</p></div>
-<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/diagrams/m-state.png" alt=""><p class="cap fig">Fig. 10. The states of a voting form, and the transitions the rules allow.</p></div>
-<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/diagrams/m-activity.png" alt=""><p class="cap fig">Fig. 11. Casting a ballot as an activity: checks, the write, and the two ways out.</p></div>
-<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/diagrams/m-seq-signin.png" alt=""><p class="cap fig">Fig. 12. Sign-in: the code is issued, delivered and entered.</p></div>
-<h1 class="newpage">APPENDIX B. THE DELIVERED INTERFACE</h1>
+<h1 class="newpage">APPENDIX. THE DELIVERED INTERFACE</h1>
 <div class="figwide figtall"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-form-page.png" alt=""><p class="cap fig">Fig. 13. The voting form page as a voter sees it, from the header to the footer.</p></div>
 </body></html>

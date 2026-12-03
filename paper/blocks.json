@@ -135,12 +135,18 @@
  ],
  [
   "p",
-  "Requirements were captured from the customer's words. Each was written as said, given a testable acceptance criterion [5], [6], and traced to tests through thirteen use cases (Figure 4). One request fell outside the agreed scope and was withdrawn; later requests became written change requests."
+  "Requirements were captured from the customer's words. Each was written as said, given a testable acceptance criterion [5], [6], and traced to tests through the thirteen use cases the two actors share (Figures 4 and 5). One request fell outside the agreed scope and was withdrawn; later requests became written change requests."
+ ],
+ [
+  "fig",
+  "paper/fig-context.png",
+  "The system and its two actors.",
+  "wide"
  ],
  [
   "fig",
   "paper/fig-usecase.png",
-  "Thirteen use cases: the administrator's nine and the voter's four; UC-11 and UC-13 extend the voter's views and sign-in.",
+  "Thirteen use cases.",
   "wide"
  ],
  [
@@ -153,12 +159,36 @@
  ],
  [
   "p",
-  "Every decision recorded the alternative it rejected [7]. The architecture separates web, services, domain, storage and composition (Figure 5); Appendix A shows the schema, where the record that an account used its vote and its ballot share no key."
+  "Every decision recorded the alternative it rejected [7]. The architecture separates web, services, domain, storage and composition (Figure 6); the class model names the fields (Figure 7), and the schema keeps the records apart (Figure 8)."
  ],
  [
   "fig",
-  "paper/diagrams/m-architecture.png",
+  "paper/fig-architecture.png",
   "Parts separated, with one-way imports.",
+  "wide"
+ ],
+ [
+  "fig",
+  "paper/fig-class.png",
+  "Class model.",
+  "wide"
+ ],
+ [
+  "fig",
+  "paper/fig-state.png",
+  "The states of a voting form.",
+  "wide"
+ ],
+ [
+  "fig",
+  "paper/fig-er.png",
+  "The schema.",
+  "wide"
+ ],
+ [
+  "fig",
+  "paper/fig-activity.png",
+  "Casting a ballot as an activity.",
   "wide"
  ],
  [
@@ -167,12 +197,18 @@
  ],
  [
   "p",
-  "Implementation followed the boundaries the design set. The server has documented operations with refusal codes; the client calls only them. One design rule is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use (Figure 6). Appendix A holds the remaining models."
+  "Implementation followed the boundaries the design set. The server has documented operations with refusal codes; the client calls only them (Figure 11). One design rule is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use."
  ],
  [
   "fig",
-  "paper/diagrams/m-seq-cast.png",
-  "Casting a ballot: checks and write in one transaction.",
+  "paper/fig-seq-cast.png",
+  "Casting a ballot.",
+  "wide"
+ ],
+ [
+  "fig",
+  "paper/fig-seq-signin.png",
+  "Sign-in.",
   "wide"
  ],
  [
@@ -228,47 +264,7 @@
  ],
  [
   "h1",
-  "Appendix A. Models"
- ],
- [
-  "fig",
-  "paper/diagrams/m-context.png",
-  "The system and its two actors.",
-  "wide"
- ],
- [
-  "fig",
-  "paper/diagrams/m-er.png",
-  "The schema; the used vote and the ballot share no key.",
-  "wide"
- ],
- [
-  "fig",
-  "paper/diagrams/m-class.png",
-  "The classes of the domain, and what each one may call.",
-  "wide"
- ],
- [
-  "fig",
-  "paper/diagrams/m-state.png",
-  "The states of a voting form, and the transitions the rules allow.",
-  "wide"
- ],
- [
-  "fig",
-  "paper/diagrams/m-activity.png",
-  "Casting a ballot as an activity: checks, the write, and the two ways out.",
-  "wide"
- ],
- [
-  "fig",
-  "paper/diagrams/m-seq-signin.png",
-  "Sign-in: the code is issued, delivered and entered.",
-  "wide"
- ],
- [
-  "h1",
-  "Appendix B. The Delivered Interface"
+  "Appendix. The Delivered Interface"
  ],
  [
   "fig",
