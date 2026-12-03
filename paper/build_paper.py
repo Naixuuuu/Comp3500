@@ -38,7 +38,9 @@ for kind, payload in groups:
     elif k == "terms":
         target.append(f'<p class="terms">{html.escape(blk[1])}</p>')
     elif k == "h1":
-        cls = ' class="newpage"' if blk[1].strip().lower().startswith("appendix") else ""
+        forced = (str(blk[1]).strip().lower().startswith("appendix")
+                  or (len(blk) > 2 and str(blk[2]) == "newpage"))
+        cls = ' class="newpage"' if forced else ""
         target.append(f'<h1{cls}>{html.escape(blk[1].upper())}</h1>')
     elif k == "h2":
         target.append(f'<h2>{html.escape(blk[1])}</h2>')
@@ -58,6 +60,9 @@ for kind, payload in groups:
             cls = "figwide" if wide else "block"
             target.append(f'<div class="{cls}"><img src="file:///E:/HKMU/comp3500sef/project_election/{src}" alt="">'
                         f'<p class="cap fig">Fig. {fign}. {html.escape(fig[2])}</p></div>')
+    elif k == "break":
+        body.append("</div>")
+        body.append('<div class="body" style="break-before: page; page-break-before: always;">')
     elif k == "refs":
         target.append('<h1>REFERENCES</h1><ol class="refs">' + "".join(f"<li>{linkify(r)}</li>" for r in blk[1]) + "</ol>")
 
@@ -129,6 +134,8 @@ def _words(v): return len(str(v).split())
 _p = _t = _h = _c = 0
 for _b in B:
     _k = _b[0]
+    if _k == "break":
+        continue
     if _k == "h1" and str(_b[1]).strip().lower().startswith("appendix"):
         break   # the appendix is supplementary material, excluded like the references
     _k = _b[0]

@@ -166,11 +166,13 @@ for blk in B:
 
     elif k == "terms": para(blk[1], size=10, italic=True, first=Inches(0), sa=9)
     elif k == "h1":
-        if blk[1].strip().lower().startswith("appendix"):
+        if (str(blk[1]).strip().lower().startswith("appendix")
+                or (len(blk) > 2 and str(blk[2]) == "newpage")):
             doc.add_page_break()
         para(blk[1].upper(), size=11, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=13, sa=5)
     elif k == "h2": para(blk[1], size=11, italic=True, first=Inches(0), sb=9, sa=3)
     elif k == "p": rich_paragraph(blk[1], size=11, first=Inches(0.22), sa=2)
+    elif k == "break": doc.add_page_break()
     elif k == "table": add_table(blk[1], blk[2], blk[3])
     elif k == "fig": add_figure(blk[1], blk[2], wide=(len(blk) > 3 and blk[3] == "wide"))
     elif k == "refs":

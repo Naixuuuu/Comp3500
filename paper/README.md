@@ -56,6 +56,10 @@ dashed revise loop back to the pass, ending in a settled design. It is drawn fro
 Figure 1 is captioned as what it is - the organisational structure - so the two figures now read: who decides and who
 delivers (Figure 1), then how the work repeats (Figure 2).
 
+
+**Section IV starts a new page.** A `break` block in `blocks.json` closes the current column container and opens a new one
+with `break-before: page`, because a page break set on a heading inside a two-column container is ignored by the renderer
+(the same reason the appendix is rendered outside the columns). The DOCX builder turns the same block into a page break.
 ## The appendix
 
 The report ends with **an appendix holding one full-page screenshot** of the running system's voting form - header, page
