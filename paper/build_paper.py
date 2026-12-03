@@ -26,7 +26,10 @@ for kind, payload in groups:
     k = 'figs' if kind == 'figs' else blk[0]
     if k in ("title", "subtitle", "authors"): continue
     if k == "abstract":
-        body.append(f'<p class="abstract"><strong>Abstract&mdash;</strong>{linkify(blk[1])}</p>')
+        lines = blk[1].split(chr(10))
+        body.append(f'<p class="abstract"><strong>Abstract&mdash;</strong>{linkify(lines[0])}</p>')
+        for extra in lines[1:]:
+            body.append(f'<p class="abstract repo">{linkify(extra)}</p>')
     elif k == "terms":
         body.append(f'<p class="terms">{html.escape(blk[1])}</p>')
     elif k == "h1":
@@ -75,6 +78,7 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
   .body {{ column-count: 2; column-gap: 0.28in; }}
   p {{ margin: 0 0 2pt; text-align: justify; text-indent: 0.22in; }}
   p.abstract {{ font-size: 10pt; font-weight: bold; text-indent: 0; margin: 0 0 7pt; }}
+  p.abstract.repo {{ text-align: left; margin-top: -3pt; }}
   p.terms {{ font-size: 10pt; font-style: italic; text-indent: 0; margin: 0 0 9pt; }}
   h1 {{ font-size: 11pt; font-variant: small-caps; text-align: center; margin: 12pt 0 5pt; font-weight: normal; break-after: avoid; }}
   h2 {{ font-size: 11pt; font-style: italic; font-weight: normal; margin: 9pt 0 3pt; break-after: avoid; }}

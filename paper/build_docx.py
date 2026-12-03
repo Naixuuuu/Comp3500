@@ -119,19 +119,32 @@ for blk in B:
     k = blk[0]
     if k in ("title", "subtitle", "authors"): continue
     if k == "abstract":
-        p = para("", size=10, bold=True, first=Inches(0), sb=4, sa=5)
+        abstract_lines = blk[1].split(chr(10))
+        body_text = abstract_lines[0]
+        p = para("", size=10, bold=True, first=Inches(0), sb=4, sa=2)
         r = p.add_run("Abstract\u2014"); r.font.size = Pt(10); r.bold = True; r.font.name = "Times New Roman"
-        # bold body with a clickable link at the end
-        url_match = re.search(r"https?://\S+", blk[1])
+        url_match = re.search(r"https?://\S+", body_text)
         if url_match:
-            before, url, after = blk[1][:url_match.start()], url_match.group(0), blk[1][url_match.end():]
+            before, url, after = body_text[:url_match.start()], url_match.group(0), body_text[url_match.end():]
             if before:
                 r = p.add_run(before); r.font.size = Pt(10); r.bold = True; r.font.name = "Times New Roman"
             add_hyperlink(p, url, size=10)
             if after:
                 r = p.add_run(after); r.font.size = Pt(10); r.bold = True; r.font.name = "Times New Roman"
         else:
-            r = p.add_run(blk[1]); r.font.size = Pt(10); r.bold = True; r.font.name = "Times New Roman"
+            r = p.add_run(body_text); r.font.size = Pt(10); r.bold = True; r.font.name = "Times New Roman"
+        # the repository line stands alone and left-aligned, so a long URL cannot stretch a justified line
+        for extra in abstract_lines[1:]:
+            p_link = para("", size=10, bold=True, first=Inches(0), sa=6)
+            p_link.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            for part in re.split(r"(https?://\S+)", extra):
+                if not part:
+                    continue
+                if part.startswith("http"):
+                    add_hyperlink(p_link, part, size=10)
+                else:
+                    rr = p_link.add_run(part); rr.font.size = Pt(10); rr.bold = True; rr.font.name = "Times New Roman"
+
     elif k == "terms": para(blk[1], size=10, italic=True, first=Inches(0), sa=9)
     elif k == "h1": para(blk[1].upper(), size=11, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=13, sa=5)
     elif k == "h2": para(blk[1], size=11, italic=True, first=Inches(0), sb=9, sa=3)

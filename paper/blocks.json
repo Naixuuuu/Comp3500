@@ -20,7 +20,7 @@
  ],
  [
   "abstract",
-  "A voting service was delivered by Group 5 under an incremental process in which AI agents performed every delivery role and people made every decision. The repository is at https://github.com/Naixuuuu/Comp3500. This paper reports the whole process through the five assessed stages: requirements engineering from a customer statement to 15 requirements, 36 functional requirements, 73 acceptance criteria and 13 use cases; design, where three rounds of mandatory refutation produced an eight-part architecture, 13 decision records and 11 tables; implementation of 19 operations and 11 screens; validation by 200 tests and by checks shown to fail; and evolution through 32 change requests to an accepted release. It closes with comparative findings against single-agent generation."
+  "A voting service was engineered as a software process, not as a single prompt. Fifteen requirements became 36 functional requirements, 73 acceptance criteria and 13 use cases; three design rounds produced an eight-part architecture, 13 decision records and 11 tables; implementation delivered 19 operations and 11 screens; validation grew from 178 to 200 executed cases, including checks deliberately shown to fail; and evolution absorbed 32 change requests to an accepted release. AI agents performed every delivery role, people every decision. Against single-agent generation, the defects that survived were the ones their producer could not see.\nRepository: https://github.com/Naixuuuu/Comp3500"
  ],
  [
   "terms",
@@ -32,7 +32,7 @@
  ],
  [
   "p",
-  "The system is a multi-form voting service for clubs and societies: an administrator creates a form with options and a window; a voter registers a phone number, signs in with a one-time code and casts one ballot; results are readable once the form closes. All artefacts are in the repository at https://github.com/Naixuuuu/Comp3500."
+  "The system is a multi-form voting service for clubs and societies: an administrator creates a form with options and a window; a voter registers a phone number, signs in with a one-time code and casts one ballot; results are readable once the form closes. All artefacts are in the repository linked at the end of the abstract."
  ],
  [
   "p",
@@ -62,7 +62,7 @@
  ],
  [
   "p",
-  "Design had to iterate three times, each pass criticising its predecessor. Pass one detected a duplicate ballot by reading the single-ballot record before inserting; the critique rejected it because the guarantee was to be decided by the insert's unique rejection, so no interleaving could defeat it. Pass two removed the read, and the delivered code contains none. Each decision records the alternative it rejected and a checkable reversal condition, as the 13 decision records show. The architecture separates eight parts with one-way imports only, and the data model's eleven tables make the privacy property structural: the used right and the recorded ballot share no key, so a ballot cannot be linked to its caster."
+  "Design had to iterate three times, each pass criticising its predecessor. Pass one detected a duplicate ballot by reading the single-ballot record before inserting; the critique rejected it because the guarantee was to be decided by the insert's unique rejection, so no interleaving could defeat it. Pass two removed the read, and the delivered code contains none. Each decision records the alternative it rejected and a checkable reversal condition, as the 13 decision records show. The architecture separates eight parts with one-way imports only, and the data model's 11 tables make the privacy property structural: the used right and the recorded ballot share no key, so a ballot cannot be linked to its caster."
  ],
  [
   "fig",
