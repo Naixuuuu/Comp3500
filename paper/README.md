@@ -11,17 +11,20 @@ title; the customer removed it. The agent collaboration is stated in the abstrac
 
 ## What this version is
 
-- **Written in the group's voice.** No first-person singular and no individual role: the report says "we are Group 5",
-  "our group", "we designed". A single author's role would misdescribe a group submission.
-- **Framed as an exercise.** The project is presented as a group exercise in applying the software engineering process, with
-  agents carrying out the delivery work - not as a product launch and not as a research finding.
-- **No scale claims.** The test totals (178 / 200) and the table that carried them are gone, as the customer asked. The
-  report says testing ran in four layers and that the checks were shown to fail; it does not count cases.
-- **Still one section per assessed stage**, in the order the work happened: the exercise, how we organised, requirements,
-  design, implementation, testing, changes and release, what we learned.
-- **Six figures**, no table. Figures sit inside the column flow; the abstract is left-aligned because bold justified text
-  opened visible word gaps.
-- **Superscript MUIDs** under the ten names, affiliation line only "Group 5 · Autumn 2026", no first author marked.
+- **Written plainly, by students, for a course.** Short sentences, ordinary words, no theory claims. It says what the group
+  did, in what order, and what we took from it. It does not argue that the approach is better than anything.
+- **Group voice.** "We are Group 5", "our group", "we designed". No first-person singular and no individual role.
+- **Who did what, correctly.** Our group carried out the project; **people led the agents**. We held the design decisions and
+  accepted each round; the agents did the design and implementation under our direction and wrote the tests and
+  documentation. This is stated once in the abstract and once in Section II, and the four rules that kept the two sides
+  apart each say why.
+- **No scale claims.** No test totals, no table of executed cases, no release-candidate count. Section VI says testing ran in
+  four layers and that two boundary checks were broken on purpose; it does not count cases.
+- **Ends on what we learned** (Section VIII), in plain terms: requirements first gave the agents a clear target to be checked
+  against; a different reviewer found a design mistake the agents' own review had missed; written reasons stayed explainable;
+  tests and boundary checks showed what a change had broken. It closes with the order we would keep next time.
+- **Six figures, no table**, inside the column flow. Superscript MUIDs under the ten names; affiliation line only
+  "Group 5 · Autumn 2026"; no first author marked.
 
 ## The length constraint
 
