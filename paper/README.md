@@ -47,6 +47,15 @@ at any width. It stays a full-width figure because a 2.9:1 diagram cannot be rea
 **Sections after the new one were renumbered**: III organisation, IV requirements, V design, VI implementation, VII testing,
 VIII changes and release, IX reflection, then the appendix.
 
+
+**Figure 2 is new: the incremental model.** It has two panels. The upper one is a round across the roles - customer statement,
+specification, design, implementation, gate, verdict - with a dashed return from a rejected round to design and a dashed loop
+from the verdict to the next increment. The lower one opens the Design box: a design pass, a critique by another role, and a
+dashed revise loop back to the pass, ending in a settled design. It is drawn from `_build/incremental-fig.html`.
+
+Figure 1 is captioned as what it is - the organisational structure - so the two figures now read: who decides and who
+delivers (Figure 1), then how the work repeats (Figure 2).
+
 ## The appendix
 
 The report ends with **an appendix holding one full-page screenshot** of the running system's voting form - header, page

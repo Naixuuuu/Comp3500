@@ -101,13 +101,19 @@
   "Work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, framework and prompts; agents worked inside that structure [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat with the customer, not the delivery side."
  ],
  [
+  "fig",
+  "paper/fig-org.png",
+  "Organisational structure: people decide, agents deliver, a gate between.",
+  "wide"
+ ],
+ [
   "p",
-  "Rounds ran [4]: statement, specification, design, implementation, a gate, a verdict; a rejection returned to design."
+  "Rounds ran [4] as Figure 2 shows."
  ],
  [
   "fig",
-  "paper/fig-org.png",
-  "Two tiers: people decide, agents deliver, a gate between.",
+  "paper/fig-incremental.png",
+  "The incremental model: one round across the roles, and the design group's internal loop.",
   "wide"
  ],
  [
@@ -116,7 +122,7 @@
  ],
  [
   "p",
-  "The customer's own words were recorded first, so a later change could be told from the wish. Requirements were written from them, each with a testable acceptance criterion [5], [6], and grew into functional requirements and thirteen use cases, each traced to tests [6]. A requirement outside the agreed scope was withdrawn; every later request became a written change request."
+  "The customer's own words were recorded first, so a later change could be told from the wish. Requirements were written from them, each with a testable acceptance criterion [5], [6], and grew into functional requirements and thirteen use cases, each traced to tests [6]. A requirement outside the agreed scope was withdrawn; later requests became written change requests."
  ],
  [
   "fig",
@@ -134,7 +140,7 @@
  ],
  [
   "p",
-  "Design ran three rounds, each criticising the previous one. The clearest example was the duplicate ballot: the first design read the database to see whether an account had voted, which the review rejected because two simultaneous requests could both pass; the second left refusal to the database."
+  "Design ran three rounds. The clearest example was the duplicate ballot: the first design read the database to see whether an account had voted, which the review rejected because two simultaneous requests could both pass; the second left refusal to the database."
  ],
  [
   "p",
@@ -161,7 +167,7 @@
  ],
  [
   "p",
-  "The server has documented operations with refusal codes, and the client calls only those. One design rule is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use."
+  "The server has documented operations with refusal codes; the client calls only those. One design rule is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use."
  ],
  [
   "h1",

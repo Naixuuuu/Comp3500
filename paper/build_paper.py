@@ -101,7 +101,7 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 
   .block img {{ width: 100%; max-height: 2.1in; object-fit: contain; display: block; margin: 0 auto; }}
   .figwide {{ column-span: all; break-inside: avoid; margin: 6pt 0 8pt; text-align: center; }}
-  .figwide img {{ width: auto; max-width: 100%; max-height: 7.6in; display: block; margin: 0 auto; }}
+  .figwide img {{ width: auto; max-width: 100%; max-height: 3.4in; display: block; margin: 0 auto; }}
 
   p.cap {{ font-size: 9pt; text-align: center; text-indent: 0; margin: 3pt 0 0; line-height: 1.15; }}
   table {{ border-collapse: collapse; width: 100%; font-size: 9pt; margin-top: 3pt; }}
