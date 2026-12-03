@@ -61,9 +61,8 @@ subtitle = next((b[1] for b in B if b[0] == "subtitle"), "")
 title_html = "<br>".join(html.escape(line) for line in title.split(chr(10)))
 subtitle_html = (f'<p class="titlesub">&mdash; {html.escape(subtitle)} &mdash;</p>' if subtitle else "")
 authors = next(b[1] for b in B if b[0] == "authors")
-author_html = '<div class="authors">' + "".join(
-    f'<div class="auth"><p class="n">{html.escape(row[0])}</p><p class="m">{html.escape(row[1])}</p></div>'
-    for row in authors) + "</div>"
+author_html = '<p class="authors">' + ", ".join(
+    f"{html.escape(row[0]).replace(chr(32), '&nbsp;')}&nbsp;{html.escape(row[1])}" for row in authors) + "</p>"
 affiliation = next((b[1] for b in B if b[0] == "affiliation"), "")
 affil_html = f'<p class="affil">{html.escape(affiliation)}</p>' if affiliation else ""
 
@@ -74,11 +73,7 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
   body {{ font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.2; color: #000; margin: 0; }}
   .title {{ font-size: 22pt; text-align: center; margin: 0 0 10pt; line-height: 1.15; }}
   .titlesub {{ text-align: center; font-size: 10.5pt; font-style: italic; color: #3b4a5a; margin: 2pt 0 0; text-indent: 0; }}
-  .authors {{ display: flex; flex-wrap: wrap; justify-content: center; margin: 8pt 0 0; }}
-  .auth {{ width: 20%; text-align: center; padding: 1.5pt 0; }}
-  .auth p {{ margin: 0; text-indent: 0; text-align: center; }}
-  .auth .n {{ font-size: 9.5pt; }}
-  .auth .m {{ font-size: 8.5pt; }}
+  .authors {{ text-align: center; font-size: 9.5pt; margin: 8pt 0 0; text-indent: 0; line-height: 1.35; }}
   .affil {{ text-align: center; font-size: 9.5pt; font-style: italic; margin: 4pt 0 8pt; text-indent: 0; }}
   .a2 {{ text-align: center; font-size: 11pt; margin: 2pt 0 0; }}
   .a3 {{ text-align: center; font-size: 11pt; font-style: italic; margin: 2pt 0 10pt; }}

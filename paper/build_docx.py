@@ -107,22 +107,8 @@ for blk in B:
 authors = next((b[1] for b in B if b[0] == "authors"), [])
 affiliation = next((b[1] for b in B if b[0] == "affiliation"), "")
 if authors:
-    cols = 5
-    rows = (len(authors) + cols - 1) // cols
-    t = doc.add_table(rows=rows, cols=cols)
-    t.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    for idx, row in enumerate(authors):
-        cell = t.cell(idx // cols, idx % cols)
-        name, muid = row[0], row[1]
-        p1 = cell.paragraphs[0]
-        p1.paragraph_format.first_line_indent = Inches(0)
-        p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r = p1.add_run(name); r.font.size = Pt(9.5); r.font.name = "Times New Roman"
-        p2 = cell.add_paragraph()
-        p2.paragraph_format.first_line_indent = Inches(0)
-        p2.paragraph_format.space_after = Pt(0)
-        p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r = p2.add_run(muid); r.font.size = Pt(8.5); r.font.name = "Times New Roman"
+    names_line = ", ".join(f"{row[0].replace(chr(32), chr(160))}\u00a0{row[1]}" for row in authors)
+    para(names_line, size=9.5, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=8, sa=4)
 if affiliation:
     para(affiliation, size=9.5, italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=6, sa=8)
 
