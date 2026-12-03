@@ -146,11 +146,11 @@ for _b in B:
     if _k in ("title", "subtitle", "authors", "affiliation", "refs"): continue
     if _k == "table":
         _t += _words(_b[1]) + sum(_words(" ".join(map(str, _r))) for _r in _b[3]) + sum(_words(h) for h in _b[2])
-    elif _k == "fig": _c += _words(_b[2]) + 2
+    elif _k == "fig": _c += _words(_b[2]) + 2   # counted for information only; captions do not count
     elif _k in ("h1", "h2"): _h += _words(_b[1])
     else: _p += _words(_b[1])
-print(f"WORD AUDIT  prose {_p} | headings {_h} | tables {_t} | captions {_c}")
-print(f"WORD AUDIT  total excluding title/authors/references: {_p+_h+_t+_c}  (limit 1000)")
+print(f"WORD AUDIT  prose {_p} | headings {_h} | tables {_t}  (captions {_c}, not counted)")
+print(f"WORD AUDIT  counted total: {_p+_h+_t}  (limit 1000; title, authors, references, figure captions and appendix excluded)")
 
 import subprocess
 subprocess.run([sys.executable, "paper/build_docx.py"], check=True)

@@ -77,6 +77,11 @@ reading the caption.
 Design starts on the next. The Requirements paragraph was also given its full argument: where the requirements came from, what
 nothing was added for convenience means, and the two constraints that carry the most weight.
 
+
+**Figure captions are not counted toward the 1,000-word limit.** The customer ruled them out alongside the title, author
+block, references and appendix, so the audit in `build_paper.py` reports the caption count for information but adds only prose,
+headings and table text to the total; the counted total currently sits around 907 of 1,000.
+
 ## Figure inventory
 
 Every model is in the body, because the course marks modelling and design. Thirteen figures, all redrawn for the paper at
