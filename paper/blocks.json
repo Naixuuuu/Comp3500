@@ -66,11 +66,11 @@
  ],
  [
   "p",
-  "The system is a web-based voting service for clubs and societies. An administrator creates a form, names its options and sets an opening and closing time; a voter registers with a phone number, signs in with a one-time code and casts one ballot; results can be read once the form closes, and each account votes once per form."
+  "The system is a web-based voting service for clubs and societies, developed with an incremental model: the work moved through a series of rounds, each producing a working version that was reviewed before the next round started."
  ],
  [
   "p",
-  "It runs on Node.js with the Express framework, in a model–view–controller structure: models hold the domain rules and the stored data, controllers expose the documented operations, and views render the responses. Storage is SQLite; the browser client is a single-page application calling only those operations."
+  "It is built on Node.js with the Express framework in a model–view–controller structure: models hold the domain rules and the stored data, controllers expose the documented operations, and views render the responses. Storage is SQLite, and the browser client is a single-page application."
  ],
  [
   "h1",
