@@ -1,7 +1,11 @@
 [
  [
   "title",
-  "The Software Engineering Process Behind a Delivered Voting System: Requirements, Design, Implementation, Validation and Evolution"
+  "An Agent-Involved Software Engineering Process\nin Practice: A Voting System Project"
+ ],
+ [
+  "subtitle",
+  "delivery by agents, decisions by people"
  ],
  [
   "authors",

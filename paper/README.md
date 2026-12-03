@@ -1,5 +1,10 @@
 # The paper
 
+**Title:** *An Agent-Involved Software Engineering Process in Practice: A Voting System Project* — with the subtitle
+*delivery by agents, decisions by people*, set in small italic type beneath it. The main title is broken after "Process" on
+purpose: left to wrap on its own, the second line would have been the single word "Practice:" or "Project", which is the
+worst thing a title can look like. The break is written into `blocks.json` as a newline and both builders honour it.
+
 **`IEEE-report.pdf`** is the submitted-length draft. **`IEEE-report.docx`** is the one to edit.
 
 ## What this version changed, and why

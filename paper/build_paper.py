@@ -24,7 +24,7 @@ while i < len(B):
 for kind, payload in groups:
     blk = payload
     k = 'figs' if kind == 'figs' else blk[0]
-    if k in ("title", "authors"): continue
+    if k in ("title", "subtitle", "authors"): continue
     if k == "abstract":
         body.append(f'<p class="abstract"><strong>Abstract&mdash;</strong>{linkify(blk[1])}</p>')
     elif k == "terms":
@@ -54,6 +54,9 @@ for kind, payload in groups:
         body.append('<h1>REFERENCES</h1><ol class="refs">' + "".join(f"<li>{linkify(r)}</li>" for r in blk[1]) + "</ol>")
 
 title = next(b[1] for b in B if b[0] == "title")
+subtitle = next((b[1] for b in B if b[0] == "subtitle"), "")
+title_html = "<br>".join(html.escape(line) for line in title.split(chr(10)))
+subtitle_html = (f'<p class="titlesub">&mdash; {html.escape(subtitle)} &mdash;</p>' if subtitle else "")
 authors = next(b[1] for b in B if b[0] == "authors")
 author_html = "".join(
     f'<p class="a1">{html.escape(n)}</p>' + (f'<p class="a2">{html.escape(x)}</p>' if x else "") + (f'<p class="a3">{html.escape(y)}</p>' if y else "")
@@ -64,7 +67,8 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <style>
   @page {{ size: 8.5in 11in; margin: 0.75in 0.75in 0.85in; }}
   body {{ font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.2; color: #000; margin: 0; }}
-  .title {{ font-size: 24pt; text-align: center; margin: 0 0 10pt; line-height: 1.15; }}
+  .title {{ font-size: 22pt; text-align: center; margin: 0 0 10pt; line-height: 1.15; }}
+  .titlesub {{ text-align: center; font-size: 10.5pt; font-style: italic; color: #3b4a5a; margin: 2pt 0 0; text-indent: 0; }}
   .a1 {{ text-align: center; font-size: 12pt; margin: 3pt 0 0; }}
   .a2 {{ text-align: center; font-size: 11pt; margin: 2pt 0 0; }}
   .a3 {{ text-align: center; font-size: 11pt; font-style: italic; margin: 2pt 0 10pt; }}
@@ -87,7 +91,8 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
   ol.refs {{ font-size: 8.5pt; margin: 2pt 0 0 15pt; padding: 0; }}
   ol.refs li {{ margin: 0 0 2.5pt; text-align: justify; }}
 </style></head><body>
-<p class="title">{html.escape(title)}</p>
+<p class="title">{title_html}</p>
+{subtitle_html}
 {author_html}
 <div class="body">
 {chr(10).join(body)}
@@ -100,7 +105,7 @@ def _words(v): return len(str(v).split())
 _p = _t = _h = _c = 0
 for _b in B:
     _k = _b[0]
-    if _k in ("title", "authors", "refs"): continue
+    if _k in ("title", "subtitle", "authors", "refs"): continue
     if _k == "table":
         _t += _words(_b[1]) + sum(_words(" ".join(map(str, _r))) for _r in _b[3]) + sum(_words(h) for h in _b[2])
     elif _k == "fig": _c += _words(_b[2]) + 2

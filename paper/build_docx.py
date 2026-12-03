@@ -94,7 +94,16 @@ def add_figure(path, text):
 # ---- title block
 for blk in B:
     if blk[0] == "title":
-        para(blk[1], size=22, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=8, sa=10); break
+        p_title = para("", size=22, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=8, sa=8)
+        title_lines = blk[1].split(chr(10))
+        for idx, line in enumerate(title_lines):
+            r = p_title.add_run(line); r.font.size = Pt(22); r.font.name = "Times New Roman"
+            if idx < len(title_lines) - 1:
+                p_title.add_run().add_break()
+        break
+for blk in B:
+    if blk[0] == "subtitle":
+        para(blk[1], size=10.5, italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sa=10)
 for blk in B:
     if blk[0] == "authors":
         for n, l2, l3 in blk[1]:
@@ -108,7 +117,7 @@ set_cols(doc.sections[-1], 2)
 
 for blk in B:
     k = blk[0]
-    if k in ("title", "authors"): continue
+    if k in ("title", "subtitle", "authors"): continue
     if k == "abstract":
         p = para("", size=10, bold=True, first=Inches(0), sb=4, sa=5)
         r = p.add_run("Abstract\u2014"); r.font.size = Pt(10); r.bold = True; r.font.name = "Times New Roman"
