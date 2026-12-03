@@ -82,7 +82,7 @@
  ],
  [
   "p",
-  "The system follows the model–view–controller pattern [13]: models hold the domain rules and data, controllers expose operations and views render responses, with Node.js [14] and Express [15] on the server, SQLite storage and a single-page client. Incremental delivery is one of several process models [1]: the waterfall model sequences the phases once [2], the spiral model repeats them around risk [3], and agile practice shortens the cycle [4]; this project used the incremental form. Agents' software engineering work is reported mainly as code generation and issue resolution [8]–[11], which a survey groups together [16]; participation in a whole process is reported less."
+  "Two bodies of work inform this report. On architecture, the model–view–controller pattern separates domain state, request handling and presentation [13], and frameworks such as Node.js [14] and Express [15] provide the runtime and routing. On process, the waterfall model orders the phases once [2], the spiral model repeats them around risk [3], agile practice shortens the cycle [4], and incremental development grows a system through increments [1]. Agents are studied mainly as code generation [8], [9] and issue resolution [10], [11], grouped in a recent survey [16]. Those studies measure model output, not participation in a whole process. This report examines that setting."
  ],
  [
   "h1",
@@ -153,7 +153,7 @@
  ],
  [
   "p",
-  "The server has a documented set of operations with its own refusal codes, and the client calls only those operations. One rule from design is the single-ballot rule: the used vote and the ballot are written in one transaction and the database refuses a second use."
+  "The server has a documented set of operations with its own refusal codes, and the client calls only those operations. One rule from design is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use."
  ],
  [
   "h1",
