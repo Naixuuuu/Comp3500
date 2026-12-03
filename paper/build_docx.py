@@ -122,6 +122,7 @@ for blk in B:
         abstract_lines = blk[1].split(chr(10))
         body_text = abstract_lines[0]
         p = para("", size=10, bold=True, first=Inches(0), sb=4, sa=2)
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         r = p.add_run("Abstract\u2014"); r.font.size = Pt(10); r.bold = True; r.font.name = "Times New Roman"
         url_match = re.search(r"https?://\S+", body_text)
         if url_match:

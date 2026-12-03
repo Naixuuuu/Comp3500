@@ -9,18 +9,19 @@ title; the customer removed it. The agent collaboration is stated in the abstrac
 
 **`IEEE-report.pdf`** is the submitted-length draft. **`IEEE-report.docx`** is the one to edit.
 
-## What this version changed, and why
+## What this version is
 
-- **It covers the whole engineering process**, in the order the course assesses it, one section per required area:
-  **II Requirements Engineering (a) · III Modelling and Design (b) · IV Implementation (c) · V Validation and Testing (d) ·
-  VI Evolution and Release (e)**. The use cases are named and mapped (UC-1 to UC-13), the design iterations are reported,
-  the tests are counted, and evolution is shown through the version history rather than asserted.
-- **Seven figures and two tables.** System context, use-case diagram, organisation, ballot-cast sequence, architecture,
-  entity relationship model, and class model — the same diagrams the group's presentation uses.
-- **Body text is 11 pt Times New Roman** (the previous draft was 10 pt), and the title block is larger.
-- **The GitHub link is in the abstract**: `https://github.com/Naixuuuu/Comp3500`. It is a real hyperlink in both the PDF and
-  the DOCX, not plain text.
-- **The conclusion now carries the comparative findings** against single-agent generation, as Section VIII.
+- **First person, and modest.** The report is written from the author's point of view ("I was the security analyst in Team B";
+  "our group built"), it states what we did and why at the level a reader needs, and it does not argue for the approach beyond
+  what the record shows.
+- **The process is the subject.** One section per stage the course assesses, in the order the work happened: what we built and
+  why, how we organised the work, requirements, design, implementation, verification, evolution, and what the process gave us.
+  Implementation gets one paragraph: the point is never the code.
+- **Six figures and one table.** System context, use cases, organisation, ballot-cast sequence, architecture, and the data
+  model. The class diagram was dropped when the prose got shorter, because the paper no longer discusses the class structure.
+- **Body text is 11 pt Times New Roman**, figures sit inside the column flow, and the abstract is left-aligned: bold text set
+  justified opened visible word gaps.
+- **The GitHub link is the last line of the abstract**, on its own line so a long URL cannot stretch the sentence before it.
 
 ## The length constraint
 
@@ -28,11 +29,11 @@ The brief requires **no more than 1,000 words, excluding title and references**.
 
 | counted material | words |
 |---|---|
-| prose — abstract and all body paragraphs | 834 |
+| prose — abstract and all body paragraphs | 877 |
 | section headings | 25 |
-| Table I and Table II (captions, headers, cells) | 60 |
-| seven figure captions | 73 |
-| **total excluding title, author block, references** | **992 / 1000** |
+| Table I (caption, headers, cells) | 19 |
+| six figure captions | 76 |
+| **total excluding title, author block, references** | **997 / 1000** |
 
 Table and caption text is counted deliberately, so that no reading of the rule puts the paper over. **The audit is part of
 `build_paper.py`**: run it and it prints the breakdown before rebuilding, so a later edit cannot quietly exceed the limit.
@@ -41,8 +42,8 @@ Table and caption text is counted deliberately, so that no reading of the rule p
 
 | file | what it is |
 |---|---|
-| `IEEE-report.pdf` | rendered draft: IEEE two-column, US Letter, 3 pages, one figure or table per column |
-| `IEEE-report.docx` | the same content as an editable Word document, two-column body, real hyperlink, 3 pages |
+| `IEEE-report.pdf` | rendered draft: IEEE two-column, US Letter, 3 pages, figures and table inside the column flow |
+| `IEEE-report.docx` | the same content as an editable Word document, two-column body, real hyperlink, 3 pages, checked against the PDF page by page |
 | `blocks.json` | **the content**, as structured blocks — the single source for both outputs |
 | `build_paper.py` | rebuilds the HTML and DOCX from `blocks.json`, prints the word audit |
 | `build_docx.py` | the DOCX builder that `build_paper.py` calls |

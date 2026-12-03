@@ -9,7 +9,7 @@
    [
     "LIU JIAXU",
     "MUID 13710084",
-    "Group 5, Team B, Role B3"
+    "Group 5, Team B — Role B3, Security Analyst"
    ],
    [
     "COMP 3500SEF Software Engineering · HKMU · Autumn 2026",
@@ -20,171 +20,143 @@
  ],
  [
   "abstract",
-  "A voting service was engineered as a software process, not as a single prompt. Fifteen requirements became 36 functional requirements, 73 acceptance criteria and 13 use cases; three design rounds produced an eight-part architecture, 13 decision records and 11 tables; implementation delivered 19 operations and 11 screens; validation grew from 178 to 200 executed cases, including checks deliberately shown to fail; and evolution absorbed 32 change requests to an accepted release. AI agents performed every delivery role, people every decision. Against single-agent generation, the defects that survived were the ones their producer could not see.\nRepository: https://github.com/Naixuuuu/Comp3500"
+  "This report describes the software engineering process my group followed to build a voting system. I was the security analyst in Team B. AI agents did the delivery work; people made the decisions. It follows the five assessed stages: turning a customer statement into fifteen requirements and thirteen use cases, three rounds of design review that settled the architecture, nineteen operations and eleven screens, a test set that grew from 178 to 200 cases, and thirty-two change requests on the way to an accepted release. The point is the order the work happened in, and what that order caught.\nRepository: https://github.com/Naixuuuu/Comp3500"
  ],
  [
   "terms",
-  "Index Terms—software process, requirements engineering, system modelling, incremental delivery, validation, evolution"
+  "Index Terms—software engineering process, incremental development, requirements, design review, testing, evolution"
  ],
  [
   "h1",
-  "I. Introduction"
+  "I. What We Built"
  ],
  [
   "p",
-  "The system is a multi-form voting service for clubs and societies: an administrator creates a form with options and a window; a voter registers a phone number, signs in with a one-time code and casts one ballot; results are readable once the form closes. All artefacts are in the repository linked at the end of the abstract."
- ],
- [
-  "p",
-  "The process is incremental delivery with a gate per increment. People state requirements, review and accept; agents design, build and verify. The five sections that follow report the five assessed areas."
+  "Our group built a web-based voting service for clubs and societies. An administrator creates a form with options and a time window; a voter registers with a phone number, signs in with a one-time code and casts one ballot; results are readable once the form closes. The course asked for one system taken through the whole process, so this report is about how we built it rather than what the code contains."
  ],
  [
   "h1",
-  "II. Requirements Engineering"
+  "II. How We Organised the Work"
  ],
  [
   "p",
-  "The customer statement was frozen verbatim before any requirement was written, so a later change could be told from the original wish. Fifteen requirements were counted, each with a testable criterion and each naming the journal entry that settled it; three arrived after a specification existed and count as requirement-level changes. They expand to 36 functional requirements, 73 acceptance criteria and 13 use cases: UC-1 to UC-6 and UC-11 for the administrator's form lifecycle, UC-7 to UC-10 for the voter path, and UC-12 and UC-13 for the final count and code recovery. Two requirements were withdrawn, and every later request became a written change request."
- ],
- [
-  "fig",
-  "docs/diagrams/fig1_context.png",
-  "System context: two human roles and one external provider."
- ],
- [
-  "fig",
-  "docs/diagrams/fig2_usecase.png",
-  "Thirteen use cases and two extensions."
- ],
- [
-  "h1",
-  "III. Modelling and Design"
+  "The project had two layers. People held the deciding work: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and the other members reviewed our output. AI agents held the delivery work. Four rules kept the layers apart: the leader never dealt with the project manager directly; reviewers were people, because the authors were agents and an agent reviewing them would not be independent; the technical assistant sat on the customer side, so the side proposing a technology was not the side approving it; and only people accepted a round."
  ],
  [
   "p",
-  "Design had to iterate three times, each pass criticising its predecessor. Pass one detected a duplicate ballot by reading the single-ballot record before inserting; the critique rejected it because the guarantee was to be decided by the insert's unique rejection, so no interleaving could defeat it. Pass two removed the read, and the delivered code contains none. Each decision records the alternative it rejected and a checkable reversal condition, as the 13 decision records show. The architecture separates eight parts with one-way imports only, and the data model's 11 tables make the privacy property structural: the used right and the recorded ballot share no key, so a ballot cannot be linked to its caster."
+  "Work ran in rounds: the customer's statement, a specification, design, code, a manager gate, a verdict. A rejected round went back to design, not to code."
  ],
  [
   "fig",
   "process/Organisation-Chart.png",
-  "Two tiers: people decide, agents deliver, a gate between them."
+  "Our two layers: people decide, agents deliver, a gate between them."
+ ],
+ [
+  "h1",
+  "III. Requirements"
+ ],
+ [
+  "p",
+  "We froze the customer's own words before writing anything, so a later change could be told apart from the original wish. From that statement we wrote fifteen requirements, each naming a testable criterion and the decision that produced it. Two were later withdrawn, and every later request became a written change request rather than an edit. They expanded into 36 functional requirements, 73 acceptance criteria and 13 use cases, which the next stages were built against."
+ ],
+ [
+  "fig",
+  "docs/diagrams/fig1_context.png",
+  "Anyone can vote; the administrator runs the forms."
+ ],
+ [
+  "fig",
+  "docs/diagrams/fig2_usecase.png",
+  "Thirteen use cases: the voter path, the administrator path, and two extensions."
+ ],
+ [
+  "h1",
+  "IV. Design"
+ ],
+ [
+  "p",
+  "Design was not a single drawing. We were required to design three times, and each pass had to criticise the one before it. The clearest example was the duplicate ballot. The first design checked whether an account had already voted by reading the database before inserting. The review rejected that: two requests arriving together could both pass the check. The second design removed the read and let the database's unique rule refuse the second insert, and that is what the delivered code does."
+ ],
+ [
+  "p",
+  "Each decision was recorded with the alternative we rejected and a condition that would make us revisit it. The architecture separates web, services, domain, storage and composition, and the data model has eleven tables. The privacy property is structural: the record that an account used its vote and the ballot it cast share no key, so a stored ballot cannot be linked back to a person."
  ],
  [
   "fig",
   "docs/diagrams/fig3_seq_cast.png",
-  "Casting a ballot: session, phase and option in one transaction."
+  "Casting a ballot: the checks and the write happen in one transaction."
  ],
  [
   "fig",
   "docs/diagrams/fig8_architecture.png",
-  "Eight parts with one-way import edges."
+  "The parts we separated, and the one-way imports between them."
  ],
  [
   "fig",
   "docs/diagrams/fig9_er.png",
-  "Eleven tables; the used right and the ballot share no key."
+  "Eleven tables; the used vote and the ballot share no key."
  ],
  [
   "h1",
-  "IV. Implementation"
+  "V. Implementation"
  ],
  [
   "p",
-  "The server is an Express application of 19 documented operations and 17 refusal codes; the client is a single-page application of 11 screens calling only those operations, so the route table is the operation catalogue. One emitter writes every response, and refusals are minted by one capability and verified at the edge, so a fabricated refusal fails the response."
- ],
- [
-  "fig",
-  "docs/diagrams/fig5_class.png",
-  "Domain model and the ballot state change."
+  "The server exposes 19 operations and answers with 17 documented refusal codes. The client has 11 screens and calls only those operations. In my role I checked that a second ballot is refused by storage rather than by screen logic: the used vote and the ballot are written in one transaction, and the database refuses a second use of the same vote."
  ],
  [
   "h1",
-  "V. Validation and Testing"
+  "VI. Verification"
  ],
  [
   "p",
-  "Cases grew from 178 at the first release to 200 at delivery, as Table I shows. Both boundary checks were run against deliberately broken copies, five violations in total, with failing and restored outputs recorded, because a check never observed to fail is not evidence. Accessibility was measured, not asserted: 33 checks in a real browser give 30 pass, 2 partial and 1 fail. Table II separates defects found by independence from those found only by observation, and the latter share a property: each assertion asked a question the defect did not answer wrongly."
+  "Tests grew from 178 at the first release to 200 at delivery, in four layers: unit, component against the database, HTTP against the documented operations, and browser against the interface. We also broke the two boundary checks on purpose, five times, and kept the record of them failing, because a check nobody has seen fail is not evidence."
  ],
  [
   "table",
-  "EXECUTED CASES, FIRST RELEASE VERSUS DELIVERY",
+  "EXECUTED CASES",
   [
-   "Category",
-   "v0.1.0",
-   "v1.0.0"
+   "Layer",
+   "At delivery"
   ],
   [
    [
-    "implementation: units and components",
-    "76",
+    "unit and component",
     "93"
    ],
    [
-    "acceptance: HTTP and browser",
-    "83",
+    "HTTP and browser",
     "88"
    ],
    [
-    "platform and architecture checks",
-    "19",
+    "platform and architecture",
     "19"
    ],
    [
-    "total passed",
-    "178",
+    "total",
     "200"
    ]
   ]
  ],
  [
-  "table",
-  "WHERE DEFECTS WERE FOUND",
-  [
-   "Source",
-   "Defects"
-  ],
-  [
-   [
-    "independent review, building or verification",
-    "3"
-   ],
-   [
-    "measurement or observation, after assertions passed",
-    "6"
-   ],
-   [
-    "introduced by a change meant to improve the system",
-    "3"
-   ]
-  ]
- ],
- [
   "p",
-  "The six were found after their assertions passed: a flag rendered as letters, a ring invisible on white, a date in the wrong locale, a refusal code absent from the vocabulary that rejects it."
+  "Accessibility was measured in a real browser with a 33-check instrument: 30 passed, two were partial and one failed, and reported all three. Looking back, the defects that survived were the ones a test could not see: a flag rendered as letters, a focus ring invisible on a white button, a date in the wrong locale. The data was right; only the screen showed the problem."
  ],
  [
   "h1",
-  "VI. Evolution and Release"
+  "VII. Evolution"
  ],
  [
   "p",
-  "One round was voided by the customer, not for a code defect but because the mandated technology and architecture were unsettled at implementation; artefacts were deleted, the branch tagged void, requirements reopened, two platform change requests recorded. Thirty-two change requests followed, each with the customer's words, size, impact and ruling; three changed a requirement's meaning. Versions ran from a server-only alpha through a reviewed prototype and nine release candidates to version 1.0.0, accepted on 2 December 2026. The next increment is specified, not started: a CSV export of a closed result."
+  "One round was voided by the customer, not for a bug but because we had started implementing before the required server technology and the architecture were settled. We deleted its artefacts, reopened the requirements and recorded two platform changes. After that the work moved in small steps: 32 change requests, and nine release candidates before version 1.0.0, accepted on 2 December 2026."
  ],
  [
   "h1",
-  "VII. Discussion"
+  "VIII. What It Gave Us"
  ],
  [
   "p",
-  "Traceability did not prevent a defect; it made the work legible and made voiding a round a recorded event. Independence found defects where the author's own walkthrough passed. The reversal condition gave the only decisions checkable by an absent reader."
- ],
- [
-  "h1",
-  "VIII. Conclusion: Comparative Findings"
- ],
- [
-  "p",
-  "Against a single request to one agent, the process added negotiation, so requirements were decided rather than inferred; independence, so discovery was assigned outside the author; and observation, so perceptible criteria were measured rather than asserted. Two falsifiable hypotheses follow: process-built delivery will satisfy a higher proportion of perceptible criteria, and will show several discovery sources. A single-agent build may refute either. Control data are not yet collected, so these comparisons are structural, and the next step is to run the frozen protocol and report it whichever way it comes out."
+  "The process was slower than asking one agent for a program in a single request. What it bought was that every stage had something to check against: requirements had criteria, design had a rejected alternative recorded, code had documented operations, and tests had to be shown to fail. Compared with a one-prompt build, the difference is not the feature list but knowing why each part exists. The rule I would keep is that design is reviewed by someone who did not write it, because that is where our most serious design defect was caught."
  ],
  [
   "refs",

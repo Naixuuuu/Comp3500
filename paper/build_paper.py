@@ -77,7 +77,7 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
   .a3 {{ text-align: center; font-size: 11pt; font-style: italic; margin: 2pt 0 10pt; }}
   .body {{ column-count: 2; column-gap: 0.28in; }}
   p {{ margin: 0 0 2pt; text-align: justify; text-indent: 0.22in; }}
-  p.abstract {{ font-size: 10pt; font-weight: bold; text-indent: 0; margin: 0 0 7pt; }}
+  p.abstract {{ font-size: 10pt; font-weight: bold; text-indent: 0; margin: 0 0 7pt; text-align: left; }}
   p.abstract.repo {{ text-align: left; margin-top: -3pt; }}
   p.terms {{ font-size: 10pt; font-style: italic; text-indent: 0; margin: 0 0 9pt; }}
   h1 {{ font-size: 11pt; font-variant: small-caps; text-align: center; margin: 12pt 0 5pt; font-weight: normal; break-after: avoid; }}
