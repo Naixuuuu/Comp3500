@@ -98,11 +98,7 @@
  ],
  [
   "p",
-  "This section covers how the work was organised and how it repeated."
- ],
- [
-  "p",
-  "The work had two sides. People decided: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, framework and prompts [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager; reviewers were people, because agents reviewing agents is not independent; the technical assistant sat with the customer."
+  "The work was organised in two layers: people decided, agents delivered. A group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, framework and prompts [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager; reviewers were people, because agents reviewing agents is not independent; the technical assistant sat with the customer."
  ],
  [
   "fig",
@@ -112,7 +108,7 @@
  ],
  [
   "p",
-  "Design was itself a loop. A pass was written, a role that had not written it criticised it, and the pass was revised until the design settled (Figure 2)."
+  "Inside the design group, design was iterative rather than one-off. A pass was written, a role that had not written it criticised it, and the pass was revised until the design settled (Figure 2)."
  ],
  [
   "fig",
@@ -122,7 +118,7 @@
  ],
  [
   "p",
-  "A round took a customer statement through specification, design, implementation and gate to a verdict. A rejected round returned to design; the verdict opened the next round (Figure 3)."
+  "Each round followed the same sequence. It ran from a customer statement through specification, design, implementation and gate to a verdict. A rejected round returned to design; the verdict opened the next round (Figure 3)."
  ],
  [
   "fig",
