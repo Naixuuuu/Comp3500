@@ -145,6 +145,13 @@ If the order or a spelling is wrong, edit the `authors` block in `blocks.json` a
 the project manager is Gemini, the design group is GPT-6.2 Sol and the development group is DeepSeek V4.1 Flash. The customer
 box says "(1 group member)". The names sit on a second line inside each box, at 15 px against the role name's 19 px - enough
 to be read when the figure is printed without turning the diagram back into prose.
+
+**Figure 1 carries the model choice inside the figure**, as the customer asked: the technical assistant is GPT-6.2 Astra
+"strongest overall", the project manager is Gemini "best at prompts", the design group is GPT-6.2 Sol, and the development
+group is DeepSeek V4.1 Flash "cheapest". The caption says what to look for - who decides, who delivers, and why each model was
+chosen - and the paragraph gives the roles and models without repeating the reasons. The wide-figure height cap was raised to
+3.9 inches so those label lines print legibly.
+
 ## The re-drawn Figure 1
 
 `paper/fig-org.png` is drawn from `_build/org-fig2.html` (a 1400x860 canvas captured at twice the pixel density, then cropped
