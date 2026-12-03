@@ -107,8 +107,18 @@ for blk in B:
 authors = next((b[1] for b in B if b[0] == "authors"), [])
 affiliation = next((b[1] for b in B if b[0] == "affiliation"), "")
 if authors:
-    names_line = ", ".join(f"{row[0].replace(chr(32), chr(160))}\u00a0{row[1]}" for row in authors)
-    para(names_line, size=9.5, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=8, sa=4)
+    p_names = para("", size=11, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=9, sa=0)
+    for idx, row in enumerate(authors):
+        if idx:
+            r = p_names.add_run(", "); r.font.size = Pt(11); r.font.name = "Times New Roman"
+        r = p_names.add_run(row[0].replace(" ", "\u00a0")); r.font.size = Pt(11); r.font.name = "Times New Roman"
+        r = p_names.add_run(str(idx + 1)); r.font.size = Pt(7); r.font.superscript = True; r.font.name = "Times New Roman"
+    p_ids = para("", size=7.5, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=2, sa=0)
+    for idx, row in enumerate(authors):
+        if idx:
+            r = p_ids.add_run(" \u00b7 "); r.font.size = Pt(7.5); r.font.name = "Times New Roman"
+        r = p_ids.add_run(str(idx + 1)); r.font.size = Pt(7); r.font.superscript = True; r.font.name = "Times New Roman"
+        r = p_ids.add_run(row[1]); r.font.size = Pt(7.5); r.font.name = "Times New Roman"
 if affiliation:
     para(affiliation, size=9.5, italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=6, sa=8)
 

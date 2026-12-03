@@ -61,8 +61,13 @@ subtitle = next((b[1] for b in B if b[0] == "subtitle"), "")
 title_html = "<br>".join(html.escape(line) for line in title.split(chr(10)))
 subtitle_html = (f'<p class="titlesub">&mdash; {html.escape(subtitle)} &mdash;</p>' if subtitle else "")
 authors = next(b[1] for b in B if b[0] == "authors")
+def _nb(text):
+    return html.escape(text).replace(" ", "&nbsp;")
+
 author_html = '<p class="authors">' + ", ".join(
-    f"{html.escape(row[0]).replace(chr(32), '&nbsp;')}&nbsp;{html.escape(row[1])}" for row in authors) + "</p>"
+    f'{_nb(row[0])}<sup>{idx + 1}</sup>' for idx, row in enumerate(authors)) + "</p>"
+muid_html = ('<p class="muids">' + " &middot; ".join(
+    f'<sup>{idx + 1}</sup>{row[1]}' for idx, row in enumerate(authors)) + "</p>") if authors else ""
 affiliation = next((b[1] for b in B if b[0] == "affiliation"), "")
 affil_html = f'<p class="affil">{html.escape(affiliation)}</p>' if affiliation else ""
 
@@ -73,7 +78,9 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
   body {{ font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.2; color: #000; margin: 0; }}
   .title {{ font-size: 22pt; text-align: center; margin: 0 0 10pt; line-height: 1.15; }}
   .titlesub {{ text-align: center; font-size: 10.5pt; font-style: italic; color: #3b4a5a; margin: 2pt 0 0; text-indent: 0; }}
-  .authors {{ text-align: center; font-size: 9.5pt; margin: 8pt 0 0; text-indent: 0; line-height: 1.35; }}
+  .authors {{ text-align: center; font-size: 11pt; margin: 9pt 0 0; text-indent: 0; line-height: 1.35; }}
+  .authors sup {{ font-size: 7pt; vertical-align: super; line-height: 0; }}
+  .muids {{ text-align: center; font-size: 7.5pt; margin: 3pt 0 0; text-indent: 0; }}
   .affil {{ text-align: center; font-size: 9.5pt; font-style: italic; margin: 4pt 0 8pt; text-indent: 0; }}
   .a2 {{ text-align: center; font-size: 11pt; margin: 2pt 0 0; }}
   .a3 {{ text-align: center; font-size: 11pt; font-style: italic; margin: 2pt 0 10pt; }}
@@ -100,6 +107,7 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <p class="title">{title_html}</p>
 {subtitle_html}
 {author_html}
+{muid_html}
 {affil_html}
 <div class="body">
 {chr(10).join(body)}

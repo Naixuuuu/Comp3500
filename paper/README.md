@@ -78,13 +78,20 @@ the same claims.
 
 ## Authorship
 
-**All ten members of Group 5 are listed**, with LIU JIAXU first, as one comma-separated line: **name then MUID, then a
-comma**. The names and MUIDs come from the group's presentation (`COMP3500_Group5_Presentation_v1.1.0.pptx`, slide 1).
+**All ten members of Group 5 are listed, in one line, and no member is marked as first author.** The names and MUIDs come
+from the group's presentation (`COMP3500_Group5_Presentation_v1.1.0.pptx`, slide 1).
 
-Each name and its MUID are joined by a non-breaking space, and the spaces inside a name are non-breaking too, so a line break
-can only fall between two people - never inside a name, and never leaving a MUID alone on a line. Both builders do this.
+The MUIDs are **not** in the name line: a full name plus a student number for ten people is longer than the column and reads
+badly. Each name carries a superscript number, and the numbers are resolved on the line beneath, smallest type on the page:
 
-LIU JIAXU 13710084 · Jiang Haodong 13778299 · Liu Jinwei 13756142 · Yeung Chun Yiu 13875303 · He Ziqian 13749372 ·
-Zhu Hengxi 13654149 · Shen Xin 13630649 · Lei Haodong 13733952 · Ouyang Tsz Cho 13878679 · Chan Chi Chung 13882797
+```
+LIU JIAXU¹, Jiang Haodong², Liu Jinwei³, ... Chan Chi Chung¹⁰
+¹13710084 · ²13778299 · ³13756142 · ...
+Group 5 · Autumn 2026
+```
+
+The affiliation line is only **Group 5 · Autumn 2026**; the course and the institution are already in the brief and in the
+repository, and the title block reads cleaner without them. Spaces inside a name and between a name and its superscript are
+non-breaking, so a line break can only fall between two people.
 
 If the order or a spelling is wrong, edit the `authors` block in `blocks.json` and rebuild.
