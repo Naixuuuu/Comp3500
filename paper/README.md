@@ -32,6 +32,22 @@ and implementation under the group's direction and wrote the tests and documenta
 **Six figures, no table.** Superscript MUIDs under the ten names; affiliation "Group 5 · Autumn 2026"; no first author.
 
 
+
+## The related-work section and the redrawn figure
+
+**Section II is new.** It answers three questions a reader new to the project would ask, in one paragraph:
+the architecture pattern and framework (model-view-controller [13], Node.js [14], Express [15], SQLite, single-page client),
+the process models the incremental form was chosen from (waterfall [2], spiral [3], agile [4]), and what is reported about
+agents doing software engineering work (code generation and issue resolution [8]-[11], grouped by a survey [16]; whole-process
+participation is reported less). Four references were added for it and every reference in the list is now cited in the body.
+
+**Figure 1 was redrawn** rather than copied from the project documentation: two tiers, the roles in each, and the gate between
+them, with no prose inside the image. It is a full-width figure, like the appendix screenshot, because a 2.9:1 diagram cannot
+be read at column width.
+
+**Sections after the new one were renumbered**: III organisation, IV requirements, V design, VI implementation, VII testing,
+VIII changes and release, IX reflection, then the appendix.
+
 ## The appendix
 
 The report ends with **an appendix holding one full-page screenshot** of the running system's voting form - header, page

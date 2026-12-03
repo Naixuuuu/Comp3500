@@ -70,32 +70,37 @@
  ],
  [
   "p",
-  "The system is a web-based voting service for clubs and societies, developed with an incremental model: the work moved through a series of rounds, each producing a working version that was reviewed before the next round started."
- ],
- [
-  "p",
-  "It is built on Node.js with the Express framework in a model–view–controller structure: models hold the domain rules and the stored data, controllers expose the documented operations, and views render the responses. Storage is SQLite, and the browser client is a single-page application."
+  "The system is a web-based voting service for clubs and societies, developed with an incremental model: the work moved through rounds, each producing a reviewed working version."
  ],
  [
   "h1",
-  "II. How the Work Was Organised"
+  "II. Related Work"
  ],
  [
   "p",
-  "The work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, the framework and the prompts, and accepted each round. The agents worked inside that structure [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager directly; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat on the customer side, so a technology's proposer was not its approver; and only people accepted a round."
+  "The system follows the model–view–controller pattern [13]: models hold the domain rules and data, controllers expose operations and views render responses, with Node.js [14] and Express [15] on the server, SQLite storage and a single-page client. Incremental delivery is one of several process models [1]: the waterfall model sequences the phases once [2], the spiral model repeats them around risk [3], and agile practice shortens the cycle [4]; this project used the incremental form. Agents' software engineering work is reported mainly as code generation and issue resolution [8]–[11], which a survey groups together [16]; participation in a whole process is reported less."
+ ],
+ [
+  "h1",
+  "III. How the Work Was Organised"
  ],
  [
   "p",
-  "Work ran in rounds [4]: statement, specification, design, implementation, a gate, a verdict; a rejected round returned to design."
+  "The work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, the framework and the prompts, and accepted each round; the agents worked inside that structure [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager directly; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat on the customer side, so a technology's proposer was not its approver."
+ ],
+ [
+  "p",
+  "Rounds ran [4]: statement, specification, design, implementation, a gate, a verdict; a rejection returned to design."
  ],
  [
   "fig",
-  "process/Organisation-Chart.png",
-  "The two sides: people decide, agents deliver, a gate between them."
+  "paper/fig-org.png",
+  "The two tiers: people decide, agents deliver, a gate between them.",
+  "wide"
  ],
  [
   "h1",
-  "III. Requirements"
+  "IV. Requirements"
  ],
  [
   "p",
@@ -113,11 +118,11 @@
  ],
  [
   "h1",
-  "IV. Design"
+  "V. Design"
  ],
  [
   "p",
-  "The design was produced in three rounds, and each round had to criticise the one before it. The clearest example was the duplicate ballot. The first design read the database to see whether an account had voted; the review rejected it because two simultaneous requests could both pass. The second design removed the read and let the database's unique rule refuse the second insert, which is what the code does now."
+  "Design was produced in three rounds, each criticising the one before. The clearest example was the duplicate ballot. The first design read the database to see whether an account had voted; the review rejected it because two simultaneous requests could both pass. The second design removed the read and let the database's unique rule refuse the second insert."
  ],
  [
   "p",
@@ -140,19 +145,19 @@
  ],
  [
   "h1",
-  "V. Implementation"
+  "VI. Implementation"
  ],
  [
   "p",
-  "The server has a documented set of operations with its own refusal codes, and the client calls only those operations. One rule carried from design is the single-ballot rule: the used vote and the ballot are written in one transaction, and the database refuses a second use of the same vote."
+  "The server has a documented set of operations with its own refusal codes, and the client calls only those operations. One rule from design is the single-ballot rule: the used vote and the ballot are written in one transaction and the database refuses a second use."
  ],
  [
   "h1",
-  "VI. Testing"
+  "VII. Testing"
  ],
  [
   "p",
-  "Tests were written against the acceptance criteria rather than the code as built. Testing ran in four layers: unit rules, components against the database, HTTP operations, and the browser interface. The two boundary checks were also broken on purpose and the failing record kept, because a check never seen to fail is not evidence. Accessibility was measured in a browser and reported."
+  "Tests were written against the acceptance criteria rather than the code as built. Testing ran in four layers: unit rules, components against the database, HTTP operations and the browser. The two boundary checks were also broken on purpose, because a check never seen to fail is not evidence; accessibility was measured in a browser and reported."
  ],
  [
   "p",
@@ -160,7 +165,7 @@
  ],
  [
   "h1",
-  "VII. Changes and Release"
+  "VIII. Changes and Release"
  ],
  [
   "p",
@@ -168,15 +173,15 @@
  ],
  [
   "h1",
-  "VIII. Reflection"
+  "IX. Reflection"
  ],
  [
   "p",
-  "Three advantages were clear in this single case [12]. Requirements written before implementation gave the agents a stated target, so their output could be checked against a criterion rather than assessed by preference. Review by a member who had not written the design found a design fault that the producing role's own review had passed. Testing in four layers, with two boundary checks broken once to confirm they can fail, showed which changes broke behaviour that had worked before."
+  "Three advantages were clear [12]. Requirements written before implementation gave the agents a stated target, so output could be checked against a criterion rather than assessed by preference. Review by a member who had not written the design found a design fault that the producing role's own review had passed. Testing in four layers, with two boundary checks broken once to confirm they can fail, showed which changes broke behaviour that had worked before."
  ],
  [
   "p",
-  "The costs are real too. Requirements, reviews and records delay the first working code, and the agents could not work unsupervised, because their own review did not find their design's fault. Records and checks need maintenance, or they drift from what they describe, and the order that makes the advantages possible must be paid for on every change."
+  "The costs are real too. Requirements, reviews and records delay the first working code, and the agents could not work unsupervised, because their own review did not find their design's fault. Records and checks need maintenance, and the order that makes the advantages possible must be paid for on every change."
  ],
  [
   "refs",
@@ -192,7 +197,11 @@
    "Y. Li et al., “Competition-level code generation with AlphaCode,” Science, vol. 378, 2022.",
    "C. E. Jimenez et al., “SWE-bench,” Proc. ICLR, 2024.",
    "S. Peng et al., “The impact of AI on developer productivity,” arXiv:2302.06590, 2023.",
-   "R. K. Yin, Case Study Research and Applications, 6th ed. Sage, 2018."
+   "R. K. Yin, Case Study Research and Applications, 6th ed. Sage, 2018.",
+   "T. Reenskaug, Models-Views-Controllers. Xerox PARC, 1979.",
+   "Node.js Foundation, “Node.js documentation,” 2024. [Online]. Available: https://nodejs.org/docs/",
+   "Express, “Express web framework,” 2024. [Online]. Available: https://expressjs.com/",
+   "X. Hou et al., “Large language models for software engineering: A systematic literature review,” arXiv:2308.10620, 2023."
   ]
  ],
  [
