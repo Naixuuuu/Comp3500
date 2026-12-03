@@ -71,5 +71,25 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 pathlib.Path("paper/IEEE-report.html").write_text(page, encoding="utf-8")
 print("HTML ok")
 
+# ------------------------------- WORD AUDIT (the 1,000-word limit, excluding title and references)
+def _words(value):
+    return len(str(value).split())
+
+_prose = _tables = _heads = _caps = 0
+for _blk in B:
+    _k = _blk[0]
+    if _k in ("title", "authors", "refs"):
+        continue
+    if _k == "table":
+        _tables += _words(_blk[1]) + sum(_words(" ".join(map(str, _r))) for _r in _blk[3]) + sum(_words(h) for h in _blk[2])
+    elif _k == "fig":
+        _caps += _words(_blk[2]) + 1
+    elif _k in ("h1", "h2"):
+        _heads += _words(_blk[1])
+    else:
+        _prose += _words(_blk[1])
+print(f"WORD AUDIT  prose {_prose} | headings {_heads} | table {_tables} | caption {_caps}")
+print(f"WORD AUDIT  total excluding title/authors/references: {_prose + _heads + _tables + _caps}  (limit 1000)")
+
 # ---------------- DOCX via the dedicated builder ----------------
 subprocess.run([sys.executable, "paper/build_docx.py"], check=True)
