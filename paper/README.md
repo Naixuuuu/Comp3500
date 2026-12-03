@@ -61,6 +61,13 @@ delivers (Figure 1), then how the work repeats (Figure 2).
 with `break-before: page`, because a page break set on a heading inside a two-column container is ignored by the renderer
 (the same reason the appendix is rendered outside the columns). The DOCX builder turns the same block into a page break.
 
+
+**Figure 4 was redrawn for the paper.** The documentation's use-case figure was an A4 page shrunk into a band, and its labels
+came out around four points. The redrawn version keeps the same thirteen use cases and two actors but lists them as one-line
+pills joined to a bus from each actor, with 21 px labels on a 1400 px canvas, so the text prints around 7.5 pt at full width.
+The two extensions are stated in the caption rather than drawn, because the cross-column arrows were the least legible part.
+Source: `_build/usecase-fig.html`.
+
 ## Figure inventory
 
 The course assesses modelling and design, so every model the project produced is in the report. Thirteen figures:

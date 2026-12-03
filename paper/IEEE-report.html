@@ -24,7 +24,7 @@ A Case Study of a Voting System Project</title>
 
   .block img { width: 100%; max-height: 2.1in; object-fit: contain; display: block; margin: 0 auto; }
   .figwide { column-span: all; break-inside: avoid; margin: 6pt 0 8pt; text-align: center; }
-  .figwide img { width: auto; max-width: 100%; max-height: 3.6in; display: block; margin: 0 auto; }
+  .figwide img { width: auto; max-width: 100%; max-height: 3.3in; display: block; margin: 0 auto; }
   .figwide.figtall img { max-height: 7.7in; }
 
   p.cap { font-size: 9pt; text-align: center; text-indent: 0; margin: 3pt 0 0; line-height: 1.15; }
@@ -64,7 +64,7 @@ A Case Study of a Voting System Project</title>
 <div class="body" style="break-before: page; page-break-before: always;">
 <h1>IV. REQUIREMENTS</h1>
 <p>Requirements were captured from the customer&#x27;s words. Each was written as said, given a testable acceptance criterion [5], [6], and traced to tests through thirteen use cases (Figure 4). One request fell outside the agreed scope and was withdrawn; later requests became written change requests.</p>
-<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/diagrams/m-usecase.png" alt=""><p class="cap fig">Fig. 4. Thirteen use cases: the voter path, the administrator path, and the extensions between them.</p></div>
+<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-usecase.png" alt=""><p class="cap fig">Fig. 4. Thirteen use cases: the administrator&#x27;s nine and the voter&#x27;s four; UC-11 and UC-13 extend the voter&#x27;s views and sign-in.</p></div>
 <h1>V. DESIGN</h1>
 <p>Design was decided by argument, not default. The clearest case was the duplicate ballot: the first design read the database to see whether an account had voted, which review rejected because two simultaneous requests could both pass; the second left it to the database.</p>
 <p>Every decision recorded the alternative it rejected [7]. The architecture separates web, services, domain, storage and composition (Figure 5); Appendix A shows the schema, where the record that an account used its vote and its ballot share no key.</p>

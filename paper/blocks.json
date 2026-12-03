@@ -139,8 +139,8 @@
  ],
  [
   "fig",
-  "paper/diagrams/m-usecase.png",
-  "Thirteen use cases: the voter path, the administrator path, and the extensions between them.",
+  "paper/fig-usecase.png",
+  "Thirteen use cases: the administrator's nine and the voter's four; UC-11 and UC-13 extend the voter's views and sign-in.",
   "wide"
  ],
  [
