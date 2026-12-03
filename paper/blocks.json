@@ -54,7 +54,7 @@
  ],
  [
   "abstract",
-  "This report describes a group project that took a voting system through an incremental software engineering process. Our group designed the requirements, the process framework and the prompts the agents worked from, so that the development would follow a software engineering method; the agents carried out the work within that structure. The report describes how the work was organised and what the process produced, and closes with our reflection on the advantages and disadvantages of having agents develop software this way.\nRepository: https://github.com/Naixuuuu/Comp3500"
+  "This report describes a group project that took a voting system through an incremental software engineering process. Our group designed the requirements, the process framework and the prompts the agents worked from, so that the development would follow a software engineering method; the agents carried out the work within that structure. It describes how the work was organised and what the process produced, and closes with our reflection on the advantages and disadvantages of having agents develop software this way.\nRepository: https://github.com/Naixuuuu/Comp3500"
  ],
  [
   "terms",
@@ -62,11 +62,19 @@
  ],
  [
   "h1",
-  "I. The Project"
+  "I. Introduction"
  ],
  [
   "p",
-  "The course required each group to take one system through the software engineering process, following standard descriptions of incremental and iterative development [1]–[3]. The system built is a web-based voting service for clubs and societies: an administrator creates a form with options and a time window, a voter registers with a phone number and signs in with a one-time code, and results can be read after the form closes. The report describes the process and the system delivered, as a single case study [12]."
+  "The course required each group to take one system through the software engineering process, following standard descriptions of incremental development [1]–[3]; the report is a single case study [12]."
+ ],
+ [
+  "p",
+  "The system is a web-based voting service for clubs and societies. An administrator creates a form, names its options and sets an opening and closing time; a voter registers with a phone number, signs in with a one-time code and casts one ballot; results can be read once the form closes, and each account votes once per form."
+ ],
+ [
+  "p",
+  "It runs on Node.js with the Express framework, in a model–view–controller structure: models hold the domain rules and the stored data, controllers expose the documented operations, and views render the responses. Storage is SQLite; the browser client is a single-page application calling only those operations."
  ],
  [
   "h1",
@@ -74,11 +82,11 @@
  ],
  [
   "p",
-  "The work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and the other members reviewed what the agents produced. Our group designed the requirements, the framework and the prompts, and accepted each round. The agents worked inside that structure [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager directly; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat on the customer side, so a technology's proposer was not its approver; and only people accepted a round."
+  "The work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, the framework and the prompts, and accepted each round. The agents worked inside that structure [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager directly; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat on the customer side, so a technology's proposer was not its approver; and only people accepted a round."
  ],
  [
   "p",
-  "The work ran in rounds [4]: the customer's statement, a specification, design, implementation, a gate, a verdict. A rejected round returned to design, not to code."
+  "Work ran in rounds [4]: statement, specification, design, implementation, a gate, a verdict; a rejected round returned to design, not to code."
  ],
  [
   "fig",
@@ -109,7 +117,7 @@
  ],
  [
   "p",
-  "The design was produced in three rounds, and each round had to criticise the one before it. The clearest example was the duplicate ballot. The first design read the database to see whether an account had voted, which the review rejected because two simultaneous requests could both pass. The second design removed the read and let the database's unique rule refuse the second insert, which is what the code does now."
+  "The design was produced in three rounds, and each round had to criticise the one before it. The clearest example was the duplicate ballot. The first design read the database to see whether an account had voted; the review rejected it because two simultaneous requests could both pass. The second design removed the read and let the database's unique rule refuse the second insert, which is what the code does now."
  ],
  [
   "p",
@@ -144,11 +152,11 @@
  ],
  [
   "p",
-  "Tests were written against the acceptance criteria rather than against the code as built. Testing ran in four layers: unit rules, components against the database, HTTP tests of the operations, and browser tests of the interface. The two boundary checks were also broken on purpose, and the record of them failing kept, because a check never seen to fail is not evidence. Accessibility was measured in a browser and the findings reported."
+  "Tests were written against the acceptance criteria rather than the code as built. Testing ran in four layers: unit rules, components against the database, HTTP operations, and the browser interface. The two boundary checks were also broken on purpose and the failing record kept, because a check never seen to fail is not evidence. Accessibility was measured in a browser and reported."
  ],
  [
   "p",
-  "Several problems did not appear in the tests. A flag rendered as letters, a focus ring was invisible on a white button, and a date appeared in the wrong locale. The stored data was correct, so the tests passed; the screen showed the problem."
+  "Some problems did not appear in the tests. A flag rendered as letters, a focus ring was invisible on a white button, and a date appeared in the wrong locale. The data was correct, so the tests passed; the screen showed the problem."
  ],
  [
   "h1",
@@ -168,7 +176,7 @@
  ],
  [
   "p",
-  "The costs are also real. The process front-loads the effort: requirements, reviews and records all delay the first working code, and the agents could not work unsupervised, because their own review did not find their design's fault. Written decisions and checks need maintenance, or they drift away from the system they describe. That order - requirements first, design reviewed by another role, decisions recorded, checks shown to fail - is also what must be paid for on every change."
+  "The costs are real too. Requirements, reviews and records delay the first working code, and the agents could not work unsupervised, because their own review did not find their design's fault. Records and checks need maintenance, or they drift from what they describe, and the order that makes the advantages possible must be paid for on every change."
  ],
  [
   "refs",
