@@ -35,7 +35,7 @@ and implementation under the group's direction and wrote the tests and documenta
 
 ## The related-work section and the redrawn figure
 
-**Section II is new.** It answers three questions a reader new to the project would ask, in one paragraph:
+**Section II is new.** Three paragraphs, one per question a reader new to the project would ask:
 the architecture pattern and framework (model-view-controller [13], Node.js [14], Express [15], SQLite, single-page client),
 the process models the incremental form was chosen from (waterfall [2], spiral [3], agile [4]), and what is reported about
 agents doing software engineering work (code generation and issue resolution [8]-[11], grouped by a survey [16]; whole-process
@@ -66,11 +66,11 @@ The brief requires **no more than 1,000 words, excluding title and references**.
 
 | counted material | words |
 |---|---|
-| prose — abstract and all body paragraphs | 877 |
+| prose — abstract and all body paragraphs | 906 |
 | section headings | 25 |
 | Table I (caption, headers, cells) | 19 |
 | six figure captions | 76 |
-| **total excluding title, author block, references** | **997 / 1000** |
+| **total excluding title, author block, references, appendix** | **998 / 1000** |
 
 Table and caption text is counted deliberately, so that no reading of the rule puts the paper over. **The audit is part of
 `build_paper.py`**: run it and it prints the breakdown before rebuilding, so a later edit cannot quietly exceed the limit.

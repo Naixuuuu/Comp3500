@@ -70,7 +70,7 @@
  ],
  [
   "p",
-  "The system is a web-based voting service for clubs and societies, developed with an incremental model: the work moved through a series of rounds, each producing a working version that was reviewed before the next round started."
+  "The system is a web-based voting service for clubs and societies, developed incrementally: the work moved through rounds, each producing a working version reviewed before the next."
  ],
  [
   "p",
@@ -82,15 +82,15 @@
  ],
  [
   "p",
-  "Two bodies of work inform this report. On architecture, the model–view–controller pattern separates domain state, request handling and presentation [13], and frameworks such as Node.js [14] and Express [15] provide the runtime and routing."
+  "Common architectures divide a system into separable parts. The model–view–controller pattern separates domain state, request handling and presentation [13]; layered and client–server structures are described in standard texts [1]; and frameworks such as Node.js [14] and Express [15] provide the runtime and routing for such a design."
  ],
  [
   "p",
-  "On process, the waterfall model orders the phases once [2], the spiral model repeats them around risk [3], agile practice shortens the cycle [4], and incremental development grows a system through increments [1]."
+  "Process models differ in how they order the work: the waterfall model fixes the phases once [2], the incremental model delivers reviewed increments [1], the spiral model repeats the cycle around risk [3], and agile practice shortens it [4]."
  ],
  [
   "p",
-  "Agents are studied mainly as code generation [8], [9] and issue resolution [10], [11], grouped in a recent survey [16]. Those studies measure model output, not participation in a whole process. This report examines that setting."
+  "Agents have been applied to software engineering mainly at code level: models generate functions from descriptions [8], [9], agents patch issues in an existing repository [10], and completion tools are measured in the field [11]; a survey groups these by task, not process [16]. There the architecture is given by the repository, with no negotiated requirement, design review or acceptance. This project differs in both: agents worked inside an incremental, gated process and an MVC architecture, with people deciding and accepting."
  ],
  [
   "h1",
@@ -98,7 +98,7 @@
  ],
  [
   "p",
-  "The work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, the framework and the prompts, and accepted each round; the agents worked inside that structure [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager directly; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat on the customer side, so a technology's proposer was not its approver."
+  "The work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, framework and prompts, and accepted each round; agents worked inside that structure [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager directly; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat with the customer, so a technology's proposer was not its approver."
  ],
  [
   "p",
@@ -116,7 +116,7 @@
  ],
  [
   "p",
-  "The customer's own words were recorded first, so a later change could be told apart from the original wish. From that statement, requirements were written, each with a testable acceptance criterion [5], [6], and they grew into functional requirements and thirteen use cases. Each requirement was traced to a use case and to the tests that check it [6]. A requirement outside the agreed scope was withdrawn, and every later request became a written change request."
+  "The customer's own words were recorded first, so a later change could be told apart from the original wish. Requirements were written from that statement, each with a testable acceptance criterion [5], [6], and grew into functional requirements and thirteen use cases, each traced to a use case and to tests [6]. A requirement outside the agreed scope was withdrawn, and every later request became a written change request."
  ],
  [
   "fig",
@@ -134,11 +134,11 @@
  ],
  [
   "p",
-  "Design was produced in three rounds, each criticising the one before. The clearest example was the duplicate ballot. The first design read the database to see whether an account had voted; the review rejected it because two simultaneous requests could both pass. The second design let the database's unique rule refuse the second insert."
+  "Design was produced in three rounds, each criticising the one before. The clearest example was the duplicate ballot: the first design read the database to see whether an account had voted, which the review rejected because two simultaneous requests could both pass; the second left refusal to the database's unique rule."
  ],
  [
   "p",
-  "For each decision, the rejected alternative and the condition to reopen it were recorded [7]. The architecture separates web, services, domain, storage and composition. The privacy property is structural: the record that an account used its vote and the ballot it cast share no key."
+  "For each decision, the rejected alternative and the condition to reopen it were recorded [7]. The architecture separates web, services, domain, storage and composition; the record that an account used its vote and the ballot it cast share no key."
  ],
  [
   "fig",
@@ -169,7 +169,7 @@
  ],
  [
   "p",
-  "Tests were written against the acceptance criteria rather than the code as built, in four layers: unit rules, components against the database, HTTP operations and the browser. The two boundary checks were broken on purpose, because a check never seen to fail is not evidence; accessibility was measured in a browser."
+  "Tests were written against the acceptance criteria rather than the code, in four layers: unit rules, components against the database, HTTP operations and the browser. The boundary checks were broken on purpose, because a check never seen to fail is not evidence; accessibility was measured in a browser."
  ],
  [
   "p",
@@ -181,7 +181,7 @@
  ],
  [
   "p",
-  "The customer voided one round, not for a bug but because implementation started before the required technology and architecture were settled. That round's artefacts were deleted and the requirements reopened. Each change request was then recorded with the customer's words and its impact, and the system went through small releases to acceptance on 2 December 2026."
+  "The customer voided one round, not for a bug but because implementation started before the technology and architecture were settled. Its artefacts were deleted and the requirements reopened. Each later change request was recorded with the customer's words and impact, and small releases led to acceptance on 2 December 2026."
  ],
  [
   "h1",
@@ -189,7 +189,7 @@
  ],
  [
   "p",
-  "Three advantages were clear [12]. Requirements written before implementation gave the agents a stated target, so output could be checked against a criterion rather than assessed by preference. Review by a member who had not written the design found a design fault that the producing role's own review had passed. Testing in four layers, with two boundary checks broken once, showed which changes broke behaviour that had worked before."
+  "Three advantages were clear [12]. Requirements written before implementation gave the agents a stated target, so output could be checked against a criterion rather than preference. Review by a member who had not written the design found a fault that the producing role's review had passed. Testing in four layers, with boundary checks broken once, showed which changes broke behaviour."
  ],
  [
   "p",

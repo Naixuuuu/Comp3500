@@ -129,6 +129,9 @@ def _words(v): return len(str(v).split())
 _p = _t = _h = _c = 0
 for _b in B:
     _k = _b[0]
+    if _k == "h1" and str(_b[1]).strip().lower().startswith("appendix"):
+        break   # the appendix is supplementary material, excluded like the references
+    _k = _b[0]
     if _k in ("title", "subtitle", "authors", "affiliation", "refs"): continue
     if _k == "table":
         _t += _words(_b[1]) + sum(_words(" ".join(map(str, _r))) for _r in _b[3]) + sum(_words(h) for h in _b[2])
