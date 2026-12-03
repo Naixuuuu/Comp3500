@@ -98,7 +98,7 @@
  ],
  [
   "p",
-  "The work was organised in two layers: people decided, agents delivered. A group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output; our group designed the requirements, framework and prompts [8]–[11]. The agents were the technical assistant (GPT-6.2 Astra), the project manager (Gemini), the design group (GPT-6.2 Sol) and the development group (DeepSeek V4.1 Flash)."
+  "The work was organised in two layers: people decided, agents delivered. A group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output; our group designed the requirements, framework and prompts [8]–[11]. The agents were a technical assistant, a project manager, a design group and a development group (Figure 1)."
  ],
  [
   "fig",
