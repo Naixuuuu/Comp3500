@@ -54,7 +54,7 @@
  ],
  [
   "abstract",
-  "This report describes a group project that took a voting system through a complete software engineering process. The group held the design decisions and accepted each round; AI agents carried out design and implementation under its direction. It covers the five stages the course assesses: requirements and use cases, three rounds of design review, implementation, testing, and the changes that produced a release the customer accepted on 2 December 2026. The observations concern what the process added to checking the agents' output.\nRepository: https://github.com/Naixuuuu/Comp3500"
+  "This report describes a group project that took a voting system through a software engineering process. The development work was carried out with AI agents, while the group made the design decisions and accepted the results. The report describes how the work was organised and what the process produced, and closes with observations about the process.\nRepository: https://github.com/Naixuuuu/Comp3500"
  ],
  [
   "terms",

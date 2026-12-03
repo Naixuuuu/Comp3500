@@ -15,24 +15,19 @@ title; the customer removed it. The agent collaboration is stated in the abstrac
 actor is "the group", "the team", "the system", or the passive voice; there is no first-person plural and no sentence about
 the authors.
 
-**The improvement pass on this version:**
+**The abstract carries no detail.** It says what the project was, who decided and who executed, and what the report covers
+and concludes. It does not list the stages, the number of design rounds, the date of acceptance, or what the observations
+are - those belong in the sections that carry them. Three sentences, then the repository line.
 
-- **References are now cited in the text.** All twelve appear in the body: incremental and iterative development [1]-[3],
-  review rounds [4], requirement and specification standards [5], [6], decision records [7], code models in development
-  [8]-[11], and the case-study framing [12]. Previously the list was attached and never referred to.
-- **Traceability is stated, not implied.** Section III now says each requirement was traced to a use case and to the tests
-  that check it.
-- **The acceptance date is in the abstract**, because the release date is part of the result, not an appendix detail.
-- **Testing states what it was written against** - the acceptance criteria, not the code as built - which is the difference
-  between verification and description.
-- **Long sentences were cut**, and four figure captions shortened, to make room for the citations without passing the limit.
+**References are cited in the body.** All twelve appear where they belong, not as an attached list.
+
+**The body states what the process produced:** traceability from each requirement to a use case and its tests; testing
+written against acceptance criteria rather than against the code; two boundary checks broken on purpose to confirm they can
+fail; and three observations at the end, including that review by a member who had not written the design found a fault the
+producing role's own review had passed.
 
 **Division of labour, stated once:** the group held the design decisions and accepted each round; AI agents carried out design
 and implementation under the group's direction and wrote the tests and documentation.
-
-**Ends with observations, not a moral:** a stated target made the agents' output checkable against a criterion; review by a
-member who had not written the design found a fault the producing role's own review passed; four test layers and two
-deliberately broken boundary checks showed which changes broke behaviour.
 
 **Six figures, no table.** Superscript MUIDs under the ten names; affiliation "Group 5 · Autumn 2026"; no first author.
 
