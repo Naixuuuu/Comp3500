@@ -215,8 +215,12 @@
   "wide"
  ],
  [
+  "h1",
+  "VII. Testing"
+ ],
+ [
   "p",
-  "Tests were written against the acceptance criteria rather than the code, in four layers: unit, components, HTTP, browser. The boundary checks were broken on purpose, since a check never seen to fail is not evidence; accessibility was measured."
+  "Tests were written against the acceptance criteria rather than the code, in four layers: unit, components, HTTP, browser. Every use case carries a test id, and the single-ballot rule got the test the contract made mandatory: two attempts issued together, one ballot accepted. Boundary checks were broken on purpose, since a check never seen to fail is not evidence; accessibility was measured rather than claimed."
  ],
  [
   "p",
@@ -228,7 +232,11 @@
  ],
  [
   "p",
-  "One round was voided, not for a bug but because implementation started before the technology and architecture settled; its artefacts deleted and requirements reopened. Later requests carried the customer's words and impact; small releases were accepted in December."
+  "One round was voided, not for a bug but because implementation started before the technology and architecture settled; its artefacts were deleted and the requirements reopened. That round is where the gate earned its place."
+ ],
+ [
+  "p",
+  "After delivery the customer asked for four changes: back navigation on the screens that lacked it, a country-code selector, richer styling, and accounts that voters create themselves. The last reversed a decision the contract had already confirmed, so it was argued and recorded before any code was written [7]. Every round ended in a tag: alpha, beta for review, 1.0.0 only at acceptance."
  ],
  [
   "h1",
