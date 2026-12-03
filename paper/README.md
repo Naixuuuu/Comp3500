@@ -131,6 +131,11 @@ non-breaking, so a line break can only fall between two people.
 
 If the order or a spelling is wrong, edit the `authors` block in `blocks.json` and rebuild.
 
+
+**Figure 1 also names the model behind each agent role**, as the customer asked: the technical assistant is GPT-6.2 Astra,
+the project manager is Gemini, the design group is GPT-6.2 Sol and the development group is DeepSeek V4.1 Flash. The customer
+box says "(1 group member)". The names sit on a second line inside each box, at 15 px against the role name's 19 px - enough
+to be read when the figure is printed without turning the diagram back into prose.
 ## The re-drawn Figure 1
 
 `paper/fig-org.png` is drawn from `_build/org-fig2.html` (a 1400x860 canvas captured at twice the pixel density, then cropped
