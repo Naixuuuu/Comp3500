@@ -54,7 +54,7 @@
  ],
  [
   "abstract",
-  "This report describes a group project that took a voting system through a complete software engineering process. The group held the design decisions and accepted each round; AI agents carried out the design and implementation under the group's direction. The report covers the five stages the course assesses: requirements and use cases, three rounds of design review, implementation, testing, and the changes that produced an accepted release. The main observations concern how the process made the agents' output checkable, and where review by a second party mattered.\nRepository: https://github.com/Naixuuuu/Comp3500"
+  "This report describes a group project that took a voting system through a complete software engineering process. The group held the design decisions and accepted each round; AI agents carried out design and implementation under its direction. It covers the five stages the course assesses: requirements and use cases, three rounds of design review, implementation, testing, and the changes that produced a release the customer accepted on 2 December 2026. The observations concern what the process added to checking the agents' output.\nRepository: https://github.com/Naixuuuu/Comp3500"
  ],
  [
   "terms",
@@ -66,7 +66,7 @@
  ],
  [
   "p",
-  "The course required each group to take one system through the software engineering process. The system built is a web-based voting service for clubs and societies: an administrator creates a form with options and a time window, a voter registers with a phone number and signs in with a one-time code, and results can be read after the form closes. This report describes the process followed and the system delivered."
+  "The course required each group to take one system through the software engineering process, following standard descriptions of incremental and iterative development [1]–[3], with review rounds as in agile practice [4]. The system built is a web-based voting service for clubs and societies: an administrator creates a form with options and a time window, a voter registers with a phone number and signs in with a one-time code, and results can be read after the form closes. The report describes the process and the system delivered, as a single case study [12]."
  ],
  [
   "h1",
@@ -74,11 +74,11 @@
  ],
  [
   "p",
-  "The work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and the other members reviewed what the agents produced. The group held the design decisions and accepted each round. The agents performed the design and implementation under the group's direction, and wrote the tests and the documentation. Four rules separated the sides: the leader never dealt with the project manager directly; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat on the customer side, so the side proposing a technology was not the side approving it; and only people accepted a round."
+  "The work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and the other members reviewed what the agents produced. The group held the design decisions and accepted each round. The agents performed the design and implementation under the group's direction [8]–[11], and wrote the tests and the documentation. Four rules separated the sides: the leader never dealt with the project manager directly; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat on the customer side, so a technology's proposer was not its approver; and only people accepted a round."
  ],
  [
   "p",
-  "The work ran in rounds: the customer's statement, a specification, design, implementation, a gate, a verdict. A rejected round went back to design, not to code."
+  "The work ran in rounds: the customer's statement, a specification, design, implementation, a gate, a verdict. A rejected round returned to design, not to code."
  ],
  [
   "fig",
@@ -91,7 +91,7 @@
  ],
  [
   "p",
-  "The customer's own words were recorded first, so that a later change could be told apart from the original wish. From that statement, requirements were written, each with a testable acceptance criterion, and they grew into functional requirements and thirteen use cases. A requirement that turned out to be out of scope was withdrawn rather than quietly dropped, and every later request became a written change request."
+  "The customer's own words were recorded first, so a later change could be told apart from the original wish. From that statement, requirements were written, each with a testable acceptance criterion [5], [6], and they grew into functional requirements and thirteen use cases. Each requirement was traced to a use case and to the tests that check it [6]. A requirement that turned out to be out of scope was withdrawn rather than quietly dropped, and every later request became a written change request."
  ],
  [
   "fig",
@@ -109,21 +109,21 @@
  ],
  [
   "p",
-  "The design was produced in three rounds, and each round had to criticise the one before it. The clearest example was the duplicate ballot. The first design checked whether an account had already voted by reading the database before inserting. The review rejected that, because two requests arriving together could both pass the check. The second design removed the read and let the database's unique rule refuse the second insert. That is what the code does now."
+  "The design was produced in three rounds, and each round had to criticise the one before it. The clearest example was the duplicate ballot. The first design read the database to see whether an account had voted, which the review rejected because two simultaneous requests could both pass. The second design removed the read and let the database's unique rule refuse the second insert, which is what the code does now."
  ],
  [
   "p",
-  "For each decision, the alternative that was rejected and the condition that would reopen it were recorded. The architecture separates web, services, domain, storage and composition. The privacy property is built into the schema: the record that an account used its vote and the ballot it cast share no key, so a stored ballot cannot be linked back to a person."
+  "For each decision, the alternative that was rejected and the condition that would reopen it were recorded [7]. The architecture separates web, services, domain, storage and composition. The privacy property is built into the schema: the record that an account used its vote and the ballot it cast share no key, so a stored ballot cannot be linked back to a person."
  ],
  [
   "fig",
   "docs/diagrams/fig3_seq_cast.png",
-  "Casting a ballot: the checks and the write happen in one transaction."
+  "Casting a ballot: checks and write in one transaction."
  ],
  [
   "fig",
   "docs/diagrams/fig8_architecture.png",
-  "The parts separated, and the one-way imports between them."
+  "Parts separated, with one-way imports."
  ],
  [
   "fig",
@@ -144,7 +144,7 @@
  ],
  [
   "p",
-  "Testing ran in four layers: unit rules, component tests against the database, HTTP tests of the operations, and browser tests of the interface. The two boundary checks were also broken on purpose, and the record of them failing was kept, because a check that has never been seen to fail is not evidence. Accessibility was measured in a browser, and the findings were reported rather than closed by inspection."
+  "Tests were written against the acceptance criteria rather than against the code as built. Testing ran in four layers: unit rules, component tests against the database, HTTP tests of the operations, and browser tests of the interface. The two boundary checks were also broken on purpose, and the record of them failing kept, because a check never seen to fail is not evidence. Accessibility was measured in a browser, and the findings were reported rather than closed by inspection."
  ],
  [
   "p",
@@ -156,7 +156,7 @@
  ],
  [
   "p",
-  "The customer voided one round, not because of a bug but because implementation had started before the required technology and the architecture were settled. That round's artefacts were deleted, the requirements reopened, and the platform changes recorded. After that the work moved in small steps: each change request was recorded with the customer's words, its size and what it would touch, and the system went through small releases to a version the customer accepted on 2 December 2026."
+  "The customer voided one round, not for a bug but because implementation started before the required technology and architecture were settled. That round's artefacts were deleted, the requirements reopened, and the platform changes recorded. After that the work moved in small steps: each change request was recorded with the customer's words, its size and what it would touch, and the system went through small releases to acceptance on 2 December 2026."
  ],
  [
   "h1",
@@ -164,7 +164,7 @@
  ],
  [
   "p",
-  "Three observations follow from the project. First, requirements written before implementation gave the agents a stated target, so their output could be checked against a criterion rather than assessed by preference. Second, each design was reviewed by a member who had not written it, and that review found a design fault which the producing role's own review had passed. Third, testing in four layers, together with two boundary checks deliberately broken once to confirm that they can fail, showed which changes had broken behaviour that previously worked. The order that produced these results is the part of the process worth repeating: requirements and criteria first, design reviewed by another role, decisions recorded with the alternative that was rejected, and checks shown to fail before they are trusted."
+  "Three observations follow. First, requirements written before implementation gave the agents a stated target, so their output could be checked against a criterion rather than assessed by preference. Second, each design was reviewed by a member who had not written it, and that review found a design fault which the producing role's own review had passed. Third, testing in four layers, with two boundary checks broken once to confirm they can fail, showed which changes broke behaviour that previously worked. The order that produced these results is worth repeating: requirements and criteria first, design reviewed by another role, decisions recorded with the alternative that was rejected, and checks shown to fail before they are trusted."
  ],
  [
   "refs",

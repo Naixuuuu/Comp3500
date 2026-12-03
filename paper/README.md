@@ -11,18 +11,30 @@ title; the customer removed it. The agent collaboration is stated in the abstrac
 
 ## What this version is
 
-- **Objective in tone.** The report states what was done, in what order, and what resulted. It does not describe the authors,
-  their situation, or their feelings, and it contains no first-person plural: the actor is "the group", "the team", "the
-  system", or the passive voice. No sentence explains that the authors are students; that is a fact about the submission, not
-  about the project.
-- **Division of labour stated once, factually.** The group held the design decisions and accepted each round; AI agents
-  carried out design and implementation under the group's direction and wrote the tests and documentation.
-- **No scale claims.** No test totals, no table of executed cases, no release-candidate count.
-- **Ends with observations, not a moral.** Section VIII lists three observations the project supports: a stated target made
-  the agents' output checkable against a criterion; review by a member who had not written the design found a fault the
-  producing role's own review passed; four test layers and two deliberately broken boundary checks showed which changes
-  broke behaviour. It closes with the order of work those observations support.
-- **Six figures, no table.** Superscript MUIDs under the ten names; affiliation "Group 5 · Autumn 2026"; no first author.
+**Objective, plain, and about the process.** Statements of fact only: what was done, in what order, and what resulted. The
+actor is "the group", "the team", "the system", or the passive voice; there is no first-person plural and no sentence about
+the authors.
+
+**The improvement pass on this version:**
+
+- **References are now cited in the text.** All twelve appear in the body: incremental and iterative development [1]-[3],
+  review rounds [4], requirement and specification standards [5], [6], decision records [7], code models in development
+  [8]-[11], and the case-study framing [12]. Previously the list was attached and never referred to.
+- **Traceability is stated, not implied.** Section III now says each requirement was traced to a use case and to the tests
+  that check it.
+- **The acceptance date is in the abstract**, because the release date is part of the result, not an appendix detail.
+- **Testing states what it was written against** - the acceptance criteria, not the code as built - which is the difference
+  between verification and description.
+- **Long sentences were cut**, and four figure captions shortened, to make room for the citations without passing the limit.
+
+**Division of labour, stated once:** the group held the design decisions and accepted each round; AI agents carried out design
+and implementation under the group's direction and wrote the tests and documentation.
+
+**Ends with observations, not a moral:** a stated target made the agents' output checkable against a criterion; review by a
+member who had not written the design found a fault the producing role's own review passed; four test layers and two
+deliberately broken boundary checks showed which changes broke behaviour.
+
+**Six figures, no table.** Superscript MUIDs under the ten names; affiliation "Group 5 · Autumn 2026"; no first author.
 
 ## The length constraint
 
