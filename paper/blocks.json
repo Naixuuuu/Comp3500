@@ -158,11 +158,11 @@
  ],
  [
   "p",
-  "Design was decided by argument, not default. The clearest case, the duplicate ballot: the first design read the database to see whether an account had voted, which review rejected: two simultaneous requests could both pass; the second left it to the database."
+  "Each design decision was argued against an alternative. The duplicate-ballot rule shows how: the first design read the database to see whether an account had voted, which review rejected because two simultaneous requests could both pass; the second left refusal to the database's unique rule."
  ],
  [
   "p",
-  "Every decision recorded its rejected alternative [7]. The architecture separates web, services, domain, storage and composition (Figure 6); the class model names the fields (Figure 7), and the schema keeps the records apart (Figure 8)."
+  "The rejected alternative and the condition to reopen a decision were recorded [7]. The architecture separates web, services, domain, storage and composition (Figure 6); the class model names the fields (Figure 7), and the schema keeps the records apart (Figure 8)."
  ],
  [
   "fig",
@@ -236,7 +236,7 @@
  ],
  [
   "p",
-  "After delivery the customer asked for four changes: back navigation on the screens that lacked it, a country-code selector, richer styling, and accounts that voters create themselves. The last reversed a decision the contract had already confirmed, so it was argued and recorded before any code was written [7]. Every round ended in a tag: alpha, beta for review, 1.0.0 only at acceptance."
+  "After delivery the customer asked for four changes: back navigation on the screens that lacked it, a country-code selector, richer styling, and accounts that voters create themselves. The last reversed a decision the contract had already confirmed, so it was argued and recorded before any code was written [7]. Rounds were tagged alpha, beta, then 1.0.0 at acceptance."
  ],
  [
   "h1",
