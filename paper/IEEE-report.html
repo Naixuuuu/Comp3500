@@ -83,7 +83,7 @@ A Case Study of a Voting System Project</title>
 <h1>VII. TESTING</h1>
 <p>Tests were written against the acceptance criteria rather than the code, in four layers: unit, components, HTTP, browser. Every use case carries a test id, and the single-ballot rule got the test the contract made mandatory: two attempts issued together, one ballot accepted. Boundary checks were broken on purpose, since a check never seen to fail is not evidence; accessibility was measured rather than claimed.</p>
 <p>Some problems did not appear in tests: a flag rendered as letters, a focus ring invisible on a white button, a date in the wrong locale. The data was right, so tests passed.</p>
-<h1>VIII. CHANGES AND RELEASE</h1>
+<h1>VIII. SOFTWARE EVOLUTION</h1>
 <p>One round was voided, not for a bug but because implementation started before the technology and architecture settled; its artefacts were deleted and the requirements reopened. That round is where the gate earned its place.</p>
 <p>After delivery the customer asked for four changes: back navigation on the screens that lacked it, a country-code selector, richer styling, and accounts that voters create themselves. The last reversed a decision the contract had already confirmed, so it was argued and recorded before any code was written [7]. Every round ended in a tag: alpha, beta for review, 1.0.0 only at acceptance.</p>
 <h1>IX. REFLECTION</h1>
