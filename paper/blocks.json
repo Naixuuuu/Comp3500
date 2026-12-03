@@ -118,7 +118,7 @@
  ],
  [
   "p",
-  "Each round followed the same sequence. It ran from a customer statement through specification, design, implementation and gate to a verdict. A rejected round returned to design; the verdict opened the next round (Figure 3)."
+  "Each round followed the same sequence. It ran from a customer statement through specification, design, implementation and gate to a verdict. A rejected round returned to design; the verdict opened the next round (Figure 3), and no round was accepted without one."
  ],
  [
   "fig",
@@ -135,7 +135,7 @@
  ],
  [
   "p",
-  "Requirements came from the customer's words. Each was written as stated, given a testable acceptance criterion [5], [6], and traced to tests through the thirteen use cases the two actors share (Figures 4 and 5). Nothing was added for convenience: one request fell outside the agreed scope and was withdrawn, and every later request became a written change request with its impact recorded. Two constraints mattered most, one ballot per account and a visible countdown, because both decide what the system must refuse."
+  "Requirements came from the customer's words. Each was written as stated, given a testable acceptance criterion [5], [6], and traced to tests through the thirteen use cases the two actors share (Figures 4 and 5). Nothing was added for convenience: one request fell outside the agreed scope and was withdrawn, and every later request became a written change request with its impact recorded. Two constraints mattered most, one ballot per account and a visible countdown, because both decide what the system must refuse. Each request kept the criterion it would be judged against, so later evolution had a baseline."
  ],
  [
   "fig",
@@ -158,11 +158,11 @@
  ],
  [
   "p",
-  "Each design decision was argued against an alternative. The duplicate-ballot rule shows how: the first design read the database to see whether an account had voted, which review rejected because two simultaneous requests could both pass; the second left refusal to the database's unique rule."
+  "Each design decision was argued against an alternative. The duplicate-ballot rule shows how: the first design read the database to see whether an account had voted, which review rejected because two simultaneous requests could both pass; the second left refusal to the database's unique rule. The architecture separates web, services, domain, storage and composition (Figure 6), which lets the test layers of Section VII check one part at a time; the class model names the fields (Figure 7), and the schema keeps the records apart (Figure 8)."
  ],
  [
   "p",
-  "The rejected alternative and the condition to reopen a decision were recorded [7]. The architecture separates web, services, domain, storage and composition (Figure 6); the class model names the fields (Figure 7), and the schema keeps the records apart (Figure 8)."
+  "The rejected alternative and the condition to reopen a decision were recorded [7]."
  ],
  [
   "fig",
@@ -200,7 +200,7 @@
  ],
  [
   "p",
-  "Implementation followed the boundaries the design set. The server has documented operations with refusal codes; the client calls only them (Figure 11). One design rule is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use."
+  "Implementation followed the boundaries the design set. The server has documented operations with refusal codes, and the client calls only them (Figure 11). One design rule is the single-ballot one: the used vote and the ballot are written in one transaction, and the database refuses a second use. The refusal codes make every rejection nameable, which is what the tests in Section VII rely on. The delivered client is a hash router of ten screens; the server is one process over one store."
  ],
  [
   "fig",
@@ -220,11 +220,7 @@
  ],
  [
   "p",
-  "Tests were written against the acceptance criteria rather than the code, in four layers: unit, components, HTTP, browser. Every use case carries a test id, and the single-ballot rule got the test the contract made mandatory: two attempts issued together, one ballot accepted. Boundary checks were broken on purpose, since a check never seen to fail is not evidence; accessibility was measured rather than claimed."
- ],
- [
-  "p",
-  "Some problems did not appear in tests: a flag rendered as letters, a focus ring invisible on a white button, a date in the wrong locale. The data was right, so tests passed."
+  "Testing followed the design's boundaries, in four layers: unit, components, HTTP and browser. Every use case carries a test id, and the single-ballot rule got the mandatory test: two simultaneous attempts, one ballot accepted. Checks were broken on purpose so failure is visible; rendering defects still escaped the tests."
  ],
  [
   "h1",
@@ -232,11 +228,7 @@
  ],
  [
   "p",
-  "One round was voided, not for a bug but because implementation started before the technology and architecture settled; its artefacts were deleted and the requirements reopened. That round is where the gate earned its place."
- ],
- [
-  "p",
-  "After delivery the customer asked for four changes: back navigation on the screens that lacked it, a country-code selector, richer styling, and accounts that voters create themselves. The last reversed a decision the contract had already confirmed, so it was argued and recorded before any code was written [7]. Rounds were tagged alpha, beta, then 1.0.0 at acceptance."
+  "One round was voided because implementation started before the architecture was settled: its artefacts were deleted and requirements reopened, and the gate in Section III exists because of it. After delivery the customer asked for four changes, one of which reversed a confirmed decision, so it was argued and recorded before code. Rounds were tagged alpha, beta, 1.0.0 at acceptance."
  ],
  [
   "h1",
@@ -244,11 +236,7 @@
  ],
  [
   "p",
-  "Three advantages were clear [12]. Requirements first gave the agents a target, so output could be checked against criteria. Review by a member who had not written the design found a fault the producer passed. "
- ],
- [
-  "p",
-  "Costs are real: requirements, reviews and records delay first code; agents need supervision: their review missed their design's fault; records need maintenance."
+  "Three advantages were clear [12]: requirements gave the agents a target, an independent reviewer caught what the producer passed, and tests written from acceptance criteria showed where work fell short. The costs were as clear: requirements, reviews and records slow the first code, and agents need supervision. The escaped defects and the reversed decision are one lesson: checks and design come from the same people."
  ],
  [
   "refs",
