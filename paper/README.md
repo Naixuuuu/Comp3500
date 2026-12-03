@@ -41,9 +41,10 @@ the process models the incremental form was chosen from (waterfall [2], spiral [
 agents doing software engineering work (code generation and issue resolution [8]-[11], grouped by a survey [16]; whole-process
 participation is reported less). Four references were added for it and every reference in the list is now cited in the body.
 
-**Figure 1 was redrawn** rather than copied from the project documentation: two tiers, the roles in each, and the gate between
-them, with no prose inside the image. It is a full-width figure, like the appendix screenshot, because a 2.9:1 diagram cannot
-be read at column width.
+**Figure 1 was redrawn in the documentation's own style**: coloured boxes for people and dashed boxes for agents, the group
+frames with their role chips (dg-req, dg-design, dg-ux, reviewer; dv-impl, dv-verify, dv-deck), and the working lines between
+them. The small lines of prose that the documentation version carries inside each box are gone - in print they were unreadable
+at any width. It stays a full-width figure because a 2.9:1 diagram cannot be read at column width.
 
 **Sections after the new one were renumbered**: III organisation, IV requirements, V design, VI implementation, VII testing,
 VIII changes and release, IX reflection, then the appendix.
@@ -131,3 +132,12 @@ repository, and the title block reads cleaner without them. Spaces inside a name
 non-breaking, so a line break can only fall between two people.
 
 If the order or a spelling is wrong, edit the `authors` block in `blocks.json` and rebuild.
+
+## The re-drawn Figure 1
+
+`paper/fig-org.png` is drawn from `_build/org-fig2.html` (a 1400x860 canvas captured at twice the pixel density, then cropped
+to the content). It keeps the visual language of `process/Organisation-Chart.pdf` - solid boxes for people, dashed for agents,
+a purple box for the other group members, the two group frames with their role chips - and drops every line of small prose,
+leaving only the names. Regenerate by editing that HTML and re-capturing.
+
+The customer asked for the fuller introduction and abstract back, so the compression was moved to Sections IV-IX instead.

@@ -70,7 +70,11 @@
  ],
  [
   "p",
-  "The system is a web-based voting service for clubs and societies, developed with an incremental model: the work moved through rounds, each producing a reviewed working version."
+  "The system is a web-based voting service for clubs and societies, developed with an incremental model: the work moved through a series of rounds, each producing a working version that was reviewed before the next round started."
+ ],
+ [
+  "p",
+  "It is built on Node.js with the Express framework in a model–view–controller structure: models hold the domain rules and the stored data, controllers expose the documented operations, and views render the responses. Storage is SQLite, and the browser client is a single-page application."
  ],
  [
   "h1",
@@ -104,7 +108,7 @@
  ],
  [
   "p",
-  "The customer's own words were recorded first, so a later change could be told apart from the original wish. From that statement, requirements were written, each with a testable acceptance criterion [5], [6], and they grew into functional requirements and thirteen use cases. Each requirement was traced to a use case and to the tests that check it [6]. A requirement that turned out to be out of scope was withdrawn rather than quietly dropped, and every later request became a written change request."
+  "The customer's own words were recorded first, so a later change could be told apart from the original wish. From that statement, requirements were written, each with a testable acceptance criterion [5], [6], and they grew into functional requirements and thirteen use cases. Each requirement was traced to a use case and to the tests that check it [6]. A requirement outside the agreed scope was withdrawn, and every later request became a written change request."
  ],
  [
   "fig",
@@ -122,11 +126,11 @@
  ],
  [
   "p",
-  "Design was produced in three rounds, each criticising the one before. The clearest example was the duplicate ballot. The first design read the database to see whether an account had voted; the review rejected it because two simultaneous requests could both pass. The second design removed the read and let the database's unique rule refuse the second insert."
+  "Design was produced in three rounds, each criticising the one before. The clearest example was the duplicate ballot. The first design read the database to see whether an account had voted; the review rejected it because two simultaneous requests could both pass. The second design let the database's unique rule refuse the second insert."
  ],
  [
   "p",
-  "For each decision, the rejected alternative and the condition to reopen it were recorded [7]. The architecture separates web, services, domain, storage and composition. The privacy property is structural: the record that an account used its vote and the ballot it cast share no key, so a ballot cannot be linked to a person."
+  "For each decision, the rejected alternative and the condition to reopen it were recorded [7]. The architecture separates web, services, domain, storage and composition. The privacy property is structural: the record that an account used its vote and the ballot it cast share no key."
  ],
  [
   "fig",
@@ -157,11 +161,11 @@
  ],
  [
   "p",
-  "Tests were written against the acceptance criteria rather than the code as built. Testing ran in four layers: unit rules, components against the database, HTTP operations and the browser. The two boundary checks were also broken on purpose, because a check never seen to fail is not evidence; accessibility was measured in a browser and reported."
+  "Tests were written against the acceptance criteria rather than the code as built, in four layers: unit rules, components against the database, HTTP operations and the browser. The two boundary checks were broken on purpose, because a check never seen to fail is not evidence; accessibility was measured in a browser."
  ],
  [
   "p",
-  "Some problems did not appear in the tests. A flag rendered as letters, a focus ring was invisible on a white button, a date appeared in the wrong locale. The data was correct, so the tests passed; the screen showed the problem."
+  "Some problems did not appear in the tests: a flag rendered as letters, a focus ring was invisible on a white button, a date appeared in the wrong locale. The data was correct, so the tests passed."
  ],
  [
   "h1",
@@ -169,7 +173,7 @@
  ],
  [
   "p",
-  "The customer voided one round, not for a bug but because implementation started before the required technology and architecture were settled. That round's artefacts were deleted and the requirements reopened. After that each change request was recorded with the customer's words, its size and its impact, and the system went through small releases to acceptance on 2 December 2026."
+  "The customer voided one round, not for a bug but because implementation started before the required technology and architecture were settled. That round's artefacts were deleted and the requirements reopened. Each change request was then recorded with the customer's words and its impact, and the system went through small releases to acceptance on 2 December 2026."
  ],
  [
   "h1",
@@ -177,11 +181,11 @@
  ],
  [
   "p",
-  "Three advantages were clear [12]. Requirements written before implementation gave the agents a stated target, so output could be checked against a criterion rather than assessed by preference. Review by a member who had not written the design found a design fault that the producing role's own review had passed. Testing in four layers, with two boundary checks broken once to confirm they can fail, showed which changes broke behaviour that had worked before."
+  "Three advantages were clear [12]. Requirements written before implementation gave the agents a stated target, so output could be checked against a criterion rather than assessed by preference. Review by a member who had not written the design found a design fault that the producing role's own review had passed. Testing in four layers, with two boundary checks broken once, showed which changes broke behaviour that had worked before."
  ],
  [
   "p",
-  "The costs are real too. Requirements, reviews and records delay the first working code, and the agents could not work unsupervised, because their own review did not find their design's fault. Records and checks need maintenance, and the order that makes the advantages possible must be paid for on every change."
+  "The costs are real too. Requirements, reviews and records delay the first working code, and the agents could not work unsupervised because their own review did not find their design's fault. Records and checks need maintenance."
  ],
  [
   "refs",
