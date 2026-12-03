@@ -82,7 +82,7 @@
  ],
  [
   "p",
-  "Common architectures include layered, client–server, pipeline and MVC. Layered designs call downwards, client–server splits asker from provider, a pipeline passes output between stages, and model–view–controller separates state, request handling and presentation [13]. Our system has server-side rules and a simple interface, so MVC fits: rules in the model, requests in the controller, pages in the view. Frameworks supply plumbing, such as Node.js [14] and Express [15]."
+  "Common architectures include layered, client–server, pipeline and MVC. Layered designs call downwards, client–server splits asker from provider, a pipeline passes output between stages, and model–view–controller separates state, request handling and presentation [13]. Our system has server-side rules and a simple interface, so MVC fits: rules in the model, requests in the controller, pages in the view. Node.js [14] and Express [15] supply the plumbing."
  ],
  [
   "p",
@@ -135,18 +135,18 @@
  ],
  [
   "p",
-  "Requirements came from the customer's words. Each was written as stated, given a testable acceptance criterion [5], [6], and traced to tests through the thirteen use cases the two actors share (Figures 4 and 5). Nothing was added for convenience: one request fell outside the agreed scope and was withdrawn, and every later request became a written change request with its impact. Two constraints mattered most, one ballot per account and a visible countdown, because both decide what the system must refuse."
+  "Requirements came from the customer's words. Each was written as stated, given a testable acceptance criterion [5], [6], and traced to tests through the thirteen use cases the two actors share (Figures 4 and 5). Nothing was added for convenience: one request fell outside the agreed scope and was withdrawn, and every later request became a written change request. Two constraints mattered most, one ballot per account and a visible countdown, because both decide what the system must refuse."
  ],
  [
   "fig",
   "paper/fig-context.png",
-  "The system and its two actors.",
+  "The two actors.",
   "wide"
  ],
  [
   "fig",
   "paper/fig-usecase.png",
-  "Thirteen use cases.",
+  "Thirteen use cases; every change to them is in the GitHub repository.",
   "wide"
  ],
  [
@@ -162,7 +162,7 @@
  ],
  [
   "p",
-  "Every decision recorded its rejected alternative [7]. The architecture separates web, services, domain, storage and composition (Figure 6); the class model names the fields (Figure 7), and the schema keeps the records apart (Figure 8)."
+  "Every decision recorded its rejected alternative [7]. The architecture separates web, services, domain, storage and composition (Figure 6); the class model names fields (Figure 7), and the schema keeps the records apart (Figure 8)."
  ],
  [
   "fig",
@@ -240,7 +240,7 @@
  ],
  [
   "p",
-  "Costs are real: requirements, reviews and records delay the first code; agents need supervision: their review missed their design's fault; records need maintenance."
+  "Costs are real: requirements, reviews and records delay first code; agents need supervision: their review missed their design's fault; records need maintenance."
  ],
  [
   "refs",
