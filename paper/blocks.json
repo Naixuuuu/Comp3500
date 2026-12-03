@@ -73,6 +73,11 @@
   "The system is a web-based voting service for clubs and societies, developed with an incremental model: the work moved through a series of rounds, each producing a working version that was reviewed before the next round started."
  ],
  [
+  "fig",
+  "paper/fig-form.png",
+  "The voting form as a voter sees it: the phase, the opening and closing times, and the time remaining."
+ ],
+ [
   "p",
   "It is built on Node.js with the Express framework in a model–view–controller structure: models hold the domain rules and the stored data, controllers expose the documented operations, and views render the responses. Storage is SQLite, and the browser client is a single-page application."
  ],
