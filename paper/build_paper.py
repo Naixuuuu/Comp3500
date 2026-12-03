@@ -45,14 +45,13 @@ for kind, payload in groups:
         body.append(f'<div class="block"><p class="cap">TABLE {ROMAN[tbl-1]}<br>{html.escape(blk[1])}</p>'
                     f'<table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>')
     elif kind == "figs":
-        cells = []
         for fig in payload:
             fign += 1
             src = fig[1].replace("\\", "/")
-            cells.append(f'<div class="figcell"><img src="file:///E:/HKMU/comp3500sef/project_election/{src}" alt="">'
-                         f'<p class="cap fig">Fig. {fign}. {html.escape(fig[2])}</p></div>')
-        for cell in cells:
-            body.append(cell.replace('class="figcell"', 'class="block"'))
+            wide = len(fig) > 3 and fig[3] == "wide"
+            cls = "figwide" if wide else "block"
+            body.append(f'<div class="{cls}"><img src="file:///E:/HKMU/comp3500sef/project_election/{src}" alt="">'
+                        f'<p class="cap fig">Fig. {fign}. {html.escape(fig[2])}</p></div>')
     elif k == "refs":
         body.append('<h1>REFERENCES</h1><ol class="refs">' + "".join(f"<li>{linkify(r)}</li>" for r in blk[1]) + "</ol>")
 
@@ -94,6 +93,8 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
   .block {{ break-inside: avoid; margin: 6pt 0 10pt; }}
 
   .block img {{ width: 100%; max-height: 2.1in; object-fit: contain; display: block; margin: 0 auto; }}
+  .figwide {{ column-span: all; break-inside: avoid; margin: 6pt 0 8pt; text-align: center; }}
+  .figwide img {{ width: 100%; display: block; margin: 0 auto; }}
 
   p.cap {{ font-size: 9pt; text-align: center; text-indent: 0; margin: 3pt 0 0; line-height: 1.15; }}
   table {{ border-collapse: collapse; width: 100%; font-size: 9pt; margin-top: 3pt; }}

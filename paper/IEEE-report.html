@@ -22,6 +22,8 @@ in Practice: A Voting System Project</title>
   .block { break-inside: avoid; margin: 6pt 0 10pt; }
 
   .block img { width: 100%; max-height: 2.1in; object-fit: contain; display: block; margin: 0 auto; }
+  .figwide { column-span: all; break-inside: avoid; margin: 6pt 0 8pt; text-align: center; }
+  .figwide img { width: 100%; display: block; margin: 0 auto; }
 
   p.cap { font-size: 9pt; text-align: center; text-indent: 0; margin: 3pt 0 0; line-height: 1.15; }
   table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-top: 3pt; }
@@ -44,7 +46,7 @@ in Practice: A Voting System Project</title>
 <h1>I. INTRODUCTION</h1>
 <p>AI agents have improved quickly and are now used to write software. This project explored how they can take part in a software engineering process rather than in a single request.</p>
 <p>The system is a web-based voting service for clubs and societies, developed with an incremental model: the work moved through a series of rounds, each producing a working version that was reviewed before the next round started.</p>
-<div class="block"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-form.png" alt=""><p class="cap fig">Fig. 1. The voting form as a voter sees it: the phase, the opening and closing times, and the time remaining.</p></div>
+<div class="figwide"><img src="file:///E:/HKMU/comp3500sef/project_election/paper/fig-form.png" alt=""><p class="cap fig">Fig. 1. The voting form as a voter sees it: the phase, the opening and closing times, and the time remaining.</p></div>
 <p>It is built on Node.js with the Express framework in a model–view–controller structure: models hold the domain rules and the stored data, controllers expose the documented operations, and views render the responses. Storage is SQLite, and the browser client is a single-page application.</p>
 <h1>II. HOW THE WORK WAS ORGANISED</h1>
 <p>The work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents&#x27; output. Our group designed the requirements, the framework and the prompts, and accepted each round. The agents worked inside that structure [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager directly; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat on the customer side, so a technology&#x27;s proposer was not its approver; and only people accepted a round.</p>

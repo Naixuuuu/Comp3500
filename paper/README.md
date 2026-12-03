@@ -31,6 +31,18 @@ and implementation under the group's direction and wrote the tests and documenta
 
 **Six figures, no table.** Superscript MUIDs under the ten names; affiliation "Group 5 · Autumn 2026"; no first author.
 
+
+## The screenshot in the introduction
+
+`paper/fig-form.png` is a real screenshot of the running system's voting form: the phase badge, the opening and closing
+times, the time remaining, and the note that says what the countdown actually is.
+
+It was captured in a headless browser at twice the pixel density, from a clean store so the demo form was open, and cropped
+to the phase card only. Because the card is wide (2.55:1), it is placed as a **full-width figure** across both columns - at
+column width the text would print around four points and be unreadable. The HTML builder gives it `column-span: all`; the
+DOCX builder opens a single-column continuous section for it and returns to two columns afterwards, which is why the Word
+version runs to four pages while the PDF stays at three.
+
 ## The length constraint
 
 The brief requires **no more than 1,000 words, excluding title and references**. The build prints the audit:

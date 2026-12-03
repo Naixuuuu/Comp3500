@@ -83,13 +83,21 @@ def add_table(title, headers, rows):
             r = cp.add_run(str(v)); r.font.size = Pt(9); r.font.name = "Times New Roman"
     para("", size=4, first=Inches(0), sa=5)
 
-def add_figure(path, text):
+def add_figure(path, text, wide=False):
     counters["fig"] += 1
+    if wide:
+        # a screenshot needs the full page width to stay legible: open a single-column
+        # continuous section for it, then return to two columns
+        doc.add_section(WD_SECTION.CONTINUOUS)
+        set_cols(doc.sections[-1], 1)
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.first_line_indent = Inches(0)
     p.paragraph_format.space_before = Pt(4)
-    p.add_run().add_picture(path, width=Inches(3.25))
+    p.add_run().add_picture(path, width=Inches(6.4) if wide else Inches(3.25))
     cap(f"Fig. {counters['fig']}. {text}")
+    if wide:
+        doc.add_section(WD_SECTION.CONTINUOUS)
+        set_cols(doc.sections[-1], 2)
 
 # ---- title block
 for blk in B:
@@ -161,7 +169,7 @@ for blk in B:
     elif k == "h2": para(blk[1], size=11, italic=True, first=Inches(0), sb=9, sa=3)
     elif k == "p": rich_paragraph(blk[1], size=11, first=Inches(0.22), sa=2)
     elif k == "table": add_table(blk[1], blk[2], blk[3])
-    elif k == "fig": add_figure(blk[1], blk[2])
+    elif k == "fig": add_figure(blk[1], blk[2], wide=(len(blk) > 3 and blk[3] == "wide"))
     elif k == "refs":
         para("REFERENCES", size=11, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=13, sa=5)
         for i, ref in enumerate(blk[1], start=1):
