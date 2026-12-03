@@ -75,3 +75,13 @@ higher-resolution export from the same source files.
 A group report for COMP 3500SEF (HKMU, Autumn 2026), Group 5. Every number in Sections II to VI was produced by a command
 against the repository, and `docs/11-document-consistency.md` records the audit that checked the documents and the code make
 the same claims.
+
+## Authorship
+
+**All ten members of Group 5 are listed**, with LIU JIAXU first. The names and MUIDs come from the group's presentation
+(`COMP3500_Group5_Presentation_v1.1.0.pptx`, slide 1) and are rendered as a five-column grid so they fit under the title:
+
+LIU JIAXU 13710084 · Jiang Haodong 13778299 · Liu Jinwei 13756142 · Yeung Chun Yiu 13875303 · He Ziqian 13749372 ·
+Zhu Hengxi 13654149 · Shen Xin 13630649 · Lei Haodong 13733952 · Ouyang Tsz Cho 13878679 · Chan Chi Chung 13882797
+
+If the order or a spelling is wrong, edit the `authors` block in `blocks.json` and rebuild.

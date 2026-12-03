@@ -104,20 +104,34 @@ for blk in B:
 for blk in B:
     if blk[0] == "subtitle":
         para(blk[1], size=10.5, italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sa=10)
-for blk in B:
-    if blk[0] == "authors":
-        for n, l2, l3 in blk[1]:
-            para(n, size=12, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=2)
-            if l2: para(l2, size=11, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0))
-            if l3: para(l3, size=11, italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0))
-        break
+authors = next((b[1] for b in B if b[0] == "authors"), [])
+affiliation = next((b[1] for b in B if b[0] == "affiliation"), "")
+if authors:
+    cols = 5
+    rows = (len(authors) + cols - 1) // cols
+    t = doc.add_table(rows=rows, cols=cols)
+    t.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    for idx, row in enumerate(authors):
+        cell = t.cell(idx // cols, idx % cols)
+        name, muid = row[0], row[1]
+        p1 = cell.paragraphs[0]
+        p1.paragraph_format.first_line_indent = Inches(0)
+        p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r = p1.add_run(name); r.font.size = Pt(9.5); r.font.name = "Times New Roman"
+        p2 = cell.add_paragraph()
+        p2.paragraph_format.first_line_indent = Inches(0)
+        p2.paragraph_format.space_after = Pt(0)
+        p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r = p2.add_run(muid); r.font.size = Pt(8.5); r.font.name = "Times New Roman"
+if affiliation:
+    para(affiliation, size=9.5, italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=6, sa=8)
 
 doc.add_section(WD_SECTION.CONTINUOUS)
 set_cols(doc.sections[-1], 2)
 
 for blk in B:
     k = blk[0]
-    if k in ("title", "subtitle", "authors"): continue
+    if k in ("title", "subtitle", "authors", "affiliation"): continue
     if k == "abstract":
         abstract_lines = blk[1].split(chr(10))
         body_text = abstract_lines[0]

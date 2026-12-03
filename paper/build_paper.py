@@ -24,7 +24,7 @@ while i < len(B):
 for kind, payload in groups:
     blk = payload
     k = 'figs' if kind == 'figs' else blk[0]
-    if k in ("title", "subtitle", "authors"): continue
+    if k in ("title", "subtitle", "authors", "affiliation"): continue
     if k == "abstract":
         lines = blk[1].split(chr(10))
         body.append(f'<p class="abstract"><strong>Abstract&mdash;</strong>{linkify(lines[0])}</p>')
@@ -61,9 +61,11 @@ subtitle = next((b[1] for b in B if b[0] == "subtitle"), "")
 title_html = "<br>".join(html.escape(line) for line in title.split(chr(10)))
 subtitle_html = (f'<p class="titlesub">&mdash; {html.escape(subtitle)} &mdash;</p>' if subtitle else "")
 authors = next(b[1] for b in B if b[0] == "authors")
-author_html = "".join(
-    f'<p class="a1">{html.escape(n)}</p>' + (f'<p class="a2">{html.escape(x)}</p>' if x else "") + (f'<p class="a3">{html.escape(y)}</p>' if y else "")
-    for n, x, y in authors)
+author_html = '<div class="authors">' + "".join(
+    f'<div class="auth"><p class="n">{html.escape(row[0])}</p><p class="m">{html.escape(row[1])}</p></div>'
+    for row in authors) + "</div>"
+affiliation = next((b[1] for b in B if b[0] == "affiliation"), "")
+affil_html = f'<p class="affil">{html.escape(affiliation)}</p>' if affiliation else ""
 
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>{html.escape(title)}</title>
@@ -72,7 +74,12 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
   body {{ font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.2; color: #000; margin: 0; }}
   .title {{ font-size: 22pt; text-align: center; margin: 0 0 10pt; line-height: 1.15; }}
   .titlesub {{ text-align: center; font-size: 10.5pt; font-style: italic; color: #3b4a5a; margin: 2pt 0 0; text-indent: 0; }}
-  .a1 {{ text-align: center; font-size: 12pt; margin: 3pt 0 0; }}
+  .authors {{ display: flex; flex-wrap: wrap; justify-content: center; margin: 8pt 0 0; }}
+  .auth {{ width: 20%; text-align: center; padding: 1.5pt 0; }}
+  .auth p {{ margin: 0; text-indent: 0; text-align: center; }}
+  .auth .n {{ font-size: 9.5pt; }}
+  .auth .m {{ font-size: 8.5pt; }}
+  .affil {{ text-align: center; font-size: 9.5pt; font-style: italic; margin: 4pt 0 8pt; text-indent: 0; }}
   .a2 {{ text-align: center; font-size: 11pt; margin: 2pt 0 0; }}
   .a3 {{ text-align: center; font-size: 11pt; font-style: italic; margin: 2pt 0 10pt; }}
   .body {{ column-count: 2; column-gap: 0.28in; }}
@@ -98,6 +105,7 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <p class="title">{title_html}</p>
 {subtitle_html}
 {author_html}
+{affil_html}
 <div class="body">
 {chr(10).join(body)}
 </div>
@@ -109,7 +117,7 @@ def _words(v): return len(str(v).split())
 _p = _t = _h = _c = 0
 for _b in B:
     _k = _b[0]
-    if _k in ("title", "subtitle", "authors", "refs"): continue
+    if _k in ("title", "subtitle", "authors", "affiliation", "refs"): continue
     if _k == "table":
         _t += _words(_b[1]) + sum(_words(" ".join(map(str, _r))) for _r in _b[3]) + sum(_words(h) for h in _b[2])
     elif _k == "fig": _c += _words(_b[2]) + 2

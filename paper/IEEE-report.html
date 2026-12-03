@@ -6,7 +6,12 @@ in Practice: A Voting System Project</title>
   body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.2; color: #000; margin: 0; }
   .title { font-size: 22pt; text-align: center; margin: 0 0 10pt; line-height: 1.15; }
   .titlesub { text-align: center; font-size: 10.5pt; font-style: italic; color: #3b4a5a; margin: 2pt 0 0; text-indent: 0; }
-  .a1 { text-align: center; font-size: 12pt; margin: 3pt 0 0; }
+  .authors { display: flex; flex-wrap: wrap; justify-content: center; margin: 8pt 0 0; }
+  .auth { width: 20%; text-align: center; padding: 1.5pt 0; }
+  .auth p { margin: 0; text-indent: 0; text-align: center; }
+  .auth .n { font-size: 9.5pt; }
+  .auth .m { font-size: 8.5pt; }
+  .affil { text-align: center; font-size: 9.5pt; font-style: italic; margin: 4pt 0 8pt; text-indent: 0; }
   .a2 { text-align: center; font-size: 11pt; margin: 2pt 0 0; }
   .a3 { text-align: center; font-size: 11pt; font-style: italic; margin: 2pt 0 10pt; }
   .body { column-count: 2; column-gap: 0.28in; }
@@ -31,7 +36,8 @@ in Practice: A Voting System Project</title>
 </style></head><body>
 <p class="title">An Agent-Involved Software Engineering Process<br>in Practice: A Voting System Project</p>
 
-<p class="a1">LIU JIAXU</p><p class="a2">MUID 13710084</p><p class="a3">Group 5, Team B — Role B3, Security Analyst</p><p class="a1">COMP 3500SEF Software Engineering · HKMU · Autumn 2026</p>
+<div class="authors"><div class="auth"><p class="n">LIU JIAXU</p><p class="m">13710084</p></div><div class="auth"><p class="n">Jiang Haodong</p><p class="m">13778299</p></div><div class="auth"><p class="n">Liu Jinwei</p><p class="m">13756142</p></div><div class="auth"><p class="n">Yeung Chun Yiu</p><p class="m">13875303</p></div><div class="auth"><p class="n">He Ziqian</p><p class="m">13749372</p></div><div class="auth"><p class="n">Zhu Hengxi</p><p class="m">13654149</p></div><div class="auth"><p class="n">Shen Xin</p><p class="m">13630649</p></div><div class="auth"><p class="n">Lei Haodong</p><p class="m">13733952</p></div><div class="auth"><p class="n">Ouyang Tsz Cho</p><p class="m">13878679</p></div><div class="auth"><p class="n">Chan Chi Chung</p><p class="m">13882797</p></div></div>
+<p class="affil">Group 5, Team B · COMP 3500SEF Software Engineering · HKMU · Autumn 2026</p>
 <div class="body">
 <p class="abstract"><strong>Abstract&mdash;</strong>This report describes the software engineering process my group followed to build a voting system. I was the security analyst in Team B. AI agents did the delivery work; people made the decisions. It follows the five assessed stages: turning a customer statement into fifteen requirements and thirteen use cases, three rounds of design review that settled the architecture, nineteen operations and eleven screens, a test set that grew from 178 to 200 cases, and thirty-two change requests on the way to an accepted release. The point is the order the work happened in, and what that order caught.</p>
 <p class="abstract repo">Repository: <a href="https://github.com/Naixuuuu/Comp3500">https://github.com/Naixuuuu/Comp3500</a></p>
