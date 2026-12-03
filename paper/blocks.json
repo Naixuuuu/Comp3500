@@ -82,15 +82,15 @@
  ],
  [
   "p",
-  "Common architectures divide a system into separable parts. The model–view–controller pattern separates domain state, request handling and presentation [13]; layered and client–server structures are described in standard texts [1]; and frameworks such as Node.js [14] and Express [15] provide the runtime and routing for such a design."
+  "Common architectures divide a system into separable parts. Among them, the model–view–controller pattern separates domain state, request handling and presentation [13], and frameworks such as Node.js [14] and Express [15] provide runtime and routing."
  ],
  [
   "p",
-  "Process models differ in how they order the work: the waterfall model fixes the phases once [2], the incremental model delivers reviewed increments [1], the spiral model repeats the cycle around risk [3], and agile practice shortens it [4]."
+  "Software engineering process models [1] differ in how they order the work: the waterfall model fixes the phases once [2], the incremental model delivers reviewed increments, the spiral model repeats the cycle around risk [3], and agile practice shortens it [4]."
  ],
  [
   "p",
-  "Agents have been applied to software engineering mainly at code level: models generate functions from descriptions [8], [9], agents patch issues in an existing repository [10], and completion tools are measured in the field [11]; a survey groups these by task, not process [16]. There the architecture is given by the repository, with no negotiated requirement, design review or acceptance. This project differs in both: agents worked inside an incremental, gated process and an MVC architecture, with people deciding and accepting."
+  "That literature assumes a human team. A newer line asks whether agents can take part in software engineering, and so far it works at code level: models generate functions from descriptions [8], [9], agents patch issues in an existing repository [10], and completion tools are measured in the field [11]; a survey groups these by task [16]. There the architecture is given by the repository, with no negotiated requirement, review or acceptance. This project differs in both: agents worked inside an incremental, gated process and an MVC architecture, with people deciding and accepting."
  ],
  [
   "h1",
@@ -116,7 +116,7 @@
  ],
  [
   "p",
-  "The customer's own words were recorded first, so a later change could be told apart from the original wish. Requirements were written from that statement, each with a testable acceptance criterion [5], [6], and grew into functional requirements and thirteen use cases, each traced to a use case and to tests [6]. A requirement outside the agreed scope was withdrawn, and every later request became a written change request."
+  "The customer's own words were recorded first, so a later change could be told from the original wish. Requirements were written from that statement, each with a testable acceptance criterion [5], [6], and grew into functional requirements and thirteen use cases, each traced to a use case and to tests [6]. A requirement outside the agreed scope was withdrawn, and every later request became a written change request."
  ],
  [
   "fig",
