@@ -82,7 +82,7 @@
  ],
  [
   "p",
-  "Common architectures include layered, client–server, pipeline and MVC. In a layered design components call downwards; in a client–server design one side asks and the other provides; a pipeline passes output from stage to stage; and model–view–controller separates domain state, request handling and presentation [13]. Our system is a web application with server-side rules and a simple interface, so MVC fits: rules sit in the model, requests in the controller, pages in the view. Frameworks supply plumbing, such as Node.js [14] and Express [15]."
+  "Common architectures include layered, client–server, pipeline and MVC. Layered designs call downwards; client–server splits the side that asks from the side that provides; a pipeline passes output from stage to stage; and model–view–controller separates domain state, request handling and presentation [13]. Our system has server-side rules and a simple interface, so MVC fits: rules sit in the model, requests in the controller, pages in the view. Frameworks supply plumbing, such as Node.js [14] and Express [15]."
  ],
  [
   "p",
@@ -98,7 +98,7 @@
  ],
  [
   "p",
-  "Work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, framework and prompts [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat with the customer, not the delivery side."
+  "Work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, framework and prompts [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat with the customer, not delivery."
  ],
  [
   "fig",
@@ -108,12 +108,22 @@
  ],
  [
   "p",
-  "The process was incremental: each round took a customer statement through specification, design, implementation and a gate to a verdict, a rejected round returned to design, and the verdict opened the next. Design was itself iterative, with three passes, each criticised before the next (Figure 2)."
+  "Inside the design step the group iterated: a pass was written, a role that had not written it criticised it, and the pass was revised until the design settled (Figure 2)."
  ],
  [
   "fig",
-  "paper/fig-incremental.png",
-  "Incremental model: one round, and the design group's loop.",
+  "paper/fig-design-loop.png",
+  "Design step: pass, critique, revise.",
+  "wide"
+ ],
+ [
+  "p",
+  "A round then took a customer statement to a verdict through specification, design, implementation and gate; a rejected round returned to design, and the verdict opened the next (Figure 3)."
+ ],
+ [
+  "fig",
+  "paper/fig-round.png",
+  "One round: statement to verdict, then next",
   "wide"
  ],
  [
@@ -122,7 +132,7 @@
  ],
  [
   "p",
-  "The customer's own words were recorded first, so a later change could be told from the wish. Requirements were written from them, each with a testable acceptance criterion [5], [6], and grew into thirteen use cases, each traced to tests [6]. A requirement outside the agreed scope was withdrawn; later requests became written change requests."
+  "The customer's own words were recorded first, so a later change could be told from the wish. Requirements were written from them, each with a testable acceptance criterion [5], [6], and grew into thirteen use cases traced to tests [6]. A requirement outside the agreed scope was withdrawn; later requests became written change requests."
  ],
  [
   "fig",
@@ -140,7 +150,7 @@
  ],
  [
   "p",
-  " The clearest example was the duplicate ballot: the first design read the database to see whether an account had voted, which the review rejected because two simultaneous requests could both pass; the second left refusal to the database."
+  " The clearest case was the duplicate ballot: the first design read the database to see whether an account had voted, which the review rejected because two simultaneous requests could both pass; the second left it to the database."
  ],
  [
   "p",
@@ -179,7 +189,7 @@
  ],
  [
   "p",
-  "Some problems did not appear in tests: a flag rendered as letters, a focus ring was invisible on a white button, a date in the wrong locale. The data was correct, so the tests passed."
+  "Some problems did not appear in testing: a flag rendered as letters, a focus ring invisible on a white button, a date in the wrong locale. The data was correct, so tests passed."
  ],
  [
   "h1",
@@ -187,7 +197,7 @@
  ],
  [
   "p",
-  "One round was voided, not for a bug but because implementation started before the technology and architecture were settled; its artefacts were deleted and requirements reopened. Later change requests were recorded with the customer's words and impact, and small releases led to acceptance in December 2026."
+  "One round was voided, not for a bug but because implementation started before the technology and architecture were settled; its artefacts deleted and requirements reopened. Later requests were recorded with the customer's words and impact, and small releases led to acceptance in December 2026."
  ],
  [
   "h1",
@@ -195,11 +205,11 @@
  ],
  [
   "p",
-  "Three advantages were clear [12]. Requirements written first gave the agents a target, so output could be checked against a criterion. Review by a member who had not written the design found a fault the producing role's review had passed. Testing in four layers showed which changes broke behaviour."
+  "Three advantages were clear [12]. Requirements written first gave the agents a target, so output could be checked against criteria. Review by a member who had not written the design found a fault the producer's review had passed. Testing in four layers showed which changes broke behaviour."
  ],
  [
   "p",
-  "The costs are real too: requirements, reviews and records delay the first working code; agents could not work unsupervised because their review missed their design's fault; records need maintenance."
+  "Costs are real: requirements, reviews and records delay the first working code; agents need supervision because their review missed their design's fault; records need maintenance."
  ],
  [
   "refs",
