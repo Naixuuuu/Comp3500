@@ -82,11 +82,11 @@
  ],
  [
   "p",
-  "Common architectures include layered, client–server, pipeline and MVC. In a layered design components call downwards; in a client–server design one side asks and the other provides; a pipeline passes the output of one stage to the next; and model–view–controller separates domain state, request handling and presentation [13]. Our system is a web application with server-side rules and a simple interface, so MVC fits: rules sit in the model, requests in the controller, pages in the view. Frameworks supply the plumbing, such as Node.js [14] and Express [15]."
+  "Common architectures include layered, client–server, pipeline and MVC. In a layered design components call downwards; in a client–server design one side asks and the other provides; a pipeline passes the output of one stage to the next; and model–view–controller separates domain state, request handling and presentation [13]. Our system is a web application with server-side rules and a simple interface, so MVC fits: rules sit in the model, requests in the controller, pages in the view. Frameworks supply plumbing, such as Node.js [14] and Express [15]."
  ],
  [
   "p",
-  "Software engineering process models include waterfall, incremental, spiral and agile. Waterfall sequences the phases once [2]; incremental delivers a working version per increment [1]; spiral repeats the cycle around risk [3]; agile shortens the cycle and brings the customer into each review [4]. Requirements here changed between rounds and every round was reviewed, so incremental delivery fits: each round produced something reviewable, not one delivery at the end."
+  "Software engineering process models include waterfall, incremental, spiral and agile. Waterfall sequences the phases once [2]; incremental delivers a working version per increment [1]; spiral repeats the cycle around risk [3]; agile shortens the cycle and brings the customer into each review [4]. Incremental delivery suits agent work: an agent can produce a whole draft per round, so each round is reviewed and the agent re-instructed before the next."
  ],
  [
   "p",
