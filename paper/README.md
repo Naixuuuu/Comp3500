@@ -68,6 +68,15 @@ pills joined to a bus from each actor, with 21 px labels on a 1400 px canvas, so
 The two extensions are stated in the caption rather than drawn, because the cross-column arrows were the least legible part.
 Source: `_build/usecase-fig.html`.
 
+
+**Every figure carries its kind in its top-left corner** - "Use case diagram", "Class diagram", "Sequence diagram: casting a
+ballot", and so on - as a label band above the drawing, so a reader can tell at a glance what kind of model it is without
+reading the caption.
+
+**Section IV has a page to itself.** A break block sits before Section V, so Requirements and its two figures fill one page and
+Design starts on the next. The Requirements paragraph was also given its full argument: where the requirements came from, what
+nothing was added for convenience means, and the two constraints that carry the most weight.
+
 ## Figure inventory
 
 Every model is in the body, because the course marks modelling and design. Thirteen figures, all redrawn for the paper at

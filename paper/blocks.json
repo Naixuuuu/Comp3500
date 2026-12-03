@@ -70,7 +70,7 @@
  ],
  [
   "p",
-  "The system is a web-based voting service, developed incrementally: the work moved through rounds, each producing a working version reviewed before the next."
+  "The system is a web-based voting service, developed incrementally: each round produced a working version reviewed before the next."
  ],
  [
   "p",
@@ -82,15 +82,15 @@
  ],
  [
   "p",
-  "Common architectures include layered, client–server, pipeline and MVC. Layered designs call downwards; client–server splits asker from provider; a pipeline passes output between stages; and model–view–controller separates state, request handling and presentation [13]. Our system has server-side rules and a simple interface, so MVC fits: rules sit in the model, requests in the controller, pages in the view. Frameworks supply plumbing, such as Node.js [14] and Express [15]."
+  "Common architectures include layered, client–server, pipeline and MVC. Layered designs call downwards, client–server splits asker from provider, a pipeline passes output between stages, and model–view–controller separates state, request handling and presentation [13]. Our system has server-side rules and a simple interface, so MVC fits: rules in the model, requests in the controller, pages in the view. Frameworks supply plumbing, such as Node.js [14] and Express [15]."
  ],
  [
   "p",
-  "Software engineering process models include waterfall, incremental, spiral and agile. Waterfall sequences the phases once [2]; incremental delivers a working version per increment [1]; spiral repeats the cycle around risk [3]; agile shortens the cycle and brings the customer into each review [4]. Incremental delivery suits agent work: an agent can produce a whole draft per round, so each round is reviewed and the agent re-instructed."
+  "Software engineering process models include waterfall, incremental, spiral and agile. Waterfall sequences the phases once [2]; incremental delivers a working version per increment [1]; spiral repeats the cycle around risk [3]; agile shortens the cycle and brings the customer into each review [4]. Incremental delivery suits agent work: an agent can produce a whole draft per round, so each round is reviewed and re-instructed."
  ],
  [
   "p",
-  "Agents have also been given software-engineering roles: MetaGPT assigns product-manager, architect and engineer roles [17], and ChatDev has agents act as designer, programmer and tester in a waterfall-like sequence [18]. Both convert a one-off specification into a program and stop, with no negotiated requirement, no review of a delivered round and no acceptance. This project keeps the roles but places them inside an incremental, gated process with people deciding and accepting."
+  "Agents have also been given software-engineering roles: MetaGPT assigns product-manager, architect and engineer roles [17], and ChatDev has agents act as designer, programmer and tester in a waterfall-like sequence [18]. Both turn a one-off specification into a program and stop: no negotiated requirement, no review of a delivered round, no acceptance. This project keeps the roles but places them inside an incremental, gated process with people deciding and accepting."
  ],
  [
   "h1",
@@ -135,7 +135,7 @@
  ],
  [
   "p",
-  "Requirements were captured from the customer's words. Each was written as said, given a testable acceptance criterion [5], [6], and traced to tests through the thirteen use cases the two actors share (Figures 4 and 5). One request fell outside the agreed scope and was withdrawn; later requests became written change requests."
+  "Requirements came from the customer's words. Each was written as stated, given a testable acceptance criterion [5], [6], and traced to tests through the thirteen use cases the two actors share (Figures 4 and 5). Nothing was added for convenience: one request fell outside the agreed scope and was withdrawn, and every later request became a written change request with its impact. Two constraints mattered most, one ballot per account and a visible countdown, because both decide what the system must refuse."
  ],
  [
   "fig",
@@ -150,16 +150,19 @@
   "wide"
  ],
  [
+  "break"
+ ],
+ [
   "h1",
   "V. Design"
  ],
  [
   "p",
-  "Design was decided by argument, not default. The clearest case was the duplicate ballot: the first design read the database to see whether an account had voted, which review rejected because two simultaneous requests could both pass; the second left it to the database."
+  "Design was decided by argument, not default. The clearest case, the duplicate ballot: the first design read the database to see whether an account had voted, which review rejected: two simultaneous requests could both pass; the second left it to the database."
  ],
  [
   "p",
-  "Every decision recorded the alternative it rejected [7]. The architecture separates web, services, domain, storage and composition (Figure 6); the class model names the fields (Figure 7), and the schema keeps the records apart (Figure 8)."
+  "Every decision recorded its rejected alternative [7]. The architecture separates web, services, domain, storage and composition (Figure 6); the class model names the fields (Figure 7), and the schema keeps the records apart (Figure 8)."
  ],
  [
   "fig",
@@ -213,11 +216,11 @@
  ],
  [
   "p",
-  "Tests were written against the acceptance criteria rather than the code, in four layers: unit, components, HTTP, browser. The boundary checks were broken on purpose, because a check never seen to fail is no evidence; accessibility was measured."
+  "Tests were written against the acceptance criteria rather than the code, in four layers: unit, components, HTTP, browser. The boundary checks were broken on purpose, since a check never seen to fail is not evidence; accessibility was measured."
  ],
  [
   "p",
-  "Some problems did not appear in testing: a flag rendered as letters, a focus ring invisible on a white button, a date in the wrong locale. The data was right, so tests passed."
+  "Some problems did not appear in tests: a flag rendered as letters, a focus ring invisible on a white button, a date in the wrong locale. The data was right, so tests passed."
  ],
  [
   "h1",
@@ -225,7 +228,7 @@
  ],
  [
   "p",
-  "One round was voided, not for a bug but because implementation started before the technology and architecture were settled; its artefacts deleted and requirements reopened. Later requests were recorded with the customer's words and impact, and small releases led to acceptance in December."
+  "One round was voided, not for a bug but because implementation started before the technology and architecture settled; its artefacts deleted and requirements reopened. Later requests carried the customer's words and impact; small releases were accepted in December."
  ],
  [
   "h1",
@@ -233,11 +236,11 @@
  ],
  [
   "p",
-  "Three advantages were clear [12]. Requirements first gave the agents a target, so output could be checked against criteria. Review by a member who had not written the design found a fault the producer had passed. Testing in four layers showed which changes broke behaviour."
+  "Three advantages were clear [12]. Requirements first gave the agents a target, so output could be checked against criteria. Review by a member who had not written the design found a fault the producer passed. "
  ],
  [
   "p",
-  "Costs are real: requirements, reviews and records delay the first working code; agents need supervision because their review missed their design's fault; records need maintenance."
+  "Costs are real: requirements, reviews and records delay the first code; agents need supervision: their review missed their design's fault; records need maintenance."
  ],
  [
   "refs",
