@@ -11,17 +11,17 @@ title; the customer removed it. The agent collaboration is stated in the abstrac
 
 ## What this version is
 
-- **First person, and modest.** The report is written from the author's point of view ("I was the security analyst in Team B";
-  "our group built"), it states what we did and why at the level a reader needs, and it does not argue for the approach beyond
-  what the record shows.
-- **The process is the subject.** One section per stage the course assesses, in the order the work happened: what we built and
-  why, how we organised the work, requirements, design, implementation, verification, evolution, and what the process gave us.
-  Implementation gets one paragraph: the point is never the code.
-- **Six figures and one table.** System context, use cases, organisation, ballot-cast sequence, architecture, and the data
-  model. The class diagram was dropped when the prose got shorter, because the paper no longer discusses the class structure.
-- **Body text is 11 pt Times New Roman**, figures sit inside the column flow, and the abstract is left-aligned: bold text set
-  justified opened visible word gaps.
-- **The GitHub link is the last line of the abstract**, on its own line so a long URL cannot stretch the sentence before it.
+- **Written in the group's voice.** No first-person singular and no individual role: the report says "we are Group 5",
+  "our group", "we designed". A single author's role would misdescribe a group submission.
+- **Framed as an exercise.** The project is presented as a group exercise in applying the software engineering process, with
+  agents carrying out the delivery work - not as a product launch and not as a research finding.
+- **No scale claims.** The test totals (178 / 200) and the table that carried them are gone, as the customer asked. The
+  report says testing ran in four layers and that the checks were shown to fail; it does not count cases.
+- **Still one section per assessed stage**, in the order the work happened: the exercise, how we organised, requirements,
+  design, implementation, testing, changes and release, what we learned.
+- **Six figures**, no table. Figures sit inside the column flow; the abstract is left-aligned because bold justified text
+  opened visible word gaps.
+- **Superscript MUIDs** under the ten names, affiliation line only "Group 5 · Autumn 2026", no first author marked.
 
 ## The length constraint
 
