@@ -11,20 +11,18 @@ title; the customer removed it. The agent collaboration is stated in the abstrac
 
 ## What this version is
 
-- **Written plainly, by students, for a course.** Short sentences, ordinary words, no theory claims. It says what the group
-  did, in what order, and what we took from it. It does not argue that the approach is better than anything.
-- **Group voice.** "We are Group 5", "our group", "we designed". No first-person singular and no individual role.
-- **Who did what, correctly.** Our group carried out the project; **people led the agents**. We held the design decisions and
-  accepted each round; the agents did the design and implementation under our direction and wrote the tests and
-  documentation. This is stated once in the abstract and once in Section II, and the four rules that kept the two sides
-  apart each say why.
-- **No scale claims.** No test totals, no table of executed cases, no release-candidate count. Section VI says testing ran in
-  four layers and that two boundary checks were broken on purpose; it does not count cases.
-- **Ends on what we learned** (Section VIII), in plain terms: requirements first gave the agents a clear target to be checked
-  against; a different reviewer found a design mistake the agents' own review had missed; written reasons stayed explainable;
-  tests and boundary checks showed what a change had broken. It closes with the order we would keep next time.
-- **Six figures, no table**, inside the column flow. Superscript MUIDs under the ten names; affiliation line only
-  "Group 5 · Autumn 2026"; no first author marked.
+- **Objective in tone.** The report states what was done, in what order, and what resulted. It does not describe the authors,
+  their situation, or their feelings, and it contains no first-person plural: the actor is "the group", "the team", "the
+  system", or the passive voice. No sentence explains that the authors are students; that is a fact about the submission, not
+  about the project.
+- **Division of labour stated once, factually.** The group held the design decisions and accepted each round; AI agents
+  carried out design and implementation under the group's direction and wrote the tests and documentation.
+- **No scale claims.** No test totals, no table of executed cases, no release-candidate count.
+- **Ends with observations, not a moral.** Section VIII lists three observations the project supports: a stated target made
+  the agents' output checkable against a criterion; review by a member who had not written the design found a fault the
+  producing role's own review passed; four test layers and two deliberately broken boundary checks showed which changes
+  broke behaviour. It closes with the order of work those observations support.
+- **Six figures, no table.** Superscript MUIDs under the ten names; affiliation "Group 5 · Autumn 2026"; no first author.
 
 ## The length constraint
 
