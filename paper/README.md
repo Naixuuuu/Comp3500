@@ -1,8 +1,6 @@
 # The paper
 
-**Title:** *An Agent-Involved Software Engineering Process in Practice: A Voting System Project*, broken into two lines
-after "Process". The break is written into `blocks.json` as a newline and both builders honour it, so the PDF and the DOCX
-paginate the same way; left to wrap naturally the first line ended at "in" and pushed "Practice:" onto a line of its own.
+**Title:** *An Agent-Involved Software Engineering Process: A Case Study of a Voting System Project*, broken into two lines after the colon. The break is written into `blocks.json` as a newline and both builders honour it, so the PDF and the DOCX paginate the same way. "Case study" is the method label, not a modesty phrase: it says the report studies one project rather than comparing conditions, which is what the work is.
 
 **No subtitle.** An earlier revision carried "delivery by agents, decisions by people" in small italic type under the
 title; the customer removed it. The agent collaboration is stated in the abstract and in Section I instead, where it belongs.
