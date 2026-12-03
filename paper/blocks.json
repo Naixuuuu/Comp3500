@@ -70,7 +70,7 @@
  ],
  [
   "p",
-  "The system is a web-based voting service for clubs and societies, developed incrementally: the work moved through rounds, each producing a working version reviewed before the next."
+  "The system is a web-based voting service, developed incrementally: the work moved through rounds, each producing a working version reviewed before the next."
  ],
  [
   "p",
@@ -82,11 +82,11 @@
  ],
  [
   "p",
-  "Common architectures include layered, client–server, pipeline and MVC. In a layered design components call downwards; in a client–server design one side asks and the other provides; a pipeline passes the output of one stage to the next; and model–view–controller separates domain state, request handling and presentation [13]. Our system is a web application with server-side rules and a simple interface, so MVC fits: rules sit in the model, requests in the controller, pages in the view. Frameworks supply plumbing, such as Node.js [14] and Express [15]."
+  "Common architectures include layered, client–server, pipeline and MVC. In a layered design components call downwards; in a client–server design one side asks and the other provides; a pipeline passes output from stage to stage; and model–view–controller separates domain state, request handling and presentation [13]. Our system is a web application with server-side rules and a simple interface, so MVC fits: rules sit in the model, requests in the controller, pages in the view. Frameworks supply plumbing, such as Node.js [14] and Express [15]."
  ],
  [
   "p",
-  "Software engineering process models include waterfall, incremental, spiral and agile. Waterfall sequences the phases once [2]; incremental delivers a working version per increment [1]; spiral repeats the cycle around risk [3]; agile shortens the cycle and brings the customer into each review [4]. Incremental delivery suits agent work: an agent can produce a whole draft per round, so each round is reviewed and the agent re-instructed before the next."
+  "Software engineering process models include waterfall, incremental, spiral and agile. Waterfall sequences the phases once [2]; incremental delivers a working version per increment [1]; spiral repeats the cycle around risk [3]; agile shortens the cycle and brings the customer into each review [4]. Incremental delivery suits agent work: an agent can produce a whole draft per round, so each round is reviewed and the agent re-instructed."
  ],
  [
   "p",
@@ -98,7 +98,7 @@
  ],
  [
   "p",
-  "Work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, framework and prompts; agents worked inside that structure [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat with the customer, not the delivery side."
+  "Work was divided between two sides. People made the decisions: a group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, framework and prompts [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager; reviewers were people, because agents reviewing agents would not be independent; the technical assistant sat with the customer, not the delivery side."
  ],
  [
   "fig",
@@ -108,12 +108,12 @@
  ],
  [
   "p",
-  "Rounds ran [4] as Figure 2 shows."
+  "The process was incremental: each round took a customer statement through specification, design, implementation and a gate to a verdict, a rejected round returned to design, and the verdict opened the next. Design was itself iterative, with three passes, each criticised before the next (Figure 2)."
  ],
  [
   "fig",
   "paper/fig-incremental.png",
-  "The incremental model: one round across the roles, and the design group's internal loop.",
+  "Incremental model: one round, and the design group's loop.",
   "wide"
  ],
  [
@@ -122,7 +122,7 @@
  ],
  [
   "p",
-  "The customer's own words were recorded first, so a later change could be told from the wish. Requirements were written from them, each with a testable acceptance criterion [5], [6], and grew into functional requirements and thirteen use cases, each traced to tests [6]. A requirement outside the agreed scope was withdrawn; later requests became written change requests."
+  "The customer's own words were recorded first, so a later change could be told from the wish. Requirements were written from them, each with a testable acceptance criterion [5], [6], and grew into thirteen use cases, each traced to tests [6]. A requirement outside the agreed scope was withdrawn; later requests became written change requests."
  ],
  [
   "fig",
@@ -140,7 +140,7 @@
  ],
  [
   "p",
-  "Design ran three rounds. The clearest example was the duplicate ballot: the first design read the database to see whether an account had voted, which the review rejected because two simultaneous requests could both pass; the second left refusal to the database."
+  " The clearest example was the duplicate ballot: the first design read the database to see whether an account had voted, which the review rejected because two simultaneous requests could both pass; the second left refusal to the database."
  ],
  [
   "p",
@@ -167,7 +167,7 @@
  ],
  [
   "p",
-  "The server has documented operations with refusal codes; the client calls only those. One design rule is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use."
+  "The server has documented operations with refusal codes; the client calls only them. One design rule is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use."
  ],
  [
   "h1",
@@ -175,7 +175,7 @@
  ],
  [
   "p",
-  "Tests were written against the acceptance criteria rather than the code, in four layers: unit, components, HTTP operations and the browser. The boundary checks were broken on purpose, because a check never seen to fail is not evidence; accessibility was measured."
+  "Tests were written against the acceptance criteria rather than the code, in four layers: unit, components, HTTP and browser. The boundary checks were broken on purpose, because a check never seen to fail is no evidence; accessibility was measured."
  ],
  [
   "p",
@@ -187,7 +187,7 @@
  ],
  [
   "p",
-  "One round was voided, not for a bug but because implementation started before the technology and architecture were settled; its artefacts were deleted and requirements reopened. Later change requests were recorded with the customer's words and impact, and small releases led to acceptance on 2 December 2026."
+  "One round was voided, not for a bug but because implementation started before the technology and architecture were settled; its artefacts were deleted and requirements reopened. Later change requests were recorded with the customer's words and impact, and small releases led to acceptance in December 2026."
  ],
  [
   "h1",
@@ -195,11 +195,11 @@
  ],
  [
   "p",
-  "Three advantages were clear [12]. Requirements written first gave the agents a stated target, so output could be checked against a criterion, not preference. Review by a member who had not written the design found a fault the producing role's review had passed. Testing in four layers showed which changes broke behaviour."
+  "Three advantages were clear [12]. Requirements written first gave the agents a target, so output could be checked against a criterion. Review by a member who had not written the design found a fault the producing role's review had passed. Testing in four layers showed which changes broke behaviour."
  ],
  [
   "p",
-  "The costs are real too: requirements, reviews and records delay the first working code; agents could not work unsupervised because their review missed their design's fault; records and checks need maintenance."
+  "The costs are real too: requirements, reviews and records delay the first working code; agents could not work unsupervised because their review missed their design's fault; records need maintenance."
  ],
  [
   "refs",
