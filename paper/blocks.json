@@ -98,7 +98,7 @@
  ],
  [
   "p",
-  "The work was organised in two layers: people decided, agents delivered. A group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output. Our group designed the requirements, framework and prompts [8]–[11]. Four rules kept the sides apart: the leader never dealt with the project manager; reviewers were people, because agents reviewing agents is not independent; the technical assistant sat with the customer."
+  "The work was organised in two layers: people decided, agents delivered. A group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the agents' output; our group designed the requirements, framework and prompts [8]–[11]. The agents were the technical assistant (GPT-6.2 Astra, strongest overall), the project manager (Gemini, best at prompts), the design group (GPT-6.2 Sol) and the development group (DeepSeek V4.1 Flash, cheapest)."
  ],
  [
   "fig",
