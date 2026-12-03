@@ -82,15 +82,15 @@
  ],
  [
   "p",
-  "Systems are usually organised with a known architecture. A layered design stacks components that call downwards; a client–server design separates the side that asks from the side that provides; a pipeline passes the output of one stage to the next; and model–view–controller separates domain state, request handling and presentation [13]. Frameworks supply the plumbing: Node.js [14] and Express [15] give the runtime and routing."
+  "Common architectures include layered, client–server, pipeline and MVC. In a layered design components call downwards; in a client–server design one side asks and the other provides; a pipeline passes the output of one stage to the next; and model–view–controller separates domain state, request handling and presentation [13]. Our system is a web application with server-side rules and a simple interface, so MVC fits: rules sit in the model, requests in the controller, pages in the view. Frameworks supply the plumbing, such as Node.js [14] and Express [15]."
  ],
  [
   "p",
-  "Software engineering process models differ in how much work is repeated and when feedback arrives: the waterfall model sequences the phases once and reviews at the end [2]; incremental delivery produces a working version per increment, so feedback arrives between increments [1]; the spiral model repeats the cycle around risk [3]; and agile practice shortens the cycle and brings the customer into each review [4]."
+  "Software engineering process models include waterfall, incremental, spiral and agile. Waterfall sequences the phases once [2]; incremental delivers a working version per increment [1]; spiral repeats the cycle around risk [3]; agile shortens the cycle and brings the customer into each review [4]. Requirements here changed between rounds and every round was reviewed, so incremental delivery fits: each round produced something reviewable, not one delivery at the end."
  ],
  [
   "p",
-  "Agents have also been organised into simulated software teams: MetaGPT assigns product-manager, architect and engineer roles [17], and ChatDev has agents act as designer, programmer and tester in a waterfall-like sequence [18]. Both turn a one-off specification into a program and stop, with no negotiated requirement, no review of a delivered round and no acceptance. Work on code models and issue repair is closer to the code [8]–[11], [16]. This project instead places agents inside an incremental, gated process, within an MVC architecture."
+  "Agents have also been given software-engineering roles: MetaGPT assigns product-manager, architect and engineer roles [17], and ChatDev has agents act as designer, programmer and tester in a waterfall-like sequence [18]. Both convert a one-off specification into a program and stop, with no negotiated requirement, no review of a delivered round and no acceptance. This project keeps the roles but places them inside an incremental, gated process with people deciding and accepting."
  ],
  [
   "h1",
@@ -107,7 +107,7 @@
  [
   "fig",
   "paper/fig-org.png",
-  "The two tiers: people decide, agents deliver, a gate between them.",
+  "Two tiers: people decide, agents deliver, a gate between.",
   "wide"
  ],
  [
@@ -134,7 +134,7 @@
  ],
  [
   "p",
-  "Design ran three rounds, each criticising the previous one. The clearest example was the duplicate ballot: the first design read the database to see whether an account had voted, which the review rejected because two simultaneous requests could both pass; the second left refusal to the database's unique rule."
+  "Design ran three rounds, each criticising the previous one. The clearest example was the duplicate ballot: the first design read the database to see whether an account had voted, which the review rejected because two simultaneous requests could both pass; the second left refusal to the database."
  ],
  [
   "p",
@@ -161,7 +161,7 @@
  ],
  [
   "p",
-  "The server has a documented set of operations with refusal codes, and the client calls only those. One rule from design is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use."
+  "The server has documented operations with refusal codes, and the client calls only those. One design rule is the single-ballot one: the used vote and the ballot are written in one transaction and the database refuses a second use."
  ],
  [
   "h1",
@@ -169,11 +169,11 @@
  ],
  [
   "p",
-  "Tests were written against the acceptance criteria rather than the code, in four layers: unit rules, components, HTTP operations and the browser. The boundary checks were broken on purpose, because a check never seen to fail is not evidence, and accessibility was measured."
+  "Tests were written against the acceptance criteria rather than the code, in four layers: unit, components, HTTP operations and the browser. The boundary checks were broken on purpose, because a check never seen to fail is not evidence; accessibility was measured."
  ],
  [
   "p",
-  "Some problems did not appear in the tests: a flag rendered as letters, a focus ring was invisible on a white button, a date appeared in the wrong locale. The data was correct, so the tests passed."
+  "Some problems did not appear in tests: a flag rendered as letters, a focus ring was invisible on a white button, a date in the wrong locale. The data was correct, so the tests passed."
  ],
  [
   "h1",
@@ -181,7 +181,7 @@
  ],
  [
   "p",
-  "One round was voided, not for a bug but because implementation started before the technology and architecture were settled. Its artefacts were deleted and requirements reopened. Later change requests were recorded with the customer's words and impact, and small releases led to acceptance on 2 December 2026."
+  "One round was voided, not for a bug but because implementation started before the technology and architecture were settled; its artefacts were deleted and requirements reopened. Later change requests were recorded with the customer's words and impact, and small releases led to acceptance on 2 December 2026."
  ],
  [
   "h1",
@@ -189,11 +189,11 @@
  ],
  [
   "p",
-  "Three advantages were clear [12]. Requirements written first gave the agents a stated target, so output could be checked against a criterion, not preference. Review by a member who had not written the design found a fault that the producing role's review had passed. Testing in four layers showed which changes broke behaviour."
+  "Three advantages were clear [12]. Requirements written first gave the agents a stated target, so output could be checked against a criterion, not preference. Review by a member who had not written the design found a fault the producing role's review had passed. Testing in four layers showed which changes broke behaviour."
  ],
  [
   "p",
-  "The costs are real too. Requirements, reviews and records delay the first working code, and agents could not work unsupervised because their own review missed their design's fault. Records and checks need maintenance."
+  "The costs are real too: requirements, reviews and records delay the first working code; agents could not work unsupervised because their review missed their design's fault; records and checks need maintenance."
  ],
  [
   "refs",
