@@ -1,7 +1,7 @@
 [
  [
   "title",
-  "Process Discipline with AI Teammates: A Case Study of Observation versus Assertion"
+  "The Software Engineering Process Behind a Delivered Voting System: Requirements, Design, Implementation, Validation and Evolution"
  ],
  [
   "authors",
@@ -9,7 +9,7 @@
    [
     "LIU JIAXU",
     "MUID 13710084",
-    "Team B, Role B3"
+    "Group 5, Team B, Role B3"
    ],
    [
     "COMP 3500SEF Software Engineering · HKMU · Autumn 2026",
@@ -20,7 +20,11 @@
  ],
  [
   "abstract",
-  "Asking one model for a whole system is cheap, and hides two costs: requirements nobody negotiated and defects nobody owns. This case reports a delivery in which agents performed every delivery role and people made every decision, under an incremental process with a gate per round and a rule that each decision records its rejected alternative and a reversal condition. The result was a voting system of 19 operations, 11 screens and 200 tests, accepted by its customer. Its most useful contribution is a defect accounting: three defects were found by independence, six only by measurement or observation after every assertion had passed. Those six share one property — the producer cannot see them — so a criterion a person perceives needs an observation, not only an assertion."
+  "A voting service was delivered by Group 5 under an incremental process in which AI agents performed every delivery role and people made every decision. The repository is at https://github.com/Naixuuuu/Comp3500. This paper reports the whole process through the five assessed stages: requirements engineering from a customer statement to 15 requirements, 36 functional requirements, 73 acceptance criteria and 13 use cases; design, where three rounds of mandatory refutation produced an eight-part architecture, 13 decision records and 11 tables; implementation of 19 operations and 11 screens; validation by 200 tests and by checks shown to fail; and evolution through 32 change requests to an accepted release. It closes with comparative findings against single-agent generation."
+ ],
+ [
+  "terms",
+  "Index Terms—software process, requirements engineering, system modelling, incremental delivery, validation, evolution"
  ],
  [
   "h1",
@@ -28,130 +32,159 @@
  ],
  [
   "p",
-  "A model can be asked, in one prompt, to build a working application. That removes what software engineering exists for: negotiated requirements, a record of why a structure was chosen, an independent check, and an owner for the defects that remain."
+  "The system is a multi-form voting service for clubs and societies: an administrator creates a form with options and a window; a voter registers a phone number, signs in with a one-time code and casts one ballot; results are readable once the form closes. All artefacts are in the repository at https://github.com/Naixuuuu/Comp3500."
  ],
  [
   "p",
-  "This paper asks whether discipline survives AI collaborators, through one case: a course project delivered by agents and decided by people, under a process written before building. Can it be executed (RQ1)? Where do defects come from when producer and checker are both models (RQ2)? Which parts are load-bearing (RQ3)?"
+  "The process is incremental delivery with a gate per increment. People state requirements, review and accept; agents design, build and verify. The five sections that follow report the five assessed areas."
  ],
  [
   "h1",
-  "II. Related Work"
+  "II. Requirements Engineering"
  ],
  [
   "p",
-  "Incremental and risk-driven delivery are standard [1]–[4]; requirements standards demand verifiability and traceability [5], [6]; decision records capture context [7]. Code models are evaluated on generated programs and issues [8]–[10], with uneven productivity gains [11] — code, not what a process adds when the generator is a role inside one."
+  "The customer statement was frozen verbatim before any requirement was written, so a later change could be told from the original wish. Fifteen requirements were counted, each with a testable criterion and each naming the journal entry that settled it; three arrived after a specification existed and count as requirement-level changes. They expand to 36 functional requirements, 73 acceptance criteria and 13 use cases: UC-1 to UC-6 and UC-11 for the administrator's form lifecycle, UC-7 to UC-10 for the voter path, and UC-12 and UC-13 for the final count and code recovery. Two requirements were withdrawn, and every later request became a written change request."
+ ],
+ [
+  "fig",
+  "docs/diagrams/fig1_context.png",
+  "System context: two human roles and one external provider."
+ ],
+ [
+  "fig",
+  "docs/diagrams/fig2_usecase.png",
+  "Thirteen use cases and two extensions."
  ],
  [
   "h1",
-  "III. Study Design"
+  "III. Modelling and Design"
  ],
  [
   "p",
-  "This is a single-case, embedded design [12]. People hold the group tier: a Group Leader giving the verdict, a Customer stating requirements and accepting, members reviewing third-party. Agents hold the delivery tier. Four rules follow: the leader never deals with the manager directly; reviewers are people, because the authors are agents and an agent reviewing them would not be independent; the technical assistant sits with the customer, so the proposer of a technology is not its approver; only people accept a round."
+  "Design had to iterate three times, each pass criticising its predecessor. Pass one detected a duplicate ballot by reading the single-ballot record before inserting; the critique rejected it because the guarantee was to be decided by the insert's unique rejection, so no interleaving could defeat it. Pass two removed the read, and the delivered code contains none. Each decision records the alternative it rejected and a checkable reversal condition, as the 13 decision records show. The architecture separates eight parts with one-way imports only, and the data model's eleven tables make the privacy property structural: the used right and the recorded ballot share no key, so a ballot cannot be linked to its caster."
  ],
  [
-  "p",
-  "Each decision selects one option, records the alternatives rejected, and records a checkable reversal condition. The third clause matters: an alternative invites retrofitting, a reversal condition can be falsified by someone absent. Thirteen measures were fixed before the work; used here are requirements of record (M1), testable criteria (M2), requirement-level changes (M3) and automated tests (M12). The control was frozen too: same requirements and constraints, one request to one agent, no gate, no independence, same scoring scripts. Its data are not reported, and Section V says so."
+  "fig",
+  "process/Organisation-Chart.png",
+  "Two tiers: people decide, agents deliver, a gate between them."
  ],
  [
-  "h1",
-  "IV. The Delivery"
- ],
- [
-  "p",
-  "The system is an Express server of eight parts with enforced import edges and eleven screens; the ballot record carries no account reference, so a ballot cannot be linked to its caster. Version 1.0.0 was accepted after one round was voided and 32 change requests raised."
- ],
- [
-  "p",
-  "Round one was voided, not for a code defect but because the mandated server technology and architecture were unsettled at implementation. Artefacts were deleted, the branch tagged void, requirements reopened. M3 exists to make such a restart visible; it is 3, not zero."
- ],
- [
-  "p",
-  "Design had to iterate at least three times, each pass criticising its predecessor. Pass one detected a duplicate ballot by reading the single-ballot record before inserting; the critique rejected it because the guarantee was to be decided by the insert's unique rejection. Pass two removed the read, and the delivered code contains none."
+  "fig",
+  "docs/diagrams/fig3_seq_cast.png",
+  "Casting a ballot: session, phase and option in one transaction."
  ],
  [
   "fig",
   "docs/diagrams/fig8_architecture.png",
-  "Eight parts with enforced one-way import edges."
+  "Eight parts with one-way import edges."
+ ],
+ [
+  "fig",
+  "docs/diagrams/fig9_er.png",
+  "Eleven tables; the used right and the ballot share no key."
  ],
  [
   "h1",
-  "V. Results"
+  "IV. Implementation"
  ],
  [
   "p",
-  "Measured against the delivered repository: 15 requirements each with a testable criterion, 36 functional requirements with 73 acceptance criteria, 19 operations, 17 refusal codes, 11 screens, 200 passing tests, and two boundary checks whose failure modes were demonstrated by five injected violations. Accessibility: 30 pass, 2 partial, 1 fail over 33 checks."
+  "The server is an Express application of 19 documented operations and 17 refusal codes; the client is a single-page application of 11 screens calling only those operations, so the route table is the operation catalogue. One emitter writes every response, and refusals are minted by one capability and verified at the edge, so a fabricated refusal fails the response."
+ ],
+ [
+  "fig",
+  "docs/diagrams/fig5_class.png",
+  "Domain model and the ballot state change."
+ ],
+ [
+  "h1",
+  "V. Validation and Testing"
  ],
  [
   "p",
-  "Three defects were found by independence: a design defect found by review after the author's walkthrough passed; a specified but unreachable behaviour found by building; two interface defects found by the verifier on screens the author had passed. A larger class is Table I: six defects found only after every assertion about the same component had passed."
+  "Cases grew from 178 at the first release to 200 at delivery, as Table I shows. Both boundary checks were run against deliberately broken copies, five violations in total, with failing and restored outputs recorded, because a check never observed to fail is not evidence. Accessibility was measured, not asserted: 33 checks in a real browser give 30 pass, 2 partial and 1 fail. Table II separates defects found by independence from those found only by observation, and the latter share a property: each assertion asked a question the defect did not answer wrongly."
  ],
  [
   "table",
-  "DEFECTS INVISIBLE TO ASSERTION",
+  "EXECUTED CASES, FIRST RELEASE VERSUS DELIVERY",
   [
-   "Defect",
-   "Why assertions passed"
+   "Category",
+   "v0.1.0",
+   "v1.0.0"
   ],
   [
    [
-    "flags rendered as HK, CN, GB",
-    "value and name correct"
+    "implementation: units and components",
+    "76",
+    "93"
    ],
    [
-    "screen denied a provider it displayed",
-    "sentence existed"
+    "acceptance: HTTP and browser",
+    "83",
+    "88"
    ],
    [
-    "focus ring white on white",
-    "ring existed, at width"
+    "platform and architecture checks",
+    "19",
+    "19"
    ],
    [
-    "locale date in English interface",
-    "formatter returned a string"
+    "total passed",
+    "178",
+    "200"
+   ]
+  ]
+ ],
+ [
+  "table",
+  "WHERE DEFECTS WERE FOUND",
+  [
+   "Source",
+   "Defects"
+  ],
+  [
+   [
+    "independent review, building or verification",
+    "3"
    ],
    [
-    "refusal code outside the vocabulary gave 500",
-    "minted and mapped"
+    "measurement or observation, after assertions passed",
+    "6"
    ],
    [
-    "seeded form open after closing",
-    "form existed and was filled"
+    "introduced by a change meant to improve the system",
+    "3"
    ]
   ]
  ],
  [
   "p",
-  "Each assertion asked a question the defect did not answer wrongly: the data was right, the representation was not."
+  "The six were found after their assertions passed: a flag rendered as letters, a ring invisible on white, a date in the wrong locale, a refusal code absent from the vocabulary that rejects it."
  ],
  [
   "h1",
-  "VI. Discussion"
+  "VI. Evolution and Release"
  ],
  [
   "p",
-  "RQ3 admits a narrow answer. Traceability did not prevent a defect; it made the work legible and voiding round one a recorded event. Independence did prevent and find defects where the author's walkthrough did not. The reversal condition produced the only arguments checkable by an absent reader."
- ],
- [
-  "p",
-  "Table I generalises: a model reviewing its own output uses the representation that produced it, so defects that representation cannot express survive. The comparative claim is falsifiable: process-built delivery will satisfy a higher proportion of perceptible criteria, because the process routes them through an independent observer, and will show several discovery sources. A single-agent build may refute either."
+  "One round was voided by the customer, not for a code defect but because the mandated technology and architecture were unsettled at implementation; artefacts were deleted, the branch tagged void, requirements reopened, two platform change requests recorded. Thirty-two change requests followed, each with the customer's words, size, impact and ruling; three changed a requirement's meaning. Versions ran from a server-only alpha through a reviewed prototype and nine release candidates to version 1.0.0, accepted on 2 December 2026. The next increment is specified, not started: a CSV export of a closed result."
  ],
  [
   "h1",
-  "VII. Threats to Validity"
+  "VII. Discussion"
  ],
  [
   "p",
-  "Metrics measure artefacts. One team, one customer, records written by the roles assessed. One system and stack. No control data exist: comparisons are structural."
+  "Traceability did not prevent a defect; it made the work legible and made voiding a round a recorded event. Independence found defects where the author's own walkthrough passed. The reversal condition gave the only decisions checkable by an absent reader."
  ],
  [
   "h1",
-  "VIII. Conclusion"
+  "VIII. Conclusion: Comparative Findings"
  ],
  [
   "p",
-  "A disciplined incremental process ran with agents in every delivery role and people in every deciding role, producing an accepted system with traceability and checks shown to fail. The useful result is the classification of findings: the defects that survive are the ones the author cannot see, and the checks that catch them are observations, not assertions."
+  "Against a single request to one agent, the process added negotiation, so requirements were decided rather than inferred; independence, so discovery was assigned outside the author; and observation, so perceptible criteria were measured rather than asserted. Two falsifiable hypotheses follow: process-built delivery will satisfy a higher proportion of perceptible criteria, and will show several discovery sources. A single-agent build may refute either. Control data are not yet collected, so these comparisons are structural, and the next step is to run the frozen protocol and report it whichever way it comes out."
  ],
  [
   "refs",

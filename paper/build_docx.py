@@ -1,42 +1,70 @@
-﻿import json, pathlib
+﻿import json, pathlib, re
 from docx import Document
-from docx.shared import Pt, Inches
+from docx.shared import Pt, Inches, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.section import WD_SECTION
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
 B = json.loads(pathlib.Path("paper/blocks.json").read_text(encoding="utf-8"))
-ROMAN = ["I","II","III","IV","V","VI","VII","VIII"]
+ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X"]
+
 doc = Document()
 s1 = doc.sections[0]
 s1.page_width, s1.page_height = Inches(8.5), Inches(11)
 s1.left_margin = s1.right_margin = Inches(0.75)
-s1.top_margin, s1.bottom_margin = Inches(0.75), Inches(1.0)
+s1.top_margin, s1.bottom_margin = Inches(0.75), Inches(0.95)
+
 style = doc.styles["Normal"]
-style.font.name = "Times New Roman"; style.font.size = Pt(10)
+style.font.name = "Times New Roman"; style.font.size = Pt(11)
 style.element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
 pf = style.paragraph_format
-pf.space_before = Pt(0); pf.space_after = Pt(0); pf.line_spacing = 1.0
-pf.first_line_indent = Inches(0.2); pf.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+pf.space_before = Pt(0); pf.space_after = Pt(0); pf.line_spacing = 1.05
+pf.first_line_indent = Inches(0.22); pf.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
 def set_cols(section, num):
     sectPr = section._sectPr
     cols = sectPr.find(qn("w:cols"))
     if cols is None:
         cols = OxmlElement("w:cols"); sectPr.append(cols)
-    cols.set(qn("w:num"), str(num)); cols.set(qn("w:space"), "360")
+    cols.set(qn("w:num"), str(num)); cols.set(qn("w:space"), "400")
 
-def para(text="", size=10, bold=False, italic=False, align=None, first=None, sb=0, sa=0):
+def para(text="", size=11, bold=False, italic=False, align=None, first=None, sb=0, sa=0):
     p = doc.add_paragraph()
     if align is not None: p.alignment = align
-    p.paragraph_format.first_line_indent = Inches(0.2) if first is None else first
+    p.paragraph_format.first_line_indent = Inches(0.22) if first is None else first
     p.paragraph_format.space_before = Pt(sb); p.paragraph_format.space_after = Pt(sa)
-    r = p.add_run(text); r.font.size = Pt(size); r.bold = bold; r.italic = italic; r.font.name = "Times New Roman"
+    if text:
+        r = p.add_run(text); r.font.size = Pt(size); r.bold = bold; r.italic = italic; r.font.name = "Times New Roman"
     return p
 
-def cap(text, size=8):
-    return para(text, size=size, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=2, sa=5)
+def add_hyperlink(paragraph, url, size=10):
+    part = paragraph.part
+    r_id = part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+    link = OxmlElement("w:hyperlink"); link.set(qn("r:id"), r_id)
+    run = OxmlElement("w:r"); rPr = OxmlElement("w:rPr")
+    rFonts = OxmlElement("w:rFonts"); rFonts.set(qn("w:ascii"), "Times New Roman"); rFonts.set(qn("w:hAnsi"), "Times New Roman")
+    sz = OxmlElement("w:sz"); sz.set(qn("w:val"), str(int(size * 2)))
+    color = OxmlElement("w:color"); color.set(qn("w:val"), "0B3D66")
+    u = OxmlElement("w:u"); u.set(qn("w:val"), "single")
+    rPr.append(rFonts); rPr.append(sz); rPr.append(color); rPr.append(u); run.append(rPr)
+    t = OxmlElement("w:t"); t.text = url; run.append(t); link.append(run); paragraph._p.append(link)
+
+def rich_paragraph(text, size=11, bold=False, first=None, sa=0, sb=0, align=None, link_size=None):
+    """a paragraph whose http(s) URLs become real hyperlinks"""
+    p = para("", size=size, bold=bold, align=align, first=first, sa=sa, sb=sb)
+    last = 0
+    for m in re.finditer(r"https?://\S+", text):
+        if m.start() > last:
+            r = p.add_run(text[last:m.start()]); r.font.size = Pt(size); r.bold = bold; r.font.name = "Times New Roman"
+        add_hyperlink(p, m.group(0), size=link_size or size)
+        last = m.end()
+    if last < len(text):
+        r = p.add_run(text[last:]); r.font.size = Pt(size); r.bold = bold; r.font.name = "Times New Roman"
+    return p
+
+def cap(text, size=9):
+    return para(text, size=size, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=3, sa=6)
 
 counters = {"table": 0, "fig": 0}
 def add_table(title, headers, rows):
@@ -46,31 +74,33 @@ def add_table(title, headers, rows):
     for i, h in enumerate(headers):
         c = t.rows[0].cells[i]; c.text = ""
         cp = c.paragraphs[0]; cp.paragraph_format.first_line_indent = Inches(0); cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r = cp.add_run(h); r.bold = True; r.font.size = Pt(8); r.font.name = "Times New Roman"
+        r = cp.add_run(h); r.bold = True; r.font.size = Pt(9); r.font.name = "Times New Roman"
     for row in rows:
         cells = t.add_row().cells
         for i, v in enumerate(row):
             cells[i].text = ""
             cp = cells[i].paragraphs[0]; cp.paragraph_format.first_line_indent = Inches(0)
-            r = cp.add_run(str(v)); r.font.size = Pt(8); r.font.name = "Times New Roman"
-    para("", size=4, first=Inches(0), sa=4)
+            r = cp.add_run(str(v)); r.font.size = Pt(9); r.font.name = "Times New Roman"
+    para("", size=4, first=Inches(0), sa=5)
 
 def add_figure(path, text):
     counters["fig"] += 1
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.first_line_indent = Inches(0)
-    p.add_run().add_picture(path, width=Inches(3.35))
+    p.paragraph_format.space_before = Pt(4)
+    p.add_run().add_picture(path, width=Inches(3.25))
     cap(f"Fig. {counters['fig']}. {text}")
 
+# ---- title block
 for blk in B:
     if blk[0] == "title":
         para(blk[1], size=22, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=8, sa=10); break
 for blk in B:
     if blk[0] == "authors":
         for n, l2, l3 in blk[1]:
-            para(n, size=11, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=2)
-            if l2: para(l2, size=10, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0))
-            if l3: para(l3, size=10, italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0))
+            para(n, size=12, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=2)
+            if l2: para(l2, size=11, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0))
+            if l3: para(l3, size=11, italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0))
         break
 
 doc.add_section(WD_SECTION.CONTINUOUS)
@@ -79,19 +109,32 @@ set_cols(doc.sections[-1], 2)
 for blk in B:
     k = blk[0]
     if k in ("title", "authors"): continue
-    if k == "abstract": para("Abstract\u2014" + blk[1], size=9, bold=True, first=Inches(0), sb=4, sa=4)
-    elif k == "terms": para(blk[1], size=9, italic=True, first=Inches(0), sa=8)
-    elif k == "h1": para(blk[1].upper(), size=10, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=12, sa=4)
-    elif k == "h2": para(blk[1], size=10, italic=True, first=Inches(0), sb=8, sa=2)
-    elif k == "p": para(blk[1])
+    if k == "abstract":
+        p = para("", size=10, bold=True, first=Inches(0), sb=4, sa=5)
+        r = p.add_run("Abstract\u2014"); r.font.size = Pt(10); r.bold = True; r.font.name = "Times New Roman"
+        # bold body with a clickable link at the end
+        url_match = re.search(r"https?://\S+", blk[1])
+        if url_match:
+            before, url, after = blk[1][:url_match.start()], url_match.group(0), blk[1][url_match.end():]
+            if before:
+                r = p.add_run(before); r.font.size = Pt(10); r.bold = True; r.font.name = "Times New Roman"
+            add_hyperlink(p, url, size=10)
+            if after:
+                r = p.add_run(after); r.font.size = Pt(10); r.bold = True; r.font.name = "Times New Roman"
+        else:
+            r = p.add_run(blk[1]); r.font.size = Pt(10); r.bold = True; r.font.name = "Times New Roman"
+    elif k == "terms": para(blk[1], size=10, italic=True, first=Inches(0), sa=9)
+    elif k == "h1": para(blk[1].upper(), size=11, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=13, sa=5)
+    elif k == "h2": para(blk[1], size=11, italic=True, first=Inches(0), sb=9, sa=3)
+    elif k == "p": rich_paragraph(blk[1], size=11, first=Inches(0.22), sa=2)
     elif k == "table": add_table(blk[1], blk[2], blk[3])
     elif k == "fig": add_figure(blk[1], blk[2])
     elif k == "refs":
-        para("REFERENCES", size=10, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=12, sa=4)
+        para("REFERENCES", size=11, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=13, sa=5)
         for i, ref in enumerate(blk[1], start=1):
-            p = para("", size=8, first=Inches(0), sa=2)
-            r = p.add_run(f"[{i}] {ref}"); r.font.size = Pt(8); r.font.name = "Times New Roman"
+            p = para("", size=9, first=Inches(0), sa=2)
+            r = p.add_run(f"[{i}] {ref}"); r.font.size = Pt(9); r.font.name = "Times New Roman"
 
 out = pathlib.Path("paper/IEEE-report.docx")
 doc.save(out)
-print("DOCX ok:", round(out.stat().st_size/1024,1), "KB")
+print("DOCX ok:", round(out.stat().st_size/1024,1), "KB |", counters["table"], "tables,", counters["fig"], "figures")

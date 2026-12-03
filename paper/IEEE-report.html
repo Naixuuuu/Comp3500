@@ -1,56 +1,63 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Process Discipline with AI Teammates: A Case Study of Observation versus Assertion</title>
+<title>The Software Engineering Process Behind a Delivered Voting System: Requirements, Design, Implementation, Validation and Evolution</title>
 <style>
   @page { size: 8.5in 11in; margin: 0.75in 0.75in 0.85in; }
-  body { font-family: "Times New Roman", Times, serif; font-size: 10pt; line-height: 1.16; color: #000; margin: 0; }
-  .title { font-size: 22pt; text-align: center; margin: 0 0 10pt; line-height: 1.12; }
-  .a1 { text-align: center; font-size: 11pt; margin: 2pt 0 0; }
-  .a2 { text-align: center; font-size: 10pt; margin: 1pt 0 0; }
-  .a3 { text-align: center; font-size: 10pt; font-style: italic; margin: 1pt 0 10pt; }
-  .body { column-count: 2; column-gap: 0.25in; }
-  p { margin: 0; text-align: justify; text-indent: 0.2in; }
-  p.abstract { font-size: 9pt; font-weight: bold; text-indent: 0; margin: 0 0 6pt; }
-  p.terms { font-size: 9pt; font-style: italic; text-indent: 0; margin: 0 0 8pt; }
-  h1 { font-size: 10pt; font-variant: small-caps; text-align: center; margin: 11pt 0 4pt; font-weight: normal; break-after: avoid; }
-  h2 { font-size: 10pt; font-style: italic; font-weight: normal; margin: 8pt 0 2pt; break-after: avoid; }
-  .block { break-inside: avoid; margin: 4pt 0 8pt; }
-  p.cap { font-size: 8pt; text-align: center; text-indent: 0; margin: 2pt 0 4pt; }
-  table { border-collapse: collapse; width: 100%; font-size: 8pt; }
-  th, td { border: 0.5pt solid #000; padding: 1.6pt 3pt; vertical-align: top; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.2; color: #000; margin: 0; }
+  .title { font-size: 24pt; text-align: center; margin: 0 0 10pt; line-height: 1.15; }
+  .a1 { text-align: center; font-size: 12pt; margin: 3pt 0 0; }
+  .a2 { text-align: center; font-size: 11pt; margin: 2pt 0 0; }
+  .a3 { text-align: center; font-size: 11pt; font-style: italic; margin: 2pt 0 10pt; }
+  .body { column-count: 2; column-gap: 0.28in; }
+  p { margin: 0 0 2pt; text-align: justify; text-indent: 0.22in; }
+  p.abstract { font-size: 10pt; font-weight: bold; text-indent: 0; margin: 0 0 7pt; }
+  p.terms { font-size: 10pt; font-style: italic; text-indent: 0; margin: 0 0 9pt; }
+  h1 { font-size: 11pt; font-variant: small-caps; text-align: center; margin: 12pt 0 5pt; font-weight: normal; break-after: avoid; }
+  h2 { font-size: 11pt; font-style: italic; font-weight: normal; margin: 9pt 0 3pt; break-after: avoid; }
+  .block { break-inside: avoid; margin: 6pt 0 10pt; }
+
+  .block img { width: 100%; max-height: 2.1in; object-fit: contain; display: block; margin: 0 auto; }
+
+  p.cap { font-size: 9pt; text-align: center; text-indent: 0; margin: 3pt 0 0; line-height: 1.15; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-top: 3pt; }
+  th, td { border: 0.5pt solid #000; padding: 2pt 3.5pt; vertical-align: top; }
   th { font-weight: bold; text-align: center; }
   img { width: 100%; display: block; }
-  ol.refs { font-size: 8pt; margin: 2pt 0 0 14pt; padding: 0; }
-  ol.refs li { margin: 0 0 2pt; text-align: justify; }
+  a { color: #0B3D66; text-decoration: none; white-space: nowrap; }
+  ol.refs { font-size: 8.5pt; margin: 2pt 0 0 15pt; padding: 0; }
+  ol.refs li { margin: 0 0 2.5pt; text-align: justify; }
 </style></head><body>
-<p class="title">Process Discipline with AI Teammates: A Case Study of Observation versus Assertion</p>
-<p class="a1">LIU JIAXU</p><p class="a2">MUID 13710084</p><p class="a3">Team B, Role B3</p><p class="a1">COMP 3500SEF Software Engineering · HKMU · Autumn 2026</p>
+<p class="title">The Software Engineering Process Behind a Delivered Voting System: Requirements, Design, Implementation, Validation and Evolution</p>
+<p class="a1">LIU JIAXU</p><p class="a2">MUID 13710084</p><p class="a3">Group 5, Team B, Role B3</p><p class="a1">COMP 3500SEF Software Engineering · HKMU · Autumn 2026</p>
 <div class="body">
-<p class="abstract"><strong>Abstract&mdash;</strong>Asking one model for a whole system is cheap, and hides two costs: requirements nobody negotiated and defects nobody owns. This case reports a delivery in which agents performed every delivery role and people made every decision, under an incremental process with a gate per round and a rule that each decision records its rejected alternative and a reversal condition. The result was a voting system of 19 operations, 11 screens and 200 tests, accepted by its customer. Its most useful contribution is a defect accounting: three defects were found by independence, six only by measurement or observation after every assertion had passed. Those six share one property — the producer cannot see them — so a criterion a person perceives needs an observation, not only an assertion.</p>
+<p class="abstract"><strong>Abstract&mdash;</strong>A voting service was delivered by Group 5 under an incremental process in which AI agents performed every delivery role and people made every decision. The repository is at <a href="https://github.com/Naixuuuu/Comp3500.">https://github.com/Naixuuuu/Comp3500.</a> This paper reports the whole process through the five assessed stages: requirements engineering from a customer statement to 15 requirements, 36 functional requirements, 73 acceptance criteria and 13 use cases; design, where three rounds of mandatory refutation produced an eight-part architecture, 13 decision records and 11 tables; implementation of 19 operations and 11 screens; validation by 200 tests and by checks shown to fail; and evolution through 32 change requests to an accepted release. It closes with comparative findings against single-agent generation.</p>
+<p class="terms">Index Terms—software process, requirements engineering, system modelling, incremental delivery, validation, evolution</p>
 <h1>I. INTRODUCTION</h1>
-<p>A model can be asked, in one prompt, to build a working application. That removes what software engineering exists for: negotiated requirements, a record of why a structure was chosen, an independent check, and an owner for the defects that remain.</p>
-<p>This paper asks whether discipline survives AI collaborators, through one case: a course project delivered by agents and decided by people, under a process written before building. Can it be executed (RQ1)? Where do defects come from when producer and checker are both models (RQ2)? Which parts are load-bearing (RQ3)?</p>
-<h1>II. RELATED WORK</h1>
-<p>Incremental and risk-driven delivery are standard [1]–[4]; requirements standards demand verifiability and traceability [5], [6]; decision records capture context [7]. Code models are evaluated on generated programs and issues [8]–[10], with uneven productivity gains [11] — code, not what a process adds when the generator is a role inside one.</p>
-<h1>III. STUDY DESIGN</h1>
-<p>This is a single-case, embedded design [12]. People hold the group tier: a Group Leader giving the verdict, a Customer stating requirements and accepting, members reviewing third-party. Agents hold the delivery tier. Four rules follow: the leader never deals with the manager directly; reviewers are people, because the authors are agents and an agent reviewing them would not be independent; the technical assistant sits with the customer, so the proposer of a technology is not its approver; only people accept a round.</p>
-<p>Each decision selects one option, records the alternatives rejected, and records a checkable reversal condition. The third clause matters: an alternative invites retrofitting, a reversal condition can be falsified by someone absent. Thirteen measures were fixed before the work; used here are requirements of record (M1), testable criteria (M2), requirement-level changes (M3) and automated tests (M12). The control was frozen too: same requirements and constraints, one request to one agent, no gate, no independence, same scoring scripts. Its data are not reported, and Section V says so.</p>
-<h1>IV. THE DELIVERY</h1>
-<p>The system is an Express server of eight parts with enforced import edges and eleven screens; the ballot record carries no account reference, so a ballot cannot be linked to its caster. Version 1.0.0 was accepted after one round was voided and 32 change requests raised.</p>
-<p>Round one was voided, not for a code defect but because the mandated server technology and architecture were unsettled at implementation. Artefacts were deleted, the branch tagged void, requirements reopened. M3 exists to make such a restart visible; it is 3, not zero.</p>
-<p>Design had to iterate at least three times, each pass criticising its predecessor. Pass one detected a duplicate ballot by reading the single-ballot record before inserting; the critique rejected it because the guarantee was to be decided by the insert&#x27;s unique rejection. Pass two removed the read, and the delivered code contains none.</p>
-<div class="block"><img src="file:///E:/HKMU/comp3500sef/project_election/docs/diagrams/fig8_architecture.png" alt=""><p class="cap">Fig. 1. Eight parts with enforced one-way import edges.</p></div>
-<h1>V. RESULTS</h1>
-<p>Measured against the delivered repository: 15 requirements each with a testable criterion, 36 functional requirements with 73 acceptance criteria, 19 operations, 17 refusal codes, 11 screens, 200 passing tests, and two boundary checks whose failure modes were demonstrated by five injected violations. Accessibility: 30 pass, 2 partial, 1 fail over 33 checks.</p>
-<p>Three defects were found by independence: a design defect found by review after the author&#x27;s walkthrough passed; a specified but unreachable behaviour found by building; two interface defects found by the verifier on screens the author had passed. A larger class is Table I: six defects found only after every assertion about the same component had passed.</p>
-<div class="block"><p class="cap">TABLE I<br>DEFECTS INVISIBLE TO ASSERTION</p><table><thead><tr><th>Defect</th><th>Why assertions passed</th></tr></thead><tbody><tr><td>flags rendered as HK, CN, GB</td><td>value and name correct</td></tr><tr><td>screen denied a provider it displayed</td><td>sentence existed</td></tr><tr><td>focus ring white on white</td><td>ring existed, at width</td></tr><tr><td>locale date in English interface</td><td>formatter returned a string</td></tr><tr><td>refusal code outside the vocabulary gave 500</td><td>minted and mapped</td></tr><tr><td>seeded form open after closing</td><td>form existed and was filled</td></tr></tbody></table></div>
-<p>Each assertion asked a question the defect did not answer wrongly: the data was right, the representation was not.</p>
-<h1>VI. DISCUSSION</h1>
-<p>RQ3 admits a narrow answer. Traceability did not prevent a defect; it made the work legible and voiding round one a recorded event. Independence did prevent and find defects where the author&#x27;s walkthrough did not. The reversal condition produced the only arguments checkable by an absent reader.</p>
-<p>Table I generalises: a model reviewing its own output uses the representation that produced it, so defects that representation cannot express survive. The comparative claim is falsifiable: process-built delivery will satisfy a higher proportion of perceptible criteria, because the process routes them through an independent observer, and will show several discovery sources. A single-agent build may refute either.</p>
-<h1>VII. THREATS TO VALIDITY</h1>
-<p>Metrics measure artefacts. One team, one customer, records written by the roles assessed. One system and stack. No control data exist: comparisons are structural.</p>
-<h1>VIII. CONCLUSION</h1>
-<p>A disciplined incremental process ran with agents in every delivery role and people in every deciding role, producing an accepted system with traceability and checks shown to fail. The useful result is the classification of findings: the defects that survive are the ones the author cannot see, and the checks that catch them are observations, not assertions.</p>
+<p>The system is a multi-form voting service for clubs and societies: an administrator creates a form with options and a window; a voter registers a phone number, signs in with a one-time code and casts one ballot; results are readable once the form closes. All artefacts are in the repository at <a href="https://github.com/Naixuuuu/Comp3500.">https://github.com/Naixuuuu/Comp3500.</a></p>
+<p>The process is incremental delivery with a gate per increment. People state requirements, review and accept; agents design, build and verify. The five sections that follow report the five assessed areas.</p>
+<h1>II. REQUIREMENTS ENGINEERING</h1>
+<p>The customer statement was frozen verbatim before any requirement was written, so a later change could be told from the original wish. Fifteen requirements were counted, each with a testable criterion and each naming the journal entry that settled it; three arrived after a specification existed and count as requirement-level changes. They expand to 36 functional requirements, 73 acceptance criteria and 13 use cases: UC-1 to UC-6 and UC-11 for the administrator&#x27;s form lifecycle, UC-7 to UC-10 for the voter path, and UC-12 and UC-13 for the final count and code recovery. Two requirements were withdrawn, and every later request became a written change request.</p>
+<div class="block"><img src="file:///E:/HKMU/comp3500sef/project_election/docs/diagrams/fig1_context.png" alt=""><p class="cap fig">Fig. 1. System context: two human roles and one external provider.</p></div>
+<div class="block"><img src="file:///E:/HKMU/comp3500sef/project_election/docs/diagrams/fig2_usecase.png" alt=""><p class="cap fig">Fig. 2. Thirteen use cases and two extensions.</p></div>
+<h1>III. MODELLING AND DESIGN</h1>
+<p>Design had to iterate three times, each pass criticising its predecessor. Pass one detected a duplicate ballot by reading the single-ballot record before inserting; the critique rejected it because the guarantee was to be decided by the insert&#x27;s unique rejection, so no interleaving could defeat it. Pass two removed the read, and the delivered code contains none. Each decision records the alternative it rejected and a checkable reversal condition, as the 13 decision records show. The architecture separates eight parts with one-way imports only, and the data model&#x27;s eleven tables make the privacy property structural: the used right and the recorded ballot share no key, so a ballot cannot be linked to its caster.</p>
+<div class="block"><img src="file:///E:/HKMU/comp3500sef/project_election/process/Organisation-Chart.png" alt=""><p class="cap fig">Fig. 3. Two tiers: people decide, agents deliver, a gate between them.</p></div>
+<div class="block"><img src="file:///E:/HKMU/comp3500sef/project_election/docs/diagrams/fig3_seq_cast.png" alt=""><p class="cap fig">Fig. 4. Casting a ballot: session, phase and option in one transaction.</p></div>
+<div class="block"><img src="file:///E:/HKMU/comp3500sef/project_election/docs/diagrams/fig8_architecture.png" alt=""><p class="cap fig">Fig. 5. Eight parts with one-way import edges.</p></div>
+<div class="block"><img src="file:///E:/HKMU/comp3500sef/project_election/docs/diagrams/fig9_er.png" alt=""><p class="cap fig">Fig. 6. Eleven tables; the used right and the ballot share no key.</p></div>
+<h1>IV. IMPLEMENTATION</h1>
+<p>The server is an Express application of 19 documented operations and 17 refusal codes; the client is a single-page application of 11 screens calling only those operations, so the route table is the operation catalogue. One emitter writes every response, and refusals are minted by one capability and verified at the edge, so a fabricated refusal fails the response.</p>
+<div class="block"><img src="file:///E:/HKMU/comp3500sef/project_election/docs/diagrams/fig5_class.png" alt=""><p class="cap fig">Fig. 7. Domain model and the ballot state change.</p></div>
+<h1>V. VALIDATION AND TESTING</h1>
+<p>Cases grew from 178 at the first release to 200 at delivery, as Table I shows. Both boundary checks were run against deliberately broken copies, five violations in total, with failing and restored outputs recorded, because a check never observed to fail is not evidence. Accessibility was measured, not asserted: 33 checks in a real browser give 30 pass, 2 partial and 1 fail. Table II separates defects found by independence from those found only by observation, and the latter share a property: each assertion asked a question the defect did not answer wrongly.</p>
+<div class="block"><p class="cap">TABLE I<br>EXECUTED CASES, FIRST RELEASE VERSUS DELIVERY</p><table><thead><tr><th>Category</th><th>v0.1.0</th><th>v1.0.0</th></tr></thead><tbody><tr><td>implementation: units and components</td><td>76</td><td>93</td></tr><tr><td>acceptance: HTTP and browser</td><td>83</td><td>88</td></tr><tr><td>platform and architecture checks</td><td>19</td><td>19</td></tr><tr><td>total passed</td><td>178</td><td>200</td></tr></tbody></table></div>
+<div class="block"><p class="cap">TABLE II<br>WHERE DEFECTS WERE FOUND</p><table><thead><tr><th>Source</th><th>Defects</th></tr></thead><tbody><tr><td>independent review, building or verification</td><td>3</td></tr><tr><td>measurement or observation, after assertions passed</td><td>6</td></tr><tr><td>introduced by a change meant to improve the system</td><td>3</td></tr></tbody></table></div>
+<p>The six were found after their assertions passed: a flag rendered as letters, a ring invisible on white, a date in the wrong locale, a refusal code absent from the vocabulary that rejects it.</p>
+<h1>VI. EVOLUTION AND RELEASE</h1>
+<p>One round was voided by the customer, not for a code defect but because the mandated technology and architecture were unsettled at implementation; artefacts were deleted, the branch tagged void, requirements reopened, two platform change requests recorded. Thirty-two change requests followed, each with the customer&#x27;s words, size, impact and ruling; three changed a requirement&#x27;s meaning. Versions ran from a server-only alpha through a reviewed prototype and nine release candidates to version 1.0.0, accepted on 2 December 2026. The next increment is specified, not started: a CSV export of a closed result.</p>
+<h1>VII. DISCUSSION</h1>
+<p>Traceability did not prevent a defect; it made the work legible and made voiding a round a recorded event. Independence found defects where the author&#x27;s own walkthrough passed. The reversal condition gave the only decisions checkable by an absent reader.</p>
+<h1>VIII. CONCLUSION: COMPARATIVE FINDINGS</h1>
+<p>Against a single request to one agent, the process added negotiation, so requirements were decided rather than inferred; independence, so discovery was assigned outside the author; and observation, so perceptible criteria were measured rather than asserted. Two falsifiable hypotheses follow: process-built delivery will satisfy a higher proportion of perceptible criteria, and will show several discovery sources. A single-agent build may refute either. Control data are not yet collected, so these comparisons are structural, and the next step is to run the frozen protocol and report it whichever way it comes out.</p>
 <h1>REFERENCES</h1><ol class="refs"><li>I. Sommerville, Software Engineering, 10th ed. Pearson, 2016.</li><li>W. W. Royce, “Managing the development of large software systems,” Proc. IEEE WESCON, 1970.</li><li>B. W. Boehm, “A spiral model of software development and enhancement,” Computer, vol. 21, no. 5, 1988.</li><li>K. Schwaber and J. Sutherland, The Scrum Guide, 2020.</li><li>ISO/IEC/IEEE 29148:2018, Requirements engineering, 2018.</li><li>IEEE Std 830-1998, Recommended Practice for Software Requirements Specifications, 1998.</li><li>M. Nygard, Documenting Architecture Decisions, 2011.</li><li>M. Chen et al., “Evaluating large language models trained on code,” arXiv:2107.03374, 2021.</li><li>Y. Li et al., “Competition-level code generation with AlphaCode,” Science, vol. 378, 2022.</li><li>C. E. Jimenez et al., “SWE-bench,” Proc. ICLR, 2024.</li><li>S. Peng et al., “The impact of AI on developer productivity,” arXiv:2302.06590, 2023.</li><li>R. K. Yin, Case Study Research and Applications, 6th ed. Sage, 2018.</li></ol>
 </div>
 </body></html>
