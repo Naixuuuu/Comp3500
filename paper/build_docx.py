@@ -113,7 +113,21 @@ for blk in B:
     if blk[0] == "subtitle":
         para(blk[1], size=10.5, italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sa=10)
 authors = next((b[1] for b in B if b[0] == "authors"), [])
-affiliation = next((b[1] for b in B if b[0] == "affiliation"), "")
+def _wc(v): return len(str(v).split())
+_c = 0
+for _b in B:
+    _k = _b[0]
+    if _k == "h1" and str(_b[1]).strip().lower().startswith("appendix"):
+        break
+    if _k in ("title", "subtitle", "authors", "affiliation", "refs", "fig", "break"):
+        continue
+    if _k in ("h1", "h2"):
+        _c += _wc(_b[1])
+    elif _k == "table":
+        _c += _wc(_b[1]) + sum(_wc(" ".join(map(str, _r))) for _r in _b[3]) + sum(_wc(h) for h in _b[2])
+    else:
+        _c += _wc(_b[1])
+affiliation = next((b[1] for b in B if b[0] == "affiliation"), "").replace("{words}", str(_c))
 if authors:
     p_names = para("", size=11, align=WD_ALIGN_PARAGRAPH.CENTER, first=Inches(0), sb=9, sa=0)
     for idx, row in enumerate(authors):

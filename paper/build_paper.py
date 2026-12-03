@@ -131,9 +131,6 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 </div>
 {chr(10).join(tail)}
 </body></html>"""
-pathlib.Path("paper/IEEE-report.html").write_text(page, encoding="utf-8")
-print("HTML ok")
-
 def _words(v): return len(str(v).split())
 _p = _t = _h = _c = 0
 for _b in B:
@@ -151,6 +148,10 @@ for _b in B:
     else: _p += _words(_b[1])
 print(f"WORD AUDIT  prose {_p} | headings {_h} | tables {_t}  (captions {_c}, not counted)")
 print(f"WORD AUDIT  counted total: {_p+_h+_t}  (limit 1000; title, authors, references, figure captions and appendix excluded)")
+# the affiliation line states the body word count, so it is filled only once the count is known
+page = page.replace("{words}", str(_p + _h + _t))
+pathlib.Path("paper/IEEE-report.html").write_text(page, encoding="utf-8")
+print("HTML ok")
 
 import subprocess
 subprocess.run([sys.executable, "paper/build_docx.py"], check=True)
