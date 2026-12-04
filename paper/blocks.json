@@ -66,7 +66,7 @@
  ],
  [
   "p",
-  "AI agents have improved quickly and are now used to write software. This project explored how they can take part in a software engineering process rather than in a single request."
+  "AI agents have improved quickly and are now used to write software [8]–[11]. This project explored how they can take part in a software engineering process rather than in a single request."
  ],
  [
   "p",
@@ -82,15 +82,15 @@
  ],
  [
   "p",
-  "Common architectures include layered, client–server, pipeline and MVC. Layered designs call downwards, client–server splits asker from provider, a pipeline passes output between stages, and model–view–controller separates state, request handling and presentation [13]. Our system has server-side rules and a simple interface, so MVC fits: rules in the model, requests in the controller, pages in the view. Frameworks supply plumbing, such as Node.js [14] and Express [15]."
+  "Common architectures include layered, client–server, pipeline and MVC. Layered designs call downwards, client–server splits asker from provider, a pipeline passes output between stages, and model–view–controller separates state, request handling and presentation [13]. Our system has server-side rules and a simple interface, so MVC fits: rules in the model, requests in the controller, pages in the view. Node.js [14] and Express [15] supply the plumbing."
  ],
  [
   "p",
-  "Software engineering process models include waterfall, incremental, spiral and agile. Waterfall sequences the phases once [2]; incremental delivers a working version per increment [1]; spiral repeats the cycle around risk [3]; agile shortens the cycle and brings the customer into each review [4]. Incremental delivery suits agent work: an agent can produce a whole draft per round, so each round is reviewed and re-instructed."
+  "Software engineering process models include waterfall, incremental, spiral and agile. Waterfall sequences the phases once [2]; incremental delivers a working version per increment [1]; spiral repeats the cycle around risk [3]; agile shortens the cycle and brings the customer into each review [4]. Incremental delivery suits agent work: an agent can draft a whole round, so each round is reviewed and re-instructed."
  ],
  [
   "p",
-  "Agents have also been given software-engineering roles: MetaGPT assigns product-manager, architect and engineer roles [17], and ChatDev has agents act as designer, programmer and tester in a waterfall-like sequence [18]. Both turn a one-off specification into a program and stop: no negotiated requirement, no review of a delivered round, no acceptance. This project keeps the roles but places them inside an incremental, gated process with people deciding and accepting."
+  "Agents have also been given software-engineering roles [16]: MetaGPT assigns product-manager, architect and engineer roles [17], and ChatDev has agents act as designer, programmer and tester in a waterfall-like sequence [18]. Both turn a one-off specification into a program and stop, with no negotiated requirement or acceptance. This project keeps the roles but places them inside an incremental, gated process with people deciding and accepting."
  ],
  [
   "h1",
@@ -98,7 +98,7 @@
  ],
  [
   "p",
-  "The work was organised in two layers: people decided, agents delivered. A group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the output; our group designed the requirements, framework and prompts [8]–[11]. The agents were a technical assistant, a project manager, a design group and a development group (Figure 1)."
+  "The work was organised in two layers: people decided, agents delivered. A group leader gave the verdict on each round, a customer stated what was wanted and accepted the result, and other members reviewed the output; our group designed the requirements, framework and prompts. The agents were a technical assistant, a project manager, a design group and a development group (Figure 1)."
  ],
  [
   "fig",
@@ -108,7 +108,7 @@
  ],
  [
   "p",
-  "Inside the design group, design was iterative rather than one-off. A pass was written, a role that had not written it criticised it, and the pass was revised until the design settled (Figure 2)."
+  "Inside the design group, design was iterative rather than one-off. A pass was written, criticised by a role that had not written it, and revised until the design settled (Figure 2)."
  ],
  [
   "fig",
@@ -118,7 +118,7 @@
  ],
  [
   "p",
-  "Each round followed the same sequence. It ran from a customer statement through specification, design, implementation and gate to a verdict. A rejected round returned to design; the verdict opened the next round (Figure 3), and no round was accepted without one."
+  "Each round followed the same sequence. It ran from statement through specification, design, implementation and gate to a verdict. A rejected round returned to design; the verdict opened the next round (Figure 3), and no round was accepted without one."
  ],
  [
   "fig",
@@ -135,7 +135,7 @@
  ],
  [
   "p",
-  "Requirements came from the customer's words. Each was written as stated, given a testable acceptance criterion [5], [6], and traced to tests through thirteen use cases (Figures 4 and 5). Nothing was added for convenience: one request fell outside the agreed scope and was withdrawn, and every later request became a written change request with its impact recorded. Two constraints mattered most, one ballot per account and a visible countdown, because both decide what the system must refuse. Each request kept the criterion it would be judged against, so later evolution had a baseline."
+  "Requirements came from the customer's words. Each was written as stated, given a testable acceptance criterion [5], [6], and traced to tests through thirteen use cases (Figures 4 and 5). Nothing was added for convenience: one request fell outside the agreed scope and was withdrawn; every later request became a written change request with its impact. Two constraints mattered most, one ballot per account and a visible countdown, because both decide what the system must refuse. Each request kept the criterion it would be judged against, so evolution had a baseline."
  ],
  [
   "fig",
@@ -158,11 +158,11 @@
  ],
  [
   "p",
-  "Each design decision was argued against an alternative. The duplicate-ballot rule shows how: the first design read the database to see whether an account had voted, which review rejected because two simultaneous requests could both pass; the second left refusal to the database's unique rule. The architecture separates web, services, domain, storage and composition (Figure 6), which lets the test layers of Section VII check one part at a time; the class model names the fields (Figure 7), and the schema keeps the records apart (Figure 8)."
+  "Each design decision was argued against an alternative. The duplicate-ballot rule shows how: the first design asked the database whether an account had voted, which review rejected because two simultaneous requests could both pass; the second left refusal to the database's unique rule. The architecture separates web, services, domain, storage and composition (Figure 6), which lets the test layers of Section VII check one part at a time; the class model names the fields (Figure 7), and Figures 8–10 show the states, the schema and the cast path."
  ],
  [
   "p",
-  "The rejected alternative and the condition to reopen a decision were recorded [7]."
+  "The rejected alternative and the condition to reopen it were recorded [7]."
  ],
  [
   "fig",
@@ -173,7 +173,7 @@
  [
   "fig",
   "paper/fig-class.png",
-  "Class model.",
+  "The domain classes and the fields each one holds.",
   "wide"
  ],
  [
@@ -185,13 +185,13 @@
  [
   "fig",
   "paper/fig-er.png",
-  "The schema.",
+  "The schema; the ballot and the used vote share no key.",
   "wide"
  ],
  [
   "fig",
   "paper/fig-activity.png",
-  "Casting a ballot as an activity.",
+  "Casting a ballot as an activity: checks, the write and the ways out.",
   "wide"
  ],
  [
@@ -200,18 +200,18 @@
  ],
  [
   "p",
-  "Implementation followed the boundaries the design set. The server has documented operations with refusal codes, and the client calls only them (Figure 11). One design rule is the single-ballot one: the used vote and the ballot are written in one transaction, and the database refuses a second use. The refusal codes make every rejection nameable, which is what the tests in Section VII rely on. The delivered client is a hash router of ten screens; the server is one process over one store."
+  "Implementation followed the boundaries the design set. The server has documented operations with refusal codes, and the client calls only them (Figures 11 and 12). One design rule is the single-ballot one: the used vote and the ballot are written in one transaction, and the database refuses a second use. The refusal codes make every rejection nameable, which is what the tests in Section VII rely on. The delivered client is a single-page application with eleven screens; the server is one process over one store."
  ],
  [
   "fig",
   "paper/fig-seq-cast.png",
-  "Casting a ballot.",
+  "Casting a ballot: checks and the write in one transaction.",
   "wide"
  ],
  [
   "fig",
   "paper/fig-seq-signin.png",
-  "Sign-in.",
+  "Sign-in: the code is issued, delivered and entered.",
   "wide"
  ],
  [
@@ -220,7 +220,7 @@
  ],
  [
   "p",
-  "Testing followed the design's boundaries, in four layers: unit, components, HTTP and browser. Every use case carries a test id, and the single-ballot rule got the mandatory test: two simultaneous attempts, one ballot accepted. Checks were broken on purpose so failure is visible; rendering defects still escaped the tests."
+  "Testing followed the design's boundaries, in four layers: unit, components, HTTP and browser, plus the two architecture checks. Every use case carries a test id; the single-ballot rule got the mandatory test: two simultaneous attempts, one ballot accepted. Checks were broken on purpose so failure is visible; rendering defects still escaped the tests. The appendix records the delivered screens and the verification run (Figs. 13–17)."
  ],
  [
   "h1",
@@ -228,7 +228,7 @@
  ],
  [
   "p",
-  "One round was voided because implementation started before the architecture was settled: its artefacts were deleted and requirements reopened, and the gate in Section III exists because of it. After delivery the customer asked for four changes, one of which reversed a confirmed decision, so it was argued and recorded before code. Rounds were tagged alpha, beta, 1.0.0 at acceptance."
+  "One round was voided because implementation started before the architecture was settled: its artefacts were deleted and requirements reopened, and the gate in Section III exists because of it. After delivery the customer asked for four changes, one of which reversed a confirmed decision, so it was argued and recorded before code. Rounds were tagged alpha, beta, release candidate, then 1.0.0 at acceptance."
  ],
  [
   "h1",

@@ -80,7 +80,7 @@ nothing was added for convenience means, and the two constraints that carry the 
 
 **Figure captions are not counted toward the 1,000-word limit.** The customer ruled them out alongside the title, author
 block, references and appendix, so the audit in `build_paper.py` reports the caption count for information but adds only prose,
-headings and table text to the total; the counted total currently sits around 907 of 1,000.
+headings and table text to the total; the counted total is 998 of 1,000.
 
 
 ## Word allocation
@@ -90,14 +90,14 @@ chapter that caused it:
 
 | Chapter | Words | Link |
 |---|---|---|
-| I. Introduction | 93 | sets the story |
-| II. Related Work | 199 | options, comparison, gap |
-| III. Process and Organisation | 139 | "no round was accepted without a verdict" |
-| IV. Requirements | 99 | criteria kept "so later evolution had a baseline" |
+| I. Introduction | 94 | sets the story |
+| II. Related Work | 191 | options, comparison, gap |
+| III. Process and Organisation | 133 | "no round was accepted without a verdict" |
+| IV. Requirements | 91 | criteria kept "so later evolution had a baseline" |
 | V. Design | 100 | separation "lets the test layers of Section VII check one part at a time" |
-| VI. Implementation | 65 | refusal codes "which is what the tests in Section VII rely on" |
-| VII. Testing | 49 | "followed the design's boundaries"; escaped rendering defects |
-| VIII. Software Evolution | 60 | voided round "is why the gate in Section III exists" |
+| VI. Implementation | 85 | refusal codes "which is what the tests in Section VII rely on" |
+| VII. Testing | 65 | "followed the design's boundaries"; escaped rendering defects |
+| VIII. Software Evolution | 63 | voided round "is why the gate in Section III exists" |
 | IX. Reflection | 65 | escaped defects and reversed decision "are one lesson" |
 
 ## Figure inventory
@@ -163,7 +163,7 @@ The brief requires **no more than 1,000 words, excluding title and references**.
 | section headings | 25 |
 | Table I (caption, headers, cells) | 19 |
 | six figure captions | 76 |
-| **total excluding title, author block, references, appendix** | **998 / 1000** |
+| **total excluding title, author block, references, figure captions, appendix** | **998 / 1000** |
 
 Table and caption text is counted deliberately, so that no reading of the rule puts the paper over. **The audit is part of
 `build_paper.py`**: run it and it prints the breakdown before rebuilding, so a later edit cannot quietly exceed the limit.
