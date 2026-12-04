@@ -135,7 +135,7 @@
  ],
  [
   "p",
-  "Requirements came from the customer's words. Each was written as stated, given a testable acceptance criterion [5], [6], and traced to tests through the thirteen use cases the two actors share (Figures 4 and 5). Nothing was added for convenience: one request fell outside the agreed scope and was withdrawn, and every later request became a written change request with its impact recorded. Two constraints mattered most, one ballot per account and a visible countdown, because both decide what the system must refuse. Each request kept the criterion it would be judged against, so later evolution had a baseline."
+  "Requirements came from the customer's words. Each was written as stated, given a testable acceptance criterion [5], [6], and traced to tests through thirteen use cases (Figures 4 and 5). Nothing was added for convenience: one request fell outside the agreed scope and was withdrawn, and every later request became a written change request with its impact recorded. Two constraints mattered most, one ballot per account and a visible countdown, because both decide what the system must refuse. Each request kept the criterion it would be judged against, so later evolution had a baseline."
  ],
  [
   "fig",
@@ -146,7 +146,7 @@
  [
   "fig",
   "paper/fig-usecase.png",
-  "Thirteen use cases; every change to them is in the GitHub repository.",
+  "Thirteen use cases: eight for the administrator, four for the voter and one shared.",
   "wide"
  ],
  [
